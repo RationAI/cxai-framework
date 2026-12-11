@@ -1,0 +1,265 @@
+"""Appendix A constructions. Tensor fields use the first two axes for space."""
+
+from collections.abc import Callable, Iterable
+from dataclasses import dataclass
+
+import torch
+from scipy.optimize import nnls
+from torch import Tensor
+from torch.nn.functional import interpolate
+
+from cxai.catalogue.definitions import OnInputs, construction
+
+
+def stack_concepts(values: Iterable, *, like: Tensor) -> Tensor:
+    """Collect scalar or spatial concept blocks along the last tensor axis."""
+    blocks = [torch.as_tensor(v, dtype=like.dtype, device=like.device) for v in values]
+    return torch.stack(blocks, dim=-1)
+
+
+def field_localizator(representations: Callable, display: Callable) -> OnInputs:
+    """Display concept i's field on the input image grid."""
+    return OnInputs(display, lambda x, i: (representations(x)[..., i], x.shape[:2]))
+
+
+@construction("nmf", "NMF", "Nonnegative matrix factorization")
+@dataclass(frozen=True)
+class NMF:
+    """With dictionary rows fixed, encode each cell by nonnegative least squares.
+    Decode by summing the rows weighted by their coefficients. This CPU float64
+    implementation requires independent rows so each cell has a unique encoding.
+    """
+
+    U: Tensor
+
+    def __post_init__(self):
+        if self.U.device.type != "cpu" or self.U.dtype != torch.float64:
+            raise ValueError("use a CPU float64 dictionary")
+        if (
+            self.U.ndim != 2
+            or not self.U.numel()
+            or not self.U.isfinite().all()
+            or (self.U < 0).any()
+        ):
+            raise ValueError("expected a finite nonempty nonnegative dictionary matrix")
+        if torch.linalg.matrix_rank(self.U) != len(self.U):
+            raise ValueError(
+                "this solver requires linearly independent dictionary rows"
+            )
+
+    def encode(self, z: Tensor) -> Tensor:
+        if z.ndim != 3 or not z.numel() or z.shape[-1] != self.U.shape[1]:
+            raise ValueError("expected a nonempty H × W × channels feature field")
+        if (
+            z.device.type != "cpu"
+            or z.dtype != self.U.dtype
+            or not z.isfinite().all()
+            or (z < 0).any()
+        ):
+            raise ValueError("expected finite nonnegative CPU float64 features")
+        matrix = self.U.detach().T.contiguous().numpy()
+        cells = z.detach().flatten(0, 1).numpy()
+        coefficients = [torch.from_numpy(nnls(matrix, cell)[0]) for cell in cells]
+        return torch.stack(coefficients).reshape(*z.shape[:2], len(self.U))
+
+    def probe(self, z: Tensor, i: int) -> Tensor:
+        """The coefficient of dictionary row i at each spatial location."""
+        return self.encode(z)[..., i]
+
+    def decode(self, w: Tensor) -> Tensor:
+        return w @ self.U
+
+
+@construction("pooled-head", "GAP", "Pooled affine head")
+@dataclass(frozen=True)
+class GAP:
+    """Mean over cells followed by the selected affine class functional."""
+
+    weight: Tensor
+    bias: float
+
+    def __post_init__(self):
+        if self.weight.ndim != 1 or not self.weight.numel():
+            raise ValueError("expected one weight vector for the selected class")
+
+    def __call__(self, z: Tensor) -> Tensor:
+        if z.ndim != 3 or not z.numel() or z.shape[-1] != len(self.weight):
+            raise ValueError(
+                "expected a nonempty H × W × channels feature field matching the head"
+            )
+        return z.mean(dim=(0, 1)) @ self.weight + self.bias
+
+
+@construction("allocmean", "MEAN", "Mean coefficient contribution")
+@dataclass(frozen=True)
+class MeanContribution:
+    """Multiply each concept’s mean coefficient by its class weight. Adding the
+    intercept to the resulting contributions recovers the decoded logit.
+    """
+
+    dictionary: Tensor
+    head: GAP
+
+    def __post_init__(self):
+        if self.dictionary.shape[1] != len(self.head.weight):
+            raise ValueError(
+                "dictionary and head must use the same number of feature channels"
+            )
+
+    def per_cell(self, w: Tensor) -> Tensor:
+        """Signed cell terms whose spatial sum gives the pooled contributions."""
+        height, width = w.shape[:2]
+        return w * self.class_weights / (height * width)
+
+    def recover(self, contributions: Tensor) -> Tensor:
+        return contributions.sum() + self.head.bias
+
+    @property
+    def class_weights(self) -> Tensor:
+        return self.dictionary @ self.head.weight
+
+    def __call__(self, w: Tensor) -> Tensor:
+        return w.mean(dim=(0, 1)) * self.class_weights
+
+
+@construction("concept-mask", "MASK", "Coefficient mask")
+def mask(field: Tensor, size: tuple[int, int]) -> Tensor:
+    """Bilinearly resize one field to the image grid and mark values strictly above
+    the midpoint of its range. A constant field gives an empty mask.
+    """
+    # Bilinear interpolation preserves constants mathematically. Centering first
+    # avoids magnifying interpolation roundoff into a spurious nonzero mask.
+    centered = field - field.amin()
+    resized = interpolate(
+        centered[None, None], size=size, mode="bilinear", align_corners=False
+    )[0, 0]
+    low, high = resized.aminmax()
+    # Equivalent to strict threshold 0.5 after min–max scaling; constants give zero.
+    return (resized - low > (high - low) / 2).to(field.dtype)
+
+
+@construction("transfer", "TR", "Transfer of cell contributions")
+def transfer(a: Tensor, size: tuple[int, int]) -> Tensor:
+    """Divide each latent cell’s signed contribution equally among its assigned
+    input pixels. Summing over the pixels preserves the contribution.
+    """
+    gh, gw = a.shape[:2]
+    height, width = size
+    if not (0 < gh <= height and 0 < gw <= width):
+        raise ValueError("the input-to-cell assignment must be surjective")
+    iy = torch.arange(height, device=a.device) * gh // height
+    ix = torch.arange(width, device=a.device) * gw // width
+    cell = iy[:, None] * gw + ix
+    counts = cell.flatten().bincount(minlength=gh * gw)
+    return a.flatten(0, 1)[cell] / counts[cell].unsqueeze(-1)
+
+
+@dataclass(frozen=True)
+class FixedImageGrid:
+    """Common input grid for a representation-only activation and pixel allocations."""
+
+    size: tuple[int, int]
+
+    def __post_init__(self):
+        if len(self.size) != 2 or min(self.size) < 1:
+            raise ValueError(
+                "expected a positive height and width for the fixed mask alignment"
+            )
+
+    def check(self, x: Tensor) -> None:
+        if tuple(x.shape[:2]) != self.size:
+            raise ValueError("input grid differs from the fixed mask alignment")
+
+    def transfer_from(self, representations: Callable, per_cell: Callable) -> OnInputs:
+        """Localize the contributions per cell of a representation on this grid."""
+
+        def arguments(x):
+            self.check(x)
+            return per_cell(representations(x)), self.size
+
+        return OnInputs(transfer, arguments)
+
+
+@construction("magnitude", "MAG", "Magnitude activation")
+def magnitude(a: Tensor) -> Tensor:
+    """Convert each signed attribution a to bounded relevance 1 − exp(−|a|)."""
+    return -torch.expm1(-a.abs())
+
+
+@construction("relmap", "MAG", "Magnitude allocation")
+def allocate_relevance(b: Tensor, r: Tensor, *, dims=(0, 1)) -> Tensor:
+    """Distribute each concept’s relevance in proportion to absolute pixel contributions.
+    A zero field with zero relevance receives a zero allocation.
+    """
+    mass = b.abs().sum(dim=dims)
+    if ((mass == 0) & (r != 0)).any():
+        raise ValueError("nonzero relevance needs positive allocation mass")
+    return b.abs() * (r / torch.where(mass > 0, mass, 1))
+
+
+@construction("spatial-sum", "SUM", "Spatial sum")
+def spatial_sum(field: Tensor, *, dims=(0, 1)) -> Tensor:
+    """Sum pixel contributions separately for each concept."""
+    return field.sum(dim=dims)
+
+
+@construction("spatial-cap", "CAP", "Capped spatial sum")
+def capped_sum(field: Tensor, *, dims=(0, 1)) -> Tensor:
+    """Sum bounded pixel allocations per concept and cap at one."""
+    return spatial_sum(field, dims=dims).clamp(max=1)
+
+
+@construction("spatial-max", "MAX", "Mask occurrence")
+def spatial_max(field: Tensor, *, dim=None) -> float | Tensor:
+    """Take the strongest field response over the selected positions."""
+    return float(field.max()) if dim is None else field.amax(dim=dim)
+
+
+@construction("spatial-mean", "MEAN", "Mask coverage")
+def spatial_mean(field: Tensor) -> float:
+    """Take the mean of a binary mask to report the fraction of marked pixels."""
+    return float(field.mean())
+
+
+@construction("region-replacement-map", "RPL", "Region replacement allocation")
+@dataclass(frozen=True)
+class RegionReplacement:
+    """Replace each region with reference pixels. Allocate each target over regions
+    in proportion to detector drops or absolute attribution changes, uniformly within a region.
+    A nonzero target requires a nonzero response.
+    """
+
+    regions: Tensor
+    reference: Tensor
+
+    def __post_init__(self):
+        if (
+            self.regions.ndim != 2
+            or not self.regions.numel()
+            or self.regions.is_floating_point()
+        ):
+            raise ValueError("expected an integer region index at each pixel")
+        if self.reference.ndim != 3 or self.reference.shape[:2] != self.regions.shape:
+            raise ValueError("reference and partition must share an image grid")
+
+    def __call__(
+        self, x: Tensor, score: Callable, target: Tensor, *, absolute: bool
+    ) -> Tensor:
+        if x.shape != self.reference.shape:
+            raise ValueError("input and replacement reference must have the same shape")
+        original = score(x)
+        weights = target.new_zeros((*self.regions.shape, len(target)))
+        for region in self.regions.unique():
+            pixels = self.regions == region
+            replaced = torch.where(pixels[..., None], self.reference, x)
+            change = original - score(replaced)
+            response = change.abs() if absolute else change.clamp_min(0)
+            weights[pixels] = response / pixels.sum()
+        mass = weights.sum(dim=(0, 1))
+        if ((mass == 0) & (target != 0)).any():
+            raise ValueError("nonzero target has no region replacement response")
+        return weights * (target / torch.where(mass > 0, mass, 1))
+
+    def concept(self, x, score, target):
+        """Return the scalar field of one detector."""
+        return self(x, score, target, absolute=False).squeeze(-1)

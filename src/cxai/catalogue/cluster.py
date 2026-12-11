@@ -1,0 +1,60 @@
+"""Cluster probes and operations on their decoded predictions."""
+
+from collections.abc import Callable
+from dataclasses import dataclass
+
+import torch
+from torch import Tensor
+from torch.nn.functional import one_hot
+
+from cxai.catalogue.definitions import construction
+
+
+@construction("nearest", "NC", "Nearest-centre membership")
+@dataclass(frozen=True)
+class NearestCentre:
+    """Encode by one-hot Euclidean nearest-centre assignment. Ties take the first index."""
+
+    centres: Tensor
+
+    def __post_init__(self):
+        if (
+            self.centres.ndim != 2
+            or not self.centres.numel()
+            or not self.centres.isfinite().all()
+        ):
+            raise ValueError(
+                "expected finite nonempty centres of shape (concepts, features)"
+            )
+
+    def __call__(self, z: Tensor) -> Tensor:
+        if z.ndim == 0 or z.shape[-1] != self.centres.shape[1]:
+            raise ValueError(
+                "node state and centres must have the same feature dimension"
+            )
+        index = (z.unsqueeze(-2) - self.centres).square().sum(-1).argmin(-1)
+        return one_hot(index, len(self.centres)).to(self.centres.dtype)
+
+    def probe(self, z: Tensor, i: int) -> Tensor:
+        return self(z)[..., i]
+
+
+@construction("occlude", "OCC", "Zero-reference concept occlusion")
+@dataclass(frozen=True)
+class Occlusion:
+    """Remove each concept coordinate in turn and return the resulting decrease in score."""
+
+    score: Callable
+
+    def __call__(self, w: Tensor) -> Tensor:
+        alternatives = w.repeat(len(w), 1)
+        alternatives.fill_diagonal_(0)
+        return self.score(w) - torch.stack([self.score(v) for v in alternatives])
+
+
+@construction("support-scores", "SUPP", "Allocation on a singleton support")
+def designated_support(ordered_states: Tensor, terms: Tensor) -> Tensor:
+    """Place each concept term on the designated (last) node in localization order."""
+    field = terms.new_zeros((len(ordered_states), len(terms)))
+    field[-1] = terms
+    return field

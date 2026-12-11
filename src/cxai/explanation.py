@@ -1,0 +1,80 @@
+"""Evaluate the available explanations, sharing intermediate results for one input."""
+
+from contextvars import ContextVar
+from functools import wraps
+
+# One explanation can traverse the same composition through several components.
+# Share its intermediate values only for this method, input object, and call.
+_evaluation = ContextVar("cxai_evaluation", default=None)
+
+
+def shared(operation):
+    @wraps(operation)
+    def evaluate(self, x):
+        active = _evaluation.get()
+        if active is None or active[0] is not self or active[1] is not x:
+            return operation(self, x)
+        values = active[2]
+        if operation not in values:
+            values[operation] = operation(self, x)
+        return values[operation]
+
+    return evaluate
+
+
+class Explanation(dict):
+    """Numerical results with prediction targets indexed by the same output keys."""
+
+    def __init__(self, **values):
+        super().__init__(values)
+        self.targets = {}
+
+
+def explain(method, x) -> Explanation:
+    """Evaluate the compositions supplied by the active inventory."""
+    token = _evaluation.set((method, x, {}))
+    try:
+        result = Explanation(z=method.latent(x), f=method.predict(x))
+        has_representation = method.E is not None or method.pi is not None
+        slots = method.inventory()
+        if has_representation:
+            result["C"] = method.representations(x)
+            if method.D is not None:
+                result["reconstructed"] = method.reconstruct(x)
+                result["f_A"] = method.induced_predict(x)
+            if method.phi is not None:
+                result["phi"] = method.attributions(x)
+                if method.rho is not None:
+                    result["recovered"] = method.recover_from_attributions(x)
+            if method._selection.native("sigma") is not None:
+                result["native_scores"] = method.native_scores(x)
+            if slots["sigma"] and not slots["sigma"].native_scale:
+                result["c"] = method.presences(x)
+        if method.r is not None or ("phi" in result and method.tau is not None):
+            result["r"] = method.relevances(x)
+        if method.r_dec is not None:
+            result["r_dec"] = method.r_dec(x)
+        if method._selection.native("ell") is not None:
+            result["native_maps"] = method.native_maps(x)
+        if slots["ell"] and not slots["ell"].native_scale:
+            result["concept_maps"] = method.concept_localizations(x)
+        if method.ell_attr is not None:
+            result["attribution_maps"] = method.attribution_localization(x)
+        if method.ell_rel is not None:
+            result["relevance_maps"] = method.relevance_localization(x)
+        for key, slot in (
+            ("phi", "phi"),
+            ("recovered", "rho"),
+            ("r", "r"),
+            ("r_dec", "r_dec"),
+            ("attribution_maps", "ell_attr"),
+            ("relevance_maps", "ell_rel"),
+        ):
+            entry = slots.get(slot)
+            if key == "r" and entry is None:
+                entry = slots.get("tau")
+            if key in result and entry and entry.target:
+                result.targets[key] = entry.target
+        return result
+    finally:
+        _evaluation.reset(token)
