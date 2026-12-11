@@ -1,4 +1,4 @@
-"""The separate Figure 1.2 explanation and its empirical errors on the four objects."""
+"""Numerical appendix example and its empirical errors on the four vehicle images."""
 
 import torch
 from torch import Tensor

@@ -408,7 +408,7 @@ Split each exact region value equally over pixels belonging to that region. [Pyt
 
 ### RPL · Region replacement allocation
 
-Replace each region with reference pixels. Allocate each target over regions in proportion to detector drops or absolute attribution changes, uniformly within a region. A nonzero target requires a nonzero response. [Python](../src/cxai/catalogue/spatial.py#L229)
+Replace each region with reference pixels. Allocate each target over regions in proportion to detector drops or absolute attribution changes, uniformly within a region. With include_insertion, also count the response to inserting the region into the reference. A nonzero target requires a nonzero response. [Python](../src/cxai/catalogue/spatial.py#L229)
 
 <a id="relative-magnitude"></a>
 

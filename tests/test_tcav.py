@@ -3,8 +3,8 @@ import torch
 
 from cxai.catalogue.spatial import RegionReplacement
 from cxai.catalogue.vector import IntegratedGradients, ProbeReconstruction
-from cxai.datasets.vehicles import dataset
-from cxai_demos.vehicle_instances import extend_vehicle_tcav, vehicle_tcav
+from cxai.datasets.vehicles import COLORS, dataset
+from cxai_demos.vehicle_instances import extend_vehicle_tcav, vehicle_regions, vehicle_tcav
 from cxai.variants.tcav import TCAV
 
 
@@ -56,6 +56,22 @@ def test_extended_tcav_targets_maps_and_toggle(y):
     assert "r_dec" not in model.explain(image)
     model.extended = True
     assert "r_dec" in model.explain(image)
+
+
+def test_tcav_helmet_localizes_to_the_four_tiles_containing_helmet_pixels():
+    x = dataset()["x2"]
+    partition = vehicle_regions().regions
+    assert partition.unique().numel() == 81
+    helmet = (x == x.new_tensor(COLORS[2]) / 255).all(-1)
+    occupied = partition[helmet].unique()
+    assert len(occupied) == 4
+    expected = torch.isin(partition, occupied)
+    method = vehicle_tcav(1)
+    extend_vehicle_tcav(method)
+    row = method.explain(x)
+    for key in ("concept_maps", "attribution_maps", "relevance_maps"):
+        torch.testing.assert_close(row[key][..., 2] > 0, expected)
+    torch.testing.assert_close(row["attribution_maps"][..., 2].sum(), x.new_tensor(3.0))
 
 
 def test_decoding_integration_and_replacement_conditions():

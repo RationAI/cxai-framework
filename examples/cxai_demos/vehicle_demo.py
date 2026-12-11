@@ -1,4 +1,4 @@
-"""Run Figure 1.2 and the two ICE inventories on four generated RGB images."""
+"""Run the numerical appendix example and the two ICE inventories on four generated RGB images."""
 
 import argparse
 import json
@@ -160,7 +160,7 @@ def main():
         fig = result["figure"]
         print(f"{name}  {fig['F']} {fig['f']:10}  decoded {fig['F_A']} {fig['f_A']}")
     print(
-        "Figure 1.2 errors:",
+        "Numerical appendix example errors:",
         {k: round(v, 3) for k, v in report["figure_errors"].items()},
     )
     if args.output:

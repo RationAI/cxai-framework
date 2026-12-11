@@ -248,14 +248,14 @@ def compare_targets(case, x=None, *, prefix_key="into", nodes=(1, 2), expand=Fal
     overview = [f"<h3>{escape(case.name)}</h3>"]
     if case.id != "gcexplainer":
         overview.append(_draw_input(case.domain, inputs[0]))
-    if case.id == "tcav":
-        overview.append("<p>This extension measures changes after replacing each of three horizontal bands.</p>")
+    if case.id in {"tcav", "ace", "car", "cbm-zero", "dn-cbm", "labo", "selective-cbm", "senn"}:
+        height, width = spatial_parts(inputs[0]).shape[:2]
+        overview.append(f"<p>The extension tests each tile of a {height} × {width} grid "
+                        "by removing it from the image and inserting it into a blank image.</p>")
     elif case.id == "cbm-logits":
         height, width = spatial_parts(inputs[0]).shape[:2]
         overview.append(f"<p>Concept localization grid: {height} × {width}. "
                         "The calibrated mean-logit readout recovers each part’s presence.</p>")
-    elif case.id in {"ace", "car", "cbm-zero", "dn-cbm", "labo", "selective-cbm", "senn"}:
-        overview.append("<p>The extension replaces one region at a time on a 3 × 3 partition.</p>")
     elif case.id in {"ice", "protopnet", "protopool", "prototree", "pipnet", "crp"}:
         grid = next(iter(reports.values()))[0]["z"].shape[:2]
         if len(grid) == 2:

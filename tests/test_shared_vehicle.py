@@ -15,7 +15,7 @@ from cxai_demos.vehicle_instances import (
 @pytest.mark.parametrize("y", [0, 1])
 def test_one_predictor_at_four_decompositions(y):
     images = list(dataset().values())
-    # Several occurrences outside the four fixtures; figure 1.2's max encoding would differ.
+    # Several occurrences outside the four fixtures; the appendix example’s max encoding would differ.
     extra = torch.zeros(9, 15, 3, dtype=torch.float64)
     for i, color in enumerate(COLORS):
         extra[i, :, :] = extra.new_tensor(color) / 255

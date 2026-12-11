@@ -39,6 +39,15 @@ from cxai.catalogue.spatial import RegionReplacement
 from cxai.extensions.tcav import extend_tcav
 
 
+def vehicle_regions() -> RegionReplacement:
+    height, width = vehicles.IMAGE_SIZE
+    blank = torch.zeros((height, width, 3), dtype=vehicles.DTYPE)
+    rows, cols = vehicle_model.spatial_parts(blank).shape[:2]
+    region = (torch.arange(height) * rows // height)[:, None] * cols
+    region = region + torch.arange(width) * cols // width
+    return RegionReplacement(region, blank, include_insertion=True)
+
+
 def extend_vehicle_tcav(method: TCAV) -> None:
     x = vehicles.dataset()["x2"]
     blank = torch.zeros_like(x)
@@ -47,10 +56,9 @@ def extend_vehicle_tcav(method: TCAV) -> None:
         pixels = (x == x.new_tensor(color) / 255).all(-1)
         calibration.append(method.latent(torch.where(pixels[..., None], x, blank)))
 
-    height, width = x.shape[:2]
-    bands = (torch.arange(height) * 3 // height)[:, None].expand(height, width)
+    # The decoded head is affine, so one midpoint gives the exact integral.
     extend_tcav(method, calibration_states=torch.stack(calibration),
-                replacement=RegionReplacement(bands, blank))
+                replacement=vehicle_regions(), steps=1)
 
 
 from cxai.variants.ice import ICE

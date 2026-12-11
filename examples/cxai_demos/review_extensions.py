@@ -27,15 +27,7 @@ from cxai.extensions.post_hoc import (
 from cxai.models.text import token_states
 
 from . import image_review as im
-
-
-def image_regions():
-    height, width = vehicles.IMAGE_SIZE
-    rows = torch.arange(height) * 3 // height
-    cols = torch.arange(width) * 3 // width
-    return RegionReplacement(
-        rows[:, None] * 3 + cols, torch.zeros((height, width, 3), dtype=vehicles.DTYPE)
-    )
+from .vehicle_instances import vehicle_regions
 
 
 @realization(RegionReplacement)
@@ -98,7 +90,7 @@ def extended(id, method, *, output=0, reference_length=None):
         graph = id in ("graph-cbm", "protgnn")
         return extend_replacement(
             method,
-            NodeReplacement() if graph else image_regions(),
+            NodeReplacement() if graph else vehicle_regions(),
             activation={
                 "dn-cbm": saturate,
                 "senn": response_sigmoid,
@@ -134,7 +126,7 @@ def extended(id, method, *, output=0, reference_length=None):
                     for x in [*samples, blank, *(blank + c for c in primaries)]
                 ]
             )
-            return extend_vector_probe(method, calibration, image_regions())
+            return extend_vector_probe(method, calibration, vehicle_regions())
         return extend_spatial_probes(method, states, size, directional=id == "ibd")
     if id in ("mcd", "face", "conceptshap", "crp"):
         return extend_spatial_dictionary(method, kind=id, size=size, output=output)

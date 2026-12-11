@@ -231,11 +231,13 @@ def spatial_mean(field: Tensor) -> float:
 class RegionReplacement:
     """Replace each region with reference pixels. Allocate each target over regions
     in proportion to detector drops or absolute attribution changes, uniformly within a region.
+    With include_insertion, also count the response to inserting the region into the reference.
     A nonzero target requires a nonzero response.
     """
 
     regions: Tensor
     reference: Tensor
+    include_insertion: bool = False
 
     def __post_init__(self):
         if (
@@ -253,12 +255,17 @@ class RegionReplacement:
         if x.shape != self.reference.shape:
             raise ValueError("input and replacement reference must have the same shape")
         original = score(x)
+        baseline = score(self.reference) if self.include_insertion else None
         weights = target.new_zeros((*self.regions.shape, len(target)))
         for region in self.regions.unique():
             pixels = self.regions == region
             replaced = torch.where(pixels[..., None], self.reference, x)
             change = original - score(replaced)
             response = change.abs() if absolute else change.clamp_min(0)
+            if baseline is not None:
+                isolated = torch.where(pixels[..., None], x, self.reference)
+                gain = score(isolated) - baseline
+                response = response + (gain.abs() if absolute else gain.clamp_min(0))
             weights[pixels] = response / pixels.sum()
         mass = weights.sum(dim=(0, 1))
         if ((mass == 0) & (target != 0)).any():

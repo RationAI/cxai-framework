@@ -46,4 +46,4 @@ uv run cxai-run --help
 
 To regenerate the four panels of Figure 1.2 using the notebook’s ICE configuration, run `uv run python scripts/render_ice_helmet.py build/ice-helmet`.
 
-The [method tables](docs/results.md) link the component inventory to the paper, implementation and catalogue. A replacement-based localization requires a region whose replacement changes the detector or attribution whenever the value to distribute is nonzero. The worked configurations choose inputs satisfying that condition. A different input can expose where the construction is undefined.
+The [method tables](docs/results.md) link the component inventory to the paper, implementation and catalogue. The vehicle extensions test each tile of a 9 × 9 grid by removal from the image and insertion into a blank reference. To distribute a nonzero value, at least one tile must supply a positive detector response or an absolute attribution change, respectively. The worked configurations choose inputs satisfying that condition. A different input can expose where the construction is undefined.
