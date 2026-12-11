@@ -9,7 +9,7 @@ from IPython.display import HTML, display
 from PIL import Image, ImageDraw
 
 from cxai.datasets import graphs, text, vehicles
-from cxai.models.vehicles import CHANNEL_NAMES, PART_NAMES
+from cxai.models.vehicles import CHANNEL_NAMES, PART_NAMES, spatial_parts
 from cxai_demos.index import masked_image
 
 
@@ -251,7 +251,9 @@ def compare_targets(case, x=None, *, prefix_key="into", nodes=(1, 2), expand=Fal
     if case.id == "tcav":
         overview.append("<p>This extension measures changes after replacing each of three horizontal bands.</p>")
     elif case.id == "cbm-logits":
-        overview.append("<p>This concept-logit localization reads part presence in the 3 × 3 parent cells.</p>")
+        height, width = spatial_parts(inputs[0]).shape[:2]
+        overview.append(f"<p>Concept localization grid: {height} × {width}. "
+                        "The calibrated mean-logit readout recovers each part’s presence.</p>")
     elif case.id in {"ace", "car", "cbm-zero", "dn-cbm", "labo", "selective-cbm", "senn"}:
         overview.append("<p>The extension replaces one region at a time on a 3 × 3 partition.</p>")
     elif case.id in {"ice", "protopnet", "protopool", "prototree", "pipnet", "crp"}:

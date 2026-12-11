@@ -216,20 +216,20 @@ def gate_projection(pairs):
 
 
 @construction("logit-mean", "LM", "Mean-logit readout")
-def logit_mean(field, grid):
-    """Use one representative pixel per replicated cell and average its inverse sigmoid."""
+def logit_mean(field, grid, *, scale=1.0, offset=0.0):
+    """Average cell logits and undo any affine calibration used to display them."""
     if ((field <= 0) | (field >= 1)).any():
         return field.new_zeros(())
-    if grid is None:
-        # Equal-area cell replication preserves the mean over the full pixel grid.
-        return field.logit().mean().sigmoid()
-    gh, gw = grid
-    height, width = field.shape
-    if gh > height or gw > width:
-        raise ValueError("input grid must cover the latent grid")
-    iy = (torch.arange(gh, device=field.device) * height + gh - 1) // gh
-    ix = (torch.arange(gw, device=field.device) * width + gw - 1) // gw
-    return field[iy[:, None], ix].logit().mean().sigmoid()
+    if grid is not None:
+        gh, gw = grid
+        height, width = field.shape
+        if gh > height or gw > width:
+            raise ValueError("input grid must cover the latent grid")
+        iy = (torch.arange(gh, device=field.device) * height + gh - 1) // gh
+        ix = (torch.arange(gw, device=field.device) * width + gw - 1) // gw
+        field = field[iy[:, None], ix]
+    # With equal-area replication, the pixel and cell means coincide.
+    return (scale * field.logit().mean() + offset).sigmoid()
 
 
 @construction("allocmax", "MAX", "Maximum allocation")

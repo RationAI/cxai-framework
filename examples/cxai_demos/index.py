@@ -16,6 +16,7 @@ from cxai_demos.text_instances import (
     text_cbllm,
 )
 from cxai_demos.vehicle_instances import (
+    extend_vehicle_cbm,
     extend_vehicle_ice,
     extend_vehicle_tcav,
     vehicle_cbm,
@@ -108,6 +109,7 @@ VARIANTS = (
         "vehicles",
         partial(vehicle_cbm, y=0),
         image,
+        extend_vehicle_cbm,
     ),
     Variant(
         "tcav",

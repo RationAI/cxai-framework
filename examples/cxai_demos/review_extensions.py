@@ -25,7 +25,6 @@ from cxai.extensions.post_hoc import (
     extend_vector_probe,
 )
 from cxai.models.text import token_states
-from cxai.models.vehicles import part_field
 
 from . import image_review as im
 
@@ -69,10 +68,9 @@ def response_sigmoid(v, i):
 def extended(id, method, *, output=0, reference_length=None):
     """Select the configuration for the reviewed decomposition by manuscript identifier."""
     size = vehicles.IMAGE_SIZE
-    if id in ("cbm-prob", "cbm-logits", "cem", "dcr", "pcbm", "pcbm-h", "lf-cbm"):
+    if id in ("cbm-prob", "cem", "dcr", "pcbm", "pcbm-h", "lf-cbm"):
         cell_logits = {
             "cbm-prob": im.field,
-            "cbm-logits": lambda x: 18 * part_field(x) - 1,
             "cem": lambda x: im.field(x) * (1 + 0.3 * 0.5 + 0.15 - 0.02),
             "dcr": im.truth_logits,
             "pcbm": im.concept_fields,

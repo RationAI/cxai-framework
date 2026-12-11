@@ -48,6 +48,8 @@ def show_cbm(m, x, label):
     for part, logit, presence in zip(PART_NAMES, row["C"], row["c"]):
         lines.append(f"| {part} | {logit:g} | {presence:.2f} |")
     display(Markdown("\n".join(lines)))
+    if m.extended:
+        display(map_panel(row, "Presence", names=PART_NAMES))
 
 
 def show_crp(m, x, label):

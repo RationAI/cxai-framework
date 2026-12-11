@@ -76,3 +76,28 @@ def test_ice_helmet_on_shared_vehicle_grid():
         assert cells.sum().item() == pytest.approx(expected)
         torch.testing.assert_close(cells.sum(), row["phi"][2])
         torch.testing.assert_close(cells > 0, occupied & (expected > 0))
+
+
+def test_cbm_review_localizes_parts_on_the_fine_grid_and_recovers_presence():
+    from cxai_demos.index import VARIANTS
+
+    case = next(case for case in VARIANTS if case.id == "cbm-logits")
+    for label in ("Bicycle", "Motorcycle"):
+        configured = case.for_image_class(label)
+        method = configured.make()
+        configured.extend(method)
+        for x in dataset().values():
+            row = method.explain(x)
+            cells = row["concept_maps"][::8, ::8]
+            assert cells.shape == (9, 9, 4)
+            assert ((cells > 0) & (cells < 1)).all()
+            torch.testing.assert_close(
+                cells.repeat_interleave(8, 0).repeat_interleave(8, 1),
+                row["concept_maps"],
+            )
+            for i, color in enumerate(COLORS):
+                pixels = (x == x.new_tensor(color) / 255).all(-1)
+                occupied = pixels.reshape(9, 8, 9, 8).any(dim=(1, 3))
+                torch.testing.assert_close(cells[..., i] > cells.new_tensor(-1).sigmoid(), occupied)
+                torch.testing.assert_close(method.alpha(row["concept_maps"][..., i]), row["c"][i])
+            torch.testing.assert_close(method.alpha_attr(row["attribution_maps"]), row["phi"])

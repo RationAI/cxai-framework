@@ -6,12 +6,23 @@ from cxai.datasets import vehicles
 from cxai.models import vehicles as vehicle_model
 
 
+from cxai.extensions.ante_hoc import extend_mean_head
 from cxai.variants.cbm import CBMLogits
 
 
 def vehicle_cbm(y: int) -> CBMLogits:
     model = vehicle_model.concept_logit_model(y)
     return CBMLogits(model.h, model.g)
+
+
+def extend_vehicle_cbm(method: CBMLogits) -> None:
+    # The cell logits average to 2 * occupied parent cells - 1.
+    def cell_logits(x):
+        return 18 * vehicle_model.spatial_parts(x) - 1
+
+    # Display sigmoid(2 * part - 1) so that even concentrated evidence
+    # remains invertible. The readout restores the scale and offset.
+    extend_mean_head(method, cell_logits, grid=None, logit_scale=9, logit_offset=8)
 
 
 from cxai.variants.tcav import TCAV

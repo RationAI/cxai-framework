@@ -31,13 +31,20 @@ def _terms(method):
 
 
 def extend_mean_head(
-    method, cell_logits, grid, *, hybrid=False, embedding=False, logic=False
+    method, cell_logits, grid, *, logit_scale=1.0, logit_offset=0.0,
+    hybrid=False, embedding=False, logic=False
 ):
     """Use the affine branch's per-cell logits to recover presence by logit averaging."""
-    maps = OnInputs(
-        replicate, lambda x, i: (cell_logits(x)[..., i].sigmoid(), x.shape[:2])
-    )
-    extras = FromArchitecture(ell=maps, alpha=partial(logit_mean, grid=grid))
+    if logit_scale <= 0:
+        raise ValueError("the localization logit scale must be positive")
+
+    def display_cell(x, i):
+        logits = (cell_logits(x)[..., i] - logit_offset) / logit_scale
+        return logits.sigmoid(), x.shape[:2]
+
+    maps = OnInputs(replicate, display_cell)
+    readout = partial(logit_mean, grid=grid, scale=logit_scale, offset=logit_offset)
+    extras = FromArchitecture(ell=maps, alpha=readout)
     if method.sigma is None:
         extras.update(Principled(sigma=sigmoid))
     target = "f_ref" if hybrid else "f"

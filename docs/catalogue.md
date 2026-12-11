@@ -300,7 +300,7 @@ A full-column-rank probe bank permits exact reconstruction of its source. [Pytho
 
 ### LM · Mean-logit readout
 
-Use one representative pixel per replicated cell and average its inverse sigmoid. [Python](../src/cxai/catalogue/rules.py#L218)
+Average cell logits and undo any affine calibration used to display them. [Python](../src/cxai/catalogue/rules.py#L218)
 
 <a id="lrp"></a>
 
