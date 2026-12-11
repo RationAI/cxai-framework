@@ -6,6 +6,7 @@ from typing import Annotated, TypeAlias
 from torch import Tensor
 
 from cxai.assembly import Method
+from cxai.variants._parts import collect
 from cxai.catalogue.channels import (
     ChannelAttribution,
     conditioned_maps,
@@ -46,6 +47,8 @@ class CRP(Method[X, Z, Y, W]):
         super().__init__(
             model=Decomposition(Layer(h), Suffix(head)),
             k=channels,
+            collect=collect,
+            split=lambda w: w.unbind(-1),
             pi=coordinate,
             **Published(
                 target="f",
