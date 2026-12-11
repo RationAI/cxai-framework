@@ -26,3 +26,17 @@ python -m jupyterlab examples
 ```
 
 Run `python -m pytest -q tests/test_all_variants.py` to execute every [registered variant](examples/cxai_demos/index.py) on a sample, including each available extension. The returned explanation exposes prediction targets through `explanation.targets`. Run `python -m pytest -q` for all numerical and manuscript checks. After editing a notebook’s method configuration, run `python scripts/build_docs.py` to refresh its Python export and the reference documents.
+
+## Run any reviewed variant
+
+The [variant explorer](examples/review.ipynb) runs all 39 configurations. Choose a method ID to compare its published components with its Appendix C extension on the same input. The fixtures supply small models and fixed parameters in place of paper checkpoints. They exercise inference, attribution and localization. Paper accuracy and training experiments are outside their scope.
+
+The same selection is available from the terminal after installation.
+
+```sh
+cxai-run mcd
+cxai-run mcd --extended
+cxai-run --help
+```
+
+The [method tables](docs/results.md) link the component inventory to the paper, implementation and catalogue. A replacement-based localization requires a region whose replacement changes the detector or attribution whenever the value to distribute is nonzero. The worked configurations choose inputs satisfying that condition. A different input can expose where the construction is undefined.

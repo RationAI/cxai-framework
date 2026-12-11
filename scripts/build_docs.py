@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import get_args
 
 from cxai.catalogue import all_constructions
+from cxai.catalogue.spaces import SPACES
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -31,11 +32,12 @@ def results(domain, cases):
         if case.domain != domain:
             continue
         method = case.make()
-        link = f"[{case.name}]({case.notebook})"
+        link = f"[{case.name}]({case.reference_link})"
         module = inspect.getmodule(type(method))
         spaces.append(
             [
                 f"{link} · [{case.id}]({case.paper})",
+                case.family,
                 *[
                     get_args(getattr(module, symbol))[-1]
                     for symbol in ("X", "Z", "Y", "V", "W")
@@ -60,7 +62,8 @@ def results(domain, cases):
         if entry is None:
             return "—"
         label = entry.construction.abbreviation
-        target = f" ({entry.target})" if entry.target else ""
+        index = f"[{entry.output_index}]" if entry.output_index is not None else ""
+        target = f" ({entry.target}{index})" if entry.target else ""
         return (
             f"[{label}](catalogue.md#{entry.key}){provenance[entry.provenance]}"
             + ("‡" if entry.native_scale else "")
@@ -106,7 +109,7 @@ def results(domain, cases):
             "Relevance ℓ, α",
         ],
     )
-    space_table = table(["Variant · paper", "X", "Z", "Y", "Vᵢ", "W"], spaces)
+    space_table = table(["Variant · paper", "Family", "X", "Z", "Y", "Vᵢ", "W"], spaces)
     return "\n\n".join(["## " + domain.capitalize(), space_table, model, explanation])
 
 
@@ -117,6 +120,17 @@ def catalogue():
         "Follow an abbreviation from the [method tables](results.md) to its definition and Python implementation. MEAN and MAG have distinct entries for the different quantities they act on.",
         "",
     ]
+    for key, space in sorted(SPACES.items()):
+        lines.extend(
+            [
+                f'<a id="{key}"></a>',
+                "",
+                f"### {space.abbreviation} · {space.meaning}",
+                "",
+                "[Space definitions](../src/cxai/catalogue/spaces.py)",
+                "",
+            ]
+        )
     for block in all_constructions().values():
         meaning = " ".join(inspect.getdoc(block.implementation).split())
         lines.extend(
@@ -163,14 +177,15 @@ def main():
     sync_instances(args.check, "vehicle", "vehicles")
     sync_instances(args.check, "text", "text")
     sync_instances(args.check, "graph", "graphs")
-    from cxai_demos.index import PENDING, VARIANTS
+    from cxai_demos.index import VARIANTS
 
     tables = [
         "# Method tables",
-        f"{len(VARIANTS)} of {len(VARIANTS) + len(PENDING)} reviewed variants have executable configurations. "
+        f"All {len(VARIANTS)} reviewed variants have executable configurations. "
         f"{sum(case.extend is not None for case in VARIANTS)} also have an executable extension.",
         "A dash in a published row means that the method leaves the component unspecified. "
-        "Only implemented extensions receive a second row. The paper links use the manuscript identifiers.",
+        "Each extended row uses the same fitted parameters. The paper links use the manuscript identifiers.",
+        "Run any row in the [variant explorer](../examples/review.ipynb) or with `cxai-run METHOD --extended`. Read the published and extended rows together for alternative displays. FACE explains the full distribution at its pooled decomposition. Its extension moves the dictionary before pooling and attributes one selected decoded class probability (class 0 in the example).",
         "Targets in parentheses identify the original prediction (f), the decoded prediction (f_A), "
         "or the decoded prediction with auxiliary features fixed to a reference (f_ref).",
         "Unmarked entries are published. † marks a derived component and ‡ a native-scale response. "
@@ -179,8 +194,6 @@ def main():
             results(domain, VARIANTS)
             for domain in dict.fromkeys(case.domain for case in VARIANTS)
         ],
-        "## Awaiting implementation",
-        ", ".join(f"`{key}`" for key in PENDING) + ".",
     ]
     files = {
         ROOT / "docs/results.md": "\n\n".join(tables) + "\n",
