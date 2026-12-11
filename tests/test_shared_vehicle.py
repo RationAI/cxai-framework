@@ -1,0 +1,60 @@
+import pytest
+import torch
+
+from cxai.datasets.vehicles import COLORS, dataset
+from cxai.models.vehicles import propagate_to_rgb
+from cxai_demos.vehicle_instances import (
+    vehicle_cbm,
+    vehicle_crp,
+    vehicle_ice,
+    vehicle_tcav,
+)
+
+
+@pytest.mark.parametrize("y", [0, 1])
+def test_one_predictor_at_four_decompositions(y):
+    images = list(dataset().values())
+    # Several occurrences outside the four fixtures; figure 1.2's max encoding would differ.
+    extra = torch.zeros(9, 15, 3, dtype=torch.float64)
+    for i, color in enumerate(COLORS):
+        extra[i, :, :] = extra.new_tensor(color) / 255
+    inputs = [*images, extra, torch.zeros_like(extra)]
+    ice, cbm, tcav, crp = (
+        vehicle_ice(y),
+        vehicle_cbm(y),
+        vehicle_tcav(y),
+        vehicle_crp(y),
+    )
+    for x in inputs:
+        original = ice.predict(x)
+        row = cbm.explain(x)
+        torch.testing.assert_close(row["c"], row["C"].sigmoid())
+        torch.testing.assert_close(row["f_A"], original)
+        torch.testing.assert_close(tcav.predict(x), original)
+        conditioned = crp.explain(x)
+        torch.testing.assert_close(conditioned["f_A"], original)
+        torch.testing.assert_close(conditioned["phi"].sum(), original)
+        torch.testing.assert_close(
+            crp.alpha_attr(conditioned["attribution_maps"]), conditioned["phi"]
+        )
+        assert conditioned["attribution_maps"].shape == (*x.shape[:2], 4)
+    if y == 0:
+        x = images[2]
+        basket = (x == x.new_tensor(COLORS[3]) / 255).all(-1)
+        field = crp.attribution_localization(x)[..., 3]
+        assert field[basket].sum().item() == pytest.approx(2)
+        assert field[~basket].count_nonzero() == 0
+        assert ice.induced_predict(x).item() == pytest.approx(3)
+
+
+def test_mixed_channel_propagation_through_pooling_ties():
+    x = torch.zeros(6, 6, 3, dtype=torch.float64)
+    for pos, part in [((0, 0), 0), ((0, 1), 0), ((1, 0), 1)]:
+        x[pos] = x.new_tensor(COLORS[part]) / 255
+    seed = x.new_zeros(3, 3, 4)
+    seed[0, 0, 1] = -5  # wheel:pedal mixing is 4.5:18, with two matching wheel pixels.
+    pixels = propagate_to_rgb(x, seed).sum(-1)
+    expected = torch.zeros_like(pixels)
+    expected[0, :2] = -0.5
+    expected[1, 0] = -4
+    torch.testing.assert_close(pixels, expected)
