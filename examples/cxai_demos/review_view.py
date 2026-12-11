@@ -32,10 +32,22 @@ def _png(image, label, width):
     return f'<img alt="{escape(label, quote=True)}" width="{width}" src="data:image/png;base64,{encoded}">'
 
 
+_POSITIVE = (40, 105, 235)   # blue
+_NEGATIVE = (200, 0, 35)     # red
+
+
+def _map_legend():
+    return (
+        f"<p><span style='color:rgb{_POSITIVE}'>■</span> + Positive (blue) &nbsp; "
+        f"<span style='color:rgb{_NEGATIVE}'>■</span> − Negative (red). "
+        "Zero has no tint.</p>"
+    )
+
+
 def _tint(rgb, field, peak):
     """Zero leaves the input visible. Sign determines hue and magnitude determines opacity."""
     alpha = 0.78 * np.abs(field)[..., None] / (peak or 1.0)
-    ink = np.where(field[..., None] < 0, [228, 87, 30], [40, 105, 235])
+    ink = np.where(field[..., None] < 0, _NEGATIVE, _POSITIVE)
     return np.rint((1 - alpha) * rgb + alpha * ink).astype("uint8")
 
 
@@ -144,9 +156,8 @@ def render_review(case, x, published, extended, concept=None, *, expand=True):
         cells.append(f'<tr><th colspan="3"><h4>{escape(names[index])}</h4></th></tr>')
         cells.extend(_concept_rows(case, (x, x), rows, index))
     fields = (
-        "".join(cells)
-        + "</tbody></table><p>Blue marks positive values, orange marks "
-        "negative values. Each localization type uses the same scale across concepts and columns.</p>"
+        _map_legend() + "".join(cells)
+        + "</tbody></table><p>Each localization type uses the same scale across concepts and columns.</p>"
     )
     return HTML(head + _panel("Explanation by concept", fields, expand))
 
@@ -285,15 +296,14 @@ def compare_targets(case, x=None, *, prefix_key="into", nodes=(1, 2), expand=Fal
     if case.id in {"mlp-sae", "classifsae", "cbllm-gen", "pcbm-h"}:
         overview.append("<p>Attributions labeled f_ref explain a prediction with the auxiliary state fixed to its reference.</p>")
     names = concept_names(case, pairs[0][1]["c"].shape[-1])
-    fields = ["<table><thead>" + headers + "</thead><tbody>"]
+    fields = [_map_legend(), "<table><thead>" + headers + "</thead><tbody>"]
     all_rows = [r for pair in pairs for r in pair]
     for i, name in enumerate(names):
         fields.append(f"<tr><th><h4>{escape(name)}</h4></th>" + target_headers + "</tr>")
         for v, version in enumerate(versions):
             rows = [pair[v] for pair in pairs]
             fields.extend(_concept_rows(case, inputs, rows, i, version=version, scale_rows=all_rows))
-    fields.append("</tbody></table><p>Blue marks positive values and orange marks negative values. "
-                  "Each localization type shares one scale across both targets, versions and all concepts.</p>")
+    fields.append("</tbody></table><p>Each localization type shares one scale across both targets, versions and all concepts.</p>")
     display(HTML("".join(overview) + _panel("Explanation by concept", "".join(fields), expand)))
     return reports
 
