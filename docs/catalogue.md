@@ -84,7 +84,7 @@ Evaluate the selected class logit on a vector of concept logits. [Python](../src
 
 ### MAX · Maximum allocation
 
-Split a pooled term equally over its maximizing positions. [Python](../src/cxai/catalogue/rules.py#L232)
+Split a pooled term equally over its maximizing positions. [Python](../src/cxai/catalogue/rules.py#L235)
 
 <a id="allocmean"></a>
 
@@ -618,4 +618,4 @@ Divide each latent cell’s signed contribution equally among its assigned input
 
 ### UNION · Union of segment supports
 
-Take the union along the first (segment) axis. [Python](../src/cxai/catalogue/rules.py#L239)
+Take the union along the first (segment) axis. [Python](../src/cxai/catalogue/rules.py#L242)

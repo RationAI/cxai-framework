@@ -21,7 +21,7 @@ from cxai.catalogue.dictionaries import (
 )
 from cxai.catalogue.spatial import GAP
 from cxai.catalogue.vector import AffineProbes
-from cxai.models.vehicles import part_field
+from cxai.models.vehicles import spatial_parts
 from cxai.variants.ace import ACE
 from cxai.variants.car import CAR
 from cxai.variants.cbm_prob import CBMProbabilities
@@ -63,7 +63,7 @@ def head(y):
 
 
 def field(x):
-    return part_field(x)[..., :3]
+    return spatial_parts(x)[..., :3]
 
 
 def pooled(x):

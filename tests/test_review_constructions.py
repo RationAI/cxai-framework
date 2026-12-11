@@ -189,3 +189,20 @@ def test_senn_can_report_scores_when_region_localization_is_undefined():
     assert set(row.undefined_maps) == {"concept_maps"}
     torch.testing.assert_close(row["phi"].sum(), row["f"])
     assert "attribution_maps" in row and "relevance_maps" in row
+
+
+def test_review_prototypes_score_each_fine_vehicle_patch():
+    from cxai_demos.image_review import DIRECTIONS
+    from cxai.models.vehicles import spatial_parts
+
+    case = cases["protopnet"].for_image_class("Motorcycle")
+    x = case.sample()
+    method = case.make()
+    row = method.explain(x)
+    parts = spatial_parts(x)[..., :3]
+    assert parts.shape == row["z"].shape == (9, 9, 3)
+    distance = (parts[..., None, :] - DIRECTIONS).square().sum(-1)
+    torch.testing.assert_close(row["z"], ((1 + distance) / (0.01 + distance)).log())
+    # Neighboring patches within a single former parent cell carry different helmet evidence.
+    assert parts[1, 3, 2] != parts[1, 4, 2]
+    assert row["z"][1, 3, 2] != row["z"][1, 4, 2]

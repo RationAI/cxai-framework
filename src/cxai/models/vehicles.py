@@ -58,9 +58,14 @@ def _subcell_responses(x: X):
     return responses.reshape_as(counts), hits, counts
 
 
+def spatial_parts(x: X) -> Tensor:
+    """Return one response per part and subcell (9 × 9 on the vehicle dataset)."""
+    return _subcell_responses(x)[0]
+
+
 def spatial_features(x: X) -> Z:
     """Mix the spatially resolved part responses before global average pooling."""
-    parts, _, _ = _subcell_responses(x)
+    parts = spatial_parts(x)
     return parts @ PART_MIX.to(parts)
 
 

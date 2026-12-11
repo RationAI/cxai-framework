@@ -69,7 +69,6 @@ def response_sigmoid(v, i):
 def extended(id, method, *, output=0, reference_length=None):
     """Select the configuration for the reviewed decomposition by manuscript identifier."""
     size = vehicles.IMAGE_SIZE
-    grid = (3, 3)
     if id in ("cbm-prob", "cbm-logits", "cem", "dcr", "pcbm", "pcbm-h", "lf-cbm"):
         cell_logits = {
             "cbm-prob": im.field,
@@ -83,7 +82,8 @@ def extended(id, method, *, output=0, reference_length=None):
         return extend_mean_head(
             method,
             cell_logits,
-            grid,
+            # Every cell covers equally many pixels for these vehicle detectors.
+            grid=None,
             hybrid=id == "pcbm-h",
             embedding=id == "cem",
             logic=id == "dcr",

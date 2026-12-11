@@ -220,6 +220,9 @@ def logit_mean(field, grid):
     """Use one representative pixel per replicated cell and average its inverse sigmoid."""
     if ((field <= 0) | (field >= 1)).any():
         return field.new_zeros(())
+    if grid is None:
+        # Equal-area cell replication preserves the mean over the full pixel grid.
+        return field.logit().mean().sigmoid()
     gh, gw = grid
     height, width = field.shape
     if gh > height or gw > width:
