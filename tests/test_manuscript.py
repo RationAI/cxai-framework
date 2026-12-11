@@ -5,7 +5,7 @@ import re
 from pathlib import Path
 
 import pytest
-from cxai_demos.index import PENDING, VARIANTS
+from cxai_demos.index import VARIANTS
 from cxai_demos.vehicle_figure import figure_errors, figure_explanation
 from cxai_demos.vehicle_instances import (
     extend_vehicle_tcav,
@@ -193,7 +193,7 @@ def test_reviewed_ids_match_the_manuscript(tex):
         end = tex.index(r"\label{fig:literature-" + figure + "}")
         body = tex[tex.rindex(r"\begin{figure}", 0, end) : end]
         ids.extend(re.findall(r"^\\instantiationref\{([^}]+)\}", body, re.M))
-    assert sorted(ids) == sorted([case.id for case in VARIANTS] + list(PENDING))
+    assert sorted(ids) == sorted([case.id for case in VARIANTS])
 
 
 @pytest.mark.parametrize("case", VARIANTS, ids=lambda case: case.id)
@@ -238,6 +238,11 @@ def test_registered_rows(tex, case):
         strict=True,
     ):
         entries = [inv[k] for k in group if inv.get(k)]
+        if r"\shortstack" in cell:
+            # One row records both the published structural support and our alternative.
+            original = method.published_inventory()[group[0]]
+            assert original is not None
+            entries.insert(0, original)
         # Two generic compositions are printed as formulas in the manuscript.
         cell = cell.replace(
             r"\alpha_i\circ m_i", r"\constructionref{activation-from-localization}{}"
@@ -249,3 +254,12 @@ def test_registered_rows(tex, case):
         assert re.findall(r"\\mathsf ([prac])", cell) == [
             marks[e.provenance] for e in entries if e.provenance in marks
         ]
+
+
+def test_full_catalogue(tex):
+    from cxai.catalogue import all_constructions
+    from cxai.catalogue.spaces import SPACES
+
+    defined = set(re.findall(r"\\constructiondef\{([\w-]+)\}", tex))
+    defined.update(re.findall(r"\\hypertarget\{catalogue-([\w-]+)\}", tex))
+    assert defined <= all_constructions().keys() | SPACES.keys()

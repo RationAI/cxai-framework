@@ -7,7 +7,7 @@ from typing import get_args
 
 import pytest
 import torch
-from cxai_demos.index import PENDING, VARIANTS
+from cxai_demos.index import VARIANTS
 
 from cxai import variants
 from cxai.assembly import Method
@@ -21,7 +21,7 @@ def test_index_covers_all_implemented_methods():
         for _, cls in getmembers(import_module(module.name), isclass):
             if cls.__module__ == module.name and issubclass(cls, Method):
                 discovered.add(cls)
-    ids = [case.id for case in VARIANTS] + list(PENDING)
+    ids = [case.id for case in VARIANTS]
     assert len(set(ids)) == len(ids)
     assert {type(case.make()) for case in VARIANTS} == discovered
 
