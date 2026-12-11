@@ -1,0 +1,573 @@
+{
+  "concepts": [
+    "Wheels",
+    "Pedals",
+    "Helmet"
+  ],
+  "classes": [
+    "Bicycle",
+    "Motorcycle"
+  ],
+  "figure_errors": {
+    "RE": 0.5,
+    "FE_F": 1.0,
+    "FE_f": 0.25,
+    "RCE_F": 0.7071067811865475,
+    "RCE_f": 0.25,
+    "PCE_F": 1.4719601443879746,
+    "PCE_f": 0.25,
+    "ACE_F": 0.816496580927726,
+    "ACE_f": 0.25,
+    "ACE_F_A": 0.0
+  },
+  "images": {
+    "x1": {
+      "figure": {
+        "z": [
+          1.0,
+          2.0,
+          0.0,
+          0.0
+        ],
+        "C": [
+          1.0,
+          2.0,
+          0.0
+        ],
+        "c": [
+          1.0,
+          1.0,
+          0.0
+        ],
+        "F": [
+          3.0,
+          1.0
+        ],
+        "F_A": [
+          3.0,
+          1.0
+        ],
+        "phi": [
+          [
+            3.0,
+            1.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        "r": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "f": "Bicycle",
+        "f_A": "Bicycle"
+      },
+      "ICE": {
+        "Bicycle": {
+          "original": {
+            "f": 3.0,
+            "f_A": 3.0,
+            "phi": [
+              3.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Appendix_C": {
+            "c": [
+              1.0,
+              1.0,
+              0.0
+            ],
+            "r": [
+              0.950212931632136,
+              0.0,
+              0.0
+            ]
+          },
+          "alternative_mean_presence": [
+            0.2010030864197531,
+            0.09143518518518519,
+            0.0
+          ]
+        },
+        "Motorcycle": {
+          "original": {
+            "f": 1.0,
+            "f_A": 1.0,
+            "phi": [
+              1.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Appendix_C": {
+            "c": [
+              1.0,
+              1.0,
+              0.0
+            ],
+            "r": [
+              0.6321205588285577,
+              0.0,
+              0.0
+            ]
+          },
+          "alternative_mean_presence": [
+            0.2010030864197531,
+            0.09143518518518519,
+            0.0
+          ]
+        }
+      }
+    },
+    "x2": {
+      "figure": {
+        "z": [
+          1.0,
+          2.0,
+          0.5,
+          0.0
+        ],
+        "C": [
+          1.0,
+          2.0,
+          0.5
+        ],
+        "c": [
+          1.0,
+          1.0,
+          0.0
+        ],
+        "F": [
+          3.0,
+          4.0
+        ],
+        "F_A": [
+          3.0,
+          4.0
+        ],
+        "phi": [
+          [
+            3.0,
+            1.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            3.0
+          ]
+        ],
+        "r": [
+          0.25,
+          0.0,
+          0.75
+        ],
+        "f": "Motorcycle",
+        "f_A": "Motorcycle"
+      },
+      "ICE": {
+        "Bicycle": {
+          "original": {
+            "f": 3.0,
+            "f_A": 3.0,
+            "phi": [
+              3.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Appendix_C": {
+            "c": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "r": [
+              0.950212931632136,
+              0.0,
+              0.0
+            ]
+          },
+          "alternative_mean_presence": [
+            0.2010030864197531,
+            0.09143518518518519,
+            0.09143518518518519
+          ]
+        },
+        "Motorcycle": {
+          "original": {
+            "f": 4.0,
+            "f_A": 3.9999999999999987,
+            "phi": [
+              1.0,
+              0.0,
+              2.9999999999999987
+            ]
+          },
+          "Appendix_C": {
+            "c": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "r": [
+              0.6321205588285577,
+              0.0,
+              0.9502129316321359
+            ]
+          },
+          "alternative_mean_presence": [
+            0.2010030864197531,
+            0.09143518518518519,
+            0.09143518518518519
+          ]
+        }
+      }
+    },
+    "x3": {
+      "figure": {
+        "z": [
+          1.0,
+          2.0,
+          0.5,
+          1.0
+        ],
+        "C": [
+          1.0,
+          2.0,
+          0.5
+        ],
+        "c": [
+          1.0,
+          1.0,
+          0.0
+        ],
+        "F": [
+          5.0,
+          4.0
+        ],
+        "F_A": [
+          3.0,
+          4.0
+        ],
+        "phi": [
+          [
+            3.0,
+            1.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            3.0
+          ]
+        ],
+        "r": [
+          0.25,
+          0.0,
+          0.75
+        ],
+        "f": "Bicycle",
+        "f_A": "Motorcycle"
+      },
+      "ICE": {
+        "Bicycle": {
+          "original": {
+            "f": 5.0,
+            "f_A": 3.0,
+            "phi": [
+              3.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Appendix_C": {
+            "c": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "r": [
+              0.950212931632136,
+              0.0,
+              0.0
+            ]
+          },
+          "alternative_mean_presence": [
+            0.2010030864197531,
+            0.09143518518518519,
+            0.09143518518518519
+          ]
+        },
+        "Motorcycle": {
+          "original": {
+            "f": 4.0,
+            "f_A": 3.9999999999999987,
+            "phi": [
+              1.0,
+              0.0,
+              2.9999999999999987
+            ]
+          },
+          "Appendix_C": {
+            "c": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "r": [
+              0.6321205588285577,
+              0.0,
+              0.9502129316321359
+            ]
+          },
+          "alternative_mean_presence": [
+            0.2010030864197531,
+            0.09143518518518519,
+            0.09143518518518519
+          ]
+        }
+      }
+    },
+    "x4": {
+      "figure": {
+        "z": [
+          1.0,
+          0.0,
+          0.5,
+          0.0
+        ],
+        "C": [
+          1.0,
+          0.0,
+          0.5
+        ],
+        "c": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "F": [
+          3.0,
+          4.0
+        ],
+        "F_A": [
+          3.0,
+          4.0
+        ],
+        "phi": [
+          [
+            3.0,
+            1.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            3.0
+          ]
+        ],
+        "r": [
+          0.25,
+          0.0,
+          0.75
+        ],
+        "f": "Motorcycle",
+        "f_A": "Motorcycle"
+      },
+      "ICE": {
+        "Bicycle": {
+          "original": {
+            "f": 3.0,
+            "f_A": 3.0,
+            "phi": [
+              3.0,
+              0.0,
+              0.0
+            ]
+          },
+          "Appendix_C": {
+            "c": [
+              1.0,
+              0.0,
+              1.0
+            ],
+            "r": [
+              0.950212931632136,
+              0.0,
+              0.0
+            ]
+          },
+          "alternative_mean_presence": [
+            0.2010030864197531,
+            0.0,
+            0.09143518518518519
+          ]
+        },
+        "Motorcycle": {
+          "original": {
+            "f": 4.0,
+            "f_A": 3.9999999999999987,
+            "phi": [
+              1.0,
+              0.0,
+              2.9999999999999987
+            ]
+          },
+          "Appendix_C": {
+            "c": [
+              1.0,
+              0.0,
+              1.0
+            ],
+            "r": [
+              0.6321205588285577,
+              0.0,
+              0.9502129316321359
+            ]
+          },
+          "alternative_mean_presence": [
+            0.2010030864197531,
+            0.0,
+            0.09143518518518519
+          ]
+        }
+      }
+    }
+  },
+  "inventory": {
+    "original": {
+      "h": {
+        "construction": "layer-extractor",
+        "provenance": "published"
+      },
+      "g": {
+        "construction": "pooled-head",
+        "provenance": "published"
+      },
+      "pi": {
+        "construction": "nmf",
+        "provenance": "published"
+      },
+      "sigma": null,
+      "E": {
+        "construction": "nmf",
+        "provenance": "published"
+      },
+      "D": {
+        "construction": "nmf",
+        "provenance": "published"
+      },
+      "r": null,
+      "phi": {
+        "construction": "allocmean",
+        "provenance": "published",
+        "target": "f_A"
+      },
+      "rho": {
+        "construction": "reference-sum",
+        "provenance": "published",
+        "target": "f_A"
+      },
+      "tau": null,
+      "ell": {
+        "construction": "concept-mask",
+        "provenance": "published"
+      },
+      "alpha": null,
+      "ell_attr": null,
+      "alpha_attr": null,
+      "ell_rel": null,
+      "alpha_rel": null
+    },
+    "Appendix_C": {
+      "h": {
+        "construction": "layer-extractor",
+        "provenance": "published"
+      },
+      "g": {
+        "construction": "pooled-head",
+        "provenance": "published"
+      },
+      "pi": {
+        "construction": "nmf",
+        "provenance": "published"
+      },
+      "sigma": {
+        "construction": "activation-from-localization",
+        "provenance": "principled"
+      },
+      "E": {
+        "construction": "nmf",
+        "provenance": "published"
+      },
+      "D": {
+        "construction": "nmf",
+        "provenance": "published"
+      },
+      "r": {
+        "construction": "relevance-from-attribution",
+        "provenance": "principled",
+        "target": "f_A"
+      },
+      "phi": {
+        "construction": "allocmean",
+        "provenance": "published",
+        "target": "f_A"
+      },
+      "rho": {
+        "construction": "reference-sum",
+        "provenance": "published",
+        "target": "f_A"
+      },
+      "tau": {
+        "construction": "magnitude",
+        "provenance": "choice",
+        "target": "f_A"
+      },
+      "ell": {
+        "construction": "concept-mask",
+        "provenance": "published"
+      },
+      "alpha": {
+        "construction": "spatial-max",
+        "provenance": "principled"
+      },
+      "ell_attr": {
+        "construction": "transfer",
+        "provenance": "architecture",
+        "target": "f_A"
+      },
+      "alpha_attr": {
+        "construction": "spatial-sum",
+        "provenance": "architecture",
+        "target": "f_A"
+      },
+      "ell_rel": {
+        "construction": "relmap",
+        "provenance": "principled",
+        "target": "f_A"
+      },
+      "alpha_rel": {
+        "construction": "spatial-cap",
+        "provenance": "principled",
+        "target": "f_A"
+      }
+    }
+  }
+}
