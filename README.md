@@ -22,7 +22,7 @@ In VS Code, select the project’s `.venv` as the notebook kernel. To open it in
 
 These notebooks walk through individual methods and the models they explain.
 
-- [Images · Vehicle classification](examples/vehicles/worked_instances.ipynb) — Compare CBM logits, TCAV, ICE and CRP on four images. Adding a basket changes the bicycle score while ICE assigns the same concept contributions.
+- [Images · Vehicle classification](examples/vehicles/worked_instances.ipynb) — Compare CBM logits, TCAV, ICE and CRP on four images. ICE and CRP read the same 9 × 9 feature grid. Adding a basket changes the bicycle score while ICE assigns the same concept contributions.
 - [Text · Next-token prediction](examples/text/worked_instances.ipynb) — Compare generative CB-LLM and AxBench DiM. Change *into* to *from* and see why the score for *cup* changes even though the final named concept responses agree.
 - [Graphs · Node classification](examples/graphs/worked_instances.ipynb) — Explore GCExplainer on a small graph. Two nodes belong to the same concept cluster but receive different scores from their neighbors’ messages.
 
@@ -43,5 +43,7 @@ uv run cxai-run mcd
 uv run cxai-run mcd --extended
 uv run cxai-run --help
 ```
+
+To regenerate the four panels of Figure 1.2 using the notebook’s ICE configuration, run `uv run python scripts/render_ice_helmet.py build/ice-helmet`.
 
 The [method tables](docs/results.md) link the component inventory to the paper, implementation and catalogue. A replacement-based localization requires a region whose replacement changes the detector or attribution whenever the value to distribute is nonzero. The worked configurations choose inputs satisfying that condition. A different input can expose where the construction is undefined.

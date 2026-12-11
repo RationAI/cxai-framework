@@ -101,7 +101,7 @@ def test_ice_and_extension(y, alpha):
         same(result["f"] - result["f_A"], residual.mean(dim=(0, 1)) @ ice.g.weight)
         assert (
             result["f"] - result["f_A"]
-        ).abs() <= ice.g.weight.norm() / 3 * residual.norm() + 1e-10
+        ).abs() <= ice.g.weight.norm() / math.sqrt(math.prod(residual.shape[:2])) * residual.norm() + 1e-10
     x = dataset()["x2"]
     ice.alpha = spatial_mean
     coverage = ice.explain(x)["c"]
@@ -267,7 +267,7 @@ def test_empirical_ice_guarantees_for_original_and_induced_scores():
         assert rce <= ace + 1e-12
         assert ace <= fe + 1e-12
         assert recovery_error(values["phi"], values["f_A"]) < 1e-12
-        assert fe <= ice.g.weight.norm().item() / 3 * re + 1e-12
+        assert fe <= ice.g.weight.norm().item() / math.sqrt(math.prod(values["z"].shape[1:3])) * re + 1e-12
 
 
 def test_configured_ice_and_shared_operations():

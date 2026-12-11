@@ -10,7 +10,7 @@ from cxai.catalogue.spatial import GAP
 from cxai.datasets.vehicles import COLORS, CONCEPTS, DTYPE, X
 from cxai.framework import Decomposition
 
-Z: TypeAlias = Annotated[Tensor, "3 × 3 spatial grid with four feature channels"]
+Z: TypeAlias = Annotated[Tensor, "spatial grid with four feature channels (9 × 9 on the vehicle dataset)"]
 PartVector: TypeAlias = Annotated[Tensor, "one scalar per named vehicle part"]
 Y: TypeAlias = Annotated[Tensor, "one selected class logit, scalar ()"]
 
@@ -41,9 +41,26 @@ PART_NAMES = (*CONCEPTS, "Basket")
 CHANNEL_NAMES = ("Wheels", "Mixed parts", "Helmet", "Basket")
 
 
+def _subcell_responses(x: X):
+    """Split each occupied parent cell among subcells in proportion to matching pixels."""
+    hits = _pixel_hits(x)
+    _, height, _, width, parts = hits.shape
+    # Subdivide each axis three ways when possible; smaller inputs retain their
+    # original cells on axes which cannot be divided into equal thirds.
+    rows = 3 if height % 3 == 0 else 1
+    cols = 3 if width % 3 == 0 else 1
+    hits = hits.reshape(3 * rows, height // rows, 3 * cols, width // cols, parts)
+    counts = hits.sum(dim=(1, 3))
+    grouped = counts.reshape(3, rows, 3, cols, parts).to(DTYPE)
+    parent_counts = grouped.sum(dim=(1, 3), keepdim=True)
+    # The subcell mean equals the original binary response for each part.
+    responses = rows * cols * grouped / parent_counts.clamp_min(1)
+    return responses.reshape_as(counts), hits, counts
+
+
 def spatial_features(x: X) -> Z:
-    """The four spatial channels of the shared classifier."""
-    parts = part_field(x)
+    """Mix the spatially resolved part responses before global average pooling."""
+    parts, _, _ = _subcell_responses(x)
     return parts @ PART_MIX.to(parts)
 
 
@@ -77,15 +94,15 @@ def pooled_part_model(y: int) -> Decomposition[X, PartVector, Y]:
 
 
 def propagate_to_rgb(x: X, channel_terms: Z) -> Tensor:
-    """Backpropagate through part mixing, binary max pooling, and pixel-local detection."""
-    hits = _pixel_hits(x)
-    counts = hits.sum(dim=(1, 3))
-    parts = (counts > 0).to(channel_terms)
+    """Share each subcell contribution across its contributing parts and matching pixels."""
+    parts, hits, counts = _subcell_responses(x)
+    if channel_terms.shape != (*counts.shape[:2], len(CHANNEL_NAMES)):
+        raise ValueError("channel terms must match the vehicle feature grid")
     terms = parts[..., None] * PART_MIX.to(channel_terms)
     total = terms.sum(dim=-2, keepdim=True)
     part_shares = terms / torch.where(total != 0, total, 1)
     part_terms = (part_shares * channel_terms.unsqueeze(-2)).sum(-1)
-    # Share a max-pool seed among matching pixels tied at one.
+    # Each matching pixel supplied one count to its part in this subcell.
     pixel_terms = hits * (part_terms / counts.clamp_min(1))[:, None, :, None, :]
     pixels = pixel_terms.sum(-1).reshape(x.shape[:2])
     # Each equality detector uses one RGB triplet. Split within that pixel equally.

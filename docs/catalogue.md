@@ -90,7 +90,7 @@ Split a pooled term equally over its maximizing positions. [Python](../src/cxai/
 
 ### MEAN · Mean coefficient contribution
 
-Multiply each concept’s mean coefficient by its class weight. Adding the intercept to the resulting contributions recovers the decoded logit. [Python](../src/cxai/catalogue/spatial.py#L95)
+Multiply each concept’s mean coefficient by its class weight. Adding the intercept to the resulting contributions recovers the decoded logit. [Python](../src/cxai/catalogue/spatial.py#L96)
 
 <a id="attribute-extractor"></a>
 
@@ -144,7 +144,7 @@ Bilinearly align signed class-weighted cell values to the input image. [Python](
 
 ### MASK · Coefficient mask
 
-Bilinearly resize one field to the image grid and mark values strictly above the midpoint of its range. A constant field gives an empty mask. [Python](../src/cxai/catalogue/spatial.py#L127)
+Bilinearly resize one field to the image grid and mark values strictly above the midpoint of its range. A constant field gives an empty mask. [Python](../src/cxai/catalogue/spatial.py#L128)
 
 <a id="coordinate"></a>
 
@@ -318,7 +318,7 @@ Mean absolute difference between scalar predictions. [Python](../src/cxai/catalo
 
 ### MAG · Magnitude activation
 
-Convert each signed attribution a to bounded relevance 1 − exp(−|a|). [Python](../src/cxai/catalogue/spatial.py#L185)
+Convert each signed attribution a to bounded relevance 1 − exp(−|a|). [Python](../src/cxai/catalogue/spatial.py#L186)
 
 <a id="max-pooled-head"></a>
 
@@ -342,7 +342,7 @@ Encode by one-hot Euclidean nearest-centre assignment. Ties take the first index
 
 ### NMF · Nonnegative matrix factorization
 
-With dictionary rows fixed, encode each cell by nonnegative least squares. Decode by summing the rows weighted by their coefficients. This CPU float64 implementation requires independent rows so each cell has a unique encoding. [Python](../src/cxai/catalogue/spatial.py#L25)
+With dictionary rows fixed, encode each cell by nonnegative least squares. Decode by summing the rows weighted by their coefficients. This CPU float64 implementation requires independent rows so each cell has a unique encoding. [Python](../src/cxai/catalogue/spatial.py#L26)
 
 <a id="norm-map"></a>
 
@@ -372,7 +372,7 @@ Center features and project onto the leading right singular vectors. [Python](..
 
 ### GAP · Pooled affine head
 
-Mean over cells followed by the selected affine class functional. [Python](../src/cxai/catalogue/spatial.py#L75)
+Mean over cells followed by the selected affine class functional. [Python](../src/cxai/catalogue/spatial.py#L76)
 
 <a id="positive-contribution"></a>
 
@@ -408,7 +408,7 @@ Split each exact region value equally over pixels belonging to that region. [Pyt
 
 ### RPL · Region replacement allocation
 
-Replace each region with reference pixels. Allocate each target over regions in proportion to detector drops or absolute attribution changes, uniformly within a region. A nonzero target requires a nonzero response. [Python](../src/cxai/catalogue/spatial.py#L228)
+Replace each region with reference pixels. Allocate each target over regions in proportion to detector drops or absolute attribution changes, uniformly within a region. A nonzero target requires a nonzero response. [Python](../src/cxai/catalogue/spatial.py#L229)
 
 <a id="relative-magnitude"></a>
 
@@ -432,7 +432,7 @@ Read the relevance coordinate from every paired attribution. [Python](../src/cxa
 
 ### MAG · Magnitude allocation
 
-Distribute each concept’s relevance in proportion to absolute pixel contributions. A zero field with zero relevance receives a zero allocation. [Python](../src/cxai/catalogue/spatial.py#L193)
+Distribute each concept’s relevance in proportion to absolute pixel contributions. A zero field with zero relevance receives a zero allocation. [Python](../src/cxai/catalogue/spatial.py#L194)
 
 <a id="replacement-relevance"></a>
 
@@ -546,7 +546,7 @@ Rectify affine analysis coefficients and synthesize with a fitted affine decoder
 
 ### CAP · Capped spatial sum
 
-Sum bounded pixel allocations per concept and cap at one. [Python](../src/cxai/catalogue/spatial.py#L210)
+Sum bounded pixel allocations per concept and cap at one. [Python](../src/cxai/catalogue/spatial.py#L211)
 
 <a id="spatial-last"></a>
 
@@ -558,19 +558,19 @@ Read the final position, such as the last token or the designated node in signal
 
 ### MAX · Mask occurrence
 
-Take the strongest field response over the selected positions. [Python](../src/cxai/catalogue/spatial.py#L216)
+Take the strongest field response over the selected positions. [Python](../src/cxai/catalogue/spatial.py#L217)
 
 <a id="spatial-mean"></a>
 
 ### MEAN · Mask coverage
 
-Take the mean of a binary mask to report the fraction of marked pixels. [Python](../src/cxai/catalogue/spatial.py#L222)
+Take the mean of a binary mask to report the fraction of marked pixels. [Python](../src/cxai/catalogue/spatial.py#L223)
 
 <a id="spatial-sum"></a>
 
 ### SUM · Spatial sum
 
-Sum pixel contributions separately for each concept. [Python](../src/cxai/catalogue/spatial.py#L204)
+Sum pixel contributions separately for each concept. [Python](../src/cxai/catalogue/spatial.py#L205)
 
 <a id="stored-presence"></a>
 
@@ -612,7 +612,7 @@ Empirical mean of half the L1 distance between categorical distributions. [Pytho
 
 ### TR · Transfer of cell contributions
 
-Divide each latent cell’s signed contribution equally among its assigned input pixels. Summing over the pixels preserves the contribution. [Python](../src/cxai/catalogue/spatial.py#L143)
+Divide each latent cell’s signed contribution equally among its assigned input pixels. Summing over the pixels preserves the contribution. [Python](../src/cxai/catalogue/spatial.py#L144)
 
 <a id="union"></a>
 

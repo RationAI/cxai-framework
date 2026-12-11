@@ -69,7 +69,7 @@ def vehicle_crp(y: int) -> CRP:
     model = vehicle_model.spatial_model(y)
 
     def to_layer(z):
-        # The selected logit is a weighted mean over the nine spatial cells.
+        # The selected logit is a weighted mean over the spatial cells.
         return z * model.g.weight / (z.shape[0] * z.shape[1])
 
     return CRP(model.h, model.g, channels=len(vehicle_model.CHANNEL_NAMES),

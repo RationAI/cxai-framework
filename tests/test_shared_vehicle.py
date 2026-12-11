@@ -4,6 +4,7 @@ import torch
 from cxai.datasets.vehicles import COLORS, dataset
 from cxai.models.vehicles import propagate_to_rgb
 from cxai_demos.vehicle_instances import (
+    extend_vehicle_ice,
     vehicle_cbm,
     vehicle_crp,
     vehicle_ice,
@@ -58,3 +59,20 @@ def test_mixed_channel_propagation_through_pooling_ties():
     expected[0, :2] = -0.5
     expected[1, 0] = -4
     torch.testing.assert_close(pixels, expected)
+
+def test_ice_helmet_on_shared_vehicle_grid():
+    x = dataset()["x3"]
+    pixels = (x == x.new_tensor(COLORS[2]) / 255).all(-1)
+    occupied = pixels.reshape(9, 8, 9, 8).any(dim=(1, 3))
+    assert occupied.sum().item() == 4
+    for target, expected in enumerate((0.0, 3.0)):
+        ice = vehicle_ice(target)
+        extend_vehicle_ice(ice)
+        row = ice.explain(x)
+        assert row["z"].shape == (9, 9, 4)
+        torch.testing.assert_close(vehicle_crp(target).latent(x), row["z"])
+        assert row["concept_maps"][..., 2].sum().item() == 67
+        cells = row["attribution_maps"][..., 2].reshape(9, 8, 9, 8).sum(dim=(1, 3))
+        assert cells.sum().item() == pytest.approx(expected)
+        torch.testing.assert_close(cells.sum(), row["phi"][2])
+        torch.testing.assert_close(cells > 0, occupied & (expected > 0))
