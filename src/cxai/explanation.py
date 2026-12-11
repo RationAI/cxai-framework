@@ -28,6 +28,14 @@ class Explanation(dict):
     def __init__(self, **values):
         super().__init__(values)
         self.targets = {}
+        self.output_indices = {}
+
+    def target_label(self, key):
+        """Name the entire scalar prediction or the selected coordinate of a vector prediction."""
+        target = self.targets.get(key, "")
+        if key in self.output_indices:
+            return f"{target}[{self.output_indices[key]}]"
+        return target
 
 
 def explain(method, x) -> Explanation:
@@ -50,7 +58,13 @@ def explain(method, x) -> Explanation:
                 result["native_scores"] = method.native_scores(x)
             if slots["sigma"] and not slots["sigma"].native_scale:
                 result["c"] = method.presences(x)
-        if method.r is not None or ("phi" in result and method.tau is not None):
+        native_r = method.published_inventory()["r"]
+        if native_r and native_r.native_scale:
+            result["native_relevance"] = method.native_relevance(x)
+            result.targets["native_relevance"] = native_r.target
+        if (method.r is not None and not slots["r"].native_scale) or (
+            method.r is None and "phi" in result and method.tau is not None
+        ):
             result["r"] = method.relevances(x)
         if method.r_dec is not None:
             result["r_dec"] = method.r_dec(x)
@@ -75,6 +89,8 @@ def explain(method, x) -> Explanation:
                 entry = slots.get("tau")
             if key in result and entry and entry.target:
                 result.targets[key] = entry.target
+                if entry.output_index is not None:
+                    result.output_indices[key] = entry.output_index
         return result
     finally:
         _evaluation.reset(token)

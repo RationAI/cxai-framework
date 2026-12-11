@@ -35,6 +35,10 @@ class NearestCentre:
         index = (z.unsqueeze(-2) - self.centres).square().sum(-1).argmin(-1)
         return one_hot(index, len(self.centres)).to(self.centres.dtype)
 
+    def decode(self, w: Tensor) -> Tensor:
+        """Synthesize the encoded centre when nearest-centre dictionary coding is selected."""
+        return w @ self.centres
+
     def probe(self, z: Tensor, i: int) -> Tensor:
         return self(z)[..., i]
 

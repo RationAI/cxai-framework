@@ -100,21 +100,25 @@ class ProbeReconstruction:
 @construction("ig", "IG", "Integrated gradients")
 @dataclass(frozen=True)
 class IntegratedGradients:
-    """Integrate gradients along the straight path from zero by midpoint quadrature."""
+    """Integrate gradients along the straight path from the reference by midpoint quadrature."""
 
     score: Callable
     steps: int = 16
+    reference: float | Tensor = 0.0
 
     def __post_init__(self):
         if self.steps < 1:
             raise ValueError("expected at least one integration step")
 
     def __call__(self, w: Tensor) -> Tensor:
+        delta = w - self.reference
         gradients = [
-            score_gradient(self.score, w * ((i + 0.5) / self.steps))
+            score_gradient(
+                self.score, self.reference + delta * ((i + 0.5) / self.steps)
+            )
             for i in range(self.steps)
         ]
-        return w * torch.stack(gradients).mean(0)
+        return delta * torch.stack(gradients).mean(0)
 
     def token_totals(self, w: Tensor) -> Tensor:
         """Sum token contributions for each concept."""

@@ -28,6 +28,7 @@ class Entry:
     provenance: str
     native_scale: bool = False
     target: Target | None = None
+    output_index: int | None = None
 
     @property
     def construction(self) -> Construction:
@@ -103,12 +104,16 @@ class Inventory:
     @staticmethod
     def _check_targets(entries):
         phi, rho = entries.get("phi"), entries.get("rho")
-        if phi and rho and phi.target != rho.target:
+        if (
+            phi
+            and rho
+            and (phi.target, phi.output_index) != (rho.target, rho.output_index)
+        ):
             raise ValueError(
                 "attribution and recovery must refer to the same prediction"
             )
 
-    def install(self, additions, *other_groups, enabled):
+    def install(self, additions, *other_groups, enabled, alternatives=()):
         fixed = dict(additions)
         for group in other_groups:
             repeated = fixed.keys() & group.keys()
@@ -123,6 +128,7 @@ class Inventory:
             for slot in self._published.keys() & fixed.keys()
             if not self._published[slot].native_scale
         }
+        overlap.difference_update(alternatives)
         if overlap:
             raise ValueError(
                 f"extension would replace published slots: {sorted(overlap)}"
@@ -168,6 +174,9 @@ class Inventory:
         if self.enabled and slot in self._additions:
             return self._additions[slot]
         return self._published.get(slot)
+
+    def published_entries(self):
+        return {slot: self._published.get(slot) for slot in self.slots}
 
     def entries(self):
         entries = {slot: self.get(slot) for slot in self.slots}

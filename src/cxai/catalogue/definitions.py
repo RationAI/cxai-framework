@@ -56,6 +56,7 @@ class OnInputs:
     @classmethod
     def after(cls, rule: Callable, *inputs: Callable):
         """Compose a catalogue rule with the functions supplying its arguments."""
+
         def arguments(*args):
             return tuple(get_input(*args) for get_input in inputs)
 
@@ -67,3 +68,13 @@ class OnInputs:
 
     def __call__(self, *args):
         return self.apply(*self.arguments(*args))
+
+
+def realization(rule):
+    """Mark a backend or domain specialization of an existing catalogue rule."""
+
+    def decorate(operation):
+        operation.__construction__ = definition_of(rule)
+        return operation
+
+    return decorate

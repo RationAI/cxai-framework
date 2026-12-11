@@ -1,0 +1,242 @@
+"""Numerical readouts, coalition games and spatial allocations."""
+
+from itertools import combinations
+from math import comb
+
+import torch
+from torch.nn.functional import cosine_similarity
+
+from .definitions import construction
+from .spatial import magnitude
+from .vector import IntegratedGradients, score_gradient
+
+
+@construction("saturating-presence", "SAT", "Saturating nonnegative response")
+def saturate(v, i=None, *, scale=1.0):
+    """Map a nonnegative response to one minus its exponential survival."""
+    if scale <= 0 or (v < 0).any():
+        raise ValueError("expected nonnegative responses and a positive scale")
+    return -torch.expm1(-v / scale)
+
+
+@construction("cosine", "COS", "Cosine probe")
+def cosine(z, direction):
+    """Measure cosine similarity on nonzero features and directions."""
+    if (z.norm(dim=-1) == 0).any() or (direction.norm(dim=-1) == 0).any():
+        raise ValueError("cosine requires nonzero vectors")
+    return cosine_similarity(z, direction, dim=-1)
+
+
+@construction("coverage", "MEAN", "Mean presence")
+def coverage(v, i=None):
+    """Read the mean of a bounded field."""
+    return v.mean()
+
+
+@construction("identity-relevance", "ID", "Identity relevance")
+def identity_relevance(a):
+    """Retain bounded attribution values as relevances."""
+    return a
+
+
+@construction("positive-contribution", "POS", "Positive contribution")
+def positive(a):
+    """Mark strictly positive signed contributions."""
+    return (a > 0).to(a)
+
+
+@construction("relative-magnitude", "REL", "Relative magnitude")
+def relative(a):
+    """Normalize absolute contributions across concepts; return zero at zero mass."""
+    mass = a.abs().sum()
+    return a.abs() / torch.where(mass > 0, mass, 1)
+
+
+@construction("sensitivity-magnitude", "MAG", "Magnitude of directional sensitivity")
+def sensitivity(score, probe, z, scale=1.0):
+    """Bound the inner product of latent score and probe gradients."""
+    if scale <= 0:
+        raise ValueError("expected a positive scale")
+    return magnitude(
+        (score_gradient(score, z) * score_gradient(probe, z)).sum() / scale
+    )
+
+
+@construction("gradinput", "GI", "Gradient times input")
+def grad_input(score, w):
+    """Coordinate contributions at the observed representation for a scalar score."""
+    return w * score_gradient(score, w)
+
+
+@construction("detector-ig", "IG", "Detector integrated gradients")
+def detector_ig(detector, x, reference, steps=32):
+    """Input contributions for the detector difference relative to a supplied reference."""
+    return IntegratedGradients(detector, steps, reference)(x)
+
+
+@construction("insertion", "INS", "Single-block insertion")
+def insertion(score, w, reference):
+    """Change in score when each concept alone takes its observed value."""
+    game = coalition(score, w, reference)
+    return torch.stack([game({i}) - game(set()) for i in range(w.shape[-1])])
+
+
+@construction("coalition", "GAME", "Baseline coalition game")
+def coalition(score, w, reference):
+    """Return a value function retaining observed values only for selected blocks."""
+
+    def value(indices):
+        v = reference.clone()
+        ids = sorted(indices)
+        v[..., ids] = w[..., ids]
+        return score(v)
+
+    return value
+
+
+@construction("shapley-allocation", "SH", "Exact coalition allocation")
+def shapley_allocation(value, n):
+    """Average marginal contributions over predecessor sets with permutation weights."""
+    if n < 1:
+        raise ValueError("expected at least one player")
+    values = {}
+
+    def cached(s):
+        key = frozenset(s)
+        if key not in values:
+            values[key] = value(key)
+        return values[key]
+
+    result = []
+    for i in range(n):
+        others = [j for j in range(n) if j != i]
+        term = 0
+        for size in range(n):
+            for subset in combinations(others, size):
+                term += (cached((*subset, i)) - cached(subset)) / (
+                    n * comb(n - 1, size)
+                )
+        result.append(term)
+    return torch.stack(result)
+
+
+@construction("shapley", "SH", "Baseline Shapley")
+def shapley(score, w, reference):
+    """Exact Shapley allocation to concept blocks along the last axis."""
+    return shapley_allocation(coalition(score, w, reference), w.shape[-1])
+
+
+@construction("grouped", "GRP", "Grouped Shapley")
+def grouped_shapley(score, w, reference):
+    """Owen allocation for a tensor of parts × blocks, averaging both levels of order."""
+    parts, blocks = w.shape
+    columns = []
+    for i in range(blocks):
+        total = w.new_zeros(parts)
+        others = [j for j in range(blocks) if j != i]
+        for size in range(blocks):
+            for before in combinations(others, size):
+                state = reference.clone()
+                state[:, list(before)] = w[:, list(before)]
+
+                def value(selected):
+                    v = state.clone()
+                    ids = sorted(selected)
+                    v[ids, i] = w[ids, i]
+                    return score(v)
+
+                total += shapley_allocation(value, parts) / (
+                    blocks * comb(blocks - 1, size)
+                )
+        columns.append(total)
+    return torch.stack(columns, -1)
+
+
+@construction("region", "REG", "Region Shapley")
+def region_shapley(score, x, reference, regions):
+    """Split each exact region value equally over pixels belonging to that region."""
+    labels, inverse, counts = regions.unique(return_inverse=True, return_counts=True)
+
+    def value(selected):
+        mask = torch.zeros_like(regions, dtype=torch.bool)
+        for i in selected:
+            mask |= regions == labels[i]
+        while mask.ndim < x.ndim:
+            mask = mask.unsqueeze(-1)
+        return score(torch.where(mask, x, reference))
+
+    return (shapley_allocation(value, len(labels)) / counts)[inverse]
+
+
+@construction("smoothgrad", "SG", "Concept SmoothGrad")
+def smoothgrad(score, w, noise):
+    """Average gradients at the supplied draws of centered Gaussian noise."""
+    return torch.stack([score_gradient(score, w + epsilon) for epsilon in noise]).mean(
+        0
+    )
+
+
+@construction("sobol", "SOB", "Total Sobol indices")
+def sobol(score, w, a, b):
+    """Jansen estimate with two independent samples of concept masks, one per row."""
+    if a.shape != b.shape or a.ndim != 2 or a.shape[-1] != len(w) or len(a) < 2:
+        raise ValueError("expected two aligned mask samples with at least two rows")
+
+    def evaluate(masks):
+        return torch.stack([score(w * m) for m in masks])
+
+    ya = evaluate(a)
+    variance = torch.cat((ya, evaluate(b))).var(unbiased=False)
+    if variance == 0:
+        return torch.zeros_like(w)
+    result = []
+    for i in range(len(w)):
+        swapped = a.clone()
+        swapped[:, i] = b[:, i]
+        result.append((ya - evaluate(swapped)).square().mean() / (2 * variance))
+    return torch.stack(result).clamp(0, 1)
+
+
+@construction("rule-relevance", "DCR", "Paired literal truth and gate")
+def rule_pairs(rule, w):
+    """Collect the gated literal truth and the relevance of each literal."""
+    return torch.stack((rule.literals(w), rule(w)))
+
+
+@construction("rule-recovery", "MIN", "DCR score recovery")
+def rule_recovery(pairs):
+    """Recover the rule score as the minimum of the gated literal truth coordinates."""
+    return pairs[0].min()
+
+
+@construction("relevance-projection", "RP", "Gate projection")
+def gate_projection(pairs):
+    """Read the relevance coordinate from every paired attribution."""
+    return pairs[1]
+
+
+@construction("logit-mean", "LM", "Mean-logit readout")
+def logit_mean(field, grid):
+    """Use one representative pixel per replicated cell and average its inverse sigmoid."""
+    if ((field <= 0) | (field >= 1)).any():
+        return field.new_zeros(())
+    gh, gw = grid
+    height, width = field.shape
+    if gh > height or gw > width:
+        raise ValueError("input grid must cover the latent grid")
+    iy = (torch.arange(gh, device=field.device) * height + gh - 1) // gh
+    ix = (torch.arange(gw, device=field.device) * width + gw - 1) // gw
+    return field[iy[:, None], ix].logit().mean().sigmoid()
+
+
+@construction("allocmax", "MAX", "Maximum allocation")
+def max_allocation(fields, terms):
+    """Split a pooled term equally over its maximizing positions."""
+    ties = fields == fields.amax((0, 1))
+    return terms * ties / ties.sum((0, 1))
+
+
+@construction("union", "UNION", "Union of segment supports")
+def union(masks):
+    """Take the union along the first (segment) axis."""
+    return masks.bool().any(dim=0)

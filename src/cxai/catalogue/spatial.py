@@ -48,8 +48,10 @@ class NMF:
             )
 
     def encode(self, z: Tensor) -> Tensor:
-        if z.ndim != 3 or not z.numel() or z.shape[-1] != self.U.shape[1]:
-            raise ValueError("expected a nonempty H × W × channels feature field")
+        if z.ndim < 1 or not z.numel() or z.shape[-1] != self.U.shape[1]:
+            raise ValueError(
+                "expected a nonempty feature tensor with a final channel axis"
+            )
         if (
             z.device.type != "cpu"
             or z.dtype != self.U.dtype
@@ -58,9 +60,9 @@ class NMF:
         ):
             raise ValueError("expected finite nonnegative CPU float64 features")
         matrix = self.U.detach().T.contiguous().numpy()
-        cells = z.detach().flatten(0, 1).numpy()
+        cells = z.detach().reshape(-1, z.shape[-1]).numpy()
         coefficients = [torch.from_numpy(nnls(matrix, cell)[0]) for cell in cells]
-        return torch.stack(coefficients).reshape(*z.shape[:2], len(self.U))
+        return torch.stack(coefficients).reshape(*z.shape[:-1], len(self.U))
 
     def probe(self, z: Tensor, i: int) -> Tensor:
         """The coefficient of dictionary row i at each spatial location."""
@@ -181,9 +183,11 @@ class FixedImageGrid:
 
 
 @construction("magnitude", "MAG", "Magnitude activation")
-def magnitude(a: Tensor) -> Tensor:
+def magnitude(a: Tensor, *, scale=1.0) -> Tensor:
     """Convert each signed attribution a to bounded relevance 1 − exp(−|a|)."""
-    return -torch.expm1(-a.abs())
+    if torch.as_tensor(scale).le(0).any():
+        raise ValueError("magnitude requires a positive scale")
+    return -torch.expm1(-a.abs() / scale)
 
 
 @construction("relmap", "MAG", "Magnitude allocation")

@@ -24,7 +24,6 @@ class Method(Generic[X, Z, Y, W]):
     ):
         if k < 1:
             raise ValueError("expected at least one concept")
-        self.model = model
         if autoencoder is not None:
             if "E" in operations or "D" in operations:
                 raise ValueError("supply the autoencoder or its individual operations")
@@ -43,10 +42,21 @@ class Method(Generic[X, Z, Y, W]):
         *other_groups,
         validate_input=None,
         enabled=True,
+        alternatives=(),
     ):
         """Install groups of additions to missing components on this instance."""
-        self._selection.install(additions, *other_groups, enabled=enabled)
+        self._selection.install(
+            additions, *other_groups, enabled=enabled, alternatives=alternatives
+        )
         self._validate_input = validate_input
+
+    @property
+    def model(self):
+        return Decomposition(self.h, self.g)
+
+    def published_inventory(self):
+        """Read every original component, including displays with extended alternatives."""
+        return self._selection.published_entries()
 
     @property
     def extended(self):
@@ -88,6 +98,8 @@ class Method(Generic[X, Z, Y, W]):
 
     @shared
     def latent(self, x: X) -> Z:
+        if self.extended and self._validate_input:
+            self._validate_input(x)
         return self.h(x)
 
     def predict(self, x: X) -> Y:
@@ -141,8 +153,6 @@ class Method(Generic[X, Z, Y, W]):
         activate = self._require("sigma")
         if self._selection.get("sigma").native_scale:
             raise ValueError("use native_scores for the unbounded concept response")
-        if self.extended and self._validate_input:
-            self._validate_input(x)
         return self._collect([activate(v, i) for i, v in enumerate(self._blocks(x))])
 
     @shared
@@ -156,9 +166,15 @@ class Method(Generic[X, Z, Y, W]):
     @shared
     def relevances(self, x: X):
         """Evaluate r(x), or its supplied factorization τ(Φ(C(x)))."""
+        entry = self._selection.get("r")
+        if entry and entry.native_scale:
+            raise ValueError("use native_relevance for the method's unbounded score")
         if self.r is not None or self.tau is None:
             return self._require("r")(x)
         return self.tau(self.attributions(x))
+
+    def native_relevance(self, x: X):
+        return self._native_operation("r")(x)
 
     def concept_localizations(self, x: X):
         localize = self._require("ell")
