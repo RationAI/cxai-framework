@@ -21,6 +21,7 @@ VOCABULARY = (
     "pot",
     "waited",
 )
+TARGETS = ("cup", "pot")
 CONCEPTS = ("Pouring", "Beverage")
 DTYPE = torch.float64
 

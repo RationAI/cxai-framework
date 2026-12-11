@@ -8,6 +8,7 @@ from scipy.optimize import nnls
 from torch import Tensor
 from torch.nn.functional import interpolate
 
+from cxai.explanation import UndefinedLocalization
 from cxai.catalogue.definitions import OnInputs, construction
 
 
@@ -261,7 +262,7 @@ class RegionReplacement:
             weights[pixels] = response / pixels.sum()
         mass = weights.sum(dim=(0, 1))
         if ((mass == 0) & (target != 0)).any():
-            raise ValueError("nonzero target has no region replacement response")
+            raise UndefinedLocalization("nonzero target has no region replacement response")
         return weights * (target / torch.where(mass > 0, mass, 1))
 
     def concept(self, x, score, target):

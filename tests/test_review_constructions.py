@@ -173,3 +173,19 @@ def test_variable_group_widths_decode_without_padding_artifacts():
     w = bank.encode(x)
     assert w[1, 0] == 0
     torch.testing.assert_close(bank.decode(w), x)
+
+
+def test_senn_can_report_scores_when_region_localization_is_undefined():
+    from cxai.datasets import vehicles
+    from cxai.explanation import UndefinedLocalization
+
+    case = cases["senn"]
+    method = case.make()
+    case.extend(method)
+    x = vehicles.dataset()["x1"]
+    with pytest.raises(UndefinedLocalization):
+        method.explain(x)
+    row = method.explain(x, allow_undefined_maps=True)
+    assert set(row.undefined_maps) == {"concept_maps"}
+    torch.testing.assert_close(row["phi"].sum(), row["f"])
+    assert "attribution_maps" in row and "relevance_maps" in row

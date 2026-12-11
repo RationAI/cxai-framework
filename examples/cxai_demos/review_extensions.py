@@ -7,6 +7,7 @@ from cxai.catalogue.definitions import realization
 from cxai.catalogue.rules import saturate
 from cxai.catalogue.spatial import RegionReplacement
 from cxai.catalogue.vector import positive_decision
+from cxai.explanation import UndefinedLocalization
 from cxai.datasets import text, vehicles
 from cxai.datasets.graphs import Graph
 from cxai.extensions.ante_hoc import (
@@ -53,7 +54,7 @@ class NodeReplacement:
         weights = torch.stack(changes)
         mass = weights.sum(0)
         if ((mass == 0) & (target != 0)).any():
-            raise ValueError("nonzero target has no node replacement response")
+            raise UndefinedLocalization("nonzero target has no node replacement response")
         return weights * (target / torch.where(mass > 0, mass, 1))
 
     def concept(self, x, score, target):
@@ -65,7 +66,7 @@ def response_sigmoid(v, i):
     return v[0].sigmoid()
 
 
-def extended(id, method):
+def extended(id, method, *, output=0, reference_length=None):
     """Select the configuration for the reviewed decomposition by manuscript identifier."""
     size = vehicles.IMAGE_SIZE
     grid = (3, 3)
@@ -138,7 +139,7 @@ def extended(id, method):
             return extend_vector_probe(method, calibration, image_regions())
         return extend_spatial_probes(method, states, size, directional=id == "ibd")
     if id in ("mcd", "face", "conceptshap", "crp"):
-        return extend_spatial_dictionary(method, kind=id, size=size)
+        return extend_spatial_dictionary(method, kind=id, size=size, output=output)
     if id == "hu-mcd":
         return extend_segments(method)
     if id == "craft":
@@ -148,7 +149,9 @@ def extended(id, method):
         selected = None
         validate = None
         if id == "classifsae":
-            length = len(text.dataset()["into"])
+            length = (
+                reference_length if reference_length is not None else len(text.dataset()["into"])
+            )
 
             def validate(x):
                 if len(x) != length:

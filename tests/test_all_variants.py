@@ -140,3 +140,31 @@ def test_incompatible_recovery_target_is_rejected():
             **Published(target="f_A", phi=reference_sum),
             **Published(target="f", rho=reference_sum),
         )
+
+
+@pytest.mark.parametrize(
+    "case", [c for c in VARIANTS if c.domain == "vehicles"], ids=lambda c: c.id
+)
+def test_image_target_switch(case):
+    x = case.sample()
+    bicycle = case.for_image_class("Bicycle").make().explain(x)
+    motorcycle = case.for_image_class("Motorcycle")
+    method = motorcycle.make()
+    original = method.explain(x)
+    motorcycle.extend(method)
+    extended = method.explain(x)
+    torch.testing.assert_close(original["f"], extended["f"])
+    if case.id == "face":
+        torch.testing.assert_close(original["f"], bicycle["f"])
+        assert extended.target_label("phi") == "f_A[1]"
+        first = case.for_image_class("Bicycle")
+        other = first.make()
+        first.extend(other)
+        # Complementary binary probabilities have opposite gradients.
+        torch.testing.assert_close(extended["phi"], -other.explain(x)["phi"])
+    else:
+        assert not torch.isclose(bicycle["f"], original["f"])
+    if case.id == "tcav":
+        assert bicycle["c"].tolist() == original["c"].tolist() == [1, 1, 1]
+        assert bicycle["r"].tolist() == [1, 0, 0]
+        assert original["r"].tolist() == [1, 0, 1]

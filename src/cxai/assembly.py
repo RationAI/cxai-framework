@@ -189,5 +189,5 @@ class Method(Generic[X, Z, Y, W]):
     def relevance_localization(self, x: X):
         return self._require("ell_rel")(x)
 
-    def explain(self, x: X) -> Explanation:
-        return explain(self, x)
+    def explain(self, x: X, *, allow_undefined_maps=False) -> Explanation:
+        return explain(self, x, allow_undefined_maps=allow_undefined_maps)

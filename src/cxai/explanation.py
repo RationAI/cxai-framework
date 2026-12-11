@@ -22,11 +22,16 @@ def shared(operation):
     return evaluate
 
 
+class UndefinedLocalization(ValueError):
+    """The localization rule has no value on this input."""
+
+
 class Explanation(dict):
     """Numerical results with prediction targets indexed by the same output keys."""
 
     def __init__(self, **values):
         super().__init__(values)
+        self.undefined_maps = {}
         self.targets = {}
         self.output_indices = {}
 
@@ -38,7 +43,7 @@ class Explanation(dict):
         return target
 
 
-def explain(method, x) -> Explanation:
+def explain(method, x, *, allow_undefined_maps=False) -> Explanation:
     """Evaluate the compositions supplied by the active inventory."""
     token = _evaluation.set((method, x, {}))
     try:
@@ -70,12 +75,19 @@ def explain(method, x) -> Explanation:
             result["r_dec"] = method.r_dec(x)
         if method._selection.native("ell") is not None:
             result["native_maps"] = method.native_maps(x)
-        if slots["ell"] and not slots["ell"].native_scale:
-            result["concept_maps"] = method.concept_localizations(x)
-        if method.ell_attr is not None:
-            result["attribution_maps"] = method.attribution_localization(x)
-        if method.ell_rel is not None:
-            result["relevance_maps"] = method.relevance_localization(x)
+        localizations = (
+            ("concept_maps", slots["ell"] and not slots["ell"].native_scale, method.concept_localizations),
+            ("attribution_maps", method.ell_attr, method.attribution_localization),
+            ("relevance_maps", method.ell_rel, method.relevance_localization),
+        )
+        for key, supplied, localize in localizations:
+            if supplied:
+                try:
+                    result[key] = localize(x)
+                except UndefinedLocalization as error:
+                    if not allow_undefined_maps:
+                        raise
+                    result.undefined_maps[key] = str(error)
         for key, slot in (
             ("phi", "phi"),
             ("recovered", "rho"),

@@ -14,7 +14,7 @@ uv sync
 
 ## Method explorer
 
-[Open the review notebook](examples/review.ipynb) to compare the published and extended explanations for all 39 method variants.
+[Open the review notebook](examples/review.ipynb) for eight worked examples on images, text and graphs. Then choose any of the 39 variants to compare its published components and explanations with the extension.
 
 In VS Code, select the project’s `.venv` as the notebook kernel. To open it in JupyterLab, run `uv run python -m jupyterlab examples/review.ipynb`.
 

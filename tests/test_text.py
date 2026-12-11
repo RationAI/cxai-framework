@@ -92,3 +92,25 @@ def test_invalid_prefix_and_cohort():
         text_model.token_states(("missing",))
     with pytest.raises(ValueError, match="constant"):
         minmax_scores(torch.ones((2, 1)))
+
+
+@pytest.mark.parametrize("target", text.TARGETS)
+def test_review_text_target_and_reference_length(target):
+    from cxai_demos.index import VARIANTS
+
+    cases = {case.id: case for case in VARIANTS}
+    for prefix_key, x in text.dataset().items():
+        case = cases["axbench"].for_text(target, prefix_key)
+        assert case.sample() == x
+        torch.testing.assert_close(case.make().predict(x), text_model.sequence_model(target)(x))
+
+        case = cases["classifsae"].for_text(target, prefix_key)
+        method = case.make()
+        case.extend(method)
+        row = method.explain(x)
+        assert row.target_label("phi") == "f_ref"
+        assert row["reconstructed"][1].shape == row["z"][1].shape
+        if prefix_key == "into":
+            expected = 4.3 if target == "cup" else 0.02
+            assert row["f"].item() == pytest.approx(expected)
+            assert row["phi"][0].item() == pytest.approx(1.02 if target == "cup" else -1.02)

@@ -35,10 +35,49 @@ class Variant:
     make: Callable[[], Method]
     sample: Callable
     extend: Callable[[Method], None] | None = None
+    image_class: str | None = None
+    text_target: str | None = None
+
+    def for_image_class(self, name: str):
+        if self.domain != "vehicles":
+            raise ValueError(f"{self.name} uses {self.domain} inputs")
+        if name not in vehicles.CLASSES:
+            raise ValueError(f"choose an image class from {vehicles.CLASSES}")
+        y = vehicles.CLASSES.index(name)
+        if self.id == "face":
+            # FACE predicts a distribution. Only the extension explains one coordinate.
+            return replace(
+                self, extend=partial(extended, self.id, output=y), image_class=name
+            )
+        return replace(self, make=partial(self.make, y=y), image_class=name)
+
+    def for_text(self, target: str, prefix_key: str = "into", *, tokens=None):
+        if self.domain != "text":
+            raise ValueError(f"{self.name} uses {self.domain} inputs")
+        if target not in text.TARGETS:
+            raise ValueError(f"choose a text target from {text.TARGETS}")
+        if tokens is None:
+            prefixes = text.dataset()
+            if prefix_key not in prefixes:
+                raise ValueError(f"choose a prefix from {tuple(prefixes)}")
+            tokens = prefixes[prefix_key]
+        extension = self.extend
+        if self.id == "classifsae":
+            extension = partial(
+                extended, self.id, reference_length=len(tokens)
+            )
+        return replace(
+            self,
+            make=partial(self.make, target=target),
+            sample=lambda: tokens,
+            extend=extension,
+            text_target=target,
+        )
 
     @property
     def reference_link(self):
-        if self.make.__module__ in (
+        factory = self.make.func if isinstance(self.make, partial) else self.make
+        if factory.__module__ in (
             image_review.__name__,
             sequence_review.__name__,
             graph_review.__name__,
@@ -52,8 +91,8 @@ def image():
     return vehicles.dataset()["x3"]
 
 
-def prefix():
-    return text.dataset()["into"]
+def prefix(key="into"):
+    return text.dataset()[key]
 
 
 def node():
@@ -67,7 +106,7 @@ VARIANTS = (
         "https://proceedings.mlr.press/v119/koh20a.html",
         "supervised-ante",
         "vehicles",
-        partial(vehicle_cbm, 0),
+        partial(vehicle_cbm, y=0),
         image,
     ),
     Variant(
@@ -76,7 +115,7 @@ VARIANTS = (
         "https://proceedings.mlr.press/v80/kim18d.html",
         "supervised-post",
         "vehicles",
-        partial(vehicle_tcav, 0),
+        partial(vehicle_tcav, y=0),
         image,
         extend_vehicle_tcav,
     ),
@@ -86,7 +125,7 @@ VARIANTS = (
         "https://doi.org/10.1609/aaai.v35i13.17389",
         "unsupervised-post",
         "vehicles",
-        partial(vehicle_ice, 0),
+        partial(vehicle_ice, y=0),
         image,
         extend_vehicle_ice,
     ),
@@ -96,7 +135,7 @@ VARIANTS = (
         "https://doi.org/10.1038/s42256-023-00711-8",
         "unsupervised-post",
         "vehicles",
-        partial(vehicle_crp, 0),
+        partial(vehicle_crp, y=0),
         image,
     ),
     Variant(
@@ -136,8 +175,9 @@ def graph():
     return graphs.dataset()["Marked endpoint"]
 
 
-def masked_image():
-    x = image()
+def masked_image(x=None):
+    if x is None:
+        x = image()
     mask = x.new_zeros(x.shape[:2])
     mask[:, : x.shape[1] // 2] = 1
     return x, mask
