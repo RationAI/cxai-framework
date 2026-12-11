@@ -4,7 +4,7 @@ All 39 reviewed variants have executable configurations. 39 also have an executa
 
 A dash in a published row means that the method leaves the component unspecified. Each extended row uses the same fitted parameters. The paper links use the manuscript identifiers.
 
-Run any row in the [variant explorer](../examples/review.ipynb) or with `cxai-run METHOD --extended`. Read the published and extended rows together for alternative displays. FACE explains the full distribution at its pooled decomposition. Its extension moves the dictionary before pooling and attributes one selected decoded class probability (class 0 in the example).
+Run any row in the [variant explorer](../examples/review.ipynb) or with `uv run cxai-run METHOD --extended`. Read the published and extended rows together for alternative displays. FACE explains the full distribution at its pooled decomposition. Its extension moves the dictionary before pooling and attributes one selected decoded class probability (class 0 in the example).
 
 Targets in parentheses identify the original prediction (f), the decoded prediction (f_A), or the decoded prediction with auxiliary features fixed to a reference (f_ref).
 

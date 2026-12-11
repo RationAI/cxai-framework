@@ -5,12 +5,11 @@
 Run from the Python repository root:
 
 ```sh
-python -m pip install -e '.[test]'
-cxai-vehicles --output /tmp/cxai-vehicles
-python -m pytest -q
+uv run cxai-vehicles --output /tmp/cxai-vehicles
+uv run pytest -q
 ```
 
-With the dependencies already installed, `PYTHONPATH=src:examples python -m cxai_demos.vehicle_demo --output /tmp/cxai-vehicles` also works. The manuscript checks read the sibling `../overleaf/thesis/thesis.tex`. Set `CXAI_MANUSCRIPT` to point to a different checkout.
+The manuscript checks read the sibling `../overleaf/thesis/thesis.tex`. Set `CXAI_MANUSCRIPT` to point to a different checkout.
 
 ![Four vehicle inputs, ICE coefficient masks, and extended motorcycle attribution and relevance maps](vehicles.png)
 
