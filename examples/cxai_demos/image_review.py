@@ -1,4 +1,4 @@
-"""Small fixed fitted parameters for the Appendix B image decompositions."""
+"""Small fixed fitted parameters for the reviewed image decompositions."""
 
 import torch
 from torch.nn.functional import normalize
@@ -21,32 +21,32 @@ from cxai.catalogue.dictionaries import (
 )
 from cxai.catalogue.spatial import GAP
 from cxai.catalogue.vector import AffineProbes
-from cxai.models.vehicles import spatial_parts
-from cxai.variants.ace import ACE
-from cxai.variants.car import CAR
-from cxai.variants.cbm_prob import CBMProbabilities
-from cxai.variants.cbm_zero import CBMZero
-from cxai.variants.cem import CEM
-from cxai.variants.conceptshap import ConceptSHAP
-from cxai.variants.craft import CRAFT
-from cxai.variants.dcr import DCR
-from cxai.variants.dn_cbm import DNCBM
-from cxai.variants.face import FACE
-from cxai.variants.hu_mcd import HUMCD
-from cxai.variants.ibd import IBD
-from cxai.variants.labo import LaBo
-from cxai.variants.lf_cbm import LFCBM
-from cxai.variants.mcd import MCD
-from cxai.variants.net2vec import Net2Vec
-from cxai.variants.network_dissection import NetworkDissection
-from cxai.variants.pcbm import PCBM
-from cxai.variants.pcbm_h import HybridPCBM
-from cxai.variants.pipnet import PIPNet
-from cxai.variants.protopnet import ProtoPNet
-from cxai.variants.protopool import ProtoPool
-from cxai.variants.prototree import ProtoTree
-from cxai.variants.selective_cbm import SelectiveCBM
-from cxai.variants.senn import SENN
+from cxai_demos.models.vehicles import spatial_parts
+from cxai.methods.ace import ACE
+from cxai.methods.car import CAR
+from cxai.methods.cbm_prob import CBMProbabilities
+from cxai.methods.cbm_zero import CBMZero
+from cxai.methods.cem import CEM
+from cxai.methods.conceptshap import ConceptSHAP
+from cxai.methods.craft import CRAFT
+from cxai.methods.dcr import DCR
+from cxai.methods.dn_cbm import DNCBM
+from cxai.methods.face import FACE
+from cxai.methods.hu_mcd import HUMCD
+from cxai.methods.ibd import IBD
+from cxai.methods.labo import LaBo
+from cxai.methods.lf_cbm import LFCBM
+from cxai.methods.mcd import MCD
+from cxai.methods.net2vec import Net2Vec
+from cxai.methods.network_dissection import NetworkDissection
+from cxai.methods.pcbm import PCBM
+from cxai.methods.pcbm_h import HybridPCBM
+from cxai.methods.pipnet import PIPNet
+from cxai.methods.protopnet import ProtoPNet
+from cxai.methods.protopool import ProtoPool
+from cxai.methods.prototree import ProtoTree
+from cxai.methods.selective_cbm import SelectiveCBM
+from cxai.methods.senn import SENN
 
 
 def tensor(values):
@@ -193,7 +193,16 @@ def separators():
 
 
 def ace(y=0):
-    return ACE(pooled, head(y), separators())
+    def segments(x, i):
+        # Toy segments are grid cells assigned to the closest fitted centre.
+        z = field(x)
+        distances = (z[..., None, :] - DIRECTIONS).square().sum(-1)
+        support = (distances.argmin(-1) == i) & (z.norm(dim=-1) > 0)
+        return torch.nn.functional.interpolate(
+            support[None, None].to(x), size=x.shape[:2], mode="nearest"
+        )[0]
+
+    return ACE(pooled, head(y), separators(), segments=segments)
 
 
 def car(y=0):

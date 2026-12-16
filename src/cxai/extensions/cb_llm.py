@@ -1,4 +1,4 @@
-"""Appendix C fixed-reference extension of the generative concept bottleneck."""
+"""Example fixed-reference extension of the generative concept bottleneck."""
 
 from functools import partial
 
@@ -6,7 +6,7 @@ from torch import Tensor
 
 from cxai.catalogue.channels import sigmoid
 from cxai.catalogue.definitions import OnInputs
-from cxai.catalogue.model import relevance_from_attribution
+from cxai.catalogue.model import reference_sum_at, relevance_from_attribution
 from cxai.catalogue.positions import last
 from cxai.catalogue.spatial import capped_sum, magnitude, spatial_sum
 from cxai.catalogue.tokens import (
@@ -16,12 +16,12 @@ from cxai.catalogue.tokens import (
     replacement_relevance,
     scale_tokens,
 )
-from cxai.extensions import Adapter, Chosen, FromArchitecture, Principled
-from cxai.inventory import Entry
-from cxai.variants.cb_llm import GenerativeCBLLM
+from cxai.extensions import extension
+from cxai.methods.cb_llm import GenerativeCBLLM
 
 
-def extend_cb_llm(method: GenerativeCBLLM, *, reference: Tensor, enabled=True):
+@extension
+def extend_cb_llm(method: GenerativeCBLLM, *, reference: Tensor):
     """Hold the auxiliary branch fixed when attributing the chosen vocabulary logit."""
     head, k = method.g, method.k
     if reference.shape != head.weight[k:].shape:
@@ -32,24 +32,25 @@ def extend_cb_llm(method: GenerativeCBLLM, *, reference: Tensor, enabled=True):
         partial(relevance_from_attribution, phi=terms, tau=magnitude),
         method.representations,
     )
-    method.install_extension(
-        Principled(target="f_ref", sigma=sigmoid, r_dec=decoded_relevance),
-        FromArchitecture(
-            target="f_ref", phi=terms, ell=bounded_token_localizator(method.native_maps)
-        ),
-        Chosen(target="f_ref", tau=magnitude),
-        {"alpha": Entry(last, "derived")},
-        Adapter(
-            target="f_ref",
+    method._install(
+        dict(
             E=decoder.encode,
             D=decoder.decode,
+            sigma=sigmoid,
+            ell=bounded_token_localizator(method.native_maps),
+            alpha=last,
+            phi=terms,
+            rho=reference_sum_at(
+                lambda w: head(decoder.decode(w)), reference.new_zeros(k)
+            ),
+            tau=magnitude,
+            r_dec=decoded_relevance,
             ell_attr=OnInputs.after(
                 scale_tokens, method.concept_localizations, method.attributions
             ),
             alpha_attr=partial(spatial_sum, dims=(0,)),
         ),
-        Adapter(
-            target="f",
+        dict(
             r=OnInputs.after(
                 partial(replacement_relevance, k=k, head=head), method.latent
             ),
@@ -58,5 +59,4 @@ def extend_cb_llm(method: GenerativeCBLLM, *, reference: Tensor, enabled=True):
             ),
             alpha_rel=partial(capped_sum, dims=(0,)),
         ),
-        enabled=enabled,
     )

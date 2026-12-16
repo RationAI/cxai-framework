@@ -2,11 +2,8 @@
 
 import pytest
 import torch
-
-from cxai.catalogue.empirical import optimal_predictions, rmse
-from cxai.catalogue.tokens import minmax_scores
-from cxai.datasets import text
-from cxai.models import text as text_model
+from cxai_demos.datasets import text
+from cxai_demos.models import text as text_model
 from cxai_demos.text_instances import (
     extend_text_axbench,
     extend_text_cbllm,
@@ -14,20 +11,24 @@ from cxai_demos.text_instances import (
     text_cbllm,
 )
 
+from cxai import explain
+from cxai.catalogue.empirical import optimal_predictions, rmse
+from cxai.catalogue.tokens import minmax_scores
+
 
 @pytest.mark.parametrize("target,expected", [("cup", [4.0, 2.0]), ("pot", [2.0, 4.0])])
 def test_auxiliary_branch(target, expected):
     prefixes = text.dataset()
     pair = [prefixes["into"], prefixes["from"]]
     cb = text_cbllm(target)
-    extend_text_cbllm(cb)
+    cb = extend_text_cbllm(cb)
     raw = torch.stack([cb.predict(x) for x in pair])
     w = torch.stack([cb.representations(x) for x in pair])
     assert raw.tolist() == expected
     assert w.tolist() == [[1.0, 1.0], [1.0, 1.0]]
     assert rmse(raw, optimal_predictions(w, raw, torch.mean)) == 1.0
     for x in pair:
-        out = cb.explain(x)
+        out = explain(cb, x)
         assert out["f_A"].item() == out["phi"].sum().item() == 3.0
 
 
@@ -36,17 +37,16 @@ def test_auxiliary_branch(target, expected):
     [(text_cbllm, extend_text_cbllm), (text_axbench, extend_text_axbench)],
 )
 def test_extension_preserves_raw_operations_and_readouts(factory, extend):
-    method = factory()
+    original = factory()
+    method = extend(original)
     for x in text.dataset().values():
-        method.extended = False
-        raw = method.explain(x)
+        raw = explain(original, x)
         assert "concept_maps" not in raw and "c" not in raw
         assert raw["native_maps"].shape == (len(x), 2)
         torch.testing.assert_close(
-            method.alpha(raw["native_maps"]), raw["native_scores"]
+            original.alpha(raw["native_maps"]), raw["native_scores"]
         )
-        extend(method)
-        out = method.explain(x)
+        out = explain(method, x)
         for key in ("native_maps", "native_scores", "C", "f"):
             torch.testing.assert_close(out[key], raw[key])
         for maps, readout, target in [
@@ -76,8 +76,8 @@ def test_last_peak_and_sequence_evaluation():
         [1.0, 1.0],
         [0.0, 0.0],
     ]
-    extend_text_axbench(ax)
-    out = ax.explain(x)
+    ax = extend_text_axbench(ax)
+    out = explain(ax, x)
     torch.testing.assert_close(
         out["attribution_maps"][:-1], torch.zeros_like(out["attribution_maps"][:-1])
     )
@@ -102,15 +102,32 @@ def test_review_text_target_and_reference_length(target):
     for prefix_key, x in text.dataset().items():
         case = cases["axbench"].for_text(target, prefix_key)
         assert case.sample() == x
-        torch.testing.assert_close(case.make().predict(x), text_model.sequence_model(target)(x))
+        torch.testing.assert_close(
+            case.make().predict(x), text_model.sequence_model(target)(x)
+        )
 
         case = cases["classifsae"].for_text(target, prefix_key)
         method = case.make()
-        case.extend(method)
-        row = method.explain(x)
-        assert row.target_label("phi") == "f_ref"
+        method = case.extend(method)
+        row = explain(method, x)
+        torch.testing.assert_close(row["recovered"], row["f_A"], atol=1e-5, rtol=1e-5)
         assert row["reconstructed"][1].shape == row["z"][1].shape
         if prefix_key == "into":
             expected = 4.3 if target == "cup" else 0.02
             assert row["f"].item() == pytest.approx(expected)
-            assert row["phi"][0].item() == pytest.approx(1.02 if target == "cup" else -1.02)
+            assert row["phi"][0].item() == pytest.approx(
+                1.02 if target == "cup" else -1.02
+            )
+
+
+def test_mlp_sae_recovery_through_layer_norm():
+    from cxai_demos.index import VARIANTS
+
+    variant = next(case for case in VARIANTS if case.id == "mlp-sae")
+    case = variant.for_text("cup", "from")
+    method = case.make()
+    method = case.extend(method)
+    x = case.sample()
+    torch.testing.assert_close(
+        method.recover_from_attributions(x), method.induced_predict(x)
+    )

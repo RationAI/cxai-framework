@@ -1,4 +1,4 @@
-"""Appendix A constructions. Tensor fields use the first two axes for space."""
+"""Spatial constructions. Tensor fields use the first two axes for space."""
 
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
@@ -8,14 +8,21 @@ from scipy.optimize import nnls
 from torch import Tensor
 from torch.nn.functional import interpolate
 
-from cxai.explanation import UndefinedLocalization
 from cxai.catalogue.definitions import OnInputs, construction
+from cxai.explanation import UndefinedLocalization
 
 
-def stack_concepts(values: Iterable, *, like: Tensor) -> Tensor:
+def stack_concepts(values: Iterable, *, like: Tensor | None = None) -> Tensor:
     """Collect scalar or spatial concept blocks along the last tensor axis."""
-    blocks = [torch.as_tensor(v, dtype=like.dtype, device=like.device) for v in values]
-    return torch.stack(blocks, dim=-1)
+    values = tuple(values)
+    if like is None:
+        like = next((v for v in values if isinstance(v, Tensor)), None)
+    if like is None:
+        return torch.as_tensor(values, dtype=torch.float64)
+    return torch.stack(
+        [torch.as_tensor(v, dtype=like.dtype, device=like.device) for v in values],
+        dim=-1,
+    )
 
 
 def field_localizator(representations: Callable, display: Callable) -> OnInputs:
@@ -27,15 +34,19 @@ def field_localizator(representations: Callable, display: Callable) -> OnInputs:
 @dataclass(frozen=True)
 class NMF:
     """With dictionary rows fixed, encode each cell by nonnegative least squares.
-    Decode by summing the rows weighted by their coefficients. This CPU float64
-    implementation requires independent rows so each cell has a unique encoding.
+    Decode by summing the rows weighted by their coefficients. The CPU NNLS
+    solver requires independent rows so each cell has a unique encoding.
     """
 
     U: Tensor
 
+    @property
+    def k(self):
+        return len(self.U)
+
     def __post_init__(self):
-        if self.U.device.type != "cpu" or self.U.dtype != torch.float64:
-            raise ValueError("use a CPU float64 dictionary")
+        if self.U.dtype not in (torch.float32, torch.float64):
+            raise ValueError("use a float32 or float64 dictionary")
         if (
             self.U.ndim != 2
             or not self.U.numel()
@@ -54,16 +65,18 @@ class NMF:
                 "expected a nonempty feature tensor with a final channel axis"
             )
         if (
-            z.device.type != "cpu"
+            z.device != self.U.device
             or z.dtype != self.U.dtype
             or not z.isfinite().all()
             or (z < 0).any()
         ):
-            raise ValueError("expected finite nonnegative CPU float64 features")
-        matrix = self.U.detach().T.contiguous().numpy()
-        cells = z.detach().reshape(-1, z.shape[-1]).numpy()
+            raise ValueError(
+                "expected finite nonnegative features matching the dictionary dtype and device"
+            )
+        matrix = self.U.detach().cpu().double().T.contiguous().numpy()
+        cells = z.detach().cpu().double().reshape(-1, z.shape[-1]).numpy()
         coefficients = [torch.from_numpy(nnls(matrix, cell)[0]) for cell in cells]
-        return torch.stack(coefficients).reshape(*z.shape[:-1], len(self.U))
+        return torch.stack(coefficients).to(z).reshape(*z.shape[:-1], len(self.U))
 
     def probe(self, z: Tensor, i: int) -> Tensor:
         """The coefficient of dictionary row i at each spatial location."""
@@ -157,32 +170,6 @@ def transfer(a: Tensor, size: tuple[int, int]) -> Tensor:
     return a.flatten(0, 1)[cell] / counts[cell].unsqueeze(-1)
 
 
-@dataclass(frozen=True)
-class FixedImageGrid:
-    """Common input grid for a representation-only activation and pixel allocations."""
-
-    size: tuple[int, int]
-
-    def __post_init__(self):
-        if len(self.size) != 2 or min(self.size) < 1:
-            raise ValueError(
-                "expected a positive height and width for the fixed mask alignment"
-            )
-
-    def check(self, x: Tensor) -> None:
-        if tuple(x.shape[:2]) != self.size:
-            raise ValueError("input grid differs from the fixed mask alignment")
-
-    def transfer_from(self, representations: Callable, per_cell: Callable) -> OnInputs:
-        """Localize the contributions per cell of a representation on this grid."""
-
-        def arguments(x):
-            self.check(x)
-            return per_cell(representations(x)), self.size
-
-        return OnInputs(transfer, arguments)
-
-
 @construction("magnitude", "MAG", "Magnitude activation")
 def magnitude(a: Tensor, *, scale=1.0) -> Tensor:
     """Convert each signed attribution a to bounded relevance 1 − exp(−|a|)."""
@@ -215,15 +202,15 @@ def capped_sum(field: Tensor, *, dims=(0, 1)) -> Tensor:
 
 
 @construction("spatial-max", "MAX", "Mask occurrence")
-def spatial_max(field: Tensor, *, dim=None) -> float | Tensor:
+def spatial_max(field: Tensor, *, dim=None) -> Tensor:
     """Take the strongest field response over the selected positions."""
-    return float(field.max()) if dim is None else field.amax(dim=dim)
+    return field.amax(dim=dim)
 
 
 @construction("spatial-mean", "MEAN", "Mask coverage")
-def spatial_mean(field: Tensor) -> float:
+def spatial_mean(field: Tensor) -> Tensor:
     """Take the mean of a binary mask to report the fraction of marked pixels."""
-    return float(field.mean())
+    return field.mean()
 
 
 @construction("region-replacement-map", "RPL", "Region replacement allocation")
@@ -269,7 +256,9 @@ class RegionReplacement:
             weights[pixels] = response / pixels.sum()
         mass = weights.sum(dim=(0, 1))
         if ((mass == 0) & (target != 0)).any():
-            raise UndefinedLocalization("nonzero target has no region replacement response")
+            raise UndefinedLocalization(
+                "nonzero target has no region replacement response"
+            )
         return weights * (target / torch.where(mass > 0, mass, 1))
 
     def concept(self, x, score, target):

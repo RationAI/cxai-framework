@@ -1,22 +1,116 @@
-"""Integration with the sibling manuscript checkout; standalone numerical tests run everywhere."""
+"""Cross-check executable components against a frozen, adjudicated literature coding.
 
+These tests check what each method supplies. Sample-based numerical checks live
+in test_all_variants and do not establish the method-level theorems.
+"""
+
+import csv
 import os
 import re
 from pathlib import Path
 
 import pytest
 from cxai_demos.index import VARIANTS
-from cxai_demos.vehicle_figure import figure_errors, figure_explanation
-from cxai_demos.vehicle_instances import (
-    extend_vehicle_tcav,
-    vehicle_ice,
-    vehicle_tcav,
-)
 
-from cxai.datasets.vehicles import dataset
-from cxai.extensions.ice import extend_ice
+from cxai import evaluate, guarantees
+
+ALIASES = {
+    "cbm-logits": "CBM joint",
+    "cbm-prob": "CBM independent",
+    "ice": "ICE NMF",
+    "cbllm-gen": "CB-LLM generation",
+    "cbllm-cls": "CB-LLM classification",
+    "network-dissection": "Network Dissection",
+}
+
+with Path(__file__).with_name("data").joinpath("coding.csv").open(newline="") as file:
+    RECORDS = {row["method"]: row for row in csv.DictReader(file)}
 
 
+def test_coding_is_exhaustive():
+    assert len(VARIANTS) == len(RECORDS) == 39
+    assert {ALIASES.get(case.id, case.name) for case in VARIANTS} == RECORDS.keys()
+
+
+def code(entry):
+    if entry is None:
+        return "-"
+    return entry.construction.abbreviation + ("~" if entry.native_scale else "")
+
+
+@pytest.mark.parametrize("case", VARIANTS, ids=lambda case: case.id)
+def test_coded_components(case):
+    row = RECORDS[ALIASES.get(case.id, case.name)]
+    assert (
+        row["family"]
+        == {
+            "supervised-ante": "AS",
+            "unsupervised-ante": "AU",
+            "supervised-post": "PS",
+            "unsupervised-post": "PU",
+        }[case.family]
+    )
+    inv = case.make().inventory()
+    for slot, column in (
+        ("h", "h"),
+        ("g", "g"),
+        ("pi", "pi"),
+        ("sigma", "sigma"),
+        ("D", "A"),
+        ("r", "r"),
+        ("phi", "Phi"),
+        ("rho", "rho"),
+        ("tau", "tau"),
+        ("ell", "ell"),
+        ("alpha", "alpha"),
+        ("ell_attr", "ellAttr"),
+        ("alpha_attr", "alphaAttr"),
+    ):
+        # The literature coding records derivations separately from the executable rule.
+        expected = row[column].replace("+", "")
+        actual = code(inv[slot])
+        if slot == "r" and "r_native" in inv:
+            actual = code(inv["r_native"]) + "/" + actual
+        if slot == "r" and case.id in {"lf-cbm", "selective-cbm"}:
+            actual = actual.replace("TERM", "|TERM|")
+            assert (case.make().native_relevance(case.sample()) >= 0).all()
+        # G is a grid qualifier on a construction, not a second operation.
+        if column in {"pi", "A"} and expected.rstrip("+~") in {
+            "AFFG",
+            "CPG",
+            "NMFG",
+            "SUBG",
+            "COMPG",
+            "SAEG",
+            "GROUPG",
+        }:
+            actual = actual.rstrip("+~") + "G" + actual[len(actual.rstrip("+~")) :]
+        assert actual == expected, (case.id, column)
+    assert (inv["D"] is None) == (inv["E"] is None)
+    assert inv["ell_rel"] is inv["alpha_rel"] is None
+
+
+def test_recovery_scope():
+    supplied = {r["method"] for r in RECORDS.values() if r["rho"] != "-"}
+    exact = {r["method"] for r in RECORDS.values() if r["exactScore"] == "y"}
+    transferred = {r["method"] for r in RECORDS.values() if r["exactScore"] == "T"}
+    reconstructed = {r["method"] for r in RECORDS.values() if r["exactState"] == "y"}
+    assert supplied - exact == {"CRP"}
+    assert len(supplied) == 14 and len(exact) == 13
+    assert transferred == {
+        "CBM joint",
+        "CBM independent",
+        "Graph CBM",
+        "LaBo",
+        "PCBM",
+        "ProtGNN",
+    }
+    assert (exact | transferred) - reconstructed == {"ICE NMF"}
+    assert len((exact | transferred) & reconstructed) == 18
+
+
+# When a manuscript checkout is available, also check the source construction
+# identifiers, including distinctions hidden by identical abbreviations.
 @pytest.fixture
 def tex():
     sibling = Path(__file__).resolve().parents[2] / "overleaf/thesis/thesis.tex"
@@ -39,144 +133,6 @@ def cells(tex, label, method="ice"):
 
 def keys(cell):
     return re.findall(r"\\constructionref\{([^}]+)\}", cell)
-
-
-def test_published_ice_row(tex):
-    inv = vehicle_ice(0).inventory()
-    model = cells(tex, "fig:literature-discovery")
-    assert [keys(c) for c in model[:5]] == [
-        [k]
-        for k in (
-            "image-space",
-            "logit-space",
-            "nonnegative-space",
-            inv["h"].key,
-            inv["g"].key,
-        )
-    ]
-    assert model[5] == r"$\mathbb R_+^G$"
-    assert inv["E"].key == inv["D"].key
-    for cell, slots in zip(
-        model[6:],
-        (
-            ("pi", "sigma"),
-            ("E",),
-            ("r",),
-            ("phi", "tau"),
-            ("ell", "alpha"),
-            ("ell_attr", "alpha_attr"),
-        ),
-        strict=True,
-    ):
-        assert keys(cell) == [inv[k].key for k in slots if inv[k]]
-        if all(inv[k] is None for k in slots):
-            assert cell == r"\textemdash"
-        elif any(inv[k] is None for k in slots):
-            assert r"\textemdash" in cell
-    assert inv["ell_rel"] is inv["alpha_rel"] is None
-
-
-def test_extended_ice_row(tex):
-    ice = vehicle_ice(0)
-    extend_ice(ice, size=(72, 72))
-    inv = ice.inventory()
-    row = cells(tex, "fig:extensions-unsupervised-post")
-    assert r"\alpha_i\circ m_i" in row[0] and r"r_\Phi" in row[2]
-    all_slots = (
-        ("sigma",),
-        ("E",),
-        ("r",),
-        ("phi", "tau"),
-        ("ell", "alpha"),
-        ("ell_attr", "alpha_attr"),
-        ("ell_rel", "alpha_rel"),
-    )
-    marks = {"principled": "p", "choice": "c", "architecture": "a"}
-    for index, (cell, slots) in enumerate(zip(row, all_slots, strict=True)):
-        if index not in (0, 2):
-            assert keys(cell) == [inv[k].key for k in slots]
-        assert re.findall(r"\\mathsf ([pca])", cell) == [
-            marks[inv[k].provenance] for k in slots if inv[k].provenance in marks
-        ]
-
-
-def test_guarantee_row(tex):
-    assert cells(tex, "fig:guarantees-unsupervised-post") == [
-        r"$\checkmark$",
-        r"\textemdash",
-        r"$\mathsf R$",
-        r"$\checkmark^p$",
-        r"$\checkmark$",
-        r"$\checkmark^p$",
-        r"$\checkmark^p$",
-        r"\textemdash",
-        r"\textemdash",
-    ]
-
-
-def test_figure_error_rows(tex):
-    end = tex.index(r"\label{fig:vehicle-mock-example}")
-    figure = tex[tex.rindex(r"\begin{figure}", 0, end) : end]
-    errors = figure_errors([figure_explanation(x) for x in dataset().values()])
-    score_line = next(
-        line for line in figure.splitlines() if line.startswith("$F$ (RMSE)")
-    )
-    displayed = [float(v) for v in re.findall(r"& \$([.\d]+)\$", score_line)]
-    assert displayed == [
-        round(errors[k + "_F"], 2) for k in ("FE", "RCE", "PCE", "ACE")
-    ]
-    decision_line = next(
-        line for line in figure.splitlines() if line.startswith("$f$ (disagreement)")
-    )
-    fractions = re.findall(r"& \$(\d+)/(\d+)\$", decision_line)
-    assert [int(n) / int(d) for n, d in fractions] == [
-        errors[k + "_f"] for k in ("FE", "RCE", "PCE", "ACE")
-    ]
-    assert float(re.search(r"\\recerror=([.\d]+)", figure)[1]) == errors["RE"]
-    assert (
-        float(re.search(r"\\atcomp_\{F_A\}=([.\d]+)", figure)[1]) == errors["ACE_F_A"]
-    )
-
-
-def test_tcav_rows(tex):
-    method = vehicle_tcav(0)
-    inv = method.inventory()
-    row = cells(tex, "fig:literature-detection", "tcav")
-    assert [keys(c) for c in row[:5]] == [
-        [k]
-        for k in (
-            "image-space",
-            "logit-space",
-            "vector-space",
-            inv["h"].key,
-            inv["g"].key,
-        )
-    ]
-    assert row[5] == r"$\mathbb R$"
-    assert keys(row[6]) == [inv["pi"].key, inv["sigma"].key]
-    assert r"\dagger" in row[6] and inv["sigma"].provenance == "derived"
-    assert keys(row[8]) == [inv["r"].key]
-    assert all(row[i] == r"\textemdash" for i in (7, 9, 10, 11))
-    extend_vehicle_tcav(method)
-    inv = method.inventory()
-    row = cells(tex, "fig:extensions-supervised-post", "tcav")
-    slots = [
-        ("sigma",),
-        ("D",),
-        ("r", "r_dec"),
-        ("phi", "tau"),
-        ("ell", "alpha"),
-        ("ell_attr", "alpha_attr"),
-        ("ell_rel", "alpha_rel"),
-    ]
-    marks = {"adapter": "r", "principled": "p", "choice": "c"}
-    for names, cell in zip(slots, row, strict=True):
-        expected = [inv[k].key for k in names if k != "r_dec"]
-        assert keys(cell) == expected
-        assert re.findall(r"\\mathsf ([prc])", cell) == [
-            marks[inv[k].provenance] for k in names if inv[k].provenance in marks
-        ]
-    assert r"r_\Phi" in row[2] and inv["r_dec"].key == "relevance-from-attribution"
 
 
 FAMILY_FIGURES = {
@@ -204,56 +160,33 @@ def test_registered_rows(tex, case):
     slots = [
         ("pi", "sigma"),
         ("D",),
-        ("r",),
-        ("phi", "tau"),
+        ("r_native", "r"),
+        ("phi", "rho", "tau"),
         ("ell", "alpha"),
         ("ell_attr", "alpha_attr"),
     ]
+    if len(row) == 11:
+        # Some family tables have no separate attribution localization columns.
+        row.append(r"\textemdash")
     for cell, group in zip(
         [*row[3:5], *row[6:]], [("h",), ("g",), *slots], strict=True
     ):
         entries = [inv[k] for k in group if inv.get(k)]
         assert keys(cell) == [e.key for e in entries]
-        assert cell.count(r"\dagger") == sum(e.provenance == "derived" for e in entries)
+        record = RECORDS[ALIASES.get(case.id, case.name)]
+        columns = {
+            "D": "A",
+            "phi": "Phi",
+            "ell_attr": "ellAttr",
+            "alpha_attr": "alphaAttr",
+        }
+        derived = sum(
+            record[columns.get(k, k)].count("+") for k in group if k != "r_native"
+        )
+        assert cell.count(r"\dagger") == derived
         assert cell.count(r"\ddagger") == sum(e.native_scale for e in entries)
         if not entries:
             assert cell == r"\textemdash"
-    if not case.extend:
-        return
-    case.extend(method)
-    inv = method.inventory()
-    row = cells(tex, "fig:extensions-" + case.family, case.id)
-    marks = {"adapter": "r", "architecture": "a", "principled": "p", "choice": "c"}
-    for cell, group in zip(
-        row,
-        [
-            ("sigma",),
-            ("D",),
-            ("r", "r_dec"),
-            ("phi", "tau"),
-            ("ell", "alpha"),
-            ("ell_attr", "alpha_attr"),
-            ("ell_rel", "alpha_rel"),
-        ],
-        strict=True,
-    ):
-        entries = [inv[k] for k in group if inv.get(k)]
-        if r"\shortstack" in cell:
-            # One row records both the published structural support and our alternative.
-            original = method.published_inventory()[group[0]]
-            assert original is not None
-            entries.insert(0, original)
-        # Two generic compositions are printed as formulas in the manuscript.
-        cell = cell.replace(
-            r"\alpha_i\circ m_i", r"\constructionref{activation-from-localization}{}"
-        )
-        cell = cell.replace(
-            r"r_\Phi", r"\constructionref{relevance-from-attribution}{}"
-        )
-        assert keys(cell) == [e.key for e in entries]
-        assert re.findall(r"\\mathsf ([prac])", cell) == [
-            marks[e.provenance] for e in entries if e.provenance in marks
-        ]
 
 
 def test_full_catalogue(tex):
@@ -263,3 +196,27 @@ def test_full_catalogue(tex):
     defined = set(re.findall(r"\\constructiondef\{([\w-]+)\}", tex))
     defined.update(re.findall(r"\\hypertarget\{catalogue-([\w-]+)\}", tex))
     assert defined <= all_constructions().keys() | SPACES.keys()
+
+
+@pytest.mark.parametrize("case", VARIANTS, ids=lambda case: case.id)
+def test_guarantees_and_transfer(case):
+    from cxai.constructions import AffineAttribution
+
+    method = case.make()
+    row = RECORDS[ALIASES.get(case.id, case.name)]
+    results = guarantees(method)
+    assert (results["exact_reconstruction"] == "guaranteed") == (
+        row["exactState"] == "y"
+    )
+    assert (results["exact_induced_recovery"] == "guaranteed") == (
+        row["exactScore"] == "y"
+    )
+    if row["exactScore"] == "T":
+        method = method.extend(attribution=AffineAttribution())
+        assert guarantees(method)["exact_induced_recovery"] == "guaranteed"
+    errors = evaluate(method, [case.sample()])
+    if row["exactScore"] in {"y", "T"}:
+        assert errors["ARE_f_A"] < 1e-7
+        assert errors["ARE_f"] == pytest.approx(errors["FE"], abs=1e-7)
+        original = guarantees(method)["exact_original_recovery"]
+        assert (original == "guaranteed") == (row["exactState"] == "y")

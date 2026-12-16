@@ -7,11 +7,11 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw
 
+from cxai import explain
 from cxai.catalogue.spatial import spatial_mean
-from cxai_demos.vehicle_instances import extend_vehicle_ice
-from cxai.datasets.vehicles import CLASSES, CONCEPTS, dataset
+from cxai_demos.datasets.vehicles import CLASSES, CONCEPTS, dataset
 from cxai_demos.vehicle_figure import figure_errors, figure_explanation
-from cxai_demos.vehicle_instances import vehicle_ice
+from cxai_demos.vehicle_instances import extend_vehicle_ice, vehicle_ice
 
 
 def scalars(row, keys):
@@ -92,7 +92,7 @@ def run(output: Path | None = None) -> dict:
     maps = {}
     gallery_rows = []
     for (name, x), fig in zip(images.items(), figure):
-        item = scalars(fig, ("z", "C", "c", "F", "F_A", "phi", "r"))
+        item = scalars(fig, ("z", "C", "c", "F", "F_A", "phi", "recovered", "r"))
         item.update(
             f=CLASSES[int(fig["F"].argmax())], f_A=CLASSES[int(fig["F_A"].argmax())]
         )
@@ -103,14 +103,25 @@ def run(output: Path | None = None) -> dict:
         maps[f"{name}/RGB"] = x.numpy()
         for y, label in enumerate(CLASSES):
             ice = vehicle_ice(y)
-            extend_vehicle_ice(ice)
-            result = ice.explain(x)
+            ice = extend_vehicle_ice(ice)
+            result = explain(ice, x)
             masks = result["concept_maps"]
-            ice.alpha = spatial_mean
             record["ICE"][label] = {
-                "original": scalars(result, ("f", "f_A", "phi")),
-                "Appendix_C": scalars(result, ("c", "r")),
-                "alternative_mean_presence": [ice.alpha(v) for v in masks.unbind(-1)],
+                "original": scalars(
+                    result,
+                    (
+                        "f",
+                        "f_A",
+                        "native_scores",
+                        "native_relevance",
+                        "phi",
+                        "recovered",
+                    ),
+                ),
+                "extended": scalars(result, ("c", "r")),
+                "alternative_mean_presence": [
+                    float(spatial_mean(v)) for v in masks.unbind(-1)
+                ],
             }
             for key in (
                 "z",
@@ -125,19 +136,19 @@ def run(output: Path | None = None) -> dict:
                 gallery_rows.append(result)
 
     exemplar = vehicle_ice(0)
-    extend_vehicle_ice(exemplar, enabled=False)
     report["inventory"] = {}
-    for version, enabled in (("original", False), ("Appendix_C", True)):
-        exemplar.extended = enabled
+    for version, method in (
+        ("original", exemplar),
+        ("extended", extend_vehicle_ice(exemplar)),
+    ):
         report["inventory"][version] = {
             slot: {
                 "construction": entry.key,
-                "provenance": entry.provenance,
-                **({"target": entry.target} if entry.target else {}),
+                **({"native_scale": True} if entry.native_scale else {}),
             }
             if entry
             else None
-            for slot, entry in exemplar.inventory().items()
+            for slot, entry in method.inventory().items()
         }
     if output is not None:
         output.mkdir(parents=True, exist_ok=True)

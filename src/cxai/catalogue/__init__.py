@@ -5,6 +5,37 @@ from pkgutil import iter_modules
 
 from cxai.catalogue.definitions import Construction, catalogue
 
+from .channels import AffineHead
+from .dictionaries import LinearDictionary, SparseDictionary, Subspaces
+from .fitting import (
+    fit_nmf,
+    fit_pca,
+    fit_separators,
+    fit_sparse_autoencoder,
+    fit_subspaces,
+)
+from .model import reference_sum
+from .spatial import GAP, NMF, magnitude, spatial_max, spatial_mean
+
+__all__ = [
+    "fit_nmf",
+    "fit_pca",
+    "fit_separators",
+    "fit_sparse_autoencoder",
+    "fit_subspaces",
+    "GAP",
+    "NMF",
+    "magnitude",
+    "spatial_mean",
+    "spatial_max",
+    "AffineHead",
+    "LinearDictionary",
+    "SparseDictionary",
+    "Subspaces",
+    "reference_sum",
+    "all_constructions",
+]
+
 
 def all_constructions() -> dict[str, Construction]:
     """Import catalogue modules and return all definitions in stable key order."""

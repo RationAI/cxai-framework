@@ -1,8 +1,7 @@
 import pytest
 import torch
-
-from cxai.datasets.vehicles import COLORS, dataset
-from cxai.models.vehicles import propagate_to_rgb
+from cxai_demos.datasets.vehicles import COLORS, dataset
+from cxai_demos.models.vehicles import propagate_to_rgb
 from cxai_demos.vehicle_instances import (
     extend_vehicle_ice,
     vehicle_cbm,
@@ -10,6 +9,8 @@ from cxai_demos.vehicle_instances import (
     vehicle_ice,
     vehicle_tcav,
 )
+
+from cxai import explain
 
 
 @pytest.mark.parametrize("y", [0, 1])
@@ -28,11 +29,11 @@ def test_one_predictor_at_four_decompositions(y):
     )
     for x in inputs:
         original = ice.predict(x)
-        row = cbm.explain(x)
+        row = explain(cbm, x)
         torch.testing.assert_close(row["c"], row["C"].sigmoid())
         torch.testing.assert_close(row["f_A"], original)
         torch.testing.assert_close(tcav.predict(x), original)
-        conditioned = crp.explain(x)
+        conditioned = explain(crp, x)
         torch.testing.assert_close(conditioned["f_A"], original)
         torch.testing.assert_close(conditioned["phi"].sum(), original)
         torch.testing.assert_close(
@@ -60,6 +61,20 @@ def test_mixed_channel_propagation_through_pooling_ties():
     expected[1, 0] = -4
     torch.testing.assert_close(pixels, expected)
 
+
+def test_vehicle_ice_fit_and_unseen_basket():
+    images = dataset()
+    for target, scores in enumerate(((3.0, 5.0), (4.0, 4.0))):
+        method = vehicle_ice(target)
+        fitted = explain(method, images["x2"])
+        basket = explain(method, images["x3"])
+        torch.testing.assert_close(fitted["reconstructed"], fitted["z"])
+        torch.testing.assert_close(basket["C"], fitted["C"])
+        assert fitted["f"].item() == pytest.approx(scores[0])
+        assert basket["f"].item() == pytest.approx(scores[1])
+        assert basket["f_A"].item() == pytest.approx(scores[0])
+
+
 def test_ice_helmet_on_shared_vehicle_grid():
     x = dataset()["x3"]
     pixels = (x == x.new_tensor(COLORS[2]) / 255).all(-1)
@@ -67,8 +82,8 @@ def test_ice_helmet_on_shared_vehicle_grid():
     assert occupied.sum().item() == 4
     for target, expected in enumerate((0.0, 3.0)):
         ice = vehicle_ice(target)
-        extend_vehicle_ice(ice)
-        row = ice.explain(x)
+        ice = extend_vehicle_ice(ice)
+        row = explain(ice, x)
         assert row["z"].shape == (9, 9, 4)
         torch.testing.assert_close(vehicle_crp(target).latent(x), row["z"])
         assert row["concept_maps"][..., 2].sum().item() == 67
@@ -85,9 +100,9 @@ def test_cbm_review_localizes_parts_on_the_fine_grid_and_recovers_presence():
     for label in ("Bicycle", "Motorcycle"):
         configured = case.for_image_class(label)
         method = configured.make()
-        configured.extend(method)
+        method = configured.extend(method)
         for x in dataset().values():
-            row = method.explain(x)
+            row = explain(method, x)
             cells = row["concept_maps"][::8, ::8]
             assert cells.shape == (9, 9, 4)
             assert ((cells > 0) & (cells < 1)).all()
@@ -98,6 +113,12 @@ def test_cbm_review_localizes_parts_on_the_fine_grid_and_recovers_presence():
             for i, color in enumerate(COLORS):
                 pixels = (x == x.new_tensor(color) / 255).all(-1)
                 occupied = pixels.reshape(9, 8, 9, 8).any(dim=(1, 3))
-                torch.testing.assert_close(cells[..., i] > cells.new_tensor(-1).sigmoid(), occupied)
-                torch.testing.assert_close(method.alpha(row["concept_maps"][..., i]), row["c"][i])
-            torch.testing.assert_close(method.alpha_attr(row["attribution_maps"]), row["phi"])
+                torch.testing.assert_close(
+                    cells[..., i] > cells.new_tensor(-1).sigmoid(), occupied
+                )
+                torch.testing.assert_close(
+                    method.alpha(row["concept_maps"][..., i]), row["c"][i]
+                )
+            torch.testing.assert_close(
+                method.alpha_attr(row["attribution_maps"]), row["phi"]
+            )

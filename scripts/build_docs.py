@@ -44,30 +44,18 @@ def results(domain, cases):
                 ],
             ]
         )
-        variants.append((f"{link} · published", method.inventory()))
+        variants.append((f"{link} · original", method.inventory()))
         if case.extend:
-            case.extend(method)
+            method = case.extend(method)
             variants.append((f"{link} · extended", method.inventory()))
-    provenance = {
-        "published": "",
-        "principled": "ᴾ",
-        "architecture": "ᴬ",
-        "choice": "ᶜ",
-        "adapter": "ᴿ",
-        "derived": "†",
-    }
 
     def cell(inventory, slot):
         entry = inventory[slot]
         if entry is None:
             return "—"
         label = entry.construction.abbreviation
-        index = f"[{entry.output_index}]" if entry.output_index is not None else ""
-        target = f" ({entry.target}{index})" if entry.target else ""
-        return (
-            f"[{label}](catalogue.md#{entry.key}){provenance[entry.provenance]}"
-            + ("‡" if entry.native_scale else "")
-            + target
+        return f"[{label}](catalogue.md#{entry.key})" + (
+            "‡" if entry.native_scale else ""
         )
 
     def render(slots, headers):
@@ -93,17 +81,19 @@ def results(domain, cases):
     )
     explanation = render(
         [
-            ("r", "r_dec"),
-            ("phi", "tau"),
+            ("r_native", "r", "r_dec"),
+            ("phi",),
             ("rho",),
+            ("tau",),
             ("ell", "alpha"),
             ("ell_attr", "alpha_attr"),
             ("ell_rel", "alpha_rel"),
         ],
         [
             "Relevance r",
-            "Attribution Φ, τ",
+            "Contributions Φ",
             "Recovery ρ",
+            "Relevance readout τ",
             "Concept ℓᵢ, αᵢ",
             "Attribution ℓ, α",
             "Relevance ℓ, α",
@@ -183,13 +173,11 @@ def main():
         "# Method tables",
         f"All {len(VARIANTS)} reviewed variants have executable configurations. "
         f"{sum(case.extend is not None for case in VARIANTS)} also have an executable extension.",
-        "A dash in a published row means that the method leaves the component unspecified. "
+        "The three attribution columns record the contribution function Φ, the fixed recovery function ρ, and the bounded relevance readout τ. A specified ρ can have nonzero recovery error. A dash in a original row means that the method leaves the component unspecified. "
         "Each extended row uses the same fitted parameters. The paper links use the manuscript identifiers.",
-        "Run any row in the [variant explorer](../examples/review.ipynb) or with `uv run cxai-run METHOD --extended`. Read the published and extended rows together for alternative displays. FACE explains the full distribution at its pooled decomposition. Its extension moves the dictionary before pooling and attributes one selected decoded class probability (class 0 in the example).",
-        "Targets in parentheses identify the original prediction (f), the decoded prediction (f_A), "
-        "or the decoded prediction with auxiliary features fixed to a reference (f_ref).",
-        "Unmarked entries are published. † marks a derived component and ‡ a native-scale response. "
-        "Extension marks indicate a principled construction (ᴾ), architecture (ᴬ), adapter (ᴿ) or choice (ᶜ).",
+        "Run any row in the [variant explorer](../examples/review.ipynb) or with `uv run cxai-run METHOD --extended`. Read the original and extended rows together for alternative displays. FACE explains the full distribution at its pooled decomposition. Its extension moves the dictionary before pooling and attributes one selected decoded class probability (class 0 in the example).",
+        "A recovery rule gives a value to compare with the original and induced predictions. For PCBM-h, generative CB-LLM, ClassifSAE and MLP SAE, the extension fixes auxiliary information to a reference value.",
+        "‡ marks a native-scale response. Compare each pair of rows to see which components change.",
         *[
             results(domain, VARIANTS)
             for domain in dict.fromkeys(case.domain for case in VARIANTS)

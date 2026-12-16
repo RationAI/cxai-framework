@@ -8,9 +8,10 @@ import numpy as np
 from IPython.display import HTML, display
 from PIL import Image, ImageDraw
 
-from cxai.datasets import graphs, text, vehicles
-from cxai.models.vehicles import CHANNEL_NAMES, PART_NAMES, spatial_parts
+from cxai import explain
+from cxai_demos.datasets import graphs, text, vehicles
 from cxai_demos.index import masked_image
+from cxai_demos.models.vehicles import CHANNEL_NAMES, PART_NAMES, spatial_parts
 
 
 def concept_names(case, k):
@@ -32,8 +33,8 @@ def _png(image, label, width):
     return f'<img alt="{escape(label, quote=True)}" width="{width}" src="data:image/png;base64,{encoded}">'
 
 
-_POSITIVE = (40, 105, 235)   # blue
-_NEGATIVE = (200, 0, 35)     # red
+_POSITIVE = (40, 105, 235)  # blue
+_NEGATIVE = (200, 0, 35)  # red
 
 
 def _map_legend():
@@ -111,12 +112,12 @@ def _draw_input(domain, x, field=None, peak=1.0, label="Input"):
     return _png(picture, label, picture.width)
 
 
-def render_review(case, x, published, extended, concept=None, *, expand=True):
+def render_review(case, x, original, extended, concept=None, *, expand=True):
     """Compare both explanations for every concept, or just the requested index."""
     names = concept_names(case, extended["c"].shape[-1])
     if concept is not None and not 0 <= concept < len(names):
         raise ValueError(f"choose a concept index between 0 and {len(names)-1}")
-    rows = (published, extended)
+    rows = (original, extended)
     note = ""
     if case.domain == "graphs":
         note = "Dot above a node = marked input feature."
@@ -140,23 +141,28 @@ def render_review(case, x, published, extended, concept=None, *, expand=True):
             note = "Extended attributions use zero surrounding states."
     head = (
         f"<h3>{escape(case.name)}</h3>{_draw_input(case.domain, x)}"
-        f"<p>{escape(note)} {score}: {_number(published['f'])}.</p>"
+        f"<p>{escape(note)} {score}: {_number(original['f'])}.</p>"
     )
     cells = [
-        "<table><thead><tr><th></th><th>Published</th><th>Extended</th></tr></thead><tbody>"
+        "<table><thead><tr><th></th><th>Original</th><th>Extended</th></tr></thead><tbody>"
     ]
-    if any("f_A" in r for r in rows):
-        cells.append("<tr><th>Decoded prediction</th>")
-        for r in rows:
-            value = _number(r["f_A"]) if "f_A" in r else "Unspecified"
-            cells.append(f"<td>{value}</td>")
-        cells.append("</tr>")
+    for key, label in (
+        ("f_A", "Decoded prediction"),
+        ("recovered", "Recovered prediction"),
+    ):
+        if any(key in r for r in rows):
+            cells.append(f"<tr><th>{label}</th>")
+            for r in rows:
+                value = _number(r[key]) if key in r else "Unspecified"
+                cells.append(f"<td>{value}</td>")
+            cells.append("</tr>")
     indices = range(len(names)) if concept is None else (concept,)
     for index in indices:
         cells.append(f'<tr><th colspan="3"><h4>{escape(names[index])}</h4></th></tr>')
         cells.extend(_concept_rows(case, (x, x), rows, index))
     fields = (
-        _map_legend() + "".join(cells)
+        _map_legend()
+        + "".join(cells)
         + "</tbody></table><p>Each localization type uses the same scale across concepts and columns.</p>"
     )
     return HTML(head + _panel("Explanation by concept", fields, expand))
@@ -168,33 +174,48 @@ def _panel(title, content, expand):
 
 
 def _evaluate(case, x):
-    method = case.make()
-    published = method.explain(x, allow_undefined_maps=True)
-    case.extend(method)
-    return method, (published, method.explain(x, allow_undefined_maps=True))
+    original = case.make()
+    extended = case.extend(original)
+    reports = tuple(
+        explain(method, x, allow_undefined_maps=True) for method in (original, extended)
+    )
+    return original, extended, reports
 
 
-def _show_inventory(case, method, expand):
-    original = method.published_inventory()
-    rows = ["<table><tr><th>Component</th><th>Published version</th><th>Extended version</th></tr>"]
+def _show_inventory(case, original, extended, expand):
+    before = original.inventory()
+    rows = ["<table><tr><th>Component</th><th>Original</th><th>Extended</th></tr>"]
+
     def describe(item):
-        return f"{escape(item.key)} ({escape(item.provenance)})" if item else "—"
+        if not item:
+            return "—"
+        label = escape(item.key)
+        if item.native_scale:
+            label += " (native)"
+        return label
 
-    for slot, entry in method.inventory().items():
-        before = original.get(slot)
-        rows.append(f"<tr><th>{escape(slot)}</th><td>{describe(before)}</td><td>{describe(entry)}</td></tr>")
+    for slot, entry in extended.inventory().items():
+        previous = before.get(slot)
+        if not entry and not previous:
+            continue
+        label = describe(entry)
+        if entry is not previous:
+            change = "changed" if previous else "added"
+            label = f"<strong>{label}</strong> ({change})"
+        rows.append(
+            f"<tr><th>{escape(slot)}</th><td>{describe(previous)}</td><td>{label}</td></tr>"
+        )
     rows.append("</table>")
     paper = f'<a href="{escape(case.paper, quote=True)}">{escape(case.name)} paper</a>'
     display(HTML(paper + _panel("Framework components", "".join(rows), expand)))
 
 
-
 def review(case, x=None, *, expand=False):
-    """Show the published and extended versions for one configured target."""
+    """Show the original and extended versions for one configured target."""
     if x is None:
         x = case.sample()
-    method, reports = _evaluate(case, x)
-    _show_inventory(case, method, expand)
+    original, extended, reports = _evaluate(case, x)
+    _show_inventory(case, original, extended, expand)
     display(render_review(case, x, *reports, expand=expand))
     return reports
 
@@ -248,9 +269,9 @@ def compare_targets(case, x=None, *, prefix_key="into", nodes=(1, 2), expand=Fal
 
     reports = {}
     for name, configured, sample in choices:
-        method, pair = _evaluate(configured, sample)
+        original, extended, pair = _evaluate(configured, sample)
         if not reports:
-            _show_inventory(configured, method, expand)
+            _show_inventory(configured, original, extended, expand)
         reports[name] = pair
 
     inputs = [sample for _, _, sample in choices]
@@ -259,52 +280,89 @@ def compare_targets(case, x=None, *, prefix_key="into", nodes=(1, 2), expand=Fal
     overview = [f"<h3>{escape(case.name)}</h3>"]
     if case.id != "gcexplainer":
         overview.append(_draw_input(case.domain, inputs[0]))
-    if case.id in {"tcav", "ace", "car", "cbm-zero", "dn-cbm", "labo", "selective-cbm", "senn"}:
+    if case.id in {
+        "tcav",
+        "ace",
+        "car",
+        "cbm-zero",
+        "dn-cbm",
+        "labo",
+        "selective-cbm",
+        "senn",
+    }:
         height, width = spatial_parts(inputs[0]).shape[:2]
-        overview.append(f"<p>The extension tests each tile of a {height} × {width} grid "
-                        "by removing it from the image and inserting it into a blank image.</p>")
+        overview.append(
+            f"<p>The extension tests each tile of a {height} × {width} grid "
+            "by removing it from the image and inserting it into a blank image.</p>"
+        )
     elif case.id == "cbm-logits":
         height, width = spatial_parts(inputs[0]).shape[:2]
-        overview.append(f"<p>Concept localization grid: {height} × {width}. "
-                        "The calibrated mean-logit readout recovers each part’s presence.</p>")
+        overview.append(
+            f"<p>Concept localization grid: {height} × {width}. "
+            "The calibrated mean-logit readout recovers each part’s presence.</p>"
+        )
     elif case.id in {"ice", "protopnet", "protopool", "prototree", "pipnet", "crp"}:
         grid = next(iter(reports.values()))[0]["z"].shape[:2]
         if len(grid) == 2:
             overview.append(f"<p>Feature grid: {grid[0]} × {grid[1]}.</p>")
     overview.append("<table><thead>" + headers + "</thead><tbody>")
     if case.id == "gcexplainer":
-        overview.append("<tr><th>Designated node</th>" + "".join(
-            f"<td>{_draw_input(case.domain, sample)}</td>" for sample in inputs
-        ) + "</tr>")
-    versions = ("Published", "Extended")
+        overview.append(
+            "<tr><th>Designated node</th>"
+            + "".join(
+                f"<td>{_draw_input(case.domain, sample)}</td>" for sample in inputs
+            )
+            + "</tr>"
+        )
+    versions = ("Original", "Extended")
     pairs = list(reports.values())
     for key, version, label in (
         ("f", 0, _score_name(case)),
-        ("f_A", 0, "Decoded prediction · Published"),
+        ("f_A", 0, "Decoded prediction · Original"),
         ("f_A", 1, "Decoded prediction · Extended"),
+        ("recovered", 0, "Recovered prediction · Original"),
+        ("recovered", 1, "Recovered prediction · Extended"),
     ):
         if not any(key in pair[version] for pair in pairs):
             continue
         cells = []
         for i, pair in enumerate(pairs):
             value = pair[version].get(key)
-            if value is not None and case.id == "face":
-                value = value[i]  # The original and decoded outputs are full distributions.
-            cells.append("<td>" + (_number(value) if value is not None else "Unspecified") + "</td>")
+            if value is not None and key != "recovered" and case.id == "face":
+                value = value[
+                    i
+                ]  # The original and decoded outputs are full distributions.
+            number = _number(value) if value is not None else "Unspecified"
+            cells.append(f"<td>{number}</td>")
         overview.append(f"<tr><th>{label}</th>" + "".join(cells) + "</tr>")
     overview.append("</tbody></table>")
     if case.id in {"mlp-sae", "classifsae", "cbllm-gen", "pcbm-h"}:
-        overview.append("<p>Attributions labeled f_ref explain a prediction with the auxiliary state fixed to its reference.</p>")
+        overview.append(
+            "<p>The extension fixes auxiliary information at its reference value when computing attributions.</p>"
+        )
     names = concept_names(case, pairs[0][1]["c"].shape[-1])
     fields = [_map_legend(), "<table><thead>" + headers + "</thead><tbody>"]
     all_rows = [r for pair in pairs for r in pair]
     for i, name in enumerate(names):
-        fields.append(f"<tr><th><h4>{escape(name)}</h4></th>" + target_headers + "</tr>")
+        fields.append(
+            f"<tr><th><h4>{escape(name)}</h4></th>" + target_headers + "</tr>"
+        )
         for v, version in enumerate(versions):
             rows = [pair[v] for pair in pairs]
-            fields.extend(_concept_rows(case, inputs, rows, i, version=version, scale_rows=all_rows))
-    fields.append("</tbody></table><p>Each localization type shares one scale across both targets, versions and all concepts.</p>")
-    display(HTML("".join(overview) + _panel("Explanation by concept", "".join(fields), expand)))
+            fields.extend(
+                _concept_rows(
+                    case, inputs, rows, i, version=version, scale_rows=all_rows
+                )
+            )
+    fields.append(
+        "</tbody></table><p>Each localization type shares one scale across both targets, versions and all concepts.</p>"
+    )
+    display(
+        HTML(
+            "".join(overview)
+            + _panel("Explanation by concept", "".join(fields), expand)
+        )
+    )
     return reports
 
 
@@ -317,6 +375,8 @@ def _concept_rows(case, inputs, rows, concept, *, version="", scale_rows=None):
     version_label = f"<br><small>{version}</small>" if version else ""
     for key, label in (
         ("c", "Concept presence"),
+        ("native_scores", "Native activation"),
+        ("original_relevance", "Original relevance"),
         ("phi", "Attribution"),
         ("r", "Relevance"),
         ("r_dec", "Attribution-based relevance"),
@@ -330,9 +390,13 @@ def _concept_rows(case, inputs, rows, concept, *, version="", scale_rows=None):
                 cells.append("<td>Unspecified</td>")
                 continue
             value = r[key][..., concept]
-            cells.append(
-                f"<td>{_number(value)} <small>{escape(r.target_label(key))}</small></td>"
-            )
+            if key == "phi" and case.id == "senn" and value.numel() == 2:
+                description = (
+                    f"response {_number(value[0])}, weight {_number(value[1])}"
+                )
+            else:
+                description = _number(value)
+            cells.append(f"<td>{description}</td>")
         cells.append("</tr>")
     for key, label in (
         ("native_maps", "Native concept response"),
@@ -341,38 +405,28 @@ def _concept_rows(case, inputs, rows, concept, *, version="", scale_rows=None):
         ("relevance_maps", "Relevance localization"),
     ):
         fields = [r.get(key) for r in rows]
-        if all(v is None for v in fields) and not any(key in r.undefined_maps for r in rows):
+        if all(v is None for v in fields) and not any(
+            key in r.undefined_maps for r in rows
+        ):
             continue
-        structured = key == "attribution_maps" and case.id == "dcr"
-        for component in range(2 if structured else 1):
-            values = [
-                v[..., component, :] if structured and v is not None else v
-                for v in fields
-            ]
-            scale = fields if scale_rows is None else [r.get(key) for r in scale_rows]
-            peak = max(
-                (float((v[..., component, :] if structured else v).abs().max())
-                 for v in scale if v is not None), default=0.0
-            )
-            heading = label + (
-                (" · literal truth", " · relevance gate")[component]
-                if structured
-                else ""
-            )
-            cells.append(
-                f"<tr><th>{heading}{version_label}<br><small>peak |value| {peak:.3g}</small></th>"
-            )
-            for r, field, x in zip(rows, values, inputs, strict=True):
-                if field is None:
-                    reason = r.undefined_maps.get(key)
-                    message = f"Full localization unavailable: {escape(reason)}" if reason else "Unspecified"
-                    cells.append(f"<td>{message}</td>")
-                else:
-                    panel = _draw_input(
-                        case.domain, x, field[..., concept], peak, heading
-                    )
-                    cells.append(
-                        f"<td>{panel}<br><small>{escape(r.target_label(key))}</small></td>"
-                    )
-            cells.append("</tr>")
+        values = fields
+        scale = fields if scale_rows is None else [r.get(key) for r in scale_rows]
+        peak = max((float(v.abs().max()) for v in scale if v is not None), default=0.0)
+        heading = label
+        cells.append(
+            f"<tr><th>{heading}{version_label}<br><small>peak |value| {peak:.3g}</small></th>"
+        )
+        for r, field, x in zip(rows, values, inputs, strict=True):
+            if field is None:
+                reason = r.undefined_maps.get(key)
+                message = (
+                    f"Full localization unavailable: {escape(reason)}"
+                    if reason
+                    else "Unspecified"
+                )
+                cells.append(f"<td>{message}</td>")
+            else:
+                panel = _draw_input(case.domain, x, field[..., concept], peak, heading)
+                cells.append(f"<td>{panel}</td>")
+        cells.append("</tr>")
     return cells

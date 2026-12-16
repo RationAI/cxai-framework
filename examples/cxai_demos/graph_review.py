@@ -1,8 +1,8 @@
 """Graph-level examples for frequency coordinates and prototype similarities."""
 
-from cxai.models.graphs import node_head, node_states
-from cxai.variants.graph_cbm import GraphCBM
-from cxai.variants.protgnn import ProtGNN
+from cxai_demos.models.graphs import node_head, node_states
+from cxai.methods.graph_cbm import GraphCBM
+from cxai.methods.protgnn import ProtGNN
 
 
 def graph_cbm():

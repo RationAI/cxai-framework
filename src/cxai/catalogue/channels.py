@@ -56,7 +56,6 @@ def signed_field(contributions: Tensor) -> Tensor:
     return contributions
 
 
-
 def conditioned_maps(x: Tensor, layer_terms: Tensor, to_input: Callable) -> Tensor:
     """Keep one channel’s incoming relevance, propagate it and sum over RGB at each pixel."""
     fields = []

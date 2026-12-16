@@ -1,14 +1,15 @@
-"""Render the four ICE helmet panels for Figure 1.2 into the given directory."""
+"""Render the four ICE helmet panels for the introductory figure into the given directory."""
 
 import argparse
 from pathlib import Path
 
 import numpy as np
+from cxai_demos.datasets import vehicles
+from cxai_demos.vehicle_instances import extend_vehicle_ice, vehicle_ice
 from PIL import Image, ImageDraw
 
+from cxai import explain
 from cxai.catalogue.spatial import spatial_mean
-from cxai.datasets import vehicles
-from cxai_demos.vehicle_instances import extend_vehicle_ice, vehicle_ice
 
 
 def field_panel(field, peak, color, *, grid=None):
@@ -35,23 +36,31 @@ def main():
     directory.mkdir(parents=True, exist_ok=True)
     x = vehicles.dataset()["x3"]
     helmet = vehicles.CONCEPTS.index("Helmet")
-    Image.fromarray((x.numpy() * 255).round().astype("uint8")).save(directory / "ice-input.png")
+    Image.fromarray((x.numpy() * 255).round().astype("uint8")).save(
+        directory / "ice-input.png"
+    )
     fields = []
     for y, target in enumerate(vehicles.CLASSES):
         method = vehicle_ice(y)
-        original = method.explain(x)
+        original = explain(method, x)
         grid = original["z"].shape[:2]
         mask = original["concept_maps"][..., helmet]
-        extend_vehicle_ice(method)
-        extension = method.explain(x)
+        extension = explain(extend_vehicle_ice(method), x)
         field = extension["attribution_maps"][..., helmet]
         np.testing.assert_allclose(field.sum(), original["phi"][helmet])
         fields.append(field)
         if y == 0:
             field_panel(mask, 1, (52, 112, 145)).save(directory / "ice-helmet-mask.png")
-        extend_vehicle_ice(method, alpha=spatial_mean)
-        print(target, "attribution", float(field.sum()), "presence", float(extension["c"][helmet]),
-              "coverage", float(method.presences(x)[helmet]))
+        method = extend_vehicle_ice(method, alpha=spatial_mean)
+        print(
+            target,
+            "attribution",
+            float(field.sum()),
+            "presence",
+            float(extension["c"][helmet]),
+            "coverage",
+            float(method.presences(x)[helmet]),
+        )
     peak = max(float(field.max()) for field in fields)
     for target, field in zip(vehicles.CLASSES, fields, strict=True):
         field_panel(field, peak, (119, 68, 128), grid=grid).save(

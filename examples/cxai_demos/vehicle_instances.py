@@ -2,12 +2,12 @@
 # ruff: noqa: E402
 
 import torch
-from cxai.datasets import vehicles
-from cxai.models import vehicles as vehicle_model
+from cxai_demos.datasets import vehicles
+from cxai_demos.models import vehicles as vehicle_model
 
 
 from cxai.extensions.ante_hoc import extend_mean_head
-from cxai.variants.cbm import CBMLogits
+from cxai.methods.cbm import CBMLogits
 
 
 def vehicle_cbm(y: int) -> CBMLogits:
@@ -15,17 +15,17 @@ def vehicle_cbm(y: int) -> CBMLogits:
     return CBMLogits(model.h, model.g)
 
 
-def extend_vehicle_cbm(method: CBMLogits) -> None:
+def extend_vehicle_cbm(method: CBMLogits) -> CBMLogits:
     # The cell logits average to 2 * occupied parent cells - 1.
     def cell_logits(x):
         return 18 * vehicle_model.spatial_parts(x) - 1
 
     # Display sigmoid(2 * part - 1) so that even concentrated evidence
     # remains invertible. The readout restores the scale and offset.
-    extend_mean_head(method, cell_logits, grid=None, logit_scale=9, logit_offset=8)
+    return extend_mean_head(method, cell_logits, grid=None, logit_scale=9, logit_offset=8)
 
 
-from cxai.variants.tcav import TCAV
+from cxai.methods.tcav import TCAV
 
 
 def vehicle_tcav(y: int) -> TCAV:
@@ -48,7 +48,7 @@ def vehicle_regions() -> RegionReplacement:
     return RegionReplacement(region, blank, include_insertion=True)
 
 
-def extend_vehicle_tcav(method: TCAV) -> None:
+def extend_vehicle_tcav(method: TCAV) -> TCAV:
     x = vehicles.dataset()["x2"]
     blank = torch.zeros_like(x)
     calibration = [method.latent(blank)]
@@ -57,31 +57,45 @@ def extend_vehicle_tcav(method: TCAV) -> None:
         calibration.append(method.latent(torch.where(pixels[..., None], x, blank)))
 
     # The decoded head is affine, so one midpoint gives the exact integral.
-    extend_tcav(method, calibration_states=torch.stack(calibration),
+    return extend_tcav(method, calibration_states=torch.stack(calibration),
                 replacement=vehicle_regions(), steps=1)
 
 
-from cxai.variants.ice import ICE
+from cxai.methods.ice import ICE
 
 
 def vehicle_ice(y: int) -> ICE:
     model = vehicle_model.spatial_model(y)
-    dictionary = torch.tensor([[1, 1, 0, 0],   # wheels
-                               [0, 1, 0, 0],   # pedals
-                               [0, 1, 1, 0]],  # helmet
-                              dtype=vehicles.DTYPE)
-    return ICE(model.h, model.g, dictionary=dictionary)
+    fitting_image = vehicles.dataset()["x2"]
+    features = model.h(fitting_image)
+    scales = features.amax(dim=-1)
+    occupied = scales > 0
+    rays = features[occupied] / scales[occupied].unsqueeze(-1)
+    dictionary, assignments = torch.unique(rays, dim=0, return_inverse=True)
+    if len(dictionary) != 3:
+        raise ValueError("The exact three-ray fit requires three observed directions.")
+
+    # Identify the fitted rays by their spatial support, in the display order.
+    parts = vehicle_model.spatial_parts(fitting_image)[occupied]
+    order = assignments[parts[:, :3].argmax(dim=0)]
+    if order.unique().numel() != 3:
+        raise ValueError("Expected distinct fitted directions for wheels, pedals and helmet.")
+    return ICE(model.h, model.g, dictionary=dictionary[order])
 
 
-from cxai.catalogue.spatial import spatial_max
-from cxai.extensions.ice import extend_ice
+from cxai.catalogue import magnitude, spatial_max
+from cxai.constructions import FromLocalization
 
 
-def extend_vehicle_ice(method: ICE, *, alpha=spatial_max, enabled=True) -> None:
-    extend_ice(method, size=vehicles.IMAGE_SIZE, alpha=alpha, enabled=enabled)
+def extend_vehicle_ice(method: ICE, *, alpha=spatial_max) -> ICE:
+    return method.extend(
+        activation=FromLocalization(alpha, size=vehicles.IMAGE_SIZE),
+        relevance=magnitude,
+        localize=True,
+    )
 
 
-from cxai.variants.crp import CRP
+from cxai.methods.crp import CRP
 
 
 def vehicle_crp(y: int) -> CRP:

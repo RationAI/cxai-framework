@@ -1,11 +1,16 @@
 import pytest
 import torch
+from cxai_demos.datasets.vehicles import COLORS, dataset
+from cxai_demos.vehicle_instances import (
+    extend_vehicle_tcav,
+    vehicle_regions,
+    vehicle_tcav,
+)
 
+from cxai import explain
 from cxai.catalogue.spatial import RegionReplacement
 from cxai.catalogue.vector import IntegratedGradients, ProbeReconstruction
-from cxai.datasets.vehicles import COLORS, dataset
-from cxai_demos.vehicle_instances import extend_vehicle_tcav, vehicle_regions, vehicle_tcav
-from cxai.variants.tcav import TCAV
+from cxai.methods.tcav import TCAV
 
 
 def test_tcav_uses_oriented_unit_normals_and_original_target():
@@ -16,25 +21,27 @@ def test_tcav_uses_oriented_unit_normals_and_original_target():
         intercepts=torch.tensor([-2.0, 3.0]),
     )
     x = torch.tensor([1.0, 2.0])
-    row = model.explain(x)
+    row = explain(model, x)
     torch.testing.assert_close(row["C"], torch.tensor([0.0, -1.0]))
     torch.testing.assert_close(row["c"], torch.zeros(2))
     torch.testing.assert_close(model.sensitivities(x), torch.tensor([2.0, 1.0]))
     torch.testing.assert_close(row["r"], torch.ones(2))
     torch.testing.assert_close(model.cohort_score([x, -x]), torch.tensor([0.5, 1.0]))
-    assert set(row) == {"z", "f", "C", "c", "r"}
-    assert model.inventory()["sigma"].provenance == "derived"
+    assert set(row) == {"z", "f", "C", "c", "r", "native_relevance"}
+    torch.testing.assert_close(row["native_relevance"], model.sensitivities(x))
+    assert model.inventory()["sigma"].operation is model.sigma
     with pytest.raises(ValueError, match="nonempty"):
         model.cohort_score([])
 
 
 @pytest.mark.parametrize("y", [0, 1])
-def test_extended_tcav_targets_maps_and_toggle(y):
+def test_extended_tcav_targets_maps_and_original(y):
     model = vehicle_tcav(y)
-    published = model.inventory()
-    extend_vehicle_tcav(model)
+    original = model
+    published = original.inventory()
+    model = extend_vehicle_tcav(model)
     for name, image in dataset().items():
-        row = model.explain(image)
+        row = explain(model, image)
         torch.testing.assert_close(row["r"], model.r(image))
         torch.testing.assert_close(row["r_dec"], model.tau(row["phi"]))
         torch.testing.assert_close(model.alpha(row["concept_maps"]), row["c"])
@@ -51,11 +58,9 @@ def test_extended_tcav_targets_maps_and_toggle(y):
             )
         if y == 0 and name == "x3":
             assert row["f"].item() == 5 and row["f_A"].item() == pytest.approx(3)
-    model.extended = False
-    assert model.inventory() == published
-    assert "r_dec" not in model.explain(image)
-    model.extended = True
-    assert "r_dec" in model.explain(image)
+    assert original.inventory() == published
+    assert "r_dec" not in explain(original, image)
+    assert "r_dec" in explain(model, image)
 
 
 def test_tcav_helmet_localizes_to_the_four_tiles_containing_helmet_pixels():
@@ -67,8 +72,8 @@ def test_tcav_helmet_localizes_to_the_four_tiles_containing_helmet_pixels():
     assert len(occupied) == 4
     expected = torch.isin(partition, occupied)
     method = vehicle_tcav(1)
-    extend_vehicle_tcav(method)
-    row = method.explain(x)
+    method = extend_vehicle_tcav(method)
+    row = explain(method, x)
     for key in ("concept_maps", "attribution_maps", "relevance_maps"):
         torch.testing.assert_close(row[key][..., 2] > 0, expected)
     torch.testing.assert_close(row["attribution_maps"][..., 2].sum(), x.new_tensor(3.0))

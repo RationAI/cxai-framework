@@ -8,13 +8,13 @@ from cxai.catalogue.dictionaries import (
     SparseDictionary,
     TopKDictionary,
 )
-from cxai.datasets.text import TARGETS
-from cxai.models.text import token_states
-from cxai.variants.cbllm_cls import ClassifierCBLLM
-from cxai.variants.classifsae import ClassifSAE
-from cxai.variants.mlp_sae import MLPSAE
-from cxai.variants.residual_sae import ResidualSAE
-from cxai.variants.sasa import SASA
+from cxai_demos.datasets.text import TARGETS
+from cxai_demos.models.text import token_states
+from cxai.methods.cbllm_cls import ClassifierCBLLM
+from cxai.methods.classifsae import ClassifSAE
+from cxai.methods.mlp_sae import MLPSAE
+from cxai.methods.residual_sae import ResidualSAE
+from cxai.methods.sasa import SASA
 
 ATOMS = torch.eye(3, dtype=torch.float64)
 # Toy vessel classifier. Columns read the pouring, beverage and preposition states.
@@ -27,7 +27,8 @@ def class_head(target):
 
 def cbllm_cls(target="cup"):
     return ClassifierCBLLM(
-        lambda x: token_states(x)[-1, :2].relu(), AffineHead(class_head(target).weight[:2], 0.1)
+        lambda x: token_states(x)[-1, :2].relu(),
+        AffineHead(class_head(target).weight[:2], 0.1),
     )
 
 
@@ -69,7 +70,11 @@ def classifsae(target="cup"):
         return head(torch.cat((state[1], state[0][None])))
 
     return ClassifSAE(
-        h, g, TopKDictionary(ATOMS, ATOMS.new_zeros(3), ATOMS, ATOMS.new_zeros(3), 2)
+        h,
+        g,
+        TopKDictionary(ATOMS, ATOMS.new_zeros(3), ATOMS, ATOMS.new_zeros(3), 2),
+        embeddings=token_states,
+        selected_state=lambda states: states[-1],
     )
 
 

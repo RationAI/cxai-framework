@@ -1,4 +1,4 @@
-"""Appendix C configurations. All calibration states and reference choices are explicit."""
+"""Example configurations. All calibration states and reference choices are explicit."""
 
 import torch
 
@@ -8,8 +8,8 @@ from cxai.catalogue.rules import saturate
 from cxai.catalogue.spatial import RegionReplacement
 from cxai.catalogue.vector import positive_decision
 from cxai.explanation import UndefinedLocalization
-from cxai.datasets import text, vehicles
-from cxai.datasets.graphs import Graph
+from cxai_demos.datasets import text, vehicles
+from cxai_demos.datasets.graphs import Graph
 from cxai.extensions.ante_hoc import (
     extend_mean_head,
     extend_prototypes,
@@ -24,7 +24,7 @@ from cxai.extensions.post_hoc import (
     extend_token_dictionary,
     extend_vector_probe,
 )
-from cxai.models.text import token_states
+from cxai_demos.models.text import token_states
 
 from . import image_review as im
 from .vehicle_instances import vehicle_regions
@@ -45,7 +45,9 @@ class NodeReplacement:
         weights = torch.stack(changes)
         mass = weights.sum(0)
         if ((mass == 0) & (target != 0)).any():
-            raise UndefinedLocalization("nonzero target has no node replacement response")
+            raise UndefinedLocalization(
+                "nonzero target has no node replacement response"
+            )
         return weights * (target / torch.where(mass > 0, mass, 1))
 
     def concept(self, x, score, target):
@@ -77,6 +79,9 @@ def extended(id, method, *, output=0, reference_length=None):
             hybrid=id == "pcbm-h",
             embedding=id == "cem",
             logic=id == "dcr",
+            example_representation=method.h(vehicles.dataset()["x1"])
+            if id == "cem"
+            else None,
         )
     if id in (
         "senn",
@@ -96,7 +101,6 @@ def extended(id, method, *, output=0, reference_length=None):
                 "senn": response_sigmoid,
                 "selective-cbm": positive_decision,
             }.get(id, sigmoid),
-            adaptive=id == "selective-cbm",
             detector_scores=im.similarities if id == "selective-cbm" else None,
             coefficient_pair=id == "senn",
             structural=id == "graph-cbm",
@@ -111,6 +115,9 @@ def extended(id, method, *, output=0, reference_length=None):
             method,
             focal=id == "protopool",
             tree_fields=method.patch_probabilities if id == "prototree" else None,
+            example_representation=method.h(vehicles.dataset()["x1"])
+            if id == "prototree"
+            else None,
         )
     if id in ("ace", "car", "net2vec", "network-dissection", "ibd"):
         states = torch.cat(
@@ -127,20 +134,39 @@ def extended(id, method, *, output=0, reference_length=None):
                 ]
             )
             return extend_vector_probe(method, calibration, vehicle_regions())
-        return extend_spatial_probes(method, states, size, directional=id == "ibd")
+        example = method.representations(vehicles.dataset()["x1"])
+        return extend_spatial_probes(
+            method,
+            states,
+            size,
+            example_representation=example,
+            directional=id == "ibd",
+        )
     if id in ("mcd", "face", "conceptshap", "crp"):
-        return extend_spatial_dictionary(method, kind=id, size=size, output=output)
+        reference = None
+        if id == "face":
+            reference = method.E(method.features(vehicles.dataset()["x1"]))
+        elif id == "conceptshap":
+            reference = method.representations(vehicles.dataset()["x1"])
+        return extend_spatial_dictionary(
+            method, kind=id, size=size, output=output, example_representation=reference
+        )
     if id == "hu-mcd":
         return extend_segments(method)
     if id == "craft":
-        return extend_crop_dictionary(method)
+        return extend_crop_dictionary(
+            method,
+            example_representation=method.representations(vehicles.dataset()["x1"]),
+        )
     if id in ("sasa", "mlp-sae", "classifsae", "residual-sae"):
         auxiliary = None
         selected = None
         validate = None
         if id == "classifsae":
             length = (
-                reference_length if reference_length is not None else len(text.dataset()["into"])
+                reference_length
+                if reference_length is not None
+                else len(text.dataset()["into"])
             )
 
             def validate(x):
@@ -162,6 +188,9 @@ def extended(id, method, *, output=0, reference_length=None):
 
         return extend_token_dictionary(
             method,
+            example_representation=method.representations(text.dataset()["into"]),
+            # Layer normalization makes the MLP gradient steep near the zero reference.
+            steps=64 if id == "mlp-sae" else 16,
             auxiliary=auxiliary,
             selected_prefix=selected,
             groups=id == "sasa",

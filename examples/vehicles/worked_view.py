@@ -1,14 +1,16 @@
 """Displays for the four worked instances; numerical results come from cxai."""
 
 import torch
+from cxai_demos.datasets.vehicles import CONCEPTS
+from cxai_demos.models.vehicles import CHANNEL_NAMES, PART_NAMES
 from IPython.display import Markdown, display
-from cxai.datasets.vehicles import CONCEPTS
-from cxai.models.vehicles import PART_NAMES, CHANNEL_NAMES
-from vehicle_view import rgb, map_panel
+from vehicle_view import map_panel, rgb
+
+from cxai import explain
 
 
 def show_tcav(m, x, label):
-    row = m.explain(x)
+    row = explain(m, x)
     display(rgb(x))
     display(
         Markdown(
@@ -35,13 +37,12 @@ def show_tcav(m, x, label):
         torch.testing.assert_close(m.alpha(row["concept_maps"]), row["c"])
         torch.testing.assert_close(m.alpha_attr(row["attribution_maps"]), row["phi"])
         torch.testing.assert_close(m.alpha_rel(row["relevance_maps"]), row["r_dec"])
-        baseline = m.g(m.D(torch.zeros_like(row["C"])))
-        torch.testing.assert_close(baseline + row["phi"].sum(), row["f_A"])
+        torch.testing.assert_close(row["recovered"], row["f_A"])
         display(map_panel(row, "Presence"))
 
 
 def show_cbm(m, x, label):
-    row = m.explain(x)
+    row = explain(m, x)
     torch.testing.assert_close(row["f"], row["f_A"])
     display(Markdown(f"**{label}** — Original and decoded logit {row['f']:.2f}"))
     lines = ["| Part | Concept logit | Sigmoid presence |", "|---|---:|---:|"]
@@ -53,7 +54,7 @@ def show_cbm(m, x, label):
 
 
 def show_crp(m, x, label):
-    row = m.explain(x)
+    row = explain(m, x)
     totals = m.alpha_attr(row["attribution_maps"])
     torch.testing.assert_close(totals, row["phi"])
     torch.testing.assert_close(totals.sum(), row["f"])

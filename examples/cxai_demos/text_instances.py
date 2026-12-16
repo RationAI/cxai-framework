@@ -2,11 +2,11 @@
 # ruff: noqa: E402
 
 import torch
-from cxai.datasets import text
-from cxai.models import text as text_model
+from cxai_demos.datasets import text
+from cxai_demos.models import text as text_model
 
 
-from cxai.variants.cb_llm import GenerativeCBLLM
+from cxai.methods.cb_llm import GenerativeCBLLM
 
 
 def text_cbllm(target: str = "cup") -> GenerativeCBLLM:
@@ -16,11 +16,11 @@ def text_cbllm(target: str = "cup") -> GenerativeCBLLM:
 from cxai.extensions.cb_llm import extend_cb_llm
 
 
-def extend_text_cbllm(method: GenerativeCBLLM) -> None:
-    extend_cb_llm(method, reference=method.g.weight.new_zeros(1))
+def extend_text_cbllm(method: GenerativeCBLLM) -> GenerativeCBLLM:
+    return extend_cb_llm(method, reference=method.g.weight.new_zeros(1))
 
 
-from cxai.variants.axbench import AxBenchDiM
+from cxai.methods.axbench import AxBenchDiM
 
 
 def text_axbench(target: str = "cup") -> AxBenchDiM:
@@ -35,6 +35,6 @@ def text_axbench(target: str = "cup") -> AxBenchDiM:
 from cxai.extensions.axbench import extend_axbench
 
 
-def extend_text_axbench(method: AxBenchDiM) -> None:
+def extend_text_axbench(method: AxBenchDiM) -> AxBenchDiM:
     calibration = [method.latent((word,)) for word in ("she", "poured", "tea", "into", "from")]
-    extend_axbench(method, calibration_states=torch.cat(calibration))
+    return extend_axbench(method, calibration_states=torch.cat(calibration))

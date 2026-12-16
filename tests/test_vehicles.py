@@ -2,7 +2,16 @@ import math
 
 import pytest
 import torch
+from cxai_demos.datasets.vehicles import DTYPE, dataset
+from cxai_demos.vehicle_figure import (
+    FIGURE_A,
+    FIGURE_MODEL,
+    figure_errors,
+    figure_explanation,
+)
+from cxai_demos.vehicle_instances import extend_vehicle_ice, vehicle_ice
 
+from cxai import explain
 from cxai.catalogue.definitions import definition_of
 from cxai.catalogue.spatial import (
     GAP,
@@ -10,21 +19,12 @@ from cxai.catalogue.spatial import (
     allocate_relevance,
     capped_sum,
     mask,
-    spatial_sum,
     spatial_max,
     spatial_mean,
+    spatial_sum,
     transfer,
 )
-from cxai.datasets.vehicles import DTYPE, dataset
-from cxai_demos.vehicle_figure import (
-    FIGURE_A,
-    FIGURE_MODEL,
-    figure_errors,
-    figure_explanation,
-)
-from cxai_demos.vehicle_instances import vehicle_ice
-from cxai.extensions.ice import extend_ice
-from cxai.variants.ice import ICE
+from cxai.methods.ice import ICE
 
 
 def same(actual, expected):
@@ -56,7 +56,7 @@ def test_figure_from_pixels():
     same(FIGURE_A.induced(FIGURE_MODEL)(edited), [3, 1])
 
 
-def test_empirical_infima():
+def test_empirical_completeness_and_fixed_recovery_errors():
     errors = figure_errors([figure_explanation(x) for x in dataset().values()])
     assert errors == pytest.approx(
         dict(
@@ -65,11 +65,12 @@ def test_empirical_infima():
             FE_f=0.25,
             RCE_F=math.sqrt(0.5),
             PCE_F=math.sqrt(13 / 6),
-            ACE_F=math.sqrt(2 / 3),
+            ARE_F=1,
             RCE_f=0.25,
             PCE_f=0.25,
-            ACE_f=0.25,
-            ACE_F_A=0,
+            ARE_f=0.25,
+            ARE_F_A=0,
+            ARE_f_A=0,
         )
     )
 
@@ -77,13 +78,11 @@ def test_empirical_infima():
 @pytest.mark.parametrize("y", [0, 1])
 @pytest.mark.parametrize("alpha", [spatial_max, spatial_mean])
 def test_ice_and_extension(y, alpha):
-    ice = vehicle_ice(y)
-    extend_ice(ice, size=(72, 72), alpha=alpha, enabled=False)
+    published = vehicle_ice(y)
+    ice = extend_vehicle_ice(published, alpha=alpha)
     for x in dataset().values():
-        ice.extended = False
-        original = ice.explain(x)
-        ice.extended = True
-        result = ice.explain(x)
+        original = explain(published, x)
+        result = explain(ice, x)
         assert not {"c", "r", "attribution_maps", "relevance_maps"} & original.keys()
         for key in original:
             same(result[key], original[key])
@@ -99,28 +98,23 @@ def test_ice_and_extension(y, alpha):
         same(capped_sum(result["relevance_maps"]), result["r"])
         residual = result["z"] - result["reconstructed"]
         same(result["f"] - result["f_A"], residual.mean(dim=(0, 1)) @ ice.g.weight)
-        assert (
-            result["f"] - result["f_A"]
-        ).abs() <= ice.g.weight.norm() / math.sqrt(math.prod(residual.shape[:2])) * residual.norm() + 1e-10
+        assert (result["f"] - result["f_A"]).abs() <= ice.g.weight.norm() / math.sqrt(
+            math.prod(residual.shape[:2])
+        ) * residual.norm() + 1e-10
     x = dataset()["x2"]
-    ice.alpha = spatial_mean
-    coverage = ice.explain(x)["c"]
+    coverage = extend_vehicle_ice(published, alpha=spatial_mean).presences(x)
     assert torch.all((coverage > 0) & (coverage < 1))
-    ice.alpha = spatial_max
-    same(ice.explain(x)["c"], [1, 1, 1])
+    same(extend_vehicle_ice(published, alpha=spatial_max).presences(x), [1, 1, 1])
 
 
-def test_extension_switch_restores_published_ice():
-    ice, other = vehicle_ice(0), vehicle_ice(1)
-    extend_ice(ice, size=(72, 72), enabled=False)
+def test_extensions_share_the_published_fit():
+    original = vehicle_ice(0)
     x = dataset()["x3"]
-    published = ice.inventory()
-    before = ice.explain(x)
+    published = original.inventory()
+    before = explain(original, x)
     added = {slot for slot, entry in published.items() if entry is None}
     assert added == {
-        "sigma",
         "alpha",
-        "r",
         "tau",
         "ell_attr",
         "alpha_attr",
@@ -131,22 +125,21 @@ def test_extension_switch_restores_published_ice():
         (spatial_mean, "spatial-mean"),
         (spatial_max, "spatial-max"),
     ):
-        ice.alpha = aggregate
-        ice.extended = True
+        ice = extend_vehicle_ice(original, alpha=aggregate)
+        assert ice.dictionary is original.dictionary
         assert all(callable(getattr(ice, slot)) for slot in added)
         assert ice.inventory()["alpha"].key == construction
-        assert other.sigma is None
-        after = ice.explain(x)
+        assert original.inventory()["sigma"].native_scale
+        after = explain(ice, x)
         assert after.keys() - before.keys() == {
             "c",
             "r",
             "attribution_maps",
             "relevance_maps",
         }
-        ice.extended = False
-        assert all(getattr(ice, slot) is None for slot in added)
-        assert ice.inventory() == published
-        restored = ice.explain(x)
+        assert all(getattr(original, slot) is None for slot in added)
+        assert original.inventory() == published
+        restored = explain(original, x)
         assert restored.keys() == before.keys()
         for key in before:
             same(restored[key], before[key])
@@ -165,11 +158,10 @@ def test_catalogue_definitions_follow_the_selected_operations():
         assert slots[slot].construction.implementation is NMF
     assert slots["ell"].construction is definition_of(mask)
 
-    extend_ice(ice, size=(72, 72))
     for readout, aggregate in (("MAX", spatial_max), ("MEAN", spatial_mean)):
-        ice.alpha = aggregate
-        entry = ice.inventory()["alpha"]
-        assert entry.operation is ice.alpha is aggregate
+        extended = extend_vehicle_ice(ice, alpha=aggregate)
+        entry = extended.inventory()["alpha"]
+        assert entry.operation is extended.alpha is aggregate
         assert entry.construction.implementation is aggregate
         assert entry.construction.abbreviation == readout
 
@@ -177,19 +169,19 @@ def test_catalogue_definitions_follow_the_selected_operations():
 def test_callable_aggregator_updates_activation_atomically():
     ice = vehicle_ice(0)
     x = dataset()["x3"]
-    extend_ice(ice, size=x.shape[:2])
-    original_sigma = ice.sigma
+    original = ice
+    original_sigma = extend_vehicle_ice(original).sigma
 
     def coverage_squared(field):
         return spatial_mean(field) ** 2
 
-    ice.alpha = coverage_squared
+    ice = extend_vehicle_ice(original, alpha=coverage_squared)
     for i, presence in enumerate(ice.presences(x)):
         same(presence, coverage_squared(ice.ell(x, i)))
     assert ice.inventory()["alpha"].operation is coverage_squared
     assert original_sigma.aggregate is spatial_max
     with pytest.raises(TypeError, match="callable"):
-        ice.alpha = "MEAN"
+        extend_vehicle_ice(original, alpha="MEAN")
     assert ice.alpha is ice.sigma.aggregate is coverage_squared
 
 
@@ -202,8 +194,8 @@ def test_nonnegative_fit_and_affine_intercept():
     with pytest.raises(ValueError, match="independent"):
         NMF(torch.ones((2, 2), dtype=DTYPE))
     negative = ICE(ice.h, GAP(-ice.g.weight, 2.0), dictionary=ice.phi.dictionary)
-    extend_ice(negative, size=(72, 72))
-    result = negative.explain(dataset()["x3"])
+    negative = extend_vehicle_ice(negative)
+    result = explain(negative, dataset()["x3"])
     same(result["phi"], [-3, 0, 0])
     same(result["f_A"], -1)
     same(negative.rho(result["phi"]), result["f_A"])
@@ -233,10 +225,10 @@ def test_catalogue_boundaries():
 def test_inventory_operations_reproduce_explanation():
     x = dataset()["x3"]
     ice = vehicle_ice(0)
-    extend_ice(ice, size=x.shape[:2])
+    ice = extend_vehicle_ice(ice)
     slots = ice.inventory()
     op = {key: entry.operation for key, entry in slots.items()}
-    row = ice.explain(x)
+    row = explain(ice, x)
     z = op["h"](x)
     w = op["E"](z)
     same(op["g"](op["D"](w)), row["f_A"])
@@ -252,7 +244,7 @@ def test_empirical_ice_guarantees_for_original_and_induced_scores():
 
     for y in (0, 1):
         ice = vehicle_ice(y)
-        rows = [ice.explain(x) for x in dataset().values()]
+        rows = [explain(ice, x) for x in dataset().values()]
         values = {k: torch.stack([row[k] for row in rows]) for k in rows[0]}
 
         def recovery_error(blocks: torch.Tensor, outputs: torch.Tensor):
@@ -262,16 +254,22 @@ def test_empirical_ice_guarantees_for_original_and_induced_scores():
         re = rmse(values["z"], values["reconstructed"])
         fe = rmse(values["f"], values["f_A"])
         rce = recovery_error(values["C"], values["f"])
-        ace = recovery_error(values["phi"], values["f"])
+        are = rmse(values["recovered"], values["f"])
         assert rce <= fe + 1e-12
-        assert rce <= ace + 1e-12
-        assert ace <= fe + 1e-12
-        assert recovery_error(values["phi"], values["f_A"]) < 1e-12
-        assert fe <= ice.g.weight.norm().item() / math.sqrt(math.prod(values["z"].shape[1:3])) * re + 1e-12
+        assert rce <= are + 1e-12
+        assert are == pytest.approx(fe)
+        assert rmse(values["recovered"], values["f_A"]) < 1e-12
+        assert (
+            fe
+            <= ice.g.weight.norm().item()
+            / math.sqrt(math.prod(values["z"].shape[1:3]))
+            * re
+            + 1e-12
+        )
 
 
 def test_configured_ice_and_shared_operations():
-    from cxai.assembly import Method
+    from cxai.realization import Realization
 
     x = dataset()["x3"]
     template = vehicle_ice(0)
@@ -282,17 +280,16 @@ def test_configured_ice_and_shared_operations():
         return template.h(image)
 
     method = ICE(extract, template.g, dictionary=template.phi.dictionary)
-    assert type(method) is ICE and isinstance(method, Method)
-    with pytest.raises(ValueError, match="sigma"):
+    assert type(method) is ICE and isinstance(method, Realization)
+    with pytest.raises(ValueError, match="native_scores"):
         method.presences(x)
-    with pytest.raises(ValueError, match="unspecified"):
+    with pytest.raises(ValueError, match="native_relevance"):
         method.relevances(x)
 
     before = method.inventory()
-    with pytest.raises(ValueError, match="install an extension"):
-        method.extended = True
-    extend_ice(method, size=x.shape[:2])
-    explanation = method.explain(x)
+    original = method
+    method = extend_vehicle_ice(original)
+    explanation = explain(method, x)
     assert len(calls) == 1
     for evaluate, key in (
         (method.predict, "f"),
@@ -308,17 +305,16 @@ def test_configured_ice_and_shared_operations():
     ):
         same(evaluate(x), explanation[key])
     same(method.recover_from_attributions(x), explanation["f_A"])
-    with pytest.raises(ValueError, match="fixed mask alignment"):
+    with pytest.raises(ValueError, match="fixed localization grid"):
         method.presences(x[:36])
-    method.extended = False
-    assert method.inventory() == before
+    assert original.inventory() == before
     with pytest.raises(ValueError, match="feature channels"):
         ICE(extract, template.g, dictionary=torch.eye(2, dtype=DTYPE))
 
 
 def test_assembly_with_probes_and_no_decoder():
-    from cxai.assembly import Method
     from cxai.framework import Decomposition
+    from cxai.realization import Realization
 
     # Plain Python functions are sufficient to assemble an executable explanation.
     indexed_calls = []
@@ -327,14 +323,14 @@ def test_assembly_with_probes_and_no_decoder():
         indexed_calls.append(i)
         return z[i]
 
-    method = Method(
+    method = Realization(
         model=Decomposition(tuple, sum),
         k=2,
         pi=probe,
         sigma=lambda v, i: float(v > 0),
     )
     x = (2, 0)
-    assert method.explain(x) == {"z": x, "f": 2, "C": x, "c": (1.0, 0.0)}
+    assert explain(method, x) == {"z": x, "f": 2, "C": x, "c": (1.0, 0.0)}
     assert indexed_calls == [0, 1]
     assert method.autoencoder is None
     with pytest.raises(ValueError, match="D unspecified"):

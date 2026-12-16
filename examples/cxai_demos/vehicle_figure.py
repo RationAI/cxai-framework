@@ -5,7 +5,7 @@ from torch import Tensor
 
 from cxai.catalogue.empirical import disagreement, optimal_predictions, rmse
 from cxai.catalogue.spatial import allocate_relevance
-from cxai.models.vehicles import part_field
+from cxai_demos.models.vehicles import part_field
 from cxai.framework import Attribution, ConceptAutoencoder, Decomposition
 
 
@@ -35,7 +35,9 @@ def figure_explanation(x: Tensor) -> dict[str, Tensor]:
     z = FIGURE_MODEL.h(x)
     w = FIGURE_A.E(z)
     decoded = FIGURE_A.D(w)
-    explanation = Attribution(figure_phi, motorcycle_relevance)
+    explanation = Attribution(
+        figure_phi, lambda terms: terms.sum(dim=0), motorcycle_relevance
+    )
     a = explanation.phi(w)
     r = explanation.tau(a)
     support = part_field(x)[..., :3]
@@ -49,6 +51,7 @@ def figure_explanation(x: Tensor) -> dict[str, Tensor]:
         C=w,
         c=(w >= 1).to(w.dtype),
         phi=a,
+        recovered=explanation.rho(a),
         r=r,
         concept_maps=support * w.clamp(max=1),
         attribution_maps=shares[..., None] * a,
@@ -65,14 +68,16 @@ def figure_errors(rows: list[dict[str, Tensor]]) -> dict[str, float]:
         FE_F=rmse(scores, induced),
         FE_f=disagreement(labels, induced.argmax(dim=1)),
     )
-    for code, key in (("RCE", "C"), ("PCE", "c"), ("ACE", "phi")):
+    for code, key in (("RCE", "C"), ("PCE", "c")):
         best = optimal_predictions(data[key], scores, lambda v: v.mean(dim=0))
         majority = optimal_predictions(
             data[key], labels, lambda v: v.bincount().argmax()
         )
         errors[code + "_F"] = rmse(scores, best)
         errors[code + "_f"] = disagreement(labels, majority)
-    errors["ACE_F_A"] = rmse(
-        induced, optimal_predictions(data["phi"], induced, lambda v: v.mean(dim=0))
-    )
+    recovered = data["recovered"]
+    errors["ARE_F"] = rmse(scores, recovered)
+    errors["ARE_f"] = disagreement(labels, recovered.argmax(dim=1))
+    errors["ARE_F_A"] = rmse(induced, recovered)
+    errors["ARE_f_A"] = disagreement(induced.argmax(dim=1), recovered.argmax(dim=1))
     return errors

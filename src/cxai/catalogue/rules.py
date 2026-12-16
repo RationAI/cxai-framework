@@ -29,7 +29,7 @@ def cosine(z, direction):
 
 @construction("coverage", "MEAN", "Mean presence")
 def coverage(v, i=None):
-    """Read the mean of a bounded field."""
+    """Average a coefficient field on its native scale or a bounded mask for coverage."""
     return v.mean()
 
 
@@ -194,25 +194,37 @@ def sobol(score, w, a, b):
         swapped = a.clone()
         swapped[:, i] = b[:, i]
         result.append((ya - evaluate(swapped)).square().mean() / (2 * variance))
-    return torch.stack(result).clamp(0, 1)
+    return torch.stack(result)
 
 
-@construction("rule-relevance", "DCR", "Paired literal truth and gate")
-def rule_pairs(rule, w):
-    """Collect the gated literal truth and the relevance of each literal."""
-    return torch.stack((rule.literals(w), rule(w)))
+@construction("rule-relevance", "DCR", "Gated literal truth")
+def rule_terms(rule, w):
+    """Collect gated truth degrees, one per literal."""
+    return rule.literals(w)
 
 
-@construction("rule-recovery", "MIN", "DCR score recovery")
-def rule_recovery(pairs):
-    """Recover the rule score as the minimum of the gated literal truth coordinates."""
-    return pairs[0].min()
+@construction("recovery-min", "MIN", "DCR score recovery")
+def rule_recovery(terms):
+    """Take the minimum gated truth degree."""
+    return terms.min()
 
 
-@construction("relevance-projection", "RP", "Gate projection")
-def gate_projection(pairs):
-    """Read the relevance coordinate from every paired attribution."""
-    return pairs[1]
+@construction("minimum-indicator", "MIN", "All minimizing literals")
+def minimum_indicator(terms):
+    """Mark every minimizing literal, including all ties."""
+    return (terms == terms.min()).to(terms)
+
+
+@construction("nonzero-contribution", "NZ", "Nonzero contribution")
+def nonzero_contribution(terms):
+    """Mark concepts with a nonzero signed contribution."""
+    return (terms != 0).to(terms)
+
+
+@construction("focal-score", "FOC", "Maximum minus mean similarity")
+def focal_score(v, i):
+    """Read the strongest response minus the spatial mean."""
+    return v.max() - v.mean()
 
 
 @construction("logit-mean", "LM", "Mean-logit readout")

@@ -48,6 +48,10 @@ class RuleGate:
     def __call__(self, w):
         return self.relevance(w)
 
+    def predict(self, w):
+        """Conjoin the gated literal truth degrees using the minimum."""
+        return self.literals(w).min()
+
     def literals(self, w):
         p, b, q = w[-1], self.polarity(w), self(w)
         literal = torch.minimum(torch.maximum(1 - b, p), torch.maximum(1 - p, b))
@@ -194,7 +198,25 @@ def on_support(mask, value):
     return mask * value
 
 
+@realization(class_terms)
+def component_terms(w, *, weight):
+    """Apply the linear part of a head separately to each component vector."""
+    return torch.einsum("...dk,d->...k", w, weight)
+
+
 @realization(MeanContribution)
 def component_means(w, weight):
     """Mean class-weighted component at each concept, with features on the penultimate axis."""
-    return torch.einsum("...dk,d->...k", w, weight).mean((0, 1))
+    return component_terms(w, weight=weight).mean((0, 1))
+
+
+@construction("paired-contribution", "PAIR", "Response and coefficient")
+def response_weight_pairs(w):
+    """Retain the response and local weight of each concept, with concepts on the last axis."""
+    return w
+
+
+@construction("recovery-product", "SP", "Sum of products")
+def sum_products(pairs):
+    """Sum the products of the paired responses and coefficients in additive SENN."""
+    return block_terms(pairs).sum()

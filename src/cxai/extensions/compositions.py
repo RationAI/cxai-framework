@@ -1,4 +1,4 @@
-"""Appendix C compositions shared across fitted model decompositions."""
+"""Example compositions shared across fitted model decompositions."""
 
 from functools import partial
 
@@ -16,7 +16,6 @@ from cxai.catalogue.spatial import (
     transfer,
 )
 from cxai.catalogue.tokens import scale_tokens
-from cxai.extensions import Adapter, Chosen, Principled
 
 
 @realization(position_response)
@@ -41,30 +40,34 @@ def allocate(weights, target):
     return shares * target
 
 
-def relevance(method, phi, target, *, dims, second=False):
+def integrated_attribution(phi, path, example):
+    """Use the IG path origin for RS when its representation shape is configured."""
+    entries = dict(phi=phi)
+    if example is not None:
+        entries["rho"] = path.recovery_like(example)
+    return entries
+
+
+def relevance(method, phi, *, dims, second=False):
     """Compose the chosen attribution with MAG and localize it on the signed field."""
     local = OnInputs.after(
         partial(relevance_from_attribution, phi=phi, tau=magnitude),
         method.representations,
     )
     return dict(
-        **Chosen(target=target, tau=magnitude),
-        **Principled(
-            target=target,
-            **{"r_dec" if second else "r": local},
-            ell_rel=OnInputs.after(
-                partial(allocate_relevance, dims=dims),
-                method.attribution_localization,
-                local,
-            ),
-            alpha_rel=partial(capped_sum, dims=dims),
+        tau=magnitude,
+        **{"r_dec" if second else "r": local},
+        ell_rel=OnInputs.after(
+            partial(allocate_relevance, dims=dims),
+            method.attribution_localization,
+            local,
         ),
+        alpha_rel=partial(capped_sum, dims=dims),
     )
 
 
-def scaled_maps(method, target, *, dims):
-    return Adapter(
-        target=target,
+def scaled_maps(method, *, dims):
+    return dict(
         ell_attr=OnInputs.after(
             allocate, method.concept_localizations, method.attributions
         ),
@@ -72,9 +75,8 @@ def scaled_maps(method, target, *, dims):
     )
 
 
-def transferred_maps(method, cells, target, origin):
-    return origin(
-        target=target,
+def transferred_maps(method, cells):
+    return dict(
         ell_attr=OnInputs(
             transfer, lambda x: (cells(method.representations(x)), x.shape[:2])
         ),
@@ -82,9 +84,8 @@ def transferred_maps(method, cells, target, origin):
     )
 
 
-def token_maps(method, cells, target):
-    return Adapter(
-        target=target,
+def token_maps(method, cells):
+    return dict(
         ell_attr=OnInputs.after(
             signed_field, lambda x: cells(method.representations(x))
         ),

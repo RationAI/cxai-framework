@@ -4,6 +4,7 @@ import pytest
 import torch
 from cxai_demos.index import VARIANTS
 
+from cxai import explain
 from cxai.catalogue.detectors import RuleGate
 from cxai.catalogue.dictionaries import (
     SimilarityDictionary,
@@ -47,18 +48,18 @@ def test_face_preserves_both_predictions_across_pooling():
     case = cases["face"]
     x = case.sample()
     m = case.make()
-    old = m.explain(x)
-    case.extend(m)
-    new = m.explain(x)
+    old = explain(m, x)
+    base = m
+    m = case.extend(base)
+    new = explain(m, x)
     for name in ("f", "f_A"):
         torch.testing.assert_close(new[name], old[name])
     torch.testing.assert_close(new["C"].mean((0, 1)), old["C"])
     w = new["C"].detach().requires_grad_()
-    probability = m.g(m.D(w))[new.output_indices["phi"]]
-    assert new.target_label("phi") == "f_A[0]"
+    probability = m.g(m.D(w))[0]
     gradients = torch.autograd.grad(probability, w)[0]
     torch.testing.assert_close(new["phi"], (w * gradients).sum((0, 1)))
-    m.extended = False
+    m = base
     torch.testing.assert_close(m.representations(x), old["C"])
 
 
@@ -79,10 +80,16 @@ def test_dcr_truth_and_gate_are_distinct():
     torch.testing.assert_close(g.literals(w), torch.tensor([0.2, 1.0]))
     case = cases["dcr"]
     m = case.make()
-    case.extend(m)
-    row = m.explain(case.sample())
-    torch.testing.assert_close(row["phi"][0].min(), row["f"])
-    torch.testing.assert_close(row["phi"][1], row["r"])
+    m = case.extend(m)
+    row = explain(m, case.sample())
+    torch.testing.assert_close(row["phi"].min(), row["f"])
+    torch.testing.assert_close(row["original_relevance"], m.rule(row["C"]))
+    torch.testing.assert_close(
+        row["r"], (row["phi"] == row["f"]).to(w.dtype).to(row["r"])
+    )
+    torch.testing.assert_close(
+        m.tau(torch.tensor([0.6, 0.6, 0.7])), torch.tensor([1.0, 1.0, 0.0])
+    )
 
 
 def test_coalitions_respect_nested_efficiency():
@@ -114,16 +121,17 @@ def test_tied_maxima_and_inadmissible_replacement():
 
 
 @pytest.mark.parametrize("case", VARIANTS, ids=lambda c: c.id)
-def test_extensions_switch_off_without_losing_published_evidence(case):
+def test_extensions_leave_published_realization_unchanged(case):
     m, x = case.make(), case.sample()
-    before = m.explain(x)
-    case.extend(m)
-    new = m.explain(x)
+    before = explain(m, x)
+    base = m
+    m = case.extend(base)
+    new = explain(m, x)
     for key in ("c", "r", "r_dec", "relevance_maps"):
         if key in new:
             assert ((new[key] >= -1e-10) & (new[key] <= 1 + 1e-10)).all(), key
-    m.extended = False
-    after = m.explain(x)
+    m = base
+    after = explain(m, x)
     assert before.keys() == after.keys()
     for key in before:
         torch.testing.assert_close(after[key], before[key])
@@ -132,8 +140,8 @@ def test_extensions_switch_off_without_losing_published_evidence(case):
 def test_prototree_integrates_from_neutral_routing():
     case = cases["prototree"]
     method = case.make()
-    case.extend(method)
-    row = method.explain(case.sample())
+    method = case.extend(method)
+    row = explain(method, case.sample())
     neutral = torch.full_like(row["C"], 0.5)
     torch.testing.assert_close(row["phi"].sum(), row["f"] - method.g(neutral))
 
@@ -152,12 +160,13 @@ def test_car_detector_map_explains_density():
 def test_classifsae_reference_matches_surrounding_context():
     case = cases["classifsae"]
     method, x = case.make(), case.sample()
-    case.extend(method)
-    row = method.explain(x)
+    base = method
+    method = case.extend(base)
+    row = explain(method, x)
     assert row["reconstructed"][1].shape == row["z"][1].shape
     with pytest.raises(ValueError, match="sequence of length"):
-        method.explain(x[:-1])
-    method.extended = False
+        explain(method, x[:-1])
+    method = base
     assert method.predict(x[:-1]).ndim == 0
 
 
@@ -176,16 +185,17 @@ def test_variable_group_widths_decode_without_padding_artifacts():
 
 
 def test_senn_can_report_scores_when_region_localization_is_undefined():
-    from cxai.datasets import vehicles
+    from cxai_demos.datasets import vehicles
+
     from cxai.explanation import UndefinedLocalization
 
     case = cases["senn"]
     method = case.make()
-    case.extend(method)
+    method = case.extend(method)
     x = vehicles.dataset()["x1"]
     with pytest.raises(UndefinedLocalization):
-        method.explain(x)
-    row = method.explain(x, allow_undefined_maps=True)
+        explain(method, x)
+    row = explain(method, x, allow_undefined_maps=True)
     assert set(row.undefined_maps) == {"concept_maps"}
     torch.testing.assert_close(row["phi"].sum(), row["f"])
     assert "attribution_maps" in row and "relevance_maps" in row
@@ -193,12 +203,12 @@ def test_senn_can_report_scores_when_region_localization_is_undefined():
 
 def test_review_prototypes_score_each_fine_vehicle_patch():
     from cxai_demos.image_review import DIRECTIONS
-    from cxai.models.vehicles import spatial_parts
+    from cxai_demos.models.vehicles import spatial_parts
 
     case = cases["protopnet"].for_image_class("Motorcycle")
     x = case.sample()
     method = case.make()
-    row = method.explain(x)
+    row = explain(method, x)
     parts = spatial_parts(x)[..., :3]
     assert parts.shape == row["z"].shape == (9, 9, 3)
     distance = (parts[..., None, :] - DIRECTIONS).square().sum(-1)

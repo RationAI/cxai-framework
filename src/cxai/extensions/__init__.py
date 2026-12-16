@@ -1,27 +1,15 @@
-"""Declare the origin of components added to a published method."""
+"""Build independent extensions of fitted realizations."""
 
-from cxai.inventory import Components
-
-
-class Principled(Components):
-    """Components obtained by a general framework construction."""
-
-    provenance = "principled"
+from functools import wraps
 
 
-class FromArchitecture(Components):
-    """Components obtained from the method's model architecture."""
+def extension(build):
+    """Bind the recipe's callbacks to a new realization with the same fitted parameters."""
 
-    provenance = "architecture"
+    @wraps(build)
+    def apply(method, *args, **kwargs):
+        result = method._branch()
+        build(result, *args, **kwargs)
+        return result
 
-
-class Chosen(Components):
-    """Components fixed by choosing a rule for this instantiation."""
-
-    provenance = "choice"
-
-
-class Adapter(Components):
-    """Components supplied by a general adapter in Appendix C."""
-
-    provenance = "adapter"
+    return apply

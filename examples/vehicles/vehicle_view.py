@@ -3,7 +3,7 @@
 import numpy as np
 from PIL import Image, ImageDraw
 
-from cxai.datasets.vehicles import CONCEPTS
+from cxai_demos.datasets.vehicles import CONCEPTS
 
 
 def rgb(x):

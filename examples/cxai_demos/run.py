@@ -2,8 +2,9 @@
 
 import argparse
 
-from cxai.datasets import text
-from cxai.datasets.vehicles import CLASSES
+from cxai import explain
+from cxai_demos.datasets import text
+from cxai_demos.datasets.vehicles import CLASSES
 
 from .index import VARIANTS
 
@@ -30,10 +31,10 @@ def main():
     if args.extended:
         if case.extend is None:
             parser.error("this configuration has no installed extension")
-        case.extend(method)
-    report = method.explain(case.sample())
+        method = case.extend(method)
+    report = explain(method, case.sample())
     for name, value in report.items():
-        print(name, report.target_label(name), value)
+        print(name, value)
 
 
 if __name__ == "__main__":

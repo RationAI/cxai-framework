@@ -1,15 +1,16 @@
 """Presentation helpers for the ICE notebook. All scores and maps come from cxai."""
 
+from cxai_demos.datasets.vehicles import CONCEPTS
 from IPython.display import Markdown, display
 from vehicle_view import map_panel, rgb
 
+from cxai import explain
 from cxai.catalogue.definitions import definition_of
-from cxai.datasets.vehicles import CONCEPTS
 
 
 def show_ice(ice, x, label):
     version = "Extended ICE" if ice.extended else "Published ICE"
-    result = ice.explain(x)
+    result = explain(ice, x)
     display(Markdown(f"**{label} logit · {version}**"), rgb(x))
     display(
         Markdown(

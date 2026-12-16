@@ -17,6 +17,7 @@ class LinearDictionary:
     def __init__(self, atoms: Tensor, offset=0):
         self.atoms, self.offset = atoms, offset
         self.analysis = torch.linalg.pinv(atoms)
+        self.k = len(atoms)
 
     def encode(self, z):
         return (z - self.offset) @ self.analysis
@@ -60,23 +61,39 @@ class Subspaces:
 
     def __init__(self, bases):
         bases = tuple(bases)
+        if not bases or any(
+            b.ndim != 2 or not b.numel() or b.shape[0] != bases[0].shape[0]
+            for b in bases
+        ):
+            raise ValueError("expected nonempty bases in one ambient space")
         joined = torch.cat(bases, dim=1)
         if torch.linalg.matrix_rank(joined) != joined.shape[1]:
             raise ValueError("the component bases must form a direct sum")
         inverse = torch.linalg.pinv(joined)
         slices = inverse.split([b.shape[1] for b in bases])
-        self.projectors = [basis @ rows for basis, rows in zip(bases, slices)]
-        self.projectors.append(
-            torch.eye(len(joined), device=joined.device, dtype=joined.dtype)
-            - sum(self.projectors)
-        )
+        # Store only low-rank factors, even for thousands of channels.
+        self.factors = tuple(zip(bases, slices))
+        self.k = len(bases) + 1
+
+    @property
+    def projectors(self):
+        """Materialize dense projectors only when explicitly requested."""
+        parts = [basis @ rows for basis, rows in self.factors]
+        eye = torch.eye(len(parts[0]), device=parts[0].device, dtype=parts[0].dtype)
+        return [*parts, eye - sum(parts)]
 
     def probe(self, z, i):
-        return z @ self.projectors[i].T
+        if i == self.k - 1:
+            return z - sum(self.probe(z, j) for j in range(i))
+        basis, rows = self.factors[i]
+        return (z @ rows.T) @ basis.T
 
     @realization(sum_components)
     def encode(self, z):
-        return torch.stack([self.probe(z, i) for i in range(len(self.projectors))], -1)
+        parts = [self.probe(z, i) for i in range(self.k - 1)]
+        return torch.stack([*parts, z - sum(parts)], -1)
+
+    decode = staticmethod(sum_components)
 
 
 @construction("sparseae", "SAE", "Rectified sparse autoencoder")
@@ -88,6 +105,10 @@ class SparseDictionary:
     bias: Tensor
     atoms: Tensor
     offset: Tensor
+
+    @property
+    def k(self):
+        return len(self.analysis)
 
     def encode(self, z):
         return (z @ self.analysis.T + self.bias).relu()
@@ -195,7 +216,7 @@ class PCA(LinearDictionary):
 
     @classmethod
     def fit(cls, states, k):
-        if not 1 <= k <= min(states.shape) or states.ndim != 2:
+        if states.ndim != 2 or not 1 <= k <= min(states.shape):
             raise ValueError("expected a sample of vectors and a valid rank")
         mean = states.mean(0)
         return cls(torch.linalg.svd(states - mean, full_matrices=False).Vh[:k], mean)

@@ -1,10 +1,11 @@
 import pytest
 import torch
+from cxai_demos.datasets import graphs
+from cxai_demos.graph_instances import extend_graph_gcexplainer, graph_gcexplainer
+from cxai_demos.models import graphs as graph_model
 
+from cxai import explain
 from cxai.catalogue.cluster import NearestCentre
-from cxai.datasets import graphs
-from cxai.models import graphs as graph_model
-from cxai_demos.graph_instances import graph_gcexplainer, extend_graph_gcexplainer
 
 
 def test_node_membership_and_exemplars():
@@ -14,7 +15,7 @@ def test_node_membership_and_exemplars():
         x = graphs.NodeQuery(graph, node)
         assert m.predict(x) == score
         assert m.presences(x).tolist() == [0, 1]
-        assert "attribution_maps" not in m.explain(x)
+        assert "attribution_maps" not in explain(m, x)
         assert m.autoencoder is None
         torch.testing.assert_close(
             graph_model.neighbor_terms(x).sum() + graph_model.node_head().bias,
@@ -32,11 +33,12 @@ def test_node_membership_and_exemplars():
 
 def test_localizations_and_recovery_for_every_designation():
     m = graph_gcexplainer()
-    extend_graph_gcexplainer(m)
+    original = m
+    m = extend_graph_gcexplainer(original)
     for graph in [*graphs.dataset().values(), graphs.Graph((1,), ())]:
         for node in range(len(graph.markers)):
             x = graphs.NodeQuery(graph, node)
-            out = m.explain(x)
+            out = explain(m, x)
             assert x.positions[-1] == node
             torch.testing.assert_close(
                 out["concept_maps"],
@@ -56,8 +58,7 @@ def test_localizations_and_recovery_for_every_designation():
             torch.testing.assert_close(
                 m.g(m.D(torch.zeros_like(out["C"]))) + out["phi"].sum(), out["f_A"]
             )
-    m.extended = False
-    assert m.ell is m.phi is m.D is None
+    assert original.ell is original.phi is original.D is None
 
 
 def test_permuting_node_ids_preserves_fields():
@@ -66,9 +67,9 @@ def test_permuting_node_ids_preserves_fields():
     markers = tuple(g.markers[perm.index(v)] for v in range(len(perm)))
     new = graphs.Graph(markers, tuple((perm[u], perm[v]) for u, v in g.edges))
     m = graph_gcexplainer()
-    extend_graph_gcexplainer(m)
+    m = extend_graph_gcexplainer(m)
     a, b = graphs.NodeQuery(g, 1), graphs.NodeQuery(new, perm[1])
-    first, second = m.explain(a), m.explain(b)
+    first, second = explain(m, a), explain(m, b)
     for key in ["f", "f_A", "C", "phi", "r"]:
         torch.testing.assert_close(first[key], second[key])
     for key in ["concept_maps", "attribution_maps", "relevance_maps"]:

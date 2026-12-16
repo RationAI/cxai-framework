@@ -2,11 +2,14 @@
 
 from collections.abc import Callable
 from dataclasses import dataclass
+from functools import cached_property
 
+import numpy as np
 import torch
 from torch import Tensor
 
 from cxai.catalogue.definitions import construction
+from cxai.catalogue.model import reference_sum_at
 
 
 @construction("suffix-head", "SUF", "Model suffix")
@@ -56,8 +59,8 @@ def positive_decision(v: Tensor, i: int) -> Tensor:
 
 def score_gradient(score: Callable, z: Tensor) -> Tensor:
     """Differentiate one scalar score with respect to a detached evaluation point."""
-    with torch.enable_grad():
-        point = z.detach().requires_grad_()
+    with torch.inference_mode(False), torch.enable_grad():
+        point = z.detach().clone().requires_grad_()
         value = score(point)
         if value.ndim != 0:
             raise ValueError("expected a scalar score")
@@ -100,7 +103,7 @@ class ProbeReconstruction:
 @construction("ig", "IG", "Integrated gradients")
 @dataclass(frozen=True)
 class IntegratedGradients:
-    """Integrate gradients along the straight path from the reference by midpoint quadrature."""
+    """Integrate gradients along the straight path from the reference by Gauss–Legendre quadrature."""
 
     score: Callable
     steps: int = 16
@@ -110,15 +113,23 @@ class IntegratedGradients:
         if self.steps < 1:
             raise ValueError("expected at least one integration step")
 
+    @cached_property
+    def _quadrature(self):
+        nodes, weights = np.polynomial.legendre.leggauss(self.steps)
+        return tuple(zip((nodes + 1) / 2, weights / 2))
+
     def __call__(self, w: Tensor) -> Tensor:
         delta = w - self.reference
-        gradients = [
-            score_gradient(
-                self.score, self.reference + delta * ((i + 0.5) / self.steps)
-            )
-            for i in range(self.steps)
-        ]
-        return delta * torch.stack(gradients).mean(0)
+        integral = torch.zeros_like(w)
+        for t, weight in self._quadrature:
+            gradient = score_gradient(self.score, self.reference + t * delta)
+            integral = integral + weight * gradient
+        return delta * integral
+
+    def recovery_like(self, example: Tensor):
+        """RS uses the same path origin as IG, with the shape of the configured target."""
+        reference = torch.zeros_like(example) + self.reference
+        return reference_sum_at(self.score, reference)
 
     def token_totals(self, w: Tensor) -> Tensor:
         """Sum token contributions for each concept."""

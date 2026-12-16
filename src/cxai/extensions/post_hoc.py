@@ -1,6 +1,5 @@
-"""Appendix C extensions of probe banks, dictionary methods and token decompositions."""
+"""Example extensions of probe banks, dictionary methods and token decompositions."""
 
-from dataclasses import replace
 from functools import partial
 
 import torch
@@ -9,7 +8,7 @@ from cxai.catalogue.channels import sigmoid
 from cxai.catalogue.definitions import OnInputs, realization
 from cxai.catalogue.detectors import norm_map, on_support, threshold_display
 from cxai.catalogue.localization import ActivationFromLocalization
-from cxai.catalogue.model import Layer
+from cxai.catalogue.model import Layer, reference_sum, reference_sum_at
 from cxai.catalogue.positions import last, position_response
 from cxai.catalogue.rules import grad_input, saturate
 from cxai.catalogue.spatial import (
@@ -21,11 +20,12 @@ from cxai.catalogue.spatial import (
 )
 from cxai.catalogue.tokens import FixedAuxiliary
 from cxai.catalogue.vector import IntegratedGradients, ProbeReconstruction, Suffix
-from cxai.extensions import Adapter, Chosen, FromArchitecture, Principled
+from cxai.extensions import extension
 
 from .ante_hoc import block_integrals
 from .compositions import (
     allocate,
+    integrated_attribution,
     relevance,
     replicate,
     scaled_maps,
@@ -41,12 +41,13 @@ def fit_probe_decoder(method, states):
     return ProbeReconstruction.fit(encode, states)
 
 
+@extension
 def extend_vector_probe(method, states, replacement):
     fit = fit_probe_decoder(method, states)
     phi = IntegratedGradients(lambda w: method.g(fit.decode(w)))
-    extras = Principled(E=fit.encode, D=fit.decode)
+    extras = dict(E=fit.encode, D=fit.decode)
     if method.sigma is None:
-        extras.update(Chosen(sigma=sigmoid))
+        extras.update(sigma=sigmoid)
 
     def arguments(x, i):
         return (
@@ -56,38 +57,37 @@ def extend_vector_probe(method, states, replacement):
         )
 
     extras.update(
-        Adapter(
-            target="f_A",
-            phi=phi,
-            ell=OnInputs(replacement.concept, arguments),
-            alpha=capped_sum,
-            ell_attr=OnInputs(
-                partial(replacement, absolute=True),
-                lambda x: (x, method.attributions, method.attributions(x)),
-            ),
-            alpha_attr=spatial_sum,
-        )
+        phi=phi,
+        rho=phi.recovery_like(fit.encode(states[0])),
+        ell=OnInputs(replacement.concept, arguments),
+        alpha=capped_sum,
+        ell_attr=OnInputs(
+            partial(replacement, absolute=True),
+            lambda x: (x, method.attributions, method.attributions(x)),
+        ),
+        alpha_attr=spatial_sum,
     )
-    extras.update(relevance(method, phi, "f_A", dims=(0, 1), second=True))
-    method.install_extension(extras)
+    extras.update(relevance(method, phi, dims=(0, 1), second=True))
+    method._install(extras, alternatives=("ell",))
 
 
-def extend_spatial_probes(method, states, size, *, directional=False):
+@extension
+def extend_spatial_probes(
+    method, states, size, *, example_representation=None, directional=False
+):
     """Fit shared cellwise LS and use the exact same mask to define each activation."""
     fit = fit_probe_decoder(method, states)
-    extras = Principled(E=fit.encode, D=fit.decode, alpha=spatial_max)
+    extras = dict(E=fit.encode, D=fit.decode, alpha=spatial_max)
     if directional:
 
         def display(v, i):
             return threshold_display(v, size, 0.0)
 
         extras.update(
-            Principled(
-                ell=OnInputs(
-                    threshold_display,
-                    lambda x, i: (method.representations(x)[..., i], size, 0.0),
-                )
-            )
+            ell=OnInputs(
+                threshold_display,
+                lambda x, i: (method.representations(x)[..., i], size, 0.0),
+            ),
         )
     else:
 
@@ -98,40 +98,39 @@ def extend_spatial_probes(method, states, size, *, directional=False):
     def activation(v, i):
         return spatial_max(display(v, i))
 
-    extras.update(Principled(sigma=activation))
-    target = "f" if directional else "f_A"
+    extras.update(sigma=activation)
     if directional:
         phi = method.phi
+        extras.update(
+            rho=partial(reference_sum, reference=method.g.bias),
+        )
 
         def cells(w):
             return w * method.weights / (w.shape[0] * w.shape[1])
     else:
         cells = IntegratedGradients(lambda w: method.g(fit.decode(w)))
         phi = block_integrals(cells)
-        extras.update(Adapter(target=target, phi=phi))
-    extras.update(
-        transferred_maps(
-            method, cells, target, FromArchitecture if directional else Adapter
-        )
-    )
-    extras.update(relevance(method, phi, target, dims=(0, 1)))
-    method.install_extension(extras, alternatives=("ell_attr",) if directional else ())
+        extras.update(integrated_attribution(phi, cells, example_representation))
+    extras.update(transferred_maps(method, cells))
+    extras.update(relevance(method, phi, dims=(0, 1)))
+    method._install(extras, alternatives=("ell_attr",) if directional else ())
 
 
-def extend_spatial_dictionary(method, *, kind, size, output=0):
+@extension
+def extend_spatial_dictionary(
+    method, *, kind, size, output=0, example_representation=None
+):
     """Localize the observed coefficient fields, then aggregate the same display for presence."""
     extras = {}
     if kind == "face":
         dictionary = method.dictionary
         original_head = method.g
         extras.update(
-            FromArchitecture(
-                h=Layer(method.features),
-                g=Suffix(lambda z: original_head(z.mean((0, 1)))),
-                E=dictionary.encode,
-                D=dictionary.decode,
-                pi=dictionary.probe,
-            )
+            h=Layer(method.features),
+            g=Suffix(lambda z: original_head(z.mean((0, 1)))),
+            E=dictionary.encode,
+            D=dictionary.decode,
+            pi=dictionary.probe,
         )
 
         def score(w):
@@ -143,11 +142,16 @@ def extend_spatial_dictionary(method, *, kind, size, output=0):
         def phi(w):
             return cells(w).sum((0, 1))
 
-        extras.update(Adapter(target="f_A", phi=phi))
+        extras.update(phi=phi)
+        if example_representation is not None:
+            reference = torch.zeros_like(example_representation)
+            extras.update(
+                rho=reference_sum_at(score, reference),
+            )
     elif kind == "conceptshap":
         cells = IntegratedGradients(lambda w: method.g(method.D(w)))
         phi = block_integrals(cells)
-        extras.update(Adapter(target="f_A", phi=phi))
+        extras.update(integrated_attribution(phi, cells, example_representation))
     else:
         phi = method.phi
     if kind == "conceptshap":
@@ -181,24 +185,14 @@ def extend_spatial_dictionary(method, *, kind, size, output=0):
         ell = OnInputs.after(display, lambda x, i: method.representations(x)[..., i])
         alpha = spatial_max
     extras.update(
-        Principled(
-            sigma=ActivationFromLocalization(display, alpha), ell=ell, alpha=alpha
-        )
+        sigma=ActivationFromLocalization(display, alpha),
+        ell=ell,
+        alpha=alpha,
     )
-    target = "f" if kind in ("mcd", "crp") else "f_A"
     if kind != "crp":
-        extras.update(
-            transferred_maps(
-                method, cells, target, FromArchitecture if kind == "mcd" else Adapter
-            )
-        )
-    extras.update(relevance(method, phi, target, dims=(0, 1)))
-    if kind == "face":
-        extras = {
-            slot: replace(entry, output_index=output) if entry.target else entry
-            for slot, entry in extras.items()
-        }
-    method.install_extension(
+        extras.update(transferred_maps(method, cells))
+    extras.update(relevance(method, phi, dims=(0, 1)))
+    method._install(
         extras,
         alternatives=("h", "g", "pi", "E", "D", "ell_attr")
         if kind == "face"
@@ -206,6 +200,7 @@ def extend_spatial_dictionary(method, *, kind, size, output=0):
     )
 
 
+@extension
 def extend_segments(method):
     @realization(saturate)
     def sigma(v, i):
@@ -220,15 +215,21 @@ def extend_segments(method):
             raise ValueError("the designated segment must be nonempty")
         return support[..., None] * method.attributions(x) / support.sum()
 
-    method.install_extension(
-        Principled(sigma=sigma, ell=ell, alpha=spatial_max),
-        Principled(target="f", ell_attr=allocation, alpha_attr=spatial_sum),
-        relevance(method, method.phi, "f", dims=(0, 1)),
+    method._install(
+        dict(
+            sigma=sigma,
+            ell=ell,
+            alpha=spatial_max,
+            ell_attr=allocation,
+            alpha_attr=spatial_sum,
+        ),
+        relevance(method, method.phi, dims=(0, 1)),
         alternatives=("ell_attr",),
     )
 
 
-def extend_crop_dictionary(method):
+@extension
+def extend_crop_dictionary(method, *, example_representation=None):
     source = method.ell
     phi = IntegratedGradients(lambda w: method.g(method.D(w)))
 
@@ -240,18 +241,25 @@ def extend_crop_dictionary(method):
     def ell(x, i):
         return allocate(*args(x, i)).reshape(x.shape[:2])
 
-    method.install_extension(
-        Chosen(sigma=saturate),
-        Adapter(ell=ell, alpha=capped_sum),
-        Adapter(target="f_A", phi=phi),
-        scaled_maps(method, "f_A", dims=(0, 1)),
-        relevance(method, phi, "f_A", dims=(0, 1)),
+    method._install(
+        dict(sigma=saturate, ell=ell, alpha=capped_sum),
+        integrated_attribution(phi, phi, example_representation),
+        scaled_maps(method, dims=(0, 1)),
+        relevance(method, phi, dims=(0, 1)),
         alternatives=("ell",),
     )
 
 
+@extension
 def extend_token_dictionary(
-    method, *, auxiliary=None, selected_prefix=None, groups=False, validate_input=None
+    method,
+    *,
+    example_representation=None,
+    auxiliary=None,
+    selected_prefix=None,
+    groups=False,
+    validate_input=None,
+    steps=16,
 ):
     """Completion fixes an auxiliary reference; a whole residual-stream cut decodes directly."""
     dictionary = method.dictionary
@@ -266,11 +274,13 @@ def extend_token_dictionary(
         def decode(w):
             return dictionary.decode(w), auxiliary(w)
 
-        extras.update(Adapter(E=encode, D=decode))
+        extras.update(
+            E=encode,
+            D=decode,
+        )
     else:
         decode = method.D
-    target = "f_A" if auxiliary is None else "f_ref"
-    ig = IntegratedGradients(lambda w: method.g(decode(w)))
+    ig = IntegratedGradients(lambda w: method.g(decode(w)), steps=steps)
     if selected_prefix:
         ell = OnInputs(
             position_response,
@@ -282,10 +292,12 @@ def extend_token_dictionary(
             ),
         )
         extras.update(
-            Principled(sigma=sigmoid), **FromArchitecture(ell=ell, alpha=last)
+            sigma=sigmoid,
+            ell=ell,
+            alpha=last,
         )
         phi = ig
-        extras.update(scaled_maps(method, target, dims=(0,)))
+        extras.update(scaled_maps(method, dims=(0,)))
     else:
         display = (lambda v: saturate(v.norm(dim=-1))) if groups else saturate
         if groups:
@@ -298,11 +310,9 @@ def extend_token_dictionary(
                 position_response, lambda x, i: (saturate(method.representations(x)), i)
             )
         extras.update(
-            Principled(
-                sigma=ActivationFromLocalization(display, spatial_max),
-                ell=ell,
-                alpha=spatial_max,
-            )
+            sigma=ActivationFromLocalization(display, spatial_max),
+            ell=ell,
+            alpha=spatial_max,
         )
 
         def cells(w):
@@ -310,8 +320,9 @@ def extend_token_dictionary(
             return terms.sum(-2) if groups else terms
 
         phi = block_integrals(ig)
-        extras.update(token_maps(method, cells, target))
+        extras.update(token_maps(method, cells))
     extras.update(
-        Adapter(target=target, phi=phi), **relevance(method, phi, target, dims=(0,))
+        integrated_attribution(phi, ig, example_representation),
+        **relevance(method, phi, dims=(0,)),
     )
-    method.install_extension(extras, validate_input=validate_input)
+    method._install(extras, validate_input=validate_input)

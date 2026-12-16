@@ -1,9 +1,9 @@
 """Generated from worked_instances.ipynb by scripts/build_docs.py."""
 # ruff: noqa: E402
 
-from cxai.datasets import graphs
-from cxai.models import graphs as graph_model
-from cxai.variants.gcexplainer import GCExplainer
+from cxai_demos.datasets import graphs
+from cxai_demos.models import graphs as graph_model
+from cxai.methods.gcexplainer import GCExplainer
 from scipy.cluster.vq import kmeans2
 import torch
 
@@ -18,6 +18,6 @@ def graph_gcexplainer() -> GCExplainer:
 from cxai.extensions.gcexplainer import extend_gcexplainer
 
 
-def extend_graph_gcexplainer(method: GCExplainer) -> None:
-    extend_gcexplainer(method, ordered_states=graph_model.ordered_states,
+def extend_graph_gcexplainer(method: GCExplainer) -> GCExplainer:
+    return extend_gcexplainer(method, ordered_states=graph_model.ordered_states,
                        calibration_states=graph_model.node_states(graphs.calibration_graph()))

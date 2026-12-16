@@ -1,10 +1,8 @@
 # A framework for concept-based explanations
 
-This repository accompanies the paper’s mathematical framework for concept-based explanations. It shows how a configured method extracts concept representations from a model, reads their presence, and, where supported, attributes a prediction to concepts and localizes the explanation in the input.
+Fit a concept-based explanation to a PyTorch model, inspect the components it supplies, and reuse those components in your own method. The library separates the model's original prediction, the prediction induced by a concept representation, and the score recovered from its attributions.
 
 ## Installation
-
-Install [uv](https://docs.astral.sh/uv/getting-started/installation/), then run the following commands.
 
 ```sh
 git clone https://github.com/RationAI/cxai-framework.git
@@ -12,38 +10,48 @@ cd cxai-framework
 uv sync
 ```
 
-## Method explorer
+Select the project's `.venv` kernel in VS Code, or run `uv run python -m jupyterlab examples/compose.ipynb`.
 
-[Open the review notebook](examples/review.ipynb) for eight worked examples on images, text and graphs. Then choose any of the 39 variants to compare its published components and explanations with the extension.
+## Start here
 
-In VS Code, select the project’s `.venv` as the notebook kernel. To open it in JupyterLab, run `uv run python -m jupyterlab examples/review.ipynb`.
+- [Build an explanation](examples/compose.ipynb) trains a small classifier on handwritten digits. Fit ICE, MCD and TCAV, build a PCA explanation, and change how a concept mask is read.
+- [Explore 39 methods](examples/review.ipynb) compares fitted examples with optional extensions on images, text and graphs. Choose an input and compare two targets side by side.
 
-## Worked notebooks by domain
+## Fit, compose and evaluate
 
-These notebooks walk through individual methods and the models they explain.
+```python
+from cxai import Realization, evaluate, explain, guarantees
+from cxai.catalogue import fit_pca, magnitude, spatial_mean
+from cxai.constructions import AffineAttribution, FromLocalization
+from cxai.methods import ICE
+from cxai_demos.training import train_digits
 
-- [Images · Vehicle classification](examples/vehicles/worked_instances.ipynb) — Compare CBM logits, TCAV, ICE and CRP on four images. ICE and CRP read the same 9 × 9 feature grid. Adding a basket changes the bicycle score while ICE assigns the same concept contributions.
-- [Text · Next-token prediction](examples/text/worked_instances.ipynb) — Compare generative CB-LLM and AxBench DiM. Change *into* to *from* and see why the score for *cup* changes even though the final named concept responses agree.
-- [Graphs · Node classification](examples/graphs/worked_instances.ipynb) — Explore GCExplainer on a small graph. Two nodes belong to the same concept cluster but receive different scores from their neighbors’ messages.
+run = train_digits(target=3)
+ice = ICE.fit(run.model, run.target_images, k=3)
+coverage = ice.extend(
+    activation=FromLocalization(spatial_mean, size=(8, 8)),
+    relevance=magnitude,
+    localize=True,
+)
+print(explain(coverage, run.test[0])["c"])
 
-## Repository guide
-
-- The [framework](src/cxai/framework.py) defines the mathematical objects and their types. The [catalogue](docs/catalogue.md) links individual constructions to their implementations.
-- The [variants](src/cxai/variants) specify the components supplied by published methods. The [extensions](src/cxai/extensions) implement additions proposed in the paper. The [method tables](docs/results.md) compare them side by side.
-- The [datasets](src/cxai/datasets) supply the notebook inputs. The [models](src/cxai/models) define the predictors and their decompositions.
-
-Run `uv run pytest -q` for the numerical and manuscript checks. After editing a notebook’s method configuration, run `uv run python scripts/build_docs.py` to refresh its Python export and the reference documents.
-
-## Command-line examples
-
-To inspect the numerical outputs for a published method and its extension:
-
-```sh
-uv run cxai-run mcd
-uv run cxai-run mcd --extended
-uv run cxai-run --help
+pca = Realization(
+    model=run.model,
+    autoencoder=fit_pca(run.model.latent(run.target_images), k=3),
+    attribution=AffineAttribution(),
+)
+for method in (ice, pca):
+    print(method.components().keys())
+    print(guarantees(method))
+    print(evaluate(method, run.test))
 ```
 
-To regenerate the four panels of Figure 1.2 using the notebook’s ICE configuration, run `uv run python scripts/render_ice_helmet.py build/ice-helmet`.
+[Library guide](docs/library.md) · [Experiments](experiments/README.md) · [Catalogue](docs/catalogue.md) · [Method tables](docs/results.md)
 
-The [method tables](docs/results.md) link the component inventory to the paper, implementation and catalogue. The vehicle extensions test each tile of a 9 × 9 grid by removal from the image and insertion into a blank reference. To distribute a nonzero value, at least one tile must supply a positive detector response or an absolute attribution change, respectively. The worked configurations choose inputs satisfying that condition. A different input can expose where the construction is undefined.
+## Worked examples
+
+[Vehicle classification](examples/vehicles/worked_instances.ipynb) · [Next-token prediction](examples/text/worked_instances.ipynb) · [Graph classification](examples/graphs/worked_instances.ipynb)
+
+The explorer uses small, specified parameters to illustrate inference. The training API currently covers ICE, MCD, TCAV, PCA and a sparse autoencoder. The explorer's optional extensions include additional demonstration choices beyond the paper's constructions.
+
+Run `uv run cxai-run mcd` to print one example or add `--extended` for its extension. Run `uv run pytest -q` for the tests and `uv run python scripts/build_docs.py` to refresh the generated tables and exported notebook configurations.

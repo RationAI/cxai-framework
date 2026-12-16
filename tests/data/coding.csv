@@ -1,0 +1,40 @@
+id,method,X,Y,Z,h,g,Vi,pi,sigma,A,r,Phi,rho,tau,ell,alpha,ellAttr,alphaAttr,family,fidelity,exactState,lipschitz,affineResidual,lower,upper,exactScore,affineRule,presence,leakage
+01,ACE,IM,LOG,VEC,LAY,SUF,R,AFF,-,-,SENS~/POS,-,-,-,UNION+,-,-,-,PU,-,-,-,-,-,-,-,-,-,-
+02,AxBench DiM,TXT,LOG,VECG,LAY,SUF,RG,AFFG,MAX~,-,-,-,-,-,REP~,MAX~,-,-,PS,-,-,-,-,-,-,-,-,y*,B*
+03,CAR,IM,LOG,VEC,LAY,SUF,R,KER,THR,-,SENS~,-,-,-,IG~,-,-,-,PS,-,-,-,-,-,-,-,-,y,B
+04,CB-LLM classification,TXT,LOG,W,LAY,AFF,N,CP,ID~,ID+,TERM+~,TERM,RS,-,-,-,-,-,AS,y,y,-,y,y,y,y,y,0*,B_0*
+05,CB-LLM generation,TXT,LOG,AUX,LAY,AFF,N,CP,ID+~,-,-,-,-,-,REP~,LAST+~,-,-,AS,-,-,-,-,-,-,-,-,=*,B_0*
+06,CBM joint,IM,LOG,W,LAY,AFF,R,CP,SIG,ID+,-,-,-,-,-,-,-,-,AS,y,y,-,y,T,T,T,y,0,B_0
+07,CBM independent,IM,LOG,W,ATTR,AFF,I,CP,ID,ID+,-,-,-,-,-,-,-,-,AS,y,y,-,y,T,T,T,y,0,B_0
+08,CBM-zero,IM,CLOG,VEC,LAY,AFF,R,LEFT,ID~,LEFT,TERM+~,TERM,RS,-,-,-,-,-,PS,y,y,-,y,y,y,y,y,0*,B_0*
+09,CEM,IM,LOG,W,LAY,SUF,R2m,CP,GATE,ID+,-,-,-,-,-,-,-,-,AS,y,y,-,-,-,-,A,A,y,B
+10,ClassifSAE,TXT,LOG,AUX,LAY,SUF,N,TOP,ID~,-,-,-,-,-,IG~,-,-,-,PU,-,-,-,-,-,-,-,-,=*,B_0*
+11,ConceptSHAP,IM,LOG,VECG,LAY,SUF,IG,SIM,-,SIM,-,-,-,-,-,-,-,-,PU,y,-,L,-,-,-,-,-,-,-
+12,CRAFT,IM,LOG,NON,LAY,SUF,N,NMF,ID~,NMF,SOB~,-,-,-,GCAM,-,-,-,PU,y,-,L,-,-,-,H,H,=*,B_0*
+13,CRP,IM,LOG,W,LAY,SUF,RG,CP,SUM~,ID+,LRP~,LRP,RS,-,SIGN~,SUM+~,SIGN,SUM+,PU,y,y,-,-,y,y,S,-,y*,B*
+14,DCR,IM,I,W,LAY,SUF,B,CP,PRES,ID+,RG,DCR+,MIN+,-,-,-,-,-,AS,y,y,-,-,y,y,y,-,y,B
+15,DN-CBM,IM,LOG,W,LAY,AFF,N,CP,ID~,ID+,TERM+~,TERM,RS,-,-,-,-,-,AU,y,y,-,y,y,y,y,y,0*,B_0*
+16,FACE,IM,simplex,VEC,LAY,PAFF,R,LIN,-,LIN,-,-,-,-,-,-,-,-,PU,y,-,R,-,-,-,A,A,-,-
+17,GCExplainer,GRAPH,LOG,VEC,LAY,SUF,bit,NC,ID,-,-,-,-,-,-,-,-,-,PU,-,-,-,-,-,-,-,-,=,B_0
+18,Graph CBM,GRAPH,LOG,W,LAY,AFF,R,CP,ID~,ID+,-,-,-,-,SUPP,-,-,-,AS,y,y,-,y,T,T,T,y,0*,B_0*
+19,HU-MCD,MSK,LOG,VEC,LAY,AFF,Hi,SUB,-,COMP,TERM~,TERM,RS,-,SUPP~,-,SUPP,-,PU,y,y,-,y,y,y,y,y,-,-
+20,IBD,IM,LOG,VECG,LAY,GAP,RG,AFFG+,-,-,TERM+~,TERM,-,-,INT~,-,CAM,-,PS,-,-,-,-,-,-,-r,-,-,-
+21,ICE NMF,IM,LOG,NONG,LAY,GAP,NG,NMFG,MEAN~,NMFG,MEAN+~,MEAN,RS,-,MASK,-,-,-,PU,y,-,R,y,y,y,y,y,y*,B*
+22,LaBo,IM,LOG,W,LAY,AFF,R,CP,ID~,ID+,-,-,-,-,-,-,-,-,AS,y,y,-,y,T,T,T,y,0*,B_0*
+23,LF-CBM,IM,LOG,W,LAY,AFF,R,CP,ID~,ID+,|TERM|+~,TERM,RS,-,-,-,-,-,AS,y,y,-,y,y,y,y,y,0*,B_0*
+24,MCD,IM,LOG,VECG,LAY,GAP,HiG,SUBG,-,COMPG,MEAN~,MEAN,RS,-,NORM~,-,CAM,-,PU,y,y,-,y,y,y,y,y,-,-
+25,MLP SAE,TXT,LOG,AUX,LAY,SUF,NG,SAEG,-,-,-,-,-,-,REP~,-,-,-,PU,-,-,-,-,-,-,-,-,-,-
+26,Net2Vec,IM,LOG,VECG,LAY,SUF,IG,SEG,-,-,-,-,-,-,MASK,-,-,-,PS,-,-,-,-,-,-,-,-,-,-
+27,Network Dissection,IM,LOG,VECG,LAY,SUF,RG,CPG,-,-,-,-,-,-,MASK,-,-,-,PS,-,-,-,-,-,-,-,-,-,-
+28,PCBM,IM,LOG,W,LAY,AFF,R,CP,-,ID+,-,-,-,-,-,-,-,-,AS,y,y,-,y,T,T,T,y,-,-
+29,PCBM-h,IM,LOG,AUX,LAY,AFF,R,CP,-,-,-,-,-,-,-,-,-,-,AS,-,-,-,-,-,-,-,-,-,-
+30,PIP-Net,IM,EVD,W,LAY,MP,IG,CP,MAX,ID+,TERM+~,TERM,RS,-,INT,-,-,-,AU,y,y,-,-,y,y,y,A,0,B_0
+31,ProtGNN,GRAPH,LOG,W,LAY,AFF,R,CP,ID~,ID+,-,-,-,-,-,-,-,-,AU,y,y,-,y,T,T,T,y,0*,B_0*
+32,ProtoPNet,IM,LOG,W,LAY,MP,NG,CP,MAX~,ID+,TERM+~,TERM,RS,-,INT,-,-,-,AU,y,y,-,-,y,y,y,A,0*,B_0*
+33,ProtoPool,IM,LOG,W,LAY,FOC+,NG,CP,FOC~,ID+,TERM+~,TERM,RS,-,INT,-,-,-,AU,y,y,-,-,y,y,y,A,0*,B_0*
+34,ProtoTree,IM,I,W,LAY,SUF,I,CP,ID,ID+,-,-,-,-,INT,-,-,-,AU,y,y,-,-,-,-,-,-,0,B_0
+35,Residual SAE,TXT,LOG,VECG,LAY,SUF,NG,SAEG,-,SAEG,-,-,-,-,REP~,-,-,-,PU,y,-,L,-,-,-,H,H,-,-
+36,SASA,TXT,LOG,VECG,LAY,SUF,BiG,GROUPG,-,GROUPG,-,-,-,-,NORM~,-,-,-,PU,y,-,L,-,-,-,H,H,-,-
+37,Selective CBM,IM,LOG,W,LAY,AFF,N,CP,ID~,ID+,|TERM|~,TERM,RS,-,-,-,-,-,AU,y,y,-,y,y,y,y,y,0*,B_0*
+38,SENN,IM,LOG,W,LAY,SUF,R2,CP,CP~,ID+,COEF~,PAIR,SP,-,-,-,-,-,AU,y,y,-,-,y,y,y,-,y*,B*
+39,TCAV,IM,LOG,VEC,LAY,SUF,R,AFF,THR+,-,SENS~/POS,-,-,-,-,-,-,-,PS,-,-,-,-,-,-,-,-,y,B

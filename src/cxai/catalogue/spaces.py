@@ -1,4 +1,4 @@
-"""Descriptive type entries from Appendix A. These are spaces, not operators."""
+"""Descriptive type entries from the catalogue. These are spaces, not operators."""
 
 from dataclasses import dataclass
 

@@ -7,15 +7,8 @@ import torch
 from torch import Tensor
 
 from cxai.catalogue.definitions import OnInputs, construction
-from cxai.catalogue.positions import (
-    identity_readout as identity_readout,
-    last as last,
-    position_response,
-)
-
+from cxai.catalogue.positions import position_response
 from cxai.catalogue.spatial import magnitude
-
-token_response = position_response
 
 
 @construction("complete", "REF", "Fixed auxiliary reference")

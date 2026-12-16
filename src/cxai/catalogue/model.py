@@ -2,10 +2,10 @@
 
 from collections.abc import Callable
 from dataclasses import dataclass
+from functools import partial
 from typing import Generic, TypeVar
 
 from cxai.catalogue.definitions import construction
-from cxai.framework import Attribution
 
 X = TypeVar("X")
 Z = TypeVar("Z")
@@ -25,12 +25,23 @@ class Layer(Generic[X, Z]):
 @construction("relevance-from-attribution", "rΦ", "Relevance from attribution")
 def relevance_from_attribution(w, phi, tau):
     """Apply the relevance activation to the attribution for the given concept representation."""
-    return Attribution(phi, tau).relevance(w)
+    return tau(phi(w))
 
 
 @construction(
-    "reference-sum", "SUM", "Sum of concept contributions with a reference score"
+    "recovery-sum", "RS", "Sum of concept contributions with a reference score"
 )
 def reference_sum(contributions, *, reference=0):
     """Add the reference score to the sum of scalar concept contributions."""
     return reference + contributions.sum()
+
+
+def reference_sum_at(score, reference):
+    """Fix the offset of RS by evaluating the score at the specified reference."""
+    return partial(reference_sum, reference=score(reference))
+
+
+@construction("recovery-max", "MAX", "Maximum contribution")
+def maximum_recovery(contributions):
+    """Recover a scalar by taking the maximum over concept contributions."""
+    return max(contributions)

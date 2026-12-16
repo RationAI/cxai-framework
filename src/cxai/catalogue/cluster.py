@@ -43,17 +43,27 @@ class NearestCentre:
         return self(z)[..., i]
 
 
-@construction("occlude", "OCC", "Zero-reference concept occlusion")
+@construction("occlude", "OCC", "Concept occlusion")
 @dataclass(frozen=True)
 class Occlusion:
-    """Remove each concept coordinate in turn and return the resulting decrease in score."""
+    """Replace each block by the reference in turn and return the resulting decrease in score."""
 
-    score: Callable
+    score: Callable | None = None
+    reference: float = 0.0
+
+    def bind(self, score):
+        return Occlusion(score, self.reference)
 
     def __call__(self, w: Tensor) -> Tensor:
-        alternatives = w.repeat(len(w), 1)
-        alternatives.fill_diagonal_(0)
-        return self.score(w) - torch.stack([self.score(v) for v in alternatives])
+        if self.score is None:
+            raise ValueError("bind occlusion to a score first")
+        total = self.score(w)
+        terms = []
+        for i in range(w.shape[-1]):
+            changed = w.clone()
+            changed[..., i] = self.reference
+            terms.append(total - self.score(changed))
+        return torch.stack(terms)
 
 
 @construction("support-scores", "SUPP", "Allocation on a singleton support")

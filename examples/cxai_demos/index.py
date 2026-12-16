@@ -4,8 +4,8 @@ from collections.abc import Callable
 from dataclasses import dataclass, replace
 from functools import partial
 
-from cxai.assembly import Method
-from cxai.datasets import graphs, text, vehicles
+from cxai.realization import Realization
+from cxai_demos.datasets import graphs, text, vehicles
 from cxai_demos import graph_review, image_review, sequence_review
 from cxai_demos.graph_instances import extend_graph_gcexplainer, graph_gcexplainer
 from cxai_demos.review_extensions import extended
@@ -33,9 +33,9 @@ class Variant:
     paper: str
     family: str
     domain: str
-    make: Callable[[], Method]
+    make: Callable[[], Realization]
     sample: Callable
-    extend: Callable[[Method], None] | None = None
+    extend: Callable[[Realization], Realization] | None = None
     image_class: str | None = None
     text_target: str | None = None
 
@@ -64,9 +64,7 @@ class Variant:
             tokens = prefixes[prefix_key]
         extension = self.extend
         if self.id == "classifsae":
-            extension = partial(
-                extended, self.id, reference_length=len(tokens)
-            )
+            extension = partial(extended, self.id, reference_length=len(tokens))
         return replace(
             self,
             make=partial(self.make, target=target),
@@ -83,7 +81,7 @@ class Variant:
             sequence_review.__name__,
             graph_review.__name__,
         ):
-            return f"../src/cxai/variants/{self.id.replace('-', '_')}.py"
+            return f"../src/cxai/methods/{self.id.replace('-', '_')}.py"
         anchor = self.name.lower().replace(" ", "-")
         return f"../examples/{self.domain}/worked_instances.ipynb#{anchor}"
 

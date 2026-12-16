@@ -1,7 +1,7 @@
-"""Appendix C construction for a localizator that factors through its representation."""
+"""Example construction for a localizator that factors through its representation."""
 
 from collections.abc import Callable
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from typing import Generic, TypeVar
 
 from cxai.catalogue.definitions import construction
@@ -21,13 +21,3 @@ class ActivationFromLocalization(Generic[V, Field]):
     def __call__(self, v: V, i: int | None = None) -> float:
         # The same rule applies to each concept's block.
         return self.aggregate(self.display(v))
-
-    def with_aggregator(self, alpha: Callable[[Field], float]):
-        return replace(self, aggregate=alpha)
-
-
-def activation_from_localization(
-    display: Callable[[V], Field], aggregate: Callable[[Field], float]
-) -> ActivationFromLocalization[V, Field]:
-    """When ℓ_i = display ∘ C_i, choose σ_i = aggregate ∘ display."""
-    return ActivationFromLocalization(display, aggregate)
