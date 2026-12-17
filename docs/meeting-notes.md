@@ -10,7 +10,7 @@ Allow about three minutes for slides 1–8 and four minutes for the demo. Leave 
 
 **1.** “Last time we showed you LLEXICORP. We left with two questions. Could the same idea work beyond one explanation method? And how would we know if it actually helped someone understand a model? We have made progress on the first. We would like to design the evaluation with you.”
 
-**2–3.** Ask what the fifth heatmap means. The red region identifies a location. The examples on the right are the clues a person has to use to name the concept. The five percentages are normalized within the displayed set.
+**2–3.** Ask “Is this really a human-understandable explanation?” Pause, then point to the fifth heatmap. The red region identifies a location. The examples on the right are the clues a person has to use to name the concept. The five percentages are normalized within the displayed set.
 
 **4.** The cassette tapes and birdhouses suggest circular openings. Point to the eye. This is how LLEXICORP interpreted a recurring pattern in this particular image.
 
