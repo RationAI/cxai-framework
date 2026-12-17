@@ -22,13 +22,9 @@ Allow about three minutes for slides 1–8 and four minutes for the demo. Leave 
 
 **7.** A representation might be a vector of activations. A presence score summarizes whether the concept appears. Relevance asks how much it matters here. An attribution can point in either direction. A method can supply some of these components and leave others open.
 
-**8.** “Since September, we’ve expanded the mathematical framework. We described 39 methods from 36 papers in the same terms. That lets us see exactly what each method gives the agent. For instance, knowing where the triangle is doesn’t tell us whether it mattered. And when two methods combine concepts in the same way, we can sometimes reuse a proof or add a missing part of the explanation.”
+**8.** “Since September, we’ve expanded the mathematical framework. We used it to compare 39 methods from 36 papers. We can now say what evidence each method gives the agent, when a result carries over to another method, and when we can use the available evidence to fill a gap. We aim to resubmit the paper soon.”
 
-For the extension, imagine reporting a concept as present when at least one location crosses a threshold. The user chooses that threshold. This gives a presence score for the concept if its own representation determines the result.
-
-For the proof, 13 methods already recover the score reconstructed from concepts. The same attribution rule extends this guarantee to six more because they combine the concepts linearly with a possible offset. The recovered score can still differ from the classifier’s score. These counts describe the mathematics of the methods we reviewed, not 39 agent experiments.
-
-**Go straight to the demo.** “We’re starting with toy examples because we know exactly what the classifier should do. Can the explanation help us spot a shortcut before the model makes a mistake? Next we want to test the agent on classifiers that work with real images.”
+**Go straight to the demo.** “We’ve started testing the agent in a controlled setting. The next step is to evaluate it on real-world classifiers.”
 
 ## Live demonstration
 
