@@ -22,7 +22,7 @@ Allow about three minutes for slides 1–9 and four minutes for the demo. Leave 
 
 **7.** A representation might be a vector of activations. A presence score summarizes whether the concept appears. Relevance asks how much it matters here. An attribution can point in either direction. A method can supply some of these components and leave others open.
 
-**8.** “Since September, we’ve expanded the mathematical framework. We used it to compare 39 methods from 36 papers. We can now say what evidence each method gives the agent, when a result carries over to another method, and when we can use the available evidence to fill a gap. We aim to resubmit the paper soon.”
+**8.** “Since September, we’ve expanded the mathematical framework. We used it to compare 39 methods from 36 papers. We can now say what evidence each method gives the agent, when a result carries over to another method, and when we can use the available evidence to fill a gap. We’re preparing the paper for resubmission.”
 
 ## Slide 9, demo with Kandinsky patterns
 
