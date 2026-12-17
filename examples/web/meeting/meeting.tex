@@ -130,16 +130,13 @@
   \href{http://127.0.0.1:8765/demo.html}{\colorbox{structure.fg}{\color{white}\strut\quad Open the demo\quad\(\rightarrow\)\quad}}
 \end{frame}
 
-\begin{frame}{Open discussion on evaluation}
-  \framesubtitle{What should a good explanation achieve?}
-  \topic{Fidelity to the model}{The concept contributions and baseline recover the model's score.}
-  \medskip
-  \topic{Meaningful concept names}{Each name describes what its detector responds to across new examples.}
-  \medskip
-  \topic{Fidelity to the evidence}{The agent reports the contributions accurately and avoids unsupported claims.}
-  \medskip
-  \topic{Human understanding}{People can predict when changing the diamond will flip the model's answer.}
+\begin{frame}{Conclusion and future work}
+  \topic{What we learned}{An agent can describe the evidence accurately and still miss what changed the classifier's decision. The framework helps us trace where information was lost.}
   \bigskip
-  \key{How can we test whether the explanation improves that prediction?}
+  \topic{What we want to evaluate}{Does the method recover the model's score? Do the concept names match what the detectors recognize? Does the agent stay faithful to the evidence?}
+  \bigskip
+  \topic{A proposed user study}{Give people the same evidence in a table or in the agent's words. Ask them to predict how the classifier will respond to a change in the image.}
+  \bigskip
+  \key{Does the agent improve prediction accuracy, confidence, or both?}
 \end{frame}
 \end{document}

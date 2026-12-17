@@ -1,10 +1,10 @@
 # Meeting with Andreas Holzinger
 
-[Start the presentation](meeting.html) · [Go to the demonstration](meeting.html#demo/pairs/balanced/cbm/purple) · [Evaluation discussion](meeting.html#10) · [PDF slides](meeting.pdf)
+[Start the presentation](meeting.html) · [Go to the demonstration](meeting.html#demo/pairs/balanced/cbm/purple) · [Conclusion and future work](meeting.html#10) · [PDF slides](meeting.pdf)
 
 Open the downloaded meeting HTML in a browser and press F11. It contains the slides, demo, images and recorded replies in one file. No server is needed. If presenting the PDF, keep the [standalone demo](demo.html) open in another tab. The button on slide 9 of the PDF points to the local server.
 
-Allow about three minutes for slides 1–9 and four minutes for the demo. Leave the rest for discussion. Advance from slide 9 to enter the demo. Keys **1–5** select examples and **E** opens the evidence. **Escape** closes the evidence. Press **Escape** again or click **Discuss evaluation** to go straight to slide 10.
+Allow about three minutes for slides 1–9 and four minutes for the demo. Leave the rest for discussion. Advance from slide 9 to enter the demo. Keys **1–5** select examples and **E** opens the evidence. **Escape** closes the evidence. Press **Escape** again or click **Conclusion** to go straight to slide 10.
 
 ## Opening and recap
 
@@ -46,7 +46,7 @@ A trained on balanced data. B saw only orange diamonds with matching triangles a
 
 If asked, the Kandinsky-style classifier has a trained tile detector. We split each concept’s relative importance evenly over its detected tiles, an illustrative extension. The blue pair counts once. ICE was fitted on matching scenes with orange diamonds. This limitation belongs to this fit. Changing the diamond flipped 256 of 256 held-out decisions of the biased classifier and none of the balanced classifier’s decisions. Model accuracy was 256/512 and 512/512 respectively. These are controlled interventions. The hand-picked agent replies give no estimate of error frequency.
 
-## Slide 10, open discussion on evaluation
+## Slide 10, conclusion and future work
 
 “On a new image, could someone tell us which classifier will change its answer when we recolor the diamond? How would we know whether the explanation helped?”
 
