@@ -50,7 +50,9 @@ If asked, the Kandinsky-style classifier has a trained tile detector. We split e
 
 “The method can lose information about a prediction when it represents the input through concepts. It can also retain information in those representations and leave it out of the explanation it gives the agent. Our framework lets us distinguish the two.”
 
-“Two evaluation questions remain open. How do we measure whether the agent faithfully conveys the evidence it actually received? And even if it does, how do we know whether the explanation is useful to the person making a decision?”
+“Think back to the fifth heatmap. We called the concept ‘circular holes or openings’. That phrase is easy to understand. But is that what the detector responds to across images, or just what we noticed in the examples?”
+
+“Even with a good name, two questions remain. How do we measure whether the agent faithfully conveys the evidence it received? And how do we know whether the explanation helps someone decide when to rely on the model?”
 
 ## Background for questions
 
