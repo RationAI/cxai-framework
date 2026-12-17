@@ -119,25 +119,16 @@
   \href{http://127.0.0.1:8765/demo.html}{\colorbox{structure.fg}{\color{white}\strut\quad Open the demo\quad\(\rightarrow\)\quad}}
 \end{frame}
 
-\begin{frame}{What did the explanation reveal?}
-  \large
-  \key{We could suspect a shortcut before the first wrong answer.}\par
+\begin{frame}{Open discussion on evaluation}
+  \framesubtitle{What should a good explanation achieve?}
+  \topic{Fidelity to the model}{The concept contributions and baseline recover the model's score.}
+  \medskip
+  \topic{Meaningful concept names}{Each name describes what its detector responds to across new examples.}
+  \medskip
+  \topic{Fidelity to the evidence}{The agent reports the contributions accurately and avoids unsupported claims.}
+  \medskip
+  \topic{Human understanding}{People can predict when changing the diamond will flip the model's answer.}
   \bigskip
-  \normalsize
-  Changing only the diamond flipped B's decision on all 256 test layouts. A never flipped.\par
-  \bigskip
-  \topic{The same omission can change the answer.}{ICE missed the purple diamond. Its explanation favors Yes, even when B says No.}
-  \bigskip
-  \topic{Agreement can hide a gap.}{For A, both scores favor Yes. The writer reports the blue triangle pair, but the diamond still contributes to the model score.}
-\end{frame}
-
-\begin{frame}{Open discussion}
-  \large
-  \key{How would we know whether the explanation helped someone understand the model?}\par
-  \bigskip\bigskip
-  \normalsize
-  Could they predict which classifier would change its answer if we recolored the diamond?\par
-  \bigskip
-  How would we distinguish better understanding from greater confidence?
+  \key{How can we test whether the explanation improves that prediction?}
 \end{frame}
 \end{document}

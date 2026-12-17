@@ -1,10 +1,10 @@
 # Meeting with Andreas Holzinger
 
-[Start the presentation](meeting.html) · [Go to the demonstration](meeting.html#demo/pairs/balanced/cbm/purple) · [Takeaway](meeting.html#9) · [Discussion](meeting.html#10) · [PDF slides](meeting.pdf)
+[Start the presentation](meeting.html) · [Go to the demonstration](meeting.html#demo/pairs/balanced/cbm/purple) · [Evaluation discussion](meeting.html#9) · [PDF slides](meeting.pdf)
 
 Open the downloaded meeting HTML in a browser and press F11. It contains the slides, demo, images and recorded replies in one file. No server is needed. If presenting the PDF, keep the [standalone demo](demo.html) open in another tab. The button on slide 8 of the PDF points to the local server.
 
-Allow about three minutes for slides 1–8 and four minutes for the demo. Leave the rest for discussion. Advance from slide 8 to enter the demo. Keys **1–5** select examples and **E** opens the evidence. **Escape** closes the evidence. Press **Escape** again or click **Back to slides** for the takeaway. Advance once for open discussion.
+Allow about three minutes for slides 1–8 and four minutes for the demo. Leave the rest for discussion. Advance from slide 8 to enter the demo. Keys **1–5** select examples and **E** opens the evidence. **Escape** closes the evidence. Press **Escape** again or click **Discuss evaluation** to go straight to slide 9.
 
 ## Opening and recap
 
@@ -46,15 +46,16 @@ A trained on balanced data. B saw only orange diamonds with matching triangles a
 
 If asked, the Kandinsky-style classifier has a trained tile detector. We split each concept’s relative importance evenly over its detected tiles, an illustrative extension. The blue pair counts once. ICE was fitted on matching scenes with orange diamonds. This limitation belongs to this fit. Changing the diamond flipped 256 of 256 held-out decisions of the biased classifier and none of the balanced classifier’s decisions. Model accuracy was 256/512 and 512/512 respectively. These are controlled interventions. The hand-picked agent replies give no estimate of error frequency.
 
-## Slide 9, takeaway
+## Slide 9, open discussion on evaluation
 
-“The diamond gave us a reason to suspect a shortcut. Changing its color confirmed it. ICE misses the purple diamond for both classifiers. That changes which answer the evidence favors for B. For A, the omission is easy to miss because both scores favor Yes.”
+“On a new image, could someone tell us which classifier will change its answer when we recolor the diamond? How would we know whether the explanation helped?”
 
-## Slide 10, open discussion
+Use these four proposed criteria to guide the discussion.
 
-“Would someone who saw the explanation predict which classifier changes its answer? What would count as good evidence of understanding in your work?”
-
-Pause here. If useful, suggest randomly assigning participants to see the same evidence in a table or in prose. Ask them to predict decisions on new inputs and report confidence. Include cases where the evidence is insufficient to predict the decision.
+- **Fidelity to the model.** Measure the absolute difference between the reconstructed score and the model’s logit. Check this even when both scores favor the same answer.
+- **Meaningful concept names.** Ask people to use the name to predict which images activate the detector. Vary the named property and an unrelated cue separately.
+- **Fidelity to the evidence.** Compare the agent’s claims with the evidence it received. Check the signs and values of contributions and flag unsupported interpretations. An omission by ICE and an omission by the writer are different errors.
+- **Human understanding.** Randomly assign participants to see the same evidence in a table or in the agent’s prose. On unseen image pairs, ask whether the model will switch its answer. Compare prediction accuracy across groups and record confidence separately.
 
 ## Background for questions
 
@@ -76,4 +77,4 @@ In **4**, ask whether the agent can explain the negative score from the evidence
 
 The recap follows the original RationAI Beamer talk in explain-alphailp, slides 1–8. The [Beamer source](../examples/web/meeting/meeting.tex) and [demo builder](../scripts/meeting.py) are editable. Inspect the [color intervention](../examples/web/pairs.json), [agent calls](../examples/web/talk/agents.json), [word comparisons](../examples/web/recordings-words.json) and [digits](../examples/web/sums.json).
 
-Rebuild from the repository root with `uv run python scripts/meeting.py` using pdfLaTeX and Poppler. For optional [live calls](verbalization.md), start the local server and open [the meeting](http://127.0.0.1:8765/meeting.html). Use recorded replies during the presentation. They preserve the comparison and avoid inference delays.
+Rebuild from the repository root with `OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 uv run python scripts/meeting.py` using pdfLaTeX and Poppler. The two threads match the setting used to record the classifier scores. For optional [live calls](verbalization.md), start the local server and open [the meeting](http://127.0.0.1:8765/meeting.html). Use recorded replies during the presentation. They preserve the comparison and avoid inference delays.

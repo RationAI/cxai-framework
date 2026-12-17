@@ -25,8 +25,8 @@ const route=[
  ["pairs/balanced/ice/purple","Back to example 1. What did ICE leave out?"]
 ];
 const stops=route.map(([path])=>path);
-const titles=["Agentic Framework for Concept-Based Explanation","Recap of the original idea","What the user sees","How LLEXICORP interpreted the fifth concept","LLEXICORP's summary","Where we left off","A common framework for concept explanations","What the framework lets us do","What did the explanation reveal?","Open discussion"];
-const lastSlide=titles.length, demoSlide=8, recapSlide=demoSlide+1;
+const titles=["Agentic Framework for Concept-Based Explanation","Recap of the original idea","What the user sees","How LLEXICORP interpreted the fifth concept","LLEXICORP's summary","Where we left off","A common framework for concept explanations","What the framework lets us do","Open discussion on evaluation"];
+const lastSlide=titles.length, demoSlide=8, discussionSlide=demoSlide+1;
 let current, page;
 function node(tag,text="",cls=""){
  const n=document.createElement(tag); n.textContent=text; n.className=cls; return n;
@@ -155,8 +155,8 @@ function showCase(path){
  const i=stops.indexOf(current.path);
  $("before").disabled=i===0;
  $("counter").textContent=i<0?"":route[i][1]+"  ·  "+(i+1)+" / "+stops.length;
- $("after").textContent=i<0?"Start examples →":i===stops.length-1?"Recap →":"Next example →";
- $("finish").href=(slides.length?"":"meeting.html")+"#"+recapSlide;
+ $("after").textContent=i<0?"Start examples →":i===stops.length-1?"Discuss evaluation →":"Next example →";
+ $("finish").href=(slides.length?"":"meeting.html")+"#"+discussionSlide;
 }
 function render(){
  $("detail").close();
@@ -175,7 +175,7 @@ function render(){
 function move(step){
  if(page){
    if(page===demoSlide&&step>0)go(stops[0]);
-   else if(page===recapSlide&&step<0)go(stops.at(-1));
+   else if(page===discussionSlide&&step<0)go(stops.at(-1));
    else location.hash=page===lastSlide&&step>0?1:Math.max(1,page+step);
  }else{
    const i=stops.indexOf(current.path);
@@ -190,7 +190,7 @@ window.addEventListener("keydown",event=>{
  if($("detail").open||event.target.tagName==="SELECT"||event.metaKey||event.ctrlKey||event.altKey)return;
  const key=event.key;
  if(!page&&/^[1-9]$/.test(key)&&Number(key)<=stops.length)go(stops[Number(key)-1]);
- else if(key==="Escape"&&!page&&slides.length)location.hash=recapSlide;
+ else if(key==="Escape"&&!page&&slides.length)location.hash=discussionSlide;
  else if(key.toLowerCase()==="e"&&!page)$("inspect").click();
  else if(key==="Home"&&slides.length)location.hash=1;
  else if(key==="End"&&slides.length)location.hash=lastSlide;
