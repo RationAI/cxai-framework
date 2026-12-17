@@ -15,24 +15,29 @@ class Explanation(dict):
         self.undefined_maps = {}
 
 
-def explain(method, x, *, allow_undefined_maps=False) -> Explanation:
+def explain(
+    method, x, *, allow_undefined_maps=False, concepts_only=False
+) -> Explanation:
     """Collect all available explanations for one input, reusing intermediate values.
 
     Missing components produce no entry. If allow_undefined_maps is true, a
     localization undefined on this input is recorded in result.undefined_maps.
+    Set concepts_only to skip the prediction, reconstruction and recovery branches.
     """
     with shared_computations(method, x):
-        result = Explanation(z=method.latent(x), f=method.predict(x))
+        result = Explanation()
+        if not concepts_only:
+            result.update(z=method.latent(x), f=method.predict(x))
         has_representation = method.E is not None or method.pi is not None
         slots = method.inventory()
         if has_representation:
             result["C"] = method.representations(x)
-            if method.D is not None:
+            if not concepts_only and method.D is not None:
                 result["reconstructed"] = method.reconstruct(x)
                 result["f_A"] = method.induced_predict(x)
             if method.phi is not None:
                 result["phi"] = method.attributions(x)
-                if method.rho is not None:
+                if not concepts_only and method.rho is not None:
                     result["recovered"] = method.recover_from_attributions(x)
             if method._selection.native("sigma") is not None:
                 result["native_scores"] = method.native_scores(x)

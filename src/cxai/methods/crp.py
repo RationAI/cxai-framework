@@ -1,6 +1,7 @@
 """Single-layer channel conditions of Concept Relevance Propagation (Achtibat et al., 2023)."""
 
 from collections.abc import Callable
+from functools import partial
 from typing import Annotated, TypeAlias
 
 from torch import Tensor
@@ -31,6 +32,7 @@ class CRP(Realization[X, Z, Y, W]):
 
     to_layer(z) propagates the selected score to its H × W × k layer.
     to_input(x, masked_terms) propagates that channel's seed to RGB.
+    reference is the constant part of the score kept outside the propagation.
     """
 
     def __init__(
@@ -41,6 +43,7 @@ class CRP(Realization[X, Z, Y, W]):
         channels: int,
         to_layer: Callable[[Z], Tensor],
         to_input: Callable[[X, Tensor], Tensor],
+        reference: float = 0.0,
     ):
         @realization(signed_field)
         def activation_map(x, i):
@@ -60,7 +63,7 @@ class CRP(Realization[X, Z, Y, W]):
             native_aggregation=spatial_sum,
             native_relevance=OnInputs.after(ChannelAttribution(to_layer), self.latent),
             phi=ChannelAttribution(to_layer),
-            rho=reference_sum,
+            rho=partial(reference_sum, reference=reference),
             ell_attr=OnInputs(
                 signed_field,
                 lambda x: (conditioned_maps(x, to_layer(self.latent(x)), to_input),),

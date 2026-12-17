@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RationAI | Agentic framework for concept-based explanation</title>
+<style>{{demo.css}}</style>
+</head>
+<body>
+<div id="deck" hidden>
+  <img id="slide" alt="">
+  <button id="prev" aria-label="Previous slide"></button>
+  <button id="advance" aria-label="Next slide"></button>
+  <button id="play" aria-label="Open the demo" hidden></button>
+</div>
+<main id="lab" hidden>
+  <header><b>RationAI</b><span>Concept explanations</span>
+    <a id="finish" href="meeting.html#9">Back to slides →</a>
+  </header>
+  <div class="filters">
+    <label>Dataset<select id="dataset"></select></label>
+    <label>Model<select id="model"></select></label>
+    <label>Explanation method<select id="method"></select></label>
+  </div>
+  <h1 id="question"></h1>
+  <p id="pattern" hidden>Each image shows two triangles, an orange or purple diamond and a green circle in random positions on a 2 × 2 grid.<br>The correct answer is <b>Yes</b> if both triangles are red or both are blue, and <b>No</b> if one is red and the other blue.</p>
+  <p id="digit-task" hidden>Each digit is an 8 × 8 pixel image. The model reads each digit separately and adds its two predictions.</p>
+  <p id="vehicle-task" hidden></p>
+  <div class="stage">
+    <div>
+      <div id="stimulus"></div>
+      <div class="input-line">
+        <select id="inputs" aria-label="Input example"></select>
+        <span id="truth"></span>
+      </div>
+    </div>
+    <div id="report" aria-live="polite">
+      <div class="eyebrow">Model prediction</div>
+      <div class="line">
+        <div class="decision"><strong id="answer"></strong><span id="score"></span></div>
+        <p id="threshold" hidden>The model predicts <b>Yes</b> above zero and <b>No</b> at or below zero.</p>
+      </div>
+      <div class="eyebrow">Agent explanation</div>
+      <blockquote id="response"></blockquote>
+      <div class="actions">
+        <button id="inspect">Show evidence</button>
+      </div>
+    </div>
+  </div>
+  <footer>
+    <button id="context">About this example</button>
+    <span id="counter"></span><button id="before" aria-label="Previous example">←</button>
+    <button id="after">Next example →</button>
+  </footer>
+</main>
+<dialog id="detail" aria-labelledby="heading">
+  <form method="dialog"><button aria-label="Close">×</button></form>
+  <h2 id="heading"></h2>
+  <div id="body"></div>
+</dialog>
+<script id="data" type="application/json">{{data}}</script>
+<script id="slides" type="application/json">{{slides}}</script>
+<script>{{demo.js}}</script>
+</body>
+</html>

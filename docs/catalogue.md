@@ -222,7 +222,7 @@ Coordinate contributions at the observed representation for a scalar score. [Pyt
 
 ### GROUP · Group sparse autoencoder
 
-Keep the highest-norm concept blocks and linearly decode the retained vectors. [Python](../src/cxai/catalogue/dictionaries.py#L143)
+Keep the highest-norm concept blocks and linearly decode the retained vectors. [Python](../src/cxai/catalogue/dictionaries.py#L150)
 
 <a id="grouped"></a>
 
@@ -282,7 +282,7 @@ Kernel SVM with signed dual coefficients and intercepts for each concept. [Pytho
 
 ### KLF · Distribution-regularized dictionary loss
 
-Half the squared reconstruction loss plus forward KL at each observation. [Python](../src/cxai/catalogue/dictionaries.py#L225)
+Half the squared reconstruction loss plus forward KL at each observation. [Python](../src/cxai/catalogue/dictionaries.py#L232)
 
 <a id="label"></a>
 
@@ -390,7 +390,7 @@ Retain the response and local weight of each concept, with concepts on the last 
 
 ### PCA · Principal component autoencoder
 
-Center features and project onto the leading right singular vectors. [Python](../src/cxai/catalogue/dictionaries.py#L213)
+Center features and project onto the leading right singular vectors. [Python](../src/cxai/catalogue/dictionaries.py#L220)
 
 <a id="pooled-head"></a>
 
@@ -552,7 +552,7 @@ Retain the signed contributions already indexed by input position and concept. [
 
 ### SIM · Thresholded normalized similarities
 
-Threshold cosine similarities, L2-normalize retained scores and apply a fitted decoder. [Python](../src/cxai/catalogue/dictionaries.py#L191)
+Threshold cosine similarities, L2-normalize retained scores and apply a fitted decoder. [Python](../src/cxai/catalogue/dictionaries.py#L198)
 
 <a id="smoothgrad"></a>
 
@@ -570,7 +570,7 @@ Jansen estimate with two independent samples of concept masks, one per row. [Pyt
 
 ### SAE · Rectified sparse autoencoder
 
-Rectify affine analysis coefficients and synthesize with a fitted affine decoder. [Python](../src/cxai/catalogue/dictionaries.py#L99)
+Rectify affine analysis coefficients and synthesize with a fitted affine decoder. [Python](../src/cxai/catalogue/dictionaries.py#L106)
 
 <a id="spatial-cap"></a>
 
@@ -630,7 +630,7 @@ Place each concept term on the designated (last) node in localization order. [Py
 
 ### TOP · Top-k sparse autoencoder
 
-Keep the largest positive coefficients at each position. [Python](../src/cxai/catalogue/dictionaries.py#L130)
+Keep the largest positive coefficients at each position. [Python](../src/cxai/catalogue/dictionaries.py#L137)
 
 <a id="total-variation"></a>
 

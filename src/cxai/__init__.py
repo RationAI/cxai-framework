@@ -10,7 +10,9 @@ from .framework import (
     Localization,
 )
 from .integrations import decompose, token_model
+from .naming import name_concepts
 from .realization import Realization
+from .verbalization import verbalize
 
 __all__ = [
     "Realization",
@@ -23,6 +25,8 @@ __all__ = [
     "token_model",
     "Explanation",
     "explain",
+    "verbalize",
+    "name_concepts",
     "guarantees",
     "attribution_recovery_error",
     "completeness",

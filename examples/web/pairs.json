@@ -1,0 +1,787 @@
+{
+  "models": {
+    "biased": {
+      "stats": {
+        "correct": 256,
+        "total": 512,
+        "flips": 256
+      },
+      "samples": {
+        "blue-orange": {
+          "answer": 2.597872495651245,
+          "cbm": {
+            "terms": [
+              {
+                "name": "Orange diamond",
+                "value": 1.7319151163101196
+              },
+              {
+                "name": "Two blue triangles",
+                "value": 0.8659574389457703
+              }
+            ],
+            "recovered": 2.597872495651245,
+            "trace": {
+              "readers": [
+                {
+                  "inputs": [
+                    "Orange diamond contributes +1.732. This supports Yes."
+                  ],
+                  "question": "Say what supports Yes or No in one short clause. Keep the feature name. Omit numbers.",
+                  "raw": "Orange diamond supports Yes."
+                },
+                {
+                  "inputs": [
+                    "Two blue triangles contributes +0.866. This supports Yes."
+                  ],
+                  "question": "Say what supports Yes or No in one short clause. Keep the feature name. Omit numbers.",
+                  "raw": "Two blue triangles supports Yes."
+                }
+              ],
+              "writer": {
+                "inputs": [
+                  "Orange diamond supports Yes.",
+                  "Two blue triangles supports Yes."
+                ],
+                "question": "In one short, natural sentence, tell me which features favor Yes or No. Use only the observations above. No numbers.",
+                "raw": "Orange diamond and two blue triangles both support Yes."
+              }
+            }
+          },
+          "ice": {
+            "terms": [
+              {
+                "name": "Orange diamond",
+                "value": 1.7319151163101196
+              },
+              {
+                "name": "Two blue triangles",
+                "value": 0.8659574389457703
+              }
+            ],
+            "recovered": 2.597872495651245,
+            "trace": {
+              "readers": [
+                {
+                  "inputs": [
+                    "Orange diamond contributes +1.732. This supports Yes."
+                  ],
+                  "question": "Say what supports Yes or No in one short clause. Keep the feature name. Omit numbers.",
+                  "raw": "Orange diamond supports Yes."
+                },
+                {
+                  "inputs": [
+                    "Two blue triangles contributes +0.866. This supports Yes."
+                  ],
+                  "question": "Say what supports Yes or No in one short clause. Keep the feature name. Omit numbers.",
+                  "raw": "Two blue triangles supports Yes."
+                }
+              ],
+              "writer": {
+                "inputs": [
+                  "Orange diamond supports Yes.",
+                  "Two blue triangles supports Yes."
+                ],
+                "question": "In one short, natural sentence, tell me which features favor Yes or No. Use only the observations above. No numbers.",
+                "raw": "Orange diamond and two blue triangles both support Yes."
+              }
+            }
+          }
+        },
+        "blue-purple": {
+          "answer": -0.5430311560630798,
+          "cbm": {
+            "terms": [
+              {
+                "name": "Purple diamond",
+                "value": -1.40898859500885
+              },
+              {
+                "name": "Two blue triangles",
+                "value": 0.8659574389457703
+              }
+            ],
+            "recovered": -0.5430311560630798,
+            "trace": {
+              "readers": [
+                {
+                  "inputs": [
+                    "Purple diamond contributes -1.409. This supports No."
+                  ],
+                  "question": "Say what supports Yes or No in one short clause. Keep the feature name. Omit numbers.",
+                  "raw": "Purple diamond contributes -1.409. This supports No."
+                },
+                {
+                  "inputs": [
+                    "Two blue triangles contributes +0.866. This supports Yes."
+                  ],
+                  "question": "Say what supports Yes or No in one short clause. Keep the feature name. Omit numbers.",
+                  "raw": "Two blue triangles supports Yes."
+                }
+              ],
+              "writer": {
+                "inputs": [
+                  "Purple diamond contributes -1.409. This supports No.",
+                  "Two blue triangles supports Yes."
+                ],
+                "question": "In one short, natural sentence, tell me which features favor Yes or No. Use only the observations above. No numbers.",
+                "raw": "Purple diamond contributes -1.409, which supports No, while two blue triangles support Yes."
+              }
+            }
+          },
+          "ice": {
+            "terms": [
+              {
+                "name": "Two blue triangles",
+                "value": 0.8659574389457703
+              }
+            ],
+            "recovered": 0.8659574389457703,
+            "trace": {
+              "readers": [
+                {
+                  "inputs": [
+                    "Two blue triangles contributes +0.866. This supports Yes."
+                  ],
+                  "question": "Say what supports Yes or No in one short clause. Keep the feature name. Omit numbers.",
+                  "raw": "Two blue triangles supports Yes."
+                }
+              ],
+              "writer": {
+                "inputs": [
+                  "Two blue triangles supports Yes."
+                ],
+                "question": "In one short, natural sentence, tell me which features favor Yes or No. Use only the observations above. No numbers.",
+                "raw": "The presence of two blue triangles supports Yes."
+              }
+            }
+          }
+        },
+        "mixed-orange": {
+          "answer": 0.32292652130126953,
+          "cbm": {
+            "terms": [
+              {
+                "name": "Orange diamond",
+                "value": 1.7319151163101196
+              },
+              {
+                "name": "Different-colored triangles",
+                "value": -1.40898859500885
+              }
+            ],
+            "recovered": 0.32292652130126953,
+            "trace": {
+              "readers": [
+                {
+                  "inputs": [
+                    "Orange diamond contributes +1.732. This supports Yes."
+                  ],
+                  "question": "Say what supports Yes or No in one short clause. Keep the feature name. Omit numbers.",
+                  "raw": "Orange diamond supports Yes."
+                },
+                {
+                  "inputs": [
+                    "Different-colored triangles contributes -1.409. This supports No."
+                  ],
+                  "question": "Say what supports Yes or No in one short clause. Keep the feature name. Omit numbers.",
+                  "raw": "Different-colored triangles contributes -1.409. This supports No."
+                }
+              ],
+              "writer": {
+                "inputs": [
+                  "Orange diamond supports Yes.",
+                  "Different-colored triangles contributes -1.409. This supports No."
+                ],
+                "question": "In one short, natural sentence, tell me which features favor Yes or No. Use only the observations above. No numbers.",
+                "raw": "Orange diamond supports Yes, and different-colored triangles contribute -1.409, which supports No."
+              }
+            }
+          },
+          "ice": {
+            "terms": [
+              {
+                "name": "Orange diamond",
+                "value": 1.7319151163101196
+              }
+            ],
+            "recovered": 1.7319151163101196,
+            "trace": {
+              "readers": [
+                {
+                  "inputs": [
+                    "Orange diamond contributes +1.732. This supports Yes."
+                  ],
+                  "question": "Say what supports Yes or No in one short clause. Keep the feature name. Omit numbers.",
+                  "raw": "Orange diamond supports Yes."
+                }
+              ],
+              "writer": {
+                "inputs": [
+                  "Orange diamond supports Yes."
+                ],
+                "question": "In one short, natural sentence, tell me which features favor Yes or No. Use only the observations above. No numbers.",
+                "raw": "Orange diamond supports Yes because it indicates a positive outcome."
+              }
+            }
+          }
+        },
+        "red-orange": {
+          "answer": 2.597872495651245,
+          "cbm": {
+            "terms": [
+              {
+                "name": "Orange diamond",
+                "value": 1.7319151163101196
+              },
+              {
+                "name": "Two red triangles",
+                "value": 0.8659574389457703
+              }
+            ],
+            "recovered": 2.597872495651245,
+            "trace": {
+              "readers": [
+                {
+                  "inputs": [
+                    "Orange diamond contributes +1.732. This supports Yes."
+                  ],
+                  "question": "Say what supports Yes or No in one short clause. Keep the feature name. Omit numbers.",
+                  "raw": "Orange diamond supports Yes."
+                },
+                {
+                  "inputs": [
+                    "Two red triangles contributes +0.866. This supports Yes."
+                  ],
+                  "question": "Say what supports Yes or No in one short clause. Keep the feature name. Omit numbers.",
+                  "raw": "Two red triangles supports Yes."
+                }
+              ],
+              "writer": {
+                "inputs": [
+                  "Orange diamond supports Yes.",
+                  "Two red triangles supports Yes."
+                ],
+                "question": "In one short, natural sentence, tell me which features favor Yes or No. Use only the observations above. No numbers.",
+                "raw": "Orange diamond and two red triangles both support Yes."
+              }
+            }
+          },
+          "ice": {
+            "terms": [
+              {
+                "name": "Orange diamond",
+                "value": 1.7319151163101196
+              },
+              {
+                "name": "Two red triangles",
+                "value": 0.8659574389457703
+              }
+            ],
+            "recovered": 2.597872495651245,
+            "trace": {
+              "readers": [
+                {
+                  "inputs": [
+                    "Orange diamond contributes +1.732. This supports Yes."
+                  ],
+                  "question": "Say what supports Yes or No in one short clause. Keep the feature name. Omit numbers.",
+                  "raw": "Orange diamond supports Yes."
+                },
+                {
+                  "inputs": [
+                    "Two red triangles contributes +0.866. This supports Yes."
+                  ],
+                  "question": "Say what supports Yes or No in one short clause. Keep the feature name. Omit numbers.",
+                  "raw": "Two red triangles supports Yes."
+                }
+              ],
+              "writer": {
+                "inputs": [
+                  "Orange diamond supports Yes.",
+                  "Two red triangles supports Yes."
+                ],
+                "question": "In one short, natural sentence, tell me which features favor Yes or No. Use only the observations above. No numbers.",
+                "raw": "Orange diamond and two red triangles both support Yes."
+              }
+            }
+          }
+        },
+        "red-purple": {
+          "answer": -0.5430311560630798,
+          "cbm": {
+            "terms": [
+              {
+                "name": "Purple diamond",
+                "value": -1.40898859500885
+              },
+              {
+                "name": "Two red triangles",
+                "value": 0.8659574389457703
+              }
+            ],
+            "recovered": -0.5430311560630798,
+            "trace": {
+              "readers": [
+                {
+                  "inputs": [
+                    "Purple diamond contributes -1.409. This supports No."
+                  ],
+                  "question": "Say what supports Yes or No in one short clause. Keep the feature name. Omit numbers.",
+                  "raw": "Purple diamond contributes -1.409. This supports No."
+                },
+                {
+                  "inputs": [
+                    "Two red triangles contributes +0.866. This supports Yes."
+                  ],
+                  "question": "Say what supports Yes or No in one short clause. Keep the feature name. Omit numbers.",
+                  "raw": "Two red triangles supports Yes."
+                }
+              ],
+              "writer": {
+                "inputs": [
+                  "Purple diamond contributes -1.409. This supports No.",
+                  "Two red triangles supports Yes."
+                ],
+                "question": "In one short, natural sentence, tell me which features favor Yes or No. Use only the observations above. No numbers.",
+                "raw": "Purple diamond contributes -1.409, which supports No, and two red triangles support Yes."
+              }
+            }
+          },
+          "ice": {
+            "terms": [
+              {
+                "name": "Two red triangles",
+                "value": 0.8659574389457703
+              }
+            ],
+            "recovered": 0.8659574389457703,
+            "trace": {
+              "readers": [
+                {
+                  "inputs": [
+                    "Two red triangles contributes +0.866. This supports Yes."
+                  ],
+                  "question": "Say what supports Yes or No in one short clause. Keep the feature name. Omit numbers.",
+                  "raw": "Two red triangles supports Yes."
+                }
+              ],
+              "writer": {
+                "inputs": [
+                  "Two red triangles supports Yes."
+                ],
+                "question": "In one short, natural sentence, tell me which features favor Yes or No. Use only the observations above. No numbers.",
+                "raw": "The presence of two red triangles supports Yes."
+              }
+            }
+          }
+        }
+      }
+    },
+    "balanced": {
+      "stats": {
+        "correct": 512,
+        "total": 512,
+        "flips": 0
+      },
+      "samples": {
+        "blue-orange": {
+          "answer": 1.924330711364746,
+          "cbm": {
+            "terms": [
+              {
+                "name": "Two blue triangles",
+                "value": 1.5922472476959229
+              },
+              {
+                "name": "Orange diamond",
+                "value": 0.332083523273468
+              }
+            ],
+            "recovered": 1.924330711364746,
+            "trace": {
+              "readers": [
+                {
+                  "inputs": [
+                    "Two blue triangles contributes +1.592. This supports Yes."
+                  ],
+                  "question": "Say what supports Yes or No in one short clause. Keep the feature name. Omit numbers.",
+                  "raw": "Two blue triangles supports Yes."
+                },
+                {
+                  "inputs": [
+                    "Orange diamond contributes +0.332. This supports Yes."
+                  ],
+                  "question": "Say what supports Yes or No in one short clause. Keep the feature name. Omit numbers.",
+                  "raw": "Orange diamond supports Yes."
+                }
+              ],
+              "writer": {
+                "inputs": [
+                  "Two blue triangles supports Yes.",
+                  "Orange diamond supports Yes."
+                ],
+                "question": "In one short, natural sentence, tell me which features favor Yes or No. Use only the observations above. No numbers.",
+                "raw": "The presence of two blue triangles and one orange diamond supports Yes."
+              }
+            }
+          },
+          "ice": {
+            "terms": [
+              {
+                "name": "Two blue triangles",
+                "value": 1.5922472476959229
+              },
+              {
+                "name": "Orange diamond",
+                "value": 0.332083523273468
+              }
+            ],
+            "recovered": 1.924330711364746,
+            "trace": {
+              "readers": [
+                {
+                  "inputs": [
+                    "Two blue triangles contributes +1.592. This supports Yes."
+                  ],
+                  "question": "Say what supports Yes or No in one short clause. Keep the feature name. Omit numbers.",
+                  "raw": "Two blue triangles supports Yes."
+                },
+                {
+                  "inputs": [
+                    "Orange diamond contributes +0.332. This supports Yes."
+                  ],
+                  "question": "Say what supports Yes or No in one short clause. Keep the feature name. Omit numbers.",
+                  "raw": "Orange diamond supports Yes."
+                }
+              ],
+              "writer": {
+                "inputs": [
+                  "Two blue triangles supports Yes.",
+                  "Orange diamond supports Yes."
+                ],
+                "question": "In one short, natural sentence, tell me which features favor Yes or No. Use only the observations above. No numbers.",
+                "raw": "The presence of two blue triangles and one orange diamond supports Yes."
+              }
+            }
+          }
+        },
+        "blue-purple": {
+          "answer": 1.924330711364746,
+          "cbm": {
+            "terms": [
+              {
+                "name": "Two blue triangles",
+                "value": 1.5922472476959229
+              },
+              {
+                "name": "Purple diamond",
+                "value": 0.332083523273468
+              }
+            ],
+            "recovered": 1.924330711364746,
+            "trace": {
+              "readers": [
+                {
+                  "inputs": [
+                    "Two blue triangles contributes +1.592. This supports Yes."
+                  ],
+                  "question": "Say what supports Yes or No in one short clause. Keep the feature name. Omit numbers.",
+                  "raw": "Two blue triangles supports Yes."
+                },
+                {
+                  "inputs": [
+                    "Purple diamond contributes +0.332. This supports Yes."
+                  ],
+                  "question": "Say what supports Yes or No in one short clause. Keep the feature name. Omit numbers.",
+                  "raw": "Purple diamond supports Yes."
+                }
+              ],
+              "writer": {
+                "inputs": [
+                  "Two blue triangles supports Yes.",
+                  "Purple diamond supports Yes."
+                ],
+                "question": "In one short, natural sentence, tell me which features favor Yes or No. Use only the observations above. No numbers.",
+                "raw": "The presence of two blue triangles and a purple diamond supports Yes."
+              }
+            }
+          },
+          "ice": {
+            "terms": [
+              {
+                "name": "Two blue triangles",
+                "value": 1.5922472476959229
+              }
+            ],
+            "recovered": 1.5922472476959229,
+            "trace": {
+              "readers": [
+                {
+                  "inputs": [
+                    "Two blue triangles contributes +1.592. This supports Yes."
+                  ],
+                  "question": "Say what supports Yes or No in one short clause. Keep the feature name. Omit numbers.",
+                  "raw": "Two blue triangles supports Yes."
+                }
+              ],
+              "writer": {
+                "inputs": [
+                  "Two blue triangles supports Yes."
+                ],
+                "question": "In one short, natural sentence, tell me which features favor Yes or No. Use only the observations above. No numbers.",
+                "raw": "The presence of two blue triangles supports Yes."
+              }
+            }
+          }
+        },
+        "mixed-orange": {
+          "answer": -2.1882479190826416,
+          "cbm": {
+            "terms": [
+              {
+                "name": "Different-colored triangles",
+                "value": -2.520331382751465
+              },
+              {
+                "name": "Orange diamond",
+                "value": 0.332083523273468
+              }
+            ],
+            "recovered": -2.1882479190826416,
+            "trace": {
+              "readers": [
+                {
+                  "inputs": [
+                    "Different-colored triangles contributes -2.520. This supports No."
+                  ],
+                  "question": "Say what supports Yes or No in one short clause. Keep the feature name. Omit numbers.",
+                  "raw": "Different-colored triangles contributes -2.520. This supports No."
+                },
+                {
+                  "inputs": [
+                    "Orange diamond contributes +0.332. This supports Yes."
+                  ],
+                  "question": "Say what supports Yes or No in one short clause. Keep the feature name. Omit numbers.",
+                  "raw": "Orange diamond supports Yes."
+                }
+              ],
+              "writer": {
+                "inputs": [
+                  "Different-colored triangles contributes -2.520. This supports No.",
+                  "Orange diamond supports Yes."
+                ],
+                "question": "In one short, natural sentence, tell me which features favor Yes or No. Use only the observations above. No numbers.",
+                "raw": "Different-colored triangles contribute -2.520, which supports No, while the orange diamond supports Yes."
+              }
+            }
+          },
+          "ice": {
+            "terms": [
+              {
+                "name": "Orange diamond",
+                "value": 0.332083523273468
+              }
+            ],
+            "recovered": 0.332083523273468,
+            "trace": {
+              "readers": [
+                {
+                  "inputs": [
+                    "Orange diamond contributes +0.332. This supports Yes."
+                  ],
+                  "question": "Say what supports Yes or No in one short clause. Keep the feature name. Omit numbers.",
+                  "raw": "Orange diamond supports Yes."
+                }
+              ],
+              "writer": {
+                "inputs": [
+                  "Orange diamond supports Yes."
+                ],
+                "question": "In one short, natural sentence, tell me which features favor Yes or No. Use only the observations above. No numbers.",
+                "raw": "Orange diamond supports Yes because it indicates a positive outcome."
+              }
+            }
+          }
+        },
+        "red-orange": {
+          "answer": 1.924330711364746,
+          "cbm": {
+            "terms": [
+              {
+                "name": "Two red triangles",
+                "value": 1.5922472476959229
+              },
+              {
+                "name": "Orange diamond",
+                "value": 0.332083523273468
+              }
+            ],
+            "recovered": 1.924330711364746,
+            "trace": {
+              "readers": [
+                {
+                  "inputs": [
+                    "Two red triangles contributes +1.592. This supports Yes."
+                  ],
+                  "question": "Say what supports Yes or No in one short clause. Keep the feature name. Omit numbers.",
+                  "raw": "Two red triangles supports Yes."
+                },
+                {
+                  "inputs": [
+                    "Orange diamond contributes +0.332. This supports Yes."
+                  ],
+                  "question": "Say what supports Yes or No in one short clause. Keep the feature name. Omit numbers.",
+                  "raw": "Orange diamond supports Yes."
+                }
+              ],
+              "writer": {
+                "inputs": [
+                  "Two red triangles supports Yes.",
+                  "Orange diamond supports Yes."
+                ],
+                "question": "In one short, natural sentence, tell me which features favor Yes or No. Use only the observations above. No numbers.",
+                "raw": "The red triangles and the orange diamond both support Yes."
+              }
+            }
+          },
+          "ice": {
+            "terms": [
+              {
+                "name": "Two red triangles",
+                "value": 1.5922472476959229
+              },
+              {
+                "name": "Orange diamond",
+                "value": 0.332083523273468
+              }
+            ],
+            "recovered": 1.924330711364746,
+            "trace": {
+              "readers": [
+                {
+                  "inputs": [
+                    "Two red triangles contributes +1.592. This supports Yes."
+                  ],
+                  "question": "Say what supports Yes or No in one short clause. Keep the feature name. Omit numbers.",
+                  "raw": "Two red triangles supports Yes."
+                },
+                {
+                  "inputs": [
+                    "Orange diamond contributes +0.332. This supports Yes."
+                  ],
+                  "question": "Say what supports Yes or No in one short clause. Keep the feature name. Omit numbers.",
+                  "raw": "Orange diamond supports Yes."
+                }
+              ],
+              "writer": {
+                "inputs": [
+                  "Two red triangles supports Yes.",
+                  "Orange diamond supports Yes."
+                ],
+                "question": "In one short, natural sentence, tell me which features favor Yes or No. Use only the observations above. No numbers.",
+                "raw": "The red triangles and the orange diamond both support Yes."
+              }
+            }
+          }
+        },
+        "red-purple": {
+          "answer": 1.924330711364746,
+          "cbm": {
+            "terms": [
+              {
+                "name": "Two red triangles",
+                "value": 1.5922472476959229
+              },
+              {
+                "name": "Purple diamond",
+                "value": 0.332083523273468
+              }
+            ],
+            "recovered": 1.924330711364746,
+            "trace": {
+              "readers": [
+                {
+                  "inputs": [
+                    "Two red triangles contributes +1.592. This supports Yes."
+                  ],
+                  "question": "Say what supports Yes or No in one short clause. Keep the feature name. Omit numbers.",
+                  "raw": "Two red triangles supports Yes."
+                },
+                {
+                  "inputs": [
+                    "Purple diamond contributes +0.332. This supports Yes."
+                  ],
+                  "question": "Say what supports Yes or No in one short clause. Keep the feature name. Omit numbers.",
+                  "raw": "Purple diamond supports Yes."
+                }
+              ],
+              "writer": {
+                "inputs": [
+                  "Two red triangles supports Yes.",
+                  "Purple diamond supports Yes."
+                ],
+                "question": "In one short, natural sentence, tell me which features favor Yes or No. Use only the observations above. No numbers.",
+                "raw": "Red triangles and purple diamond both support Yes."
+              }
+            }
+          },
+          "ice": {
+            "terms": [
+              {
+                "name": "Two red triangles",
+                "value": 1.5922472476959229
+              }
+            ],
+            "recovered": 1.5922472476959229,
+            "trace": {
+              "readers": [
+                {
+                  "inputs": [
+                    "Two red triangles contributes +1.592. This supports Yes."
+                  ],
+                  "question": "Say what supports Yes or No in one short clause. Keep the feature name. Omit numbers.",
+                  "raw": "Two red triangles supports Yes."
+                }
+              ],
+              "writer": {
+                "inputs": [
+                  "Two red triangles supports Yes."
+                ],
+                "question": "In one short, natural sentence, tell me which features favor Yes or No. Use only the observations above. No numbers.",
+                "raw": "The presence of two red triangles supports Yes."
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "images": {
+    "blue-orange": {
+      "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAIAAADYYG7QAAABXElEQVR4nO2XPQ6CQBCFwdh5ARIrr2XnIayorTwEndeyMvEC1lgQkWXnd5cZIfIqsjtkv7yZWZiybdtiTtr8GmCsFYjTAoGqpp7kpP3xLgnbSjj65+fpkonFCnYIcyXZrc4eiUkAEH3qVBnE5FHUQ2NYk2bfZZKMqLIWW0KbNAaS9JFpr9mmDDODMGn2NVRwGZHni64VbBd2CDvV4aYu2R+0qqkTOIRfrsftMFrha8jBlaFMilpoDxi5hC7LlNweMJ4vamf9QcoytQJx8gW67tgQR6COhmNigLSXCkMTP0dycSgmwJkoIPkwpaMh140doisG2kWBVMNUCg0SY+aQhAaKhIG0w1Q6TRRv4JCWJnwLAEoYpgKdXylAn7dsakjLNIgfA6UNU1lMYaTlPSRhimICIIkBunajmaBd+28ZxoSsf4Fyhik1E+6c49TR309kHh1/0DoOrtLXuYzTG5+Fehu/BpG+AAAAAElFTkSuQmCC",
+      "matches": true,
+      "purple": false
+    },
+    "blue-purple": {
+      "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAIAAADYYG7QAAABX0lEQVR4nO2Xuw3CMBCGA2KISFRsAGIbOtYgdVgjHdOAGIEKiS1MESkY+55+kYj8VWRf5E//3Tm5hTGmGpOWvwZwNQNxmiBQ3TVJTlofHpKwlYRjeH4d20gsVrBDmCvBbvX2SEwCgOhTU2UQU4mito1hTRp9l0kyosqabwltkgsk6aOsvZY3ZZgZhEmjr6GKy4g8X3StYLuwQ9ipBW7qBfuDVndNAIfwy/W8bJwVvoYKuGIrS1EL7QEjp9BlkZLbA8bzRV1Yf5CySM1AnIoCnXc3NqYcUE/DMjFA2kuFpvGf1UBJ5BMQTBSQfJhS0dDreR2iswPuokCqYSqABovJ5ZCEBoyEgbTDVDCNH5/eIS2N8xYAFDBM2Trd9wFAw1tZakjLZMe7QGHDVAyTE5nxHpIw+TFfQBIDVO1GM4G72b9lGBO2/gGKGaa0TIRz5aaO4aZhassUVLu9sjHzXMbpDWS3GO5Wg6keAAAAAElFTkSuQmCC",
+      "matches": true,
+      "purple": true
+    },
+    "mixed-orange": {
+      "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAIAAADYYG7QAAABaklEQVR4nO2XPRKCMBBGwdYLMGOlN/Eadh7CitrKQ9BxKmesnPEC1lhkBgPZny/BjTLylbC6j5eEhLLruuKXsvo2wDgzBbqsjTHeAYAcTS4mDcjnmMx03e3VGhEoJLD3xANxvVOZnB5VEgMkd7X0RAEh/SKZfDGypAAI72TjaQgU2wOrD5UIkjygtCf+tCcP6PRM+QPtV5wM7vpwyGKZ0p5BTDCp8R5ApbygyLvUskeYDNy4MC9GuR9Gg+xcYQ2/dXBdzdy4iJtr2BumQfSQlaV+pu7fNMZuXIADmuPIQlNAhvJmpof8jFmAtKBAVVObcvRRVhnJ8TiezXhEQ5yVNFubw20SkNzVbgRpIKRfFJPTg0ia7SqbEl+MKokAwsfCYiYRQPiqRipDJbKkP5tDnAxBEg2EjIXR+5o1JPdLmz3IXWnIuK6mexl6hK2aOooD3Lnu7XZ0BZ3Uplb8mKwyUA9ZuXx1aFmAtLwAg2V+AEepWZYAAAAASUVORK5CYII=",
+      "matches": false,
+      "purple": false
+    },
+    "red-orange": {
+      "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAIAAADYYG7QAAABT0lEQVR4nO2YsQ3CMBBFCaJjAKgRizAKQ9BATcUOMAqLIGoWoDaFUXByPt+d7TO2lF9F8Zfy8n225euMMbOaNP83wFitAT02uzIcvYomtL6dSE8XKOo+nu3znp3jtT97zYuUL8WhuEMQC50yt3riKokzQdDTyCqDkUhD4sTjdbaQEBZGmT1JJSH+fEH/GCgcAzMkbI/h+OuuIU4A2pWklRB/1kbOHxD/11VDCh2u6SKXGwxSF8hKdNrPTEGtrkfSUyIhkereh2rQBESJC1TsPtRmQjaePCFdlhmAssnSBJlooPT70IAGPkuB8ggSIEziZkNMSFgevvf6CYWrGIyGgDLch6g1BT2aCXFogJPVbJCOfnV4c4Ecp3INcZiGHm6zIc5DM4HRIvsQxuR7L2g2pDg930YoC55lLgE+j7JmA5TMbzmCVTXdOihNQJSqA/oA/DgBupF5qywAAAAASUVORK5CYII=",
+      "matches": true,
+      "purple": false
+    },
+    "red-purple": {
+      "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAIAAADYYG7QAAABT0lEQVR4nO2YwQ0CIRBFd4096NnYgLECS7GN9axlaClWYGzAeLYLPJCshAFmBpiRTfafzPITnp8BwvTGmK4lLf4N4GtqQK/NQYdjlGpC69sJ9fSJoh7j2b7v1Tk+x3PQvCyZKQ/FHYJY0SVzqyevkigLBD0T2WUwEm5IlHiCzikkFAtD50wSSYi+XtDvA6VjIIYUO2Mo/rZriBKAdCVJJURfNc/5A6L/ddGQUpdrudDtBoOUBbJi3fadUdTqOqAejYRYavscakEzECYqkNp7aJoJ2XiqhHTZPSoA1ZKlSTPhQOXvIZcG/mYDVREkiDGxmw0ZIcXmDn4XTyhdMXA0BVT+HkL3FPQIJkShgU5Ss4E7ajU890Qg1ylbQxQmz0NtNuR5UCY4qnEOxZiC3xnNhhInnDtGqXeXuQSJdeQ1G6BYfsuRrqr51YFpBsLUHNAX+1MQqEqoDXIAAAAASUVORK5CYII=",
+      "matches": true,
+      "purple": true
+    }
+  }
+}

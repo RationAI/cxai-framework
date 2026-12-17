@@ -69,7 +69,14 @@ class Subspaces:
         joined = torch.cat(bases, dim=1)
         if torch.linalg.matrix_rank(joined) != joined.shape[1]:
             raise ValueError("the component bases must form a direct sum")
-        inverse = torch.linalg.pinv(joined)
+        # For a coordinate-aligned span, solve on the active axes directly.
+        # This avoids spurious tiny residuals from the SVD on exact toy bases.
+        active = joined.any(dim=1)
+        if active.sum() == joined.shape[1]:
+            inverse = torch.zeros_like(joined.T)
+            inverse[:, active] = torch.linalg.inv(joined[active])
+        else:
+            inverse = torch.linalg.pinv(joined)
         slices = inverse.split([b.shape[1] for b in bases])
         # Store only low-rank factors, even for thousands of channels.
         self.factors = tuple(zip(bases, slices))

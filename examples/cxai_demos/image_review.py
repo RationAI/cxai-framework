@@ -21,7 +21,8 @@ from cxai.catalogue.dictionaries import (
 )
 from cxai.catalogue.spatial import GAP
 from cxai.catalogue.vector import AffineProbes
-from cxai_demos.models.vehicles import spatial_parts
+from cxai_demos.models.vehicles import spatial_model, spatial_parts
+from cxai_demos.vehicle_instances import vehicle_ice
 from cxai.methods.ace import ACE
 from cxai.methods.car import CAR
 from cxai.methods.cbm_prob import CBMProbabilities
@@ -262,7 +263,10 @@ def subspaces():
 
 
 def mcd(y=0):
-    return MCD(field, GAP(WEIGHTS[y], 0.15), subspaces())
+    """Use the same three rays as ICE. The residual spans the basket channel."""
+    model = spatial_model(y)
+    rays = vehicle_ice(y).dictionary.U
+    return MCD(model.h, model.g, Subspaces([v[:, None] for v in rays]))
 
 
 def hu_mcd(y=0):

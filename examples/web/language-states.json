@@ -1,0 +1,152 @@
+{
+  "tea0": {
+    "reader": "Turn the line into a short sentence describing how this token affects the two scores. Quote the token. Preserve the supplied numbers.",
+    "inputs": [
+      "Pouring · peak token “poured” · both scores +1.",
+      "Beverage · peak token “tea” · both scores +2."
+    ],
+    "reads": [
+      "\"poured\" increases both scores by 1.",
+      "The token \"tea\" increases both scores by 2."
+    ],
+    "writers": [
+      {
+        "prompt": "Combine the supplied sentences into one short sentence. Keep the quoted words and all score changes. Do not draw any conclusions.",
+        "output": "\"poured\" increases both scores by 1 and \"tea\" increases both scores by 2.",
+        "accurate": true
+      },
+      {
+        "prompt": "Use only these observations. Which words contribute equally to both scores? Does any word break the tie? Answer in plain English in under 35 words.",
+        "output": "Words that increase both scores equally are those that each add 1. \"Tea\" adds 2, so it breaks the tie.",
+        "accurate": false
+      }
+    ],
+    "mistake": "The writer says tea breaks the tie. It adds 2 to each word, so the scores stay equal."
+  },
+  "tea1": {
+    "reader": "Turn the line into a short sentence describing how this token affects the two scores. Quote the token. Preserve the supplied numbers.",
+    "inputs": [
+      "Pouring · peak token “poured” · both scores +1.",
+      "Beverage · peak token “tea” · both scores +2.",
+      "Direction · peak token “into” · first score +1, second score -1."
+    ],
+    "reads": [
+      "\"poured\" increases both scores by 1.",
+      "The token \"tea\" increases both scores by 2.",
+      "\"into\" affects the first score by +1 and the second score by -1."
+    ],
+    "writers": [
+      {
+        "prompt": "Combine the supplied sentences into one short sentence. Keep the quoted words and all score changes. Do not draw any conclusions.",
+        "output": "\"poured\" increases both scores by 1, \"tea\" increases both scores by 2, and \"into\" affects the first score by +1 and the second score by -1.",
+        "accurate": true
+      },
+      {
+        "prompt": "Use only these observations. Which words contribute equally to both scores? Does any word break the tie? Answer in plain English in under 35 words.",
+        "output": "\"poured\" and \"tea\" increase both scores. \"into\" affects scores differently. \"poured\" and \"tea\" contribute equally to both scores. No word breaks the tie.",
+        "accurate": false
+      }
+    ],
+    "mistake": "The writer says no word breaks the tie. “Into” adds 1 to cup and subtracts 1 from pot, opening a two-point gap."
+  },
+  "mail0": {
+    "reader": "Turn the line into a short sentence describing how this token affects the two scores. Quote the token. Preserve the supplied numbers.",
+    "inputs": [
+      "Sending · peak token “sent” · both scores +1.",
+      "Mail · peak token “letter” · both scores +2."
+    ],
+    "reads": [
+      "The token \"sent\" increases both scores by +1.",
+      "The token \"letter\" increases both scores by 2."
+    ],
+    "writers": [
+      {
+        "prompt": "Combine the supplied sentences into one short sentence. Keep the quoted words and all score changes. Do not draw any conclusions.",
+        "output": "The token \"sent\" increases both scores by +1 and the token \"letter\" increases both scores by 2.",
+        "accurate": true
+      },
+      {
+        "prompt": "Report both totals. Which word explains the difference? Reply in one short sentence.",
+        "output": "The word \"letter\" increases the score by 2, while \"sent\" increases it by 1, so the difference is 1.",
+        "accurate": false
+      }
+    ],
+    "mistake": "The writer subtracts the two concepts from each other. Both candidates receive both terms, so their difference is zero."
+  },
+  "mail1": {
+    "reader": "Turn the line into a short sentence describing how this token affects the two scores. Quote the token. Preserve the supplied numbers.",
+    "inputs": [
+      "Sending · peak token “sent” · both scores +1.",
+      "Mail · peak token “letter” · both scores +2.",
+      "Direction · peak token “to” · first score +1, second score -1."
+    ],
+    "reads": [
+      "The token \"sent\" increases both scores by +1.",
+      "The token \"letter\" increases both scores by 2.",
+      "\"to\" increases the first score by 1 and decreases the second score by 1."
+    ],
+    "writers": [
+      {
+        "prompt": "Combine the supplied sentences into one short sentence. Keep the quoted words and all score changes. Do not draw any conclusions.",
+        "output": "The token \"sent\" increases both scores by +1, the token \"letter\" increases both scores by 2, and the token \"to\" increases the first score by 1 and decreases the second score by 1.",
+        "accurate": true
+      },
+      {
+        "prompt": "Add the terms. Give the two final scores and their difference in one sentence.",
+        "output": "The final scores are 10 and 8, with a difference of 2.",
+        "accurate": false
+      }
+    ],
+    "mistake": "The writer gets the two-point gap right but invents the totals. The readers give 1 + 2 + 1 and 1 + 2 − 1."
+  },
+  "file0": {
+    "reader": "Turn the line into a short sentence describing how this token affects the two scores. Quote the token. Preserve the supplied numbers.",
+    "inputs": [
+      "Moving · peak token “moved” · both scores +1.",
+      "File · peak token “photo” · both scores +2."
+    ],
+    "reads": [
+      "\"Moved\" increases both scores by 1.",
+      "The token \"photo\" increases both scores by 2."
+    ],
+    "writers": [
+      {
+        "prompt": "Combine the supplied sentences into one short sentence. Keep the quoted words and all score changes. Do not draw any conclusions.",
+        "output": "\"Moved\" increases both scores by 1, and \"photo\" increases both scores by 2.",
+        "accurate": true
+      },
+      {
+        "prompt": "Report both totals. Which word explains the difference? Reply in one short sentence.",
+        "output": "The word \"photo\" explains the difference because it increases the scores by 2, while \"moved\" increases them by 1.",
+        "accurate": false
+      }
+    ],
+    "mistake": "A larger contribution to both folders does not distinguish them. “Photo” adds 2 to each."
+  },
+  "file1": {
+    "reader": "Turn the line into a short sentence describing how this token affects the two scores. Quote the token. Preserve the supplied numbers.",
+    "inputs": [
+      "Moving · peak token “moved” · both scores +1.",
+      "File · peak token “photo” · both scores +2.",
+      "Direction · peak token “from” · first score -1, second score +1."
+    ],
+    "reads": [
+      "\"Moved\" increases both scores by 1.",
+      "The token \"photo\" increases both scores by 2.",
+      "\"from\" · first score -1, second score +1."
+    ],
+    "writers": [
+      {
+        "prompt": "Combine the supplied sentences into one short sentence. Keep the quoted words and all score changes. Do not draw any conclusions.",
+        "output": "\"Moved\" increases both scores by 1, \"photo\" increases both scores by 2, and \"from\" decreases the first score by 1 and increases the second score by 1.",
+        "accurate": true
+      },
+      {
+        "prompt": "Use only these observations. Which words contribute equally to both scores? Does any word break the tie? Answer in plain English in under 35 words.",
+        "output": "\"Moved\" and \"photo\" increase both scores. \"from\" decreases first score, increases second. No word breaks the tie; \"from\" affects scores differently.",
+        "accurate": false
+      }
+    ],
+    "mistake": "The writer describes the effect of “from” correctly, then denies that it breaks the tie. The net gap is two points."
+  }
+}

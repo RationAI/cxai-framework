@@ -8,22 +8,9 @@ import numpy as np
 from IPython.display import HTML, display
 from PIL import Image, ImageDraw
 
-from cxai import explain
 from cxai_demos.datasets import graphs, text, vehicles
-from cxai_demos.index import masked_image
-from cxai_demos.models.vehicles import CHANNEL_NAMES, PART_NAMES, spatial_parts
-
-
-def concept_names(case, k):
-    named = {
-        "ice": vehicles.CONCEPTS,
-        "tcav": vehicles.CONCEPTS,
-        "crp": CHANNEL_NAMES,
-        "cbm-logits": PART_NAMES,
-        "axbench": text.CONCEPTS,
-        "cbllm-gen": text.CONCEPTS,
-    }
-    return named.get(case.id, tuple(f"Concept {i + 1}" for i in range(k)))
+from cxai_demos.models.vehicles import spatial_parts
+from cxai_demos.review import concept_names, run_pair, score_name, target_choices
 
 
 def _png(image, label, width):
@@ -126,7 +113,7 @@ def render_review(case, x, original, extended, concept=None, *, expand=True):
     elif case.id == "hu-mcd":
         note = "The designated input segment is shown in full color."
 
-    score = _score_name(case)
+    score = score_name(case)
     if case.domain == "vehicles":
         target = case.image_class or vehicles.CLASSES[0]
         if case.id == "face":
@@ -173,15 +160,6 @@ def _panel(title, content, expand):
     return f"<details{state}><summary>{title}</summary>{content}</details>"
 
 
-def _evaluate(case, x):
-    original = case.make()
-    extended = case.extend(original)
-    reports = tuple(
-        explain(method, x, allow_undefined_maps=True) for method in (original, extended)
-    )
-    return original, extended, reports
-
-
 def _show_inventory(case, original, extended, expand):
     before = original.inventory()
     rows = ["<table><tr><th>Component</th><th>Original</th><th>Extended</th></tr>"]
@@ -214,62 +192,21 @@ def review(case, x=None, *, expand=False):
     """Show the original and extended versions for one configured target."""
     if x is None:
         x = case.sample()
-    original, extended, reports = _evaluate(case, x)
+    original, extended, reports = run_pair(case, x)
     _show_inventory(case, original, extended, expand)
     display(render_review(case, x, *reports, expand=expand))
     return reports
 
 
-def _score_name(case):
-    if case.id in {"axbench", "cbllm-gen"}:
-        return "Next-token logit"
-    return {
-        "cbm-zero": "Centered logit",
-        "face": "Class probability",
-        "dcr": "Class truth degree",
-        "pipnet": "Class evidence",
-        "prototree": "Class probability",
-    }.get(case.id, "Class logit")
-
-
-def _named_input(dataset, key):
-    samples = dataset()
-    if key not in samples:
-        raise ValueError(f"unknown input {key!r}; choose from {tuple(samples)}")
-    return samples[key]
-
-
 def compare_targets(case, x=None, *, prefix_key="into", nodes=(1, 2), expand=False):
     """Compare targets on a dataset key or a supplied input. With no input, use the demo default."""
-    if case.domain == "vehicles":
-        if isinstance(x, str):
-            x = _named_input(vehicles.dataset, x)
-        if x is None:
-            x = case.sample()
-        if case.id == "hu-mcd" and not isinstance(x, tuple):
-            x = masked_image(x)
-        choices = [(name, case.for_image_class(name), x) for name in vehicles.CLASSES]
-    elif case.domain == "text":
-        if x is None:
-            x = _named_input(text.dataset, prefix_key)
-        elif isinstance(x, str):
-            x = text.dataset().get(x, text.tokenize(x))
-        choices = [(name, case.for_text(name, tokens=x), x) for name in text.TARGETS]
-    else:
-        if isinstance(x, str):
-            x = _named_input(graphs.dataset, x)
-        if x is None:
-            x = case.sample()
-        if case.id != "gcexplainer":
-            return {"Graph score": review(case, x, expand=expand)}
-        graph = x.graph if isinstance(x, graphs.NodeQuery) else x
-        if len(nodes) != 2 or nodes[0] == nodes[1]:
-            raise ValueError("choose two different graph nodes")
-        choices = [(f"Node {i}", case, graphs.NodeQuery(graph, i)) for i in nodes]
-
+    choices = target_choices(case, x, prefix_key=prefix_key, nodes=nodes)
+    if len(choices) == 1:
+        label, configured, sample = choices[0]
+        return {label: review(configured, sample, expand=expand)}
     reports = {}
     for name, configured, sample in choices:
-        original, extended, pair = _evaluate(configured, sample)
+        original, extended, pair = run_pair(configured, sample)
         if not reports:
             _show_inventory(configured, original, extended, expand)
         reports[name] = pair
@@ -317,7 +254,7 @@ def compare_targets(case, x=None, *, prefix_key="into", nodes=(1, 2), expand=Fal
     versions = ("Original", "Extended")
     pairs = list(reports.values())
     for key, version, label in (
-        ("f", 0, _score_name(case)),
+        ("f", 0, score_name(case)),
         ("f_A", 0, "Decoded prediction · Original"),
         ("f_A", 1, "Decoded prediction · Extended"),
         ("recovered", 0, "Recovered prediction · Original"),

@@ -56,11 +56,15 @@ def vehicle_image(*, motorcycle=False, helmet=False, basket=False) -> Tensor:
     return torch.from_numpy(np.array(image)).to(DTYPE) / 255
 
 
+# The drawing specification also supplies labels independently of any predictor.
+DRAWINGS = {
+    "x1": {},
+    "x2": {"helmet": True},
+    "x3": {"helmet": True, "basket": True},
+    "x4": {"motorcycle": True, "helmet": True},
+}
+
+
 def dataset() -> dict[str, X]:
     """Four named example inputs. Each call returns fresh image tensors."""
-    return dict(
-        x1=vehicle_image(),
-        x2=vehicle_image(helmet=True),
-        x3=vehicle_image(helmet=True, basket=True),
-        x4=vehicle_image(motorcycle=True, helmet=True),
-    )
+    return {key: vehicle_image(**options) for key, options in DRAWINGS.items()}

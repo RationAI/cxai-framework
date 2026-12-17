@@ -1,0 +1,815 @@
+{
+  "train": 1437,
+  "test": 360,
+  "images": {
+    "1292-648": {
+      "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAMCAIAAAD3UuoiAAABJElEQVR4nGP8//8/AzUAE1VMQTcoICpfVMkOgmbOX42p+vGTF/Hp1aJKdioGXo+fvECWYoGzPn768vjJc34+npbaXFkZSR1NFUyDcsvaj544z8/H8/HTl0dPX8jKSCDk/sNA14R5Ioq2jx4//48bPHr8/PLV248ePxdRtD1y4jyyFIqLIHYyMDDoaKqU5ify8/GguUhWRkKWgSG3tF1ORsLa3AC715B1zpy/+uOnL5O7KzF9d/TkhRVrty+a2YougdULDt5J/pF5WKX8I/P8I/MuX70dl1ZV3TQJLo5iUNeEeY8eP1++ZpuIou22XYewGiSiaAtHy9dswx5GV67dMZoYxsDAUJaf6Olqi+kvBgYGORmJj5++6GippieGIKthHHQpGwCGAPsNYK2o1gAAAABJRU5ErkJggg==",
+      "labels": [
+        5,
+        2
+      ]
+    },
+    "489-1773": {
+      "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAMCAIAAAD3UuoiAAAA/0lEQVR4nGP8//8/AzUAE1VMQTdoxdrtxnZhuaXteDQ8fvLC0ScZi5r/MLB8zTYRRVsj21ARRdv/uEFOSZuDdxKmOMJF/Hw8EcGeOpqq+L2wYu329MQQfF7zdLWd3F0pKyPBwMAQEJWP1ZQr1+5AfPf4yQucXoODy1dviyjazpi3ClNqxrxVIoq2EBSXVoXda0dPXlixdjuc++nTF0wX6WipMjAwnDu0asPySQwMDDXNk+FSLEg6P9c0T75y7c7M+at1tFTTEkOxGKSpoqOlWtM8WUdL5ePnLx+v38HuteqmScr6nl0T5uGJtQ8fP/tH5kHi98iJ83Bxxv+DLWUDAAe28Cu8TS05AAAAAElFTkSuQmCC",
+      "labels": [
+        3,
+        6
+      ]
+    },
+    "1079-966": {
+      "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAMCAIAAAD3UuoiAAABFklEQVR4nGP8//8/AzUAE1VMQTdoxdrtokp2jj7JAVH5xnZhHz99waUtt7QdXeg/EjCyDT1y4vyRE+eV9T2PnDj/HwfIKWnrmjDv////EBICEAZ9+Ph5xrxVEHUQBlZw5MR5B++kR4+fP3r83Mg2FC7OAncaPx9PemLo4ycvrly/01Kbi9VHj5+8yCttk5WR3Lb78KdPX6zMDbF47dHj59VNk4xsQ0UUbf0j87A6p7ppkoiiLRwhOxxh0JET55ev2aas7/no8fMjJ85/+PgZl+/+//+/bdchZX1PZDWIWLM2N2BgYCjNT5SVkbA2N+Dn48ET2Veu3dHRUkVWgxL9R09c0NFSxaMfDromzodYDAeM/wdbygYAaEkaOiuYxRsAAAAASUVORK5CYII=",
+      "labels": [
+        7,
+        4
+      ]
+    },
+    "1666-861": {
+      "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAMCAIAAAD3UuoiAAAA/0lEQVR4nGP8//8/AzUAE1VMQTfo46cvNc2TVQy8ckvbP376glXD4ycvjO3CVAy8jp68gNOgT5++XLl+Jz0x9PHTF1eu38Fl+aMnLz5++jJr3mqcBsnKSPDz8qQlhvLz8vDz8uD3Cx8figL0MNLRUpk1f/XRk+c/fsbutSvXb8NVokj8h4FHj58r63uKKNqKKNrOmLfqPw5gZBsqomhrZBv66PFzZHF0Fy2a2erlapueGIrVOUdPXnj05AUDA0NEsKesjAR2r8nKSPDz8fDx8eLyFAMDAz8vDz8fjrBDdt7lq7eNbEOrmybh8tf///+37TqkrO/p4J2E5jXGQZeyAZUYuNQQEf5TAAAAAElFTkSuQmCC",
+      "labels": [
+        8,
+        1
+      ]
+    },
+    "1379-1438": {
+      "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAMCAIAAAD3UuoiAAABPklEQVR4nGP8//8/AzUAE1VMQTeoe+J8USU7R5/kx09eYFX98dOXgKh8FQOv7bsPo8v9h4FHj5+LKNp2TZgXl1ZlZBv64ePn/xjgyInzyvqeXRPmKet7Xr56G1mKCdk2BgaGtMTQj5+/PHry4tjJ85gusjY32LBsUlpiKD8fz8fPX7B7TUdLxdrCUMXA6+iJ8zpaqkdPXMDuu89fnHySHj15oaOpgt1rcMc/evy8ummSkW0optf+////4ePnnJI2I9tQZX3PIyfOY/EaAwPD0ZMXPn36LCsjwc/Hw8fHi9VF/Hw8k7srzx5apaOleuwEwvssyGEUEJnn5WprZW64bfeRiGAPTFOOnrxw7MR5KwvDFWu2Hz1xvjQ/EbvXINEhomirrO+JNdYePX7uH5knomjr4J20fM02ZCnGQZeyAYsZ/tlQjqTFAAAAAElFTkSuQmCC",
+      "labels": [
+        9,
+        3
+      ]
+    }
+  },
+  "models": {
+    "cnn": {
+      "stats": {
+        "correct": 62130,
+        "total": 64620
+      },
+      "axes": [
+        1,
+        3,
+        4,
+        5,
+        6,
+        9
+      ],
+      "retained": 31878,
+      "samples": {
+        "1292-648": {
+          "answer": 7,
+          "cbm": {
+            "terms": [
+              {
+                "name": "Left digit 5",
+                "value": 5
+              },
+              {
+                "name": "Right digit 2",
+                "value": 2
+              }
+            ],
+            "recovered": 7,
+            "trace": {
+              "readers": [
+                {
+                  "inputs": [
+                    "Left digit 5 contributes +5."
+                  ],
+                  "question": "In one short clause, report which side and digit this concept represents and how much it adds. No speculation.",
+                  "raw": "Left digit 5 represents the left side and contributes +5."
+                },
+                {
+                  "inputs": [
+                    "Right digit 2 contributes +2."
+                  ],
+                  "question": "In one short clause, report which side and digit this concept represents and how much it adds. No speculation.",
+                  "raw": "Right digit 2 contributes +2 to the side it belongs to."
+                }
+              ],
+              "writer": {
+                "inputs": [
+                  "Left digit 5 represents the left side and contributes +5.",
+                  "Right digit 2 contributes +2 to the side it belongs to."
+                ],
+                "question": "Which digits are represented on which sides? Use one short plain sentence. Mention each side only once. Report only the digits given.",
+                "raw": "5 is on the left side, and 2 is on the right side."
+              }
+            }
+          },
+          "ice": {
+            "terms": [
+              {
+                "name": "Left digit 5",
+                "value": 5
+              }
+            ],
+            "recovered": 5,
+            "trace": {
+              "readers": [
+                {
+                  "inputs": [
+                    "Left digit 5 contributes +5."
+                  ],
+                  "question": "In one short clause, report which side and digit this concept represents and how much it adds. No speculation.",
+                  "raw": "Left digit 5 represents the left side and contributes +5."
+                }
+              ],
+              "writer": {
+                "inputs": [
+                  "Left digit 5 represents the left side and contributes +5."
+                ],
+                "question": "Which digits are represented on which sides? Use one short plain sentence. Mention each side only once. Report only the digits given.",
+                "raw": "Left: 5, Right: 6"
+              }
+            }
+          }
+        },
+        "489-1773": {
+          "answer": 9,
+          "cbm": {
+            "terms": [
+              {
+                "name": "Left digit 3",
+                "value": 3
+              },
+              {
+                "name": "Right digit 6",
+                "value": 6
+              }
+            ],
+            "recovered": 9,
+            "trace": {
+              "readers": [
+                {
+                  "inputs": [
+                    "Left digit 3 contributes +3."
+                  ],
+                  "question": "In one short clause, report which side and digit this concept represents and how much it adds. No speculation.",
+                  "raw": "Left digit 3 represents the left side and contributes +3."
+                },
+                {
+                  "inputs": [
+                    "Right digit 6 contributes +6."
+                  ],
+                  "question": "In one short clause, report which side and digit this concept represents and how much it adds. No speculation.",
+                  "raw": "Right digit 6 represents the right side and contributes +6."
+                }
+              ],
+              "writer": {
+                "inputs": [
+                  "Left digit 3 represents the left side and contributes +3.",
+                  "Right digit 6 represents the right side and contributes +6."
+                ],
+                "question": "Which digits are represented on which sides? Use one short plain sentence. Mention each side only once. Report only the digits given.",
+                "raw": "Left: 3, Right: 6"
+              }
+            }
+          },
+          "ice": {
+            "terms": [
+              {
+                "name": "Left digit 3",
+                "value": 3
+              },
+              {
+                "name": "Right digit 6",
+                "value": 6
+              }
+            ],
+            "recovered": 9,
+            "trace": {
+              "readers": [
+                {
+                  "inputs": [
+                    "Left digit 3 contributes +3."
+                  ],
+                  "question": "In one short clause, report which side and digit this concept represents and how much it adds. No speculation.",
+                  "raw": "Left digit 3 represents the left side and contributes +3."
+                },
+                {
+                  "inputs": [
+                    "Right digit 6 contributes +6."
+                  ],
+                  "question": "In one short clause, report which side and digit this concept represents and how much it adds. No speculation.",
+                  "raw": "Right digit 6 represents the right side and contributes +6."
+                }
+              ],
+              "writer": {
+                "inputs": [
+                  "Left digit 3 represents the left side and contributes +3.",
+                  "Right digit 6 represents the right side and contributes +6."
+                ],
+                "question": "Which digits are represented on which sides? Use one short plain sentence. Mention each side only once. Report only the digits given.",
+                "raw": "Left: 3, Right: 6"
+              }
+            }
+          }
+        },
+        "1079-966": {
+          "answer": 11,
+          "cbm": {
+            "terms": [
+              {
+                "name": "Left digit 7",
+                "value": 7
+              },
+              {
+                "name": "Right digit 4",
+                "value": 4
+              }
+            ],
+            "recovered": 11,
+            "trace": {
+              "readers": [
+                {
+                  "inputs": [
+                    "Left digit 7 contributes +7."
+                  ],
+                  "question": "In one short clause, report which side and digit this concept represents and how much it adds. No speculation.",
+                  "raw": "Left digit 7 represents the left side and contributes +7."
+                },
+                {
+                  "inputs": [
+                    "Right digit 4 contributes +4."
+                  ],
+                  "question": "In one short clause, report which side and digit this concept represents and how much it adds. No speculation.",
+                  "raw": "Right digit 4 represents the right side and adds +4."
+                }
+              ],
+              "writer": {
+                "inputs": [
+                  "Left digit 7 represents the left side and contributes +7.",
+                  "Right digit 4 represents the right side and adds +4."
+                ],
+                "question": "Which digits are represented on which sides? Use one short plain sentence. Mention each side only once. Report only the digits given.",
+                "raw": "7 on the left side, 4 on the right side."
+              }
+            }
+          },
+          "ice": {
+            "terms": [
+              {
+                "name": "Right digit 4",
+                "value": 4
+              }
+            ],
+            "recovered": 4,
+            "trace": {
+              "readers": [
+                {
+                  "inputs": [
+                    "Right digit 4 contributes +4."
+                  ],
+                  "question": "In one short clause, report which side and digit this concept represents and how much it adds. No speculation.",
+                  "raw": "Right digit 4 represents the right side and adds +4."
+                }
+              ],
+              "writer": {
+                "inputs": [
+                  "Right digit 4 represents the right side and adds +4."
+                ],
+                "question": "Which digits are represented on which sides? Use one short plain sentence. Mention each side only once. Report only the digits given.",
+                "raw": "Left: 1, Right: 4"
+              }
+            }
+          }
+        },
+        "1666-861": {
+          "answer": 8,
+          "cbm": {
+            "terms": [
+              {
+                "name": "Left digit 7",
+                "value": 7
+              },
+              {
+                "name": "Right digit 1",
+                "value": 1
+              }
+            ],
+            "recovered": 8,
+            "trace": {
+              "readers": [
+                {
+                  "inputs": [
+                    "Left digit 7 contributes +7."
+                  ],
+                  "question": "In one short clause, report which side and digit this concept represents and how much it adds. No speculation.",
+                  "raw": "Left digit 7 represents the left side and contributes +7."
+                },
+                {
+                  "inputs": [
+                    "Right digit 1 contributes +1."
+                  ],
+                  "question": "In one short clause, report which side and digit this concept represents and how much it adds. No speculation.",
+                  "raw": "Right digit 1 contributes +1 to the side it is on."
+                }
+              ],
+              "writer": {
+                "inputs": [
+                  "Left digit 7 represents the left side and contributes +7.",
+                  "Right digit 1 contributes +1 to the side it is on."
+                ],
+                "question": "Which digits are represented on which sides? Use one short plain sentence. Mention each side only once. Report only the digits given.",
+                "raw": "7 is on the left side and 1 is on the right side."
+              }
+            }
+          },
+          "ice": {
+            "terms": [
+              {
+                "name": "Right digit 1",
+                "value": 1
+              }
+            ],
+            "recovered": 1,
+            "trace": {
+              "readers": [
+                {
+                  "inputs": [
+                    "Right digit 1 contributes +1."
+                  ],
+                  "question": "In one short clause, report which side and digit this concept represents and how much it adds. No speculation.",
+                  "raw": "Right digit 1 contributes +1 to the side it is on."
+                }
+              ],
+              "writer": {
+                "inputs": [
+                  "Right digit 1 contributes +1 to the side it is on."
+                ],
+                "question": "Which digits are represented on which sides? Use one short plain sentence. Mention each side only once. Report only the digits given.",
+                "raw": "1 is on the right side."
+              }
+            }
+          }
+        },
+        "1379-1438": {
+          "answer": 12,
+          "cbm": {
+            "terms": [
+              {
+                "name": "Left digit 9",
+                "value": 9
+              },
+              {
+                "name": "Right digit 3",
+                "value": 3
+              }
+            ],
+            "recovered": 12,
+            "trace": {
+              "readers": [
+                {
+                  "inputs": [
+                    "Left digit 9 contributes +9."
+                  ],
+                  "question": "In one short clause, report which side and digit this concept represents and how much it adds. No speculation.",
+                  "raw": "The concept represents the left side with the digit 9, contributing +9."
+                },
+                {
+                  "inputs": [
+                    "Right digit 3 contributes +3."
+                  ],
+                  "question": "In one short clause, report which side and digit this concept represents and how much it adds. No speculation.",
+                  "raw": "Right digit 3 contributes +3 to the side it belongs to."
+                }
+              ],
+              "writer": {
+                "inputs": [
+                  "The concept represents the left side with the digit 9, contributing +9.",
+                  "Right digit 3 contributes +3 to the side it belongs to."
+                ],
+                "question": "Which digits are represented on which sides? Use one short plain sentence. Mention each side only once. Report only the digits given.",
+                "raw": "9 is on the left side, 3 is on the right side."
+              }
+            }
+          },
+          "ice": {
+            "terms": [
+              {
+                "name": "Left digit 9",
+                "value": 9
+              },
+              {
+                "name": "Right digit 3",
+                "value": 3
+              }
+            ],
+            "recovered": 12,
+            "trace": {
+              "readers": [
+                {
+                  "inputs": [
+                    "Left digit 9 contributes +9."
+                  ],
+                  "question": "In one short clause, report which side and digit this concept represents and how much it adds. No speculation.",
+                  "raw": "The concept represents the left side with the digit 9, contributing +9."
+                },
+                {
+                  "inputs": [
+                    "Right digit 3 contributes +3."
+                  ],
+                  "question": "In one short clause, report which side and digit this concept represents and how much it adds. No speculation.",
+                  "raw": "Right digit 3 contributes +3 to the side it belongs to."
+                }
+              ],
+              "writer": {
+                "inputs": [
+                  "The concept represents the left side with the digit 9, contributing +9.",
+                  "Right digit 3 contributes +3 to the side it belongs to."
+                ],
+                "question": "Which digits are represented on which sides? Use one short plain sentence. Mention each side only once. Report only the digits given.",
+                "raw": "9 is on the left side, 3 is on the right side."
+              }
+            }
+          }
+        }
+      }
+    },
+    "linear": {
+      "stats": {
+        "correct": 60383,
+        "total": 64620
+      },
+      "axes": [
+        1,
+        5,
+        3,
+        6,
+        2,
+        4
+      ],
+      "retained": 32385,
+      "samples": {
+        "1292-648": {
+          "answer": 7,
+          "cbm": {
+            "terms": [
+              {
+                "name": "Left digit 5",
+                "value": 5
+              },
+              {
+                "name": "Right digit 2",
+                "value": 2
+              }
+            ],
+            "recovered": 7,
+            "trace": {
+              "readers": [
+                {
+                  "inputs": [
+                    "Left digit 5 contributes +5."
+                  ],
+                  "question": "In one short clause, report which side and digit this concept represents and how much it adds. No speculation.",
+                  "raw": "Left digit 5 represents the left side and contributes +5."
+                },
+                {
+                  "inputs": [
+                    "Right digit 2 contributes +2."
+                  ],
+                  "question": "In one short clause, report which side and digit this concept represents and how much it adds. No speculation.",
+                  "raw": "Right digit 2 contributes +2 to the side it belongs to."
+                }
+              ],
+              "writer": {
+                "inputs": [
+                  "Left digit 5 represents the left side and contributes +5.",
+                  "Right digit 2 contributes +2 to the side it belongs to."
+                ],
+                "question": "Which digits are represented on which sides? Use one short plain sentence. Mention each side only once. Report only the digits given.",
+                "raw": "5 is on the left side, and 2 is on the right side."
+              }
+            }
+          },
+          "ice": {
+            "terms": [
+              {
+                "name": "Left digit 5",
+                "value": 5
+              },
+              {
+                "name": "Right digit 2",
+                "value": 2
+              }
+            ],
+            "recovered": 7,
+            "trace": {
+              "readers": [
+                {
+                  "inputs": [
+                    "Left digit 5 contributes +5."
+                  ],
+                  "question": "In one short clause, report which side and digit this concept represents and how much it adds. No speculation.",
+                  "raw": "Left digit 5 represents the left side and contributes +5."
+                },
+                {
+                  "inputs": [
+                    "Right digit 2 contributes +2."
+                  ],
+                  "question": "In one short clause, report which side and digit this concept represents and how much it adds. No speculation.",
+                  "raw": "Right digit 2 contributes +2 to the side it belongs to."
+                }
+              ],
+              "writer": {
+                "inputs": [
+                  "Left digit 5 represents the left side and contributes +5.",
+                  "Right digit 2 contributes +2 to the side it belongs to."
+                ],
+                "question": "Which digits are represented on which sides? Use one short plain sentence. Mention each side only once. Report only the digits given.",
+                "raw": "5 is on the left side, and 2 is on the right side."
+              }
+            }
+          }
+        },
+        "489-1773": {
+          "answer": 11,
+          "cbm": {
+            "terms": [
+              {
+                "name": "Left digit 5",
+                "value": 5
+              },
+              {
+                "name": "Right digit 6",
+                "value": 6
+              }
+            ],
+            "recovered": 11,
+            "trace": {
+              "readers": [
+                {
+                  "inputs": [
+                    "Left digit 5 contributes +5."
+                  ],
+                  "question": "In one short clause, report which side and digit this concept represents and how much it adds. No speculation.",
+                  "raw": "Left digit 5 represents the left side and contributes +5."
+                },
+                {
+                  "inputs": [
+                    "Right digit 6 contributes +6."
+                  ],
+                  "question": "In one short clause, report which side and digit this concept represents and how much it adds. No speculation.",
+                  "raw": "Right digit 6 represents the right side and contributes +6."
+                }
+              ],
+              "writer": {
+                "inputs": [
+                  "Left digit 5 represents the left side and contributes +5.",
+                  "Right digit 6 represents the right side and contributes +6."
+                ],
+                "question": "Which digits are represented on which sides? Use one short plain sentence. Mention each side only once. Report only the digits given.",
+                "raw": "5 on the left side, 6 on the right side."
+              }
+            }
+          },
+          "ice": {
+            "terms": [
+              {
+                "name": "Left digit 5",
+                "value": 5
+              },
+              {
+                "name": "Right digit 6",
+                "value": 6
+              }
+            ],
+            "recovered": 11,
+            "trace": {
+              "readers": [
+                {
+                  "inputs": [
+                    "Left digit 5 contributes +5."
+                  ],
+                  "question": "In one short clause, report which side and digit this concept represents and how much it adds. No speculation.",
+                  "raw": "Left digit 5 represents the left side and contributes +5."
+                },
+                {
+                  "inputs": [
+                    "Right digit 6 contributes +6."
+                  ],
+                  "question": "In one short clause, report which side and digit this concept represents and how much it adds. No speculation.",
+                  "raw": "Right digit 6 represents the right side and contributes +6."
+                }
+              ],
+              "writer": {
+                "inputs": [
+                  "Left digit 5 represents the left side and contributes +5.",
+                  "Right digit 6 represents the right side and contributes +6."
+                ],
+                "question": "Which digits are represented on which sides? Use one short plain sentence. Mention each side only once. Report only the digits given.",
+                "raw": "5 on the left side, 6 on the right side."
+              }
+            }
+          }
+        },
+        "1079-966": {
+          "answer": 11,
+          "cbm": {
+            "terms": [
+              {
+                "name": "Left digit 7",
+                "value": 7
+              },
+              {
+                "name": "Right digit 4",
+                "value": 4
+              }
+            ],
+            "recovered": 11,
+            "trace": {
+              "readers": [
+                {
+                  "inputs": [
+                    "Left digit 7 contributes +7."
+                  ],
+                  "question": "In one short clause, report which side and digit this concept represents and how much it adds. No speculation.",
+                  "raw": "Left digit 7 represents the left side and contributes +7."
+                },
+                {
+                  "inputs": [
+                    "Right digit 4 contributes +4."
+                  ],
+                  "question": "In one short clause, report which side and digit this concept represents and how much it adds. No speculation.",
+                  "raw": "Right digit 4 represents the right side and adds +4."
+                }
+              ],
+              "writer": {
+                "inputs": [
+                  "Left digit 7 represents the left side and contributes +7.",
+                  "Right digit 4 represents the right side and adds +4."
+                ],
+                "question": "Which digits are represented on which sides? Use one short plain sentence. Mention each side only once. Report only the digits given.",
+                "raw": "7 on the left side, 4 on the right side."
+              }
+            }
+          },
+          "ice": {
+            "terms": [
+              {
+                "name": "Right digit 4",
+                "value": 4
+              }
+            ],
+            "recovered": 4,
+            "trace": {
+              "readers": [
+                {
+                  "inputs": [
+                    "Right digit 4 contributes +4."
+                  ],
+                  "question": "In one short clause, report which side and digit this concept represents and how much it adds. No speculation.",
+                  "raw": "Right digit 4 represents the right side and adds +4."
+                }
+              ],
+              "writer": {
+                "inputs": [
+                  "Right digit 4 represents the right side and adds +4."
+                ],
+                "question": "Which digits are represented on which sides? Use one short plain sentence. Mention each side only once. Report only the digits given.",
+                "raw": "Left: 1, Right: 4"
+              }
+            }
+          }
+        },
+        "1666-861": {
+          "answer": 9,
+          "cbm": {
+            "terms": [
+              {
+                "name": "Left digit 8",
+                "value": 8
+              },
+              {
+                "name": "Right digit 1",
+                "value": 1
+              }
+            ],
+            "recovered": 9,
+            "trace": {
+              "readers": [
+                {
+                  "inputs": [
+                    "Left digit 8 contributes +8."
+                  ],
+                  "question": "In one short clause, report which side and digit this concept represents and how much it adds. No speculation.",
+                  "raw": "The concept represents the left side with the digit 8, adding +8."
+                },
+                {
+                  "inputs": [
+                    "Right digit 1 contributes +1."
+                  ],
+                  "question": "In one short clause, report which side and digit this concept represents and how much it adds. No speculation.",
+                  "raw": "Right digit 1 contributes +1 to the side it is on."
+                }
+              ],
+              "writer": {
+                "inputs": [
+                  "The concept represents the left side with the digit 8, adding +8.",
+                  "Right digit 1 contributes +1 to the side it is on."
+                ],
+                "question": "Which digits are represented on which sides? Use one short plain sentence. Mention each side only once. Report only the digits given.",
+                "raw": "8 is on the left side, and 1 is on the right side."
+              }
+            }
+          },
+          "ice": {
+            "terms": [
+              {
+                "name": "Right digit 1",
+                "value": 1
+              }
+            ],
+            "recovered": 1,
+            "trace": {
+              "readers": [
+                {
+                  "inputs": [
+                    "Right digit 1 contributes +1."
+                  ],
+                  "question": "In one short clause, report which side and digit this concept represents and how much it adds. No speculation.",
+                  "raw": "Right digit 1 contributes +1 to the side it is on."
+                }
+              ],
+              "writer": {
+                "inputs": [
+                  "Right digit 1 contributes +1 to the side it is on."
+                ],
+                "question": "Which digits are represented on which sides? Use one short plain sentence. Mention each side only once. Report only the digits given.",
+                "raw": "1 is on the right side."
+              }
+            }
+          }
+        },
+        "1379-1438": {
+          "answer": 12,
+          "cbm": {
+            "terms": [
+              {
+                "name": "Left digit 9",
+                "value": 9
+              },
+              {
+                "name": "Right digit 3",
+                "value": 3
+              }
+            ],
+            "recovered": 12,
+            "trace": {
+              "readers": [
+                {
+                  "inputs": [
+                    "Left digit 9 contributes +9."
+                  ],
+                  "question": "In one short clause, report which side and digit this concept represents and how much it adds. No speculation.",
+                  "raw": "The concept represents the left side with the digit 9, contributing +9."
+                },
+                {
+                  "inputs": [
+                    "Right digit 3 contributes +3."
+                  ],
+                  "question": "In one short clause, report which side and digit this concept represents and how much it adds. No speculation.",
+                  "raw": "Right digit 3 contributes +3 to the side it belongs to."
+                }
+              ],
+              "writer": {
+                "inputs": [
+                  "The concept represents the left side with the digit 9, contributing +9.",
+                  "Right digit 3 contributes +3 to the side it belongs to."
+                ],
+                "question": "Which digits are represented on which sides? Use one short plain sentence. Mention each side only once. Report only the digits given.",
+                "raw": "9 is on the left side, 3 is on the right side."
+              }
+            }
+          },
+          "ice": {
+            "terms": [
+              {
+                "name": "Right digit 3",
+                "value": 3
+              }
+            ],
+            "recovered": 3,
+            "trace": {
+              "readers": [
+                {
+                  "inputs": [
+                    "Right digit 3 contributes +3."
+                  ],
+                  "question": "In one short clause, report which side and digit this concept represents and how much it adds. No speculation.",
+                  "raw": "Right digit 3 contributes +3 to the side it belongs to."
+                }
+              ],
+              "writer": {
+                "inputs": [
+                  "Right digit 3 contributes +3 to the side it belongs to."
+                ],
+                "question": "Which digits are represented on which sides? Use one short plain sentence. Mention each side only once. Report only the digits given.",
+                "raw": "3 is on the right side, contributing +3 to that side."
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,610 @@
+{
+  "ice": [
+    {
+      "label": "blue triangle",
+      "references": [
+        [
+          "ref12",
+          0.4678819477558136
+        ],
+        [
+          "ref36",
+          0.3975694477558136
+        ],
+        [
+          "ref8",
+          0.3658854067325592
+        ],
+        [
+          "ref24",
+          0.3259548544883728
+        ],
+        [
+          "ref4",
+          0.3051215410232544
+        ],
+        [
+          "ref26",
+          0.28125
+        ]
+      ],
+      "observations": [
+        "orange, diamond",
+        "blue triangle",
+        " blue, triangle",
+        " blue, triangle",
+        " blue triangle",
+        "Orange, Diamond"
+      ],
+      "panel": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAwAAAACACAIAAAAzu5mcAAAEi0lEQVR4nO3dMY4UMRQE0AUhYgIOxX04B/fhUATEJEMKHslNM932t+u9bIW09Lot/ZJV43n3eDzeAACSvJ/9AAAAowlAAEAcAQgAiCMAAQBxBCAAII4ABADEEYAAgDgCEAAQRwACAOIIQABAHAEIAIgjAAEAcQQgACCOAAQAxBGAAIA4AhAAEEcAAgDifJj9AMD/+/Tlx58//vz+edaTwHj2/2jfPv7149dfk57jGk6AAIA4AhAAEEcAAgDiCEAAQJz1S9B7dbI2o6IIsLBmwvb/dbX56wQIAIgjAAEAcQQgACCOAAQAxHn3eDxmP8NJ/U5WY7VO1maUoC/XLGmfBb+bHT6Y/X+7UxO2r/z8dQIEAMQRgACAOAIQABBHAAIA4qxwE/QrnazF76lcTr+iqDEKUMuFref+b643f50AAQBxBCAAII4ABADEEYAAgDgCEAAQp+RXYdxXSm/UK6WvzkX1lzu1pH0W/HV2+GD2//WGTdi+AvPXCRAAEEcAAgDiCEAAQBwBCACIU+OrMGZ1sspf1F3fKxVF34wBcK8ilednBeavEyAAII4ABADEEYAAgDgCEAAQZ9JN0GVrWX/Sif4H7mm93IVL2mfB/4UdPpj9/6olxuuhIfPXCRAAEEcAAgDiCEAAQBwBCACIM+Qm6EU7Wc+PrRZ9Z0XRxdAApy06YfuGzF8nQABAHAEIAIgjAAEAcQQgACDOPTdBb9nJehbZiXZP6+WGLWlfzoL32eGD2f+nhUzYvivmrxMgACCOAAQAxBGAAIA4AhAAEOeim6AzO1nNX71pJ3pWRfH5/12ppQhwk2bWhMxfN0EDALxOAAIA4ghAAEAcAQgAiOMm6Bds2npuFLmn9W2jEnSdJe3YZrUPFXkdFryUhV/HHvN3yHh1AgQAxBGAAIA4AhAAEEcAAgDiXHQTdGPXeyq1nqdqHmzhliLATRadvzPGqxMgACCOAAQAxBGAAIA4AhAAEOeem6APLVHLyqg8Pytbgm6sUoJeZT0PrbLgh5Z4I1a7mm3eSJX5W2DCOgECAOIIQABAHAEIAIgjAAEAce65CfpQzasqC3Sypli0pehiaIDTZs3fehPWCRAAEEcAAgDiCEAAQBwBCACIM+km6L7gTtYUi5agG3VK0Hus56E6C963zeuw4KWs8jpOu3D+lp+wToAAgDgCEAAQRwACAOIIQABAnJIl6EZSJ2uMhJbixIpiwvK+rVMC3eZ1rLLgbOXU/F1twjoBAgDiCEAAQBwBCACIIwABAHEEIAAgzgqfAmtsXUofY5vPxXSM/MhMwnoeqvMZpZDXUWfBCdLM38UnrBMgACCOAAQAxBGAAIA4AhAAEOfD7Ac4r2ld7dXJukNIJ7TR/NUaowCv2mvCOgECAOIIQABAHAEIAIgjAAEAcRa8CZqTMkvQjWtL0Jb0kJu4B1Pzh7OcAAEAcQQgACCOAAQAxBGAAIA4StAb0gk9pDEKEM4JEAAQRwACAOIIQABAHAEIAIijBA0AxHECBADEEYAAgDgCEAAQRwACAOIIQABAHAEIAIgjAAEAcX4DBfYTXSycVUMAAAAASUVORK5CYII=",
+      "crop_prompt": "Identify this single object. Give only the color and shape in two words.",
+      "consensus": true
+    },
+    {
+      "label": "mixed shapes",
+      "references": [
+        [
+          "ref8",
+          0.52734375
+        ],
+        [
+          "ref4",
+          0.4778645932674408
+        ],
+        [
+          "ref36",
+          0.4696180522441864
+        ],
+        [
+          "ref18",
+          0.4327256977558136
+        ],
+        [
+          "ref24",
+          0.3658854067325592
+        ],
+        [
+          "ref14",
+          0.3355034589767456
+        ]
+      ],
+      "observations": [
+        "Red, circle",
+        "Red, square",
+        "blue triangle",
+        "Red Square",
+        " blue, triangle",
+        " blue triangle"
+      ],
+      "panel": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAwAAAACACAIAAAAzu5mcAAAD3ElEQVR4nO3dMW4TQQCGUQdxAAqaKE2Ow5E5TpooDQU3WAokhNbIeAnrGe/3XgcoyWZI8Wn023lYluUEAFDyYfQDAADcmgACAHIEEACQI4AAgBwBBADkCCAAIEcAAQA5AggAyBFAAECOAAIAcgQQAJAjgACAHAEEAOQIIAAgRwABADkCCADIEUAAQM7H0Q8A8D+9PT2PfoRbeHx9Gf0IcN/cAAEAOQIIAMgRQABAjgACAHLufgS9GjwaBsIvn758+/2P379+HvUkALNxAwQA5AggACBHAAEAOQIIAMiZcQT9njdy3fSxkcX0Yd4YN/L/BVzJzH9vxz5hN0AAQI4AAgByBBAAkCOAAICcKUbQo1a63kWag1ktFi//68H2jACbuAECAHIEEACQI4AAgBwBBADkCCAAIGfMq8Dm/OUMXhQGMDOvc9xb6oTdAAEAOQIIAMgRQABAjgACAHJuMYKec/L8V+ePbRbNbC4vFjd97L3vGQE2cQMEAOQIIAAgRwABADkCCADIGfNO0ADwV2b+eyufsBsgACBHAAEAOQIIAMgRQABAjhE03JP3LBY3fea72zMCbOIGCADIEUAAQI4AAgByBBAAkLPLCPrt6XmPTzvc6vt6fH0Z8xwAB2Xmvzcn/IsbIAAgRwABADkCCADIEUAAQM4uI+jVOvgwm2irZ25vv8Xi1q87/6QR4HpugACAHAEEAOQIIAAgRwABADm7jKAB4BqTzPyPuvEfdbznX3rCE3YDBADkCCAAIEcAAQA5AggAyDGChrkMHC1eNv+kEeB6boAAgBwBBADkCCAAIEcAAQA5txhBP76+rP7m7en5Bl/3nc4fG4B3mnPmf5iN/5zHe5ryhN0AAQA5AggAyBFAAECOAAIAcsa8E/RqXzzJJtrqmSGmHS1eNuGkEeB6boAAgBwBBADkCCAAIEcAAQA5Y0bQK6M20VbPALs6xsb/NPHM/xgnPOR43QABADkCCADIEUAAQI4AAgByphhBr2zaJq8W03bN55zJbO50tHjZDJPGn/zAA9dwAwQA5AggACBHAAEAOQIIAMgRQABAzsOyLKOfAVoO+SqwlWl/bwB7K/x4n4b+hBdO+DbH6wYIAMgRQABAjgACAHIEEACQM+OvwoAjKSwWz83zmzEA/sgNEACQI4AAgBwBBADkCCAAIMcIGoB/Z+Z/2nnmHzzh8295jxN2AwQA5AggACBHAAEAOQIIAMh5WJZl9DPAoQQXi1t5Y2hgODdAAECOAAIAcgQQAJAjgACAHCNoACDHDRAAkCOAAIAcAQQA5AggACBHAAEAOQIIAMgRQABAzg8dirmp0GucpgAAAABJRU5ErkJggg==",
+      "crop_prompt": "Identify this single object. Give only the color and shape in two words.",
+      "consensus": true
+    },
+    {
+      "label": "mixed shapes",
+      "references": [
+        [
+          "ref19",
+          0.5581597089767456
+        ],
+        [
+          "ref34",
+          0.4557291567325592
+        ],
+        [
+          "ref2",
+          0.4375
+        ],
+        [
+          "ref45",
+          0.3732638955116272
+        ],
+        [
+          "ref18",
+          0.37109375
+        ],
+        [
+          "ref39",
+          0.3255208432674408
+        ]
+      ],
+      "observations": [
+        "Purple, diamond",
+        "green square",
+        "Red, circle",
+        "blue square",
+        "blue circle",
+        "green rectangle"
+      ],
+      "panel": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAwAAAACACAIAAAAzu5mcAAAERUlEQVR4nO3dMU4bQQCFYRxRRxQ0iAZFOYyvQJFT5Bw5BUWuwGGiyA2iobC4wKa1xvIS492dmX3f17liLAp+jd4um2EYrgAAknypfQAAgKUJIAAgjgACAOIIIAAgjgACAOIIIAAgjgACAOIIIAAgjgACAOIIIAAgjgACAOIIIAAgznXtA1zq17c/hx9//v1e6yQAQC/cAAEAcQQQABBHAAEAcQQQABBnMwxD7TOcp1g9j7OJBsh0s307/Lh/vq11EtrkBggAiCOAAIA4AggAiCOAAIA4HYygz1o9j7OJJsrr/cPhx7uXXZ1zwESKXfN8LKYTuAECAOIIIAAgjgACAOIIIAAgTosj6AlXz+NsoulOsWuej8U0VSw2c76QlfQKuAECAOIIIAAgjgACAOIIIAAgThMj6MVWz+M62kR//f2j9hFm9/74VPsIdSw2c75QxZV0LzvZWa1mhLuO32azv46EPxYfOvXXxA0QABBHAAEAcQQQABBHAAEAcQQQABDnuspPbeSxr0Jxqo4eCqNrvTz2VSiO7V9nAH1xAwQAxBFAAEAcAQQAxBFAAECcJUbQbU6eP3R8bLNogAut439fFIov1ex/xuCQGyAAII4AAgDiCCAAII4AAgDizDKC7nT1/CGvimYSnb76eZwXQwN9cQMEAMQRQABAHAEEAMQRQABAnGlG0GtdPY+ziQaATrkBAgDiCCAAII4AAgDiCCAAIM4nR9CZq+dxNtEAhZvtW+0jVFB86/3zba2TMMINEAAQRwABAHEEEAAQRwABAHE+OYIuFr420VdWz5zwev9Q+wgVFN/67mVX5xzUdrz/TZhFWz13wQ0QABBHAAEAcQQQABBHAAEAcT45gi5kbqKtnvkfx/vfhFm01TPQODdAAEAcAQQAxBFAAEAcAQQAxJlmBF1Y6yba6hkA1sENEAAQRwABAHEEEAAQRwABAHFmGUEXjrfDXcyiTZ4BJrd/vj38eLN9q3WSCRVfii64AQIA4gggACCOAAIA4gggACDOEiPoY22+KtrqmWXcvewOP77eP9Q5x6SKLwXQODdAAEAcAQQAxBFAAEAcAQQAxKkzgi7U2kRbPQPU1emLob36eQXcAAEAcQQQABBHAAEAcQQQABCniRF0Yb5NtNUzDer0xdBe/cwcxsfFi02kbZwTuAECAOIIIAAgjgACAOIIIAAgjgACAOK0+BRY4ZKHwjz2RXfGn65a7BkxD3nRoLMezioeGfNgFwU3QABAHAEEAMQRQABAHAEEAMTpYARdGN9EWz2zbmdtk4vFtF0zUayeGecGCACII4AAgDgCCACII4AAgDj9jaALmavn98en2kegA1bPAKe4AQIA4gggACCOAAIA4gggACCOAAIA4gggACCOAAIA4gggACCOAAIA4myGYah9BgCARbkBAgDiCCAAII4AAgDiCCAAII4AAgDiCCAAII4AAgDi/APjk8rKlrPcFAAAAABJRU5ErkJggg==",
+      "crop_prompt": "Identify this single object. Give only the color and shape in two words.",
+      "consensus": true
+    }
+  ],
+  "mcd": [
+    {
+      "label": "mixed shapes",
+      "references": [
+        [
+          "ref1",
+          1.0
+        ],
+        [
+          "ref3",
+          1.0
+        ],
+        [
+          "ref5",
+          1.0
+        ],
+        [
+          "ref7",
+          1.0
+        ],
+        [
+          "ref9",
+          1.0
+        ],
+        [
+          "ref11",
+          1.0
+        ]
+      ],
+      "observations": [
+        "Green Square",
+        "Purple, diamond",
+        "green square",
+        " blue, triangle",
+        "blue, circle",
+        "green, triangle"
+      ],
+      "panel": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAwAAAACACAIAAAAzu5mcAAAETElEQVR4nO3dvY3UUBQF4FlEjAioAFEMLRBQBXVQBQEtUAyiAgJEAyZAWq1sYe9jnv1+zvdlq9WMPTPJ0dV51w/LstwAAJK8aH0DAABXE4AAgDgCEAAQRwACAOIIQABAHAEIAIgjAAEAcQQgACCOAAQAxBGAAIA4AhAAEEcAAgDiCEAAQBwBCACIIwABAHEEIAAgjgAEAMR52eSqr75+bHLdK/3+8KX1LQDnev3+59M/f3170+pOgFImQABAHAEIAIgjAAEAcQQgACBOmxI0AJTSOqciEyAAII4ABADEEYAAgDgCEAAQRwmaA5/ffn/656cf71rdCTS3KuHu/1dF9zn2v9KKr/VzXGz1yIcOn45gAgQAxBGAAIA4AhAAEEcAAgDiKEGztmo97/9XJ/q26foNqsOKIlO6p/Vc8bo60ZgAAQBxBCAAII4ABADEEYAAgDgCEAAQxykwDo59Fb3WoTAmU/FBDZnHjlqd+Trk16lu/zxsh0/GMAECAOIIQABAHAEIAIgjAAEAcZSgE93Tei56Z51oSNNt63mfTnQgEyAAII4ABADEEYAAgDgCEAAQRwl6fudVnksvrRNN/87r8KrZMpn91c9Fr22yGNoECACIIwABAHEEIAAgjgAEAMRRgp5Qw9bzPp1oADphAgQAxBGAAIA4AhAAEEcAAgDiKEHPoNvW8z6daHpw3urnouuOuxi61Rd4qu2HGvcHquie1c9F73zNYmgTIAAgjgAEAMQRgACAOAIQABBHCXpIg7ae9+lEw4hW7eA5OtEqzwlMgACAOAIQABBHAAIA4ghAAEAcJegxTNl63rf9yGrRVNFnS3eaxdDM5LzVz6XXPWM3tAkQABBHAAIA4ghAAEAcAQgAiKME3anA1vMhq6IBqMUECACIIwABAHEEIAAgjgAEAMRRgu7UquGrE33Teua/9Ln3+dD2tkfZDb26z1G+/1G+3rO1Wv18aHVjVRZDmwABAHEEIAAgjgAEAMQRgACAOErQYwjsRKs8wwS25eJOatFaz5gAAQBxBCAAII4ABADEEYAAgDhK0EOashOt9UwVnXRsq1t9rnE7vK1WRY/7jZ2q29XP+6oshjYBAgDiCEAAQBwBCACIIwABAHHalKCrPMieR4N2orWegaJu8jRNcHpgAgQAxBGAAIA4AhAAEEcAAgDiCEAAQJyHZVla3wPn6udQmGNfnGHWZ18UcR6KZxr02RdFnnnS3AQIAIgjAAEAcQQgACCOAAQAxGnzKAyutK0eX1aL1noGoE8mQABAHAEIAIgjAAEAcQQgACCOTdDU7ERrPXMBq58PWQzNXwl7nw/9azG0CRAAEEcAAgDiCEAAQBwBCACIYxM06+ZyUSda65nrafgC9zMBAgDiCEAAQBwBCACIIwABAHFsgubAqhOt9QzQLaufDz0uhjYBAgDiCEAAQBwBCACIIwABAHGUoAGAOCZAAEAcAQgAiPMH55vkpHuKl4MAAAAASUVORK5CYII=",
+      "crop_prompt": "Identify this single object. Give only the color and shape in two words.",
+      "consensus": true
+    },
+    {
+      "label": "mixed shapes",
+      "references": [
+        [
+          "ref33",
+          0.9999959468841553
+        ],
+        [
+          "ref43",
+          0.9999951720237732
+        ],
+        [
+          "ref9",
+          0.9999913573265076
+        ],
+        [
+          "ref17",
+          0.9999911785125732
+        ],
+        [
+          "ref19",
+          0.9999901652336121
+        ],
+        [
+          "ref28",
+          0.9999881982803345
+        ]
+      ],
+      "observations": [
+        "green square",
+        "Blue, circle",
+        "blue, circle",
+        "Red Square",
+        "Purple, diamond",
+        "Blue Square"
+      ],
+      "panel": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAwAAAACACAIAAAAzu5mcAAAEFElEQVR4nO3cMY4URwCG0V2LGDlwYpEgi8NwBQJOwTl8CgKu4MNYyInlhABxgXaKZqFhZ2emq+p7LyNANI20fCr9Xffbtt0BAJT8cvQDAADcmgACAHIEEACQI4AAgBwBBADkCCAAIEcAAQA5AggAyBFAAECOAAIAcgQQAJAjgACAnGdHPwBz+/X1p69/+fmv3456EqDmzz/+/vqX7z6+OupJmJETIAAgRwABADkCCADIEUAAQM79tm1HPwNjOdk1X4/FNNfw34uXRz/CLfz+7z9HP8IBTlbP+1bdRN/sR/SBbvO/gxMgACBHAAEAOQIIAMgRQABAjpugiwbZ0O0/hon0N7l6m5RHrZ73f++qm2jO5gQIAMgRQABAjgACAHIEEACQ4ybo9Q0yeX66VQe/rt6+LDdBT+0pq+dHmXcTvcyP9B1uggYAuAoBBADkCCAAIEcAAQA5Z94E/fzD28s+x4C+vHl/9COwpqM2jG6RZkA3Wz3v/7nzbqI5mxMgACBHAAEAOQIIAMgRQABAjgACAHLO/AqMka16UfqkHzEN+88x6ftkdkd99rXPR2FBToAAgBwBBADkCCAAIEcAAQA5RtBwYcOunvfZRHMNY06ef+jhY5tFr8cJEACQI4AAgBwBBADkCCAAIMcIGoCLmXT1/EOuil6PEyAAIEcAAQA5AggAyBFAAECOEfQKJr16+IncXAwjWHX1vM8megFOgACAHAEEAOQIIAAgRwABADlG0Cs42f9GNtHjrJ6XfOEP/1LjvHCO1Vw977OJnpETIAAgRwABADkCCADIEUAAQI4RNDzVkiN0k2e+52ThaxN9Z/U8JydAAECOAAIAcgQQAJAjgACAHCNoAM7X3ERbPS/ACRAAkCOAAIAcAQQA5AggACDHCHpBS15MfOduYpjBqptoq+f1OAECAHIEEACQI4AAgBwBBADkGEHDhU06Qrcx5xoeboenmEWbPBc4AQIAcgQQAJAjgACAHAEEAOQYQa/v4bh1ilnuMpvcYd//Mm+YuYx5VbTVc5ATIAAgRwABADkCCADIEUAAQI4RdNH++vVmE93sCPeoq6KzL5yRHbWJtnrGCRAAkCOAAIAcAQQA5AggACDnftu2M37b8w9vL/4oo/ny5v3RjzCBkwGvme21eeGkXHATbfXMCSdAAECOAAIAcgQQAJAjgACAHAEEAOT4Cuy7fAUGMJRHfRTmsy/2OQECAHIEEACQI4AAgBwBBADkPDv6AQDgp5zsmk820VbPPIoTIAAgRwABADkCCADIEUAAQM6ZN0EDAMzLCRAAkCOAAIAcAQQA5AggACBHAAEAOQIIAMgRQABAjgACAHIEEACQI4AAgBwBBADkCCAAIEcAAQA5AggAyBFAAECOAAIAcgQQAJDzP6njzsPSt7cKAAAAAElFTkSuQmCC",
+      "crop_prompt": "Identify this single object. Give only the color and shape in two words.",
+      "consensus": true
+    },
+    {
+      "label": "mixed shapes",
+      "references": [
+        [
+          "ref1",
+          1.0
+        ],
+        [
+          "ref3",
+          1.0
+        ],
+        [
+          "ref7",
+          1.0
+        ],
+        [
+          "ref9",
+          1.0
+        ],
+        [
+          "ref11",
+          1.0
+        ],
+        [
+          "ref15",
+          1.0
+        ]
+      ],
+      "observations": [
+        "Green Square",
+        "Purple, diamond",
+        " blue, triangle",
+        "blue, circle",
+        "green, triangle",
+        "Red, Triangle"
+      ],
+      "panel": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAwAAAACACAIAAAAzu5mcAAAEvElEQVR4nO3dvY0TURQF4DUiRgQkiAQhiqEFAqqgDqogoAWKQYgEkRAgGhgCktWzNPbYM+/vfF9mrXZnsCV8dHXmvtOyLA8AAEmetL4BAIDaBCAAII4ABADEEYAAgDgCEAAQRwACAOIIQABAHAEIAIgjAAEAcQQgACCOAAQAxBGAAIA4AhAAEEcAAgDiCEAAQBwBCACIIwABAHGeNrnqsy8fmly3pr/vP7e+Beb3/N3vxy//fH3R6k6ANL9evX788uXPH23u41YmQABAHAEIAIgjAAEAcQQgACBOmxI0wIi0zmEaJkAAQBwBCACIIwABAHEEIAAgjhI0F3x68+3xy4/f37a6Ex7OSrjrP1XRvcb6W7rj7/o4KiuOHLCd/37F6uf1n/a/GNoECACIIwABAHEEIAAgjgAEAMRRgqZUtJ7Xf6oTzXDuaT3veF2daGjLBAgAiCMAAQBxBCAAII4ABADEEYAAgDinZVnqX7XYUD6lgdaurz/2tYmHwna34yNLmY8dtXrma6vMT2dfm75ZBvovuqH1sy826fBkDBMgACCOAAQAxBGAAIA4AhAAEMdRGIl2bD2v/2WdaOobpfVccFAGVGYCBADEEYAAgDgCEAAQRwACAOIoQc/vuMrz1kvrRF/juA6vmi2TuedQgeJ3LYb+b8fVz+t/uYfF0CZAAEAcAQgAiCMAAQBxBCAAII4S9IQatp7X6UQD0AkTIAAgjgAEAMQRgACAOAIQABDntCxL/aves75zFDX3inbbet4kthN93OrnTcZdDN3JG3i0cT+gHVX77shZDH3c6udNmiyGNgECAOIIQABAHAEIAIgjAAEAcWyCHtIcreeCPdHcpmgHz9GJVnmGo5kAAQBxBCAAII4ABADEEYAAgDhK0GOYsvW87vyfPE0tus+WbnFXSrj0oNWxAefXnWY3dCernwvFXdVZDG0CBADEEYAAgDgCEAAQRwACAOIoQXcqsPV8kVXRAOzFBAgAiCMAAQBxBCAAII4ABADEOS3LUv+qrZZ71rTv2lCd6IdhW8997n2+waC7oUd5/wd9e3c3yrfDKIuh+9z7fIMjdkObAAEAcQQgACCOAAQAxBGAAIA4NkGPoej/JnSiB60805vzcnEntWitZ2jLBAgAiCMAAQBxBCAAII4ABADEsQn6KDX3hM7RiZ6m9dxJx/Zo03R4q31e07xj+5rj66CfxdDTrH5et8tiaBMgACCOAAQAxBGAAIA4AhAAEKfNJuh++mJzGHRP9DStZ4a2qZtcNKb1mmFcJkAAQBwBCACIIwABAHEEIAAgjgAEAMRpcxQGNfXzUNisj32FnH2xzvNQXGmOsy/W1XzSOeTsi3W3nYxhAgQAxBGAAIA4AhAAEEcAAgDitDkKg5rOq8fVatGztp4BGJ0JEAAQRwACAOIIQABAHAEIAIhjEzR7dqJDWs9WP19kMTT/Jex9vmjfxdBWP1905WJoEyAAII4ABADEEYAAgDgCEAAQxyZoyubypk50SOu5oOELtHJlw5eLTIAAgDgCEAAQRwACAOIIQABAHJuguaDoRGe2noErWf180b6LobmZCRAAEEcAAgDiCEAAQBwBCACIowQNAMQxAQIA4ghAAECcf9L5B4fetQxOAAAAAElFTkSuQmCC",
+      "crop_prompt": "Identify this single object. Give only the color and shape in two words.",
+      "consensus": true
+    },
+    {
+      "label": "mixed shapes",
+      "references": [
+        [
+          "ref33",
+          0.9999996423721313
+        ],
+        [
+          "ref19",
+          0.9999995827674866
+        ],
+        [
+          "ref43",
+          0.9999995827674866
+        ],
+        [
+          "ref9",
+          0.9999993443489075
+        ],
+        [
+          "ref17",
+          0.9999993443489075
+        ],
+        [
+          "ref39",
+          0.9999993443489075
+        ]
+      ],
+      "observations": [
+        "green square",
+        "Purple, diamond",
+        "Blue, circle",
+        "blue, circle",
+        "Red Square",
+        "green rectangle"
+      ],
+      "panel": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAwAAAACACAIAAAAzu5mcAAAEHUlEQVR4nO3dMY4cRQCG0V3kGBGQWE4Q4jBcwQGn8Dk4hQOu4MMg5MQiIUC+wBCQWLPQ452d6eqq771sA8vlduBPpb/bj6fT6QEAoOSb0QcAANibAAIAcgQQAJAjgACAHAEEAOQIIAAgRwABADkCCADIEUAAQI4AAgByBBAAkCOAAICcV6MPwNx+/fH3L39898dPo07S9N3Pf335498fvh91EoC5uAECAHIEEACQI4AAgBwBBADkPJ5Op9FnYCZnq+dtNtFXONs134/FNPfw55sfRh9hD68/fRx9BF7KDRAAkCOAAIAcAQQA5AggACDHCJoLnrV63mYT/a/dZs4vYSL9n3x6+yIjaGbhBggAyBFAAECOAAIAcgQQAJBjBM25G66et0U20VNMnr/GqoNfn96+LSNoZuEGCADIEUAAQI4AAgByBBAAkPPqul/27W+/3PYcB/T57fvRR9jJbqvn7d83solmuFGzdF+RZn+Ff6wv+r9/zd0AAQA5AggAyBFAAECOAAIAcgQQAJBz5VtgTG3Ua1/blnkpbJn/++LMpC8xHfavY9LnCctwAwQA5AggACBHAAEAOQIIAMgxgl7fMSfPFz099ryzaPZ02NXzNpto2JkbIAAgRwABADkCCADIEUAAQI4R9IImXT1ftMynogEYzg0QAJAjgACAHAEEAOQIIAAgxwh6BauunrcdZxM96aeHX8iXi4GpuQECAHIEEACQI4AAgBwBBADkGEFPqbl63jZwE322/41soo+zel7ygT/9Qx3ngcMa3AABADkCCADIEUAAQI4AAgByjKCndLbwtYl+GPolaMZacoRu8gz35gYIAMgRQABAjgACAHIEEACQYwS9guYm2uoZgKu5AQIAcgQQAJAjgACAHAEEAOQYQS9o1U30LKvnJT9M/ODbxMBa3AABADkCCADIEUAAQI4AAgByjKDX93Q7PMUsepbJM0cz6Qjdxhx25gYIAMgRQABAjgACAHIEEACQYwRddMxPRa+6en46bp1ilrvMJvewz3+ZJwyTcgMEAOQIIAAgRwABADkCCADIMYJm2CZ61dXzRdvr190mutkR7qhPRWcfOByTGyAAIEcAAQA5AggAyBFAAECOETTn7reJzq6en+VZU9mzAa+Z7RU88Nt6/enj6CPAV3EDBADkCCAAIEcAAQA5AggAyBFAAECOt8C44CUvhXnt6968hbQzDxyW4QYIAMgRQABAjgACAHIEEACQYwTN82xvoq2eAZiCGyAAIEcAAQA5AggAyBFAAEDOlSPoz2/f3/YcTMrqGYAZuQECAHIEEACQI4AAgBwBBADkCCAAIEcAAQA5AggAyBFAAECOAAIAch5Pp9PoMwAA7MoNEACQI4AAgBwBBADkCCAAIEcAAQA5AggAyBFAAEDOPzFE0hfNkvRUAAAAAElFTkSuQmCC",
+      "crop_prompt": "Identify this single object. Give only the color and shape in two words.",
+      "consensus": true
+    }
+  ],
+  "craft": [
+    {
+      "label": "mixed shapes",
+      "references": [
+        [
+          "ref35",
+          0.050756581127643585
+        ],
+        [
+          "ref23",
+          0.049960698932409286
+        ],
+        [
+          "ref7",
+          0.04981495067477226
+        ],
+        [
+          "ref3",
+          0.04850737005472183
+        ],
+        [
+          "ref17",
+          0.042596351355314255
+        ],
+        [
+          "ref1",
+          0.04181510955095291
+        ]
+      ],
+      "observations": [
+        "green, square",
+        "green, circle",
+        "Red, circle",
+        "green square",
+        "Red Square",
+        "Red, circle"
+      ],
+      "panel": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAwAAAACACAIAAAAzu5mcAAAD1UlEQVR4nO3dvU7cQBhAUYio6aM0eS0Kno6C10oTpecFnDYyEQv7Y8/4ntOBlOzALNbV6LP3flmWOwCAkm97LwAAYGsCCADIEUAAQI4AAgByBBAAkCOAAIAcAQQA5AggACBHAAEAOQIIAMgRQABAjgACAHIEEACQI4AAgBwBBADkCCAAIEcAAQA5D3svAIDj+PPj595L2ML337/2XgKXcgIEAOQIIAAgRwABADkCCADIMQQNE1sNnBrMBAYx/tXJCRAAkCOAAIAcAQQA5AggACDHEDQ39Pj6/O+Xb08ve61kIpc8SPdL/3bAmURgZAe7OjkBAgByBBAAkCOAAIAcAQQA5Nwvy7L3Gk4wSDuU1XbcTmejL5krvCIz0VzFIO/nWzvq38ss23eV378TIAAgRwABADkCCADIEUAAQI4AAgBy9rkLzJ1EE9lss046zG5OcZ/FYW5yGecN/DFv77kc5g/kGPt13nY4AQIAcgQQAJAjgACAHAEEAOQ8bPAaOw4h+hiNMww7NDrpbk46Y/h+2YeZ+gS4cwIEAAQJIAAgRwABADkCCADI2WIIGgAYwaS3ZXxs9UN98o4NJ0AAQI4AAgByBBAAkCOAAIAcAQQA5AggACBHAAEAOQIIAMgRQABAzk2eBP34+nyL//Zyq4W9Pb3stZKhDLtfHxt2Nw/5oNW7c5+1CjAmJ0AAQI4AAgByBBAAkCOAAICcmwxBr8ZRx5mxHWdOdijD7tfHht3N1XTwYWaiTT3DdA5z/fmST96x4QQIAMgRQABAjgACAHIEEACQc5MhaABgd+/nfwtj0Z+8Y8MJEACQI4AAgBwBBADkCCAAIEcAAQA5AggAyBFAAECOAAIAcgQQAJCzxZOg355eVt95fH3e4HX/+9KctPqlbbZZJ026m5M+ifWTj1IFmJQTIAAgRwABADkCCADIEUAAQM4WQ9DvfWmadTWEO+kk7Lz2mok+8Eav5osHmYk29QwFY15/LnTe5csJEACQI4AAgBwBBADkCCAAIGefIegvOfAw7IwMsF/dXjOJpp6BMidAAECOAAIAcgQQAJAjgACAnPtlWfZeA3Cm1cS0uWbgErM8GPoq1zonQABAjgACAHIEEACQI4AAgBwBBADkuAsMADjtYB/U4wQIAMgRQABAjgACAHIEEACQYwgaALiy8T+oxwkQAJAjgACAHAEEAOQIIAAgxxA0AJDjBAgAyBFAAECOAAIAcgQQAJAjgACAHAEEAOQIIAAgRwABADkCCADIEUAAQI4AAgByBBAAkCOAAIAcAQQA5AggACBHAAEAOQIIAMj5C4AsubPadNTzAAAAAElFTkSuQmCC",
+      "crop_prompt": "Identify this single object. Give only the color and shape in two words.",
+      "consensus": true
+    },
+    {
+      "label": "green triangle",
+      "references": [
+        [
+          "ref12",
+          0.17600055038928986
+        ],
+        [
+          "ref26",
+          0.1494569629430771
+        ],
+        [
+          "ref20",
+          0.1476127654314041
+        ],
+        [
+          "ref48",
+          0.13994191586971283
+        ],
+        [
+          "ref32",
+          0.13493748009204865
+        ],
+        [
+          "ref16",
+          0.13324540853500366
+        ]
+      ],
+      "observations": [
+        "green, triangle",
+        " green, triangle",
+        "green triangle",
+        "green, triangle",
+        " green triangle",
+        "green, triangle"
+      ],
+      "panel": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAwAAAACACAIAAAAzu5mcAAADn0lEQVR4nO3cQU4bMRiA0VB13ft10dN10fv1AtNtBWogDeOx/b23QwgIzszok/U7L8dx3AAASr5c/QIAAEYTQABAjgACAHIEEACQI4AAgBwBBADkCCAAIEcAAQA5AggAyBFAAECOAAIAcgQQAJAjgACAHAEEAOQIIAAgRwABADkCCADIEUAAQI4AAgByBBAAkCOAAIAcAQQA5Hy9+gUAAMv79uvH31/+/v7zqlfyQXaAAIAcAQQA5AggACBHAAEAOZsPQS83kwUADGAHCADIEUAAQI4AAgByBBAAkLP5EDSUOQRwNitM2avr//53J7w77AABADkCCADIEUAAQI4AAgByBBAAkLPbKbDVh9IB+D+e8DzEDhAAkCOAAIAcAQQA5AggACBntyFoBjN1OBWHAM5mhSm7f/0/9LMz3B12gACAHAEEAOQIIAAgRwABADnLD0FvNpMFwAeZSecZdoAAgBwBBADkCCAAIEcAAQA5yw9BM5ipw6k4BHA2K0zZM9f/Q7/5krvDDhAAkCOAAIAcAQQA5AggACBnvSHovWeyAPgXM+l8IjtAAECOAAIAcgQQAJAjgACAnPWGoBnM1OFUHAI4mxWm7Lzr/6G/O+busAMEAOQIIAAgRwABADkCCADIWWAIepKZrJuhRYCxzKRzHjtAAECOAAIAcgQQAJAjgACAnAWGoBnM1OFUHAI42yQrvOvyMrmrrv/7xjx/7AABADkCCADIEUAAQI4AAgByZhyCnnMm62ZoEeBkZtIZxg4QAJAjgACAHAEEAOQIIAAgZ8YhaAYzdTgVhwDONucKb7O8TG7O6/9dZ9wgdoAAgBwBBADkCCAAIEcAAQA5UwxBm8kCaJrz+f/2VW3zhN/mH3meHSAAIEcAAQA5AggAyBFAAEDOFEPQDLbE1GFnUm/Ot+Ndq7xfeyzvbeIVhkXZAQIAcgQQAJAjgACAHAEEAOQIIAAg55pTYIuey7hvlUMxkOJOnM2iz39P+P3YAQIAcgQQAJAjgACAHAEEAOS8HMcx/q8uOgT3kHlG5LZZ7XmW9EnbvCN3bPNmAbuyAwQA5AggACBHAAEAOQIIAMgZ8UnQhZHPt+b52FDjqADwih0gACBHAAEAOQIIAMgRQABAzoghaChzCOBmEh+Yjx0gACBHAAEAOQIIAMgRQABAzstxHJ/+S5tTnw8xEwoAF7IDBADkCCAAIEcAAQA5AggAyDllCBoAYGZ2gACAHAEEAOT8AR07y4spgeroAAAAAElFTkSuQmCC",
+      "crop_prompt": "Identify this single object. Give only the color and shape in two words.",
+      "consensus": true
+    },
+    {
+      "label": "red triangle",
+      "references": [
+        [
+          "ref16",
+          0.26418477296829224
+        ],
+        [
+          "ref32",
+          0.2594606578350067
+        ],
+        [
+          "ref48",
+          0.24991054832935333
+        ],
+        [
+          "ref30",
+          0.24956388771533966
+        ],
+        [
+          "ref14",
+          0.24554738402366638
+        ],
+        [
+          "ref42",
+          0.24280807375907898
+        ]
+      ],
+      "observations": [
+        "Red, Triangle",
+        " red, triangle",
+        "red triangle",
+        "Red, Triangle",
+        "red triangle",
+        " red triangle"
+      ],
+      "panel": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAwAAAACACAIAAAAzu5mcAAADtUlEQVR4nO3cTW4TQRSF0QaxCcSE/a+KCWIZZoYgQS05trt+vnNmURTbqsQvV0/X9el2ux0AACWfR78AAICrCUAAQI4ABADkCEAAQI4ABADkCEAAQI4ABADkCEAAQI4ABADkCEAAQI4ABADkCEAAQI4ABADkCEAAQI4ABADkCEAAQI4ABADkfBn9Ah7169v3v7/8+vPHmNcB8C/TCWZmAwQA5AhAAECOAAQA5AhAAEDO8iVoAHalSM7r2AABADkCEACQIwABADkCEACQs14J+k0n7vy7GnPAZUwnWIgNEACQIwABADkCEACQIwABADnrlaAZS5HzYg6cFEXymW12/jZAAECOAAQA5AhAAECOAAQA5AhAAEDOAp8CO/9QwF0/u3plHZiK6QTrsgECAHIEIAAgRwACAHIEIAAgZ4ESNGO5mf5iDpwURfKZ7T2ObIAAgBwBCADIEYAAgBwBCADImbEE/Ugn7q5HXq6xBYxlOsE2bIAAgBwBCADIEYAAgBwBCADImbEEzVguZr2YAydFkXxmqXFkAwQA5AhAAECOAAQA5AhAAEDOFCXo13Xi7nre+RtbwMUmmU6HAQXPZgMEAOQIQABAjgAEAOQIQABAzhQlaMZyMevFHDgdo1rk75/a2+G/yuPIBggAyBGAAIAcAQgAyBGAAICcMSXogbW4E/M3toBXm3M6HQYUPJsNEACQIwABADkCEACQIwABADlugi4aVfNstjjdhEuKFvnkzP8/bIAAgBwBCADIEYAAgBwBCADIuaIEPW0n7tz7lz1DaQt4rj0GlOkE97IBAgByBCAAIEcAAgByBCAAIMdN0PubtuO5a4vTgZMy7R/8ucjbYdrfzgznbwMEAOQIQABAjgAEAOQIQABAzktK0NO2rh40Q2kLeNCWA8p0gnvZAAEAOQIQAJAjAAEAOQIQAJDjJugNLdrxXLfF6cBJWfQP/tw2b4dFfztDzt8GCADIEYAAgBwBCADIEYAAgBwBCADIec6nwBatnT9om08NwMZMp+PZ08msYw82QABAjgAEAOQIQABAjgAEAOR8ut1ujz9Ks2b4xsBiYOT856leFg58ntMGThTG0fGaiWQDBADkCEAAQI4ABADkCEAAQM4Hb4KOtK7u4mJoAC7mf82H2QABADkCEACQIwABADkCEACQ85yboLmYEvpxbfXPgR+6lsBebIAAgBwBCADIEYAAgBwBCADIUYIGAHJsgACAHAEIAMgRgACAHAEIAMgRgACAHAEIAMgRgACAnN/b0+JlM/botwAAAABJRU5ErkJggg==",
+      "crop_prompt": "Identify this single object. Give only the color and shape in two words.",
+      "consensus": true
+    },
+    {
+      "label": "blue shapes",
+      "references": [
+        [
+          "ref17",
+          0.5019583702087402
+        ],
+        [
+          "ref45",
+          0.500717282295227
+        ],
+        [
+          "ref33",
+          0.49562832713127136
+        ],
+        [
+          "ref19",
+          0.47959035634994507
+        ],
+        [
+          "ref43",
+          0.4729461371898651
+        ],
+        [
+          "ref1",
+          0.47020623087882996
+        ]
+      ],
+      "observations": [
+        "blue circle",
+        "blue square",
+        "blue square",
+        "blue, circle",
+        "Blue, circle",
+        "blue square"
+      ],
+      "panel": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAwAAAACACAIAAAAzu5mcAAADiUlEQVR4nO3dy20bMRRAUSlwAVmkqJTsorJIB5NtIAH6WNaQnHvOLosA9MimL4g39HnbthMAQMmP0QsAANibAAIAcgQQAJAjgACAHAEEAOQIIAAgRwABADkCCADIEUAAQI4AAgByBBAAkCOAAICcj9ELAICv+Pn7z////Pv5a9RKWJETIAAgRwABADkCCADIEUAAQM5527bRa3gjI3IAC7nYtN/HrwOcAAEAOQIIAMgRQABAjgACAHLWG4I2Igewrt328FfY/wucAAEAOQIIAMgRQABAjgACAHJmHIJeYkTuZEoO8tw1f9cq+/ldPtzjcQIEAOQIIAAgRwABADkCCADI+Ri9gNNp2Sm5gfOPiz6x72UmkXd45Yfrqf/rGxjGcgIEAOQIIAAgRwABADkCCADIEUAAQM4Ub4FB2THe6Vv3naZRz/+of0bjGN/P11b5vI7x/Pd5vE6AAIAcAQQA5AggACBHAAEAOWOGoI8xpXVhlRE5iJtz/7GBwM6cAAEAOQIIAMgRQABAjgACAHIEEACQI4AAgBwBBADkCCAAIEcAAQA5Y26CBuAY5rxZ+93c3H0AToAAgBwBBADkCCAAIEcAAQA5ewxBG5E7GZGDQRbdf66XPe0ecrGwRR/4s6b9OHicEyAAIEcAAQA5AggAyBFAAEDOHkPQ18NihSk5I3Iwg0X3HxsIvJsTIAAgRwABADkCCADIEUAAQI4AAgByBBAAkCOAAIAcAQQA5AggACBnj5ugAYi4uMN6iXu3H+Fu7uNxAgQA5AggACBHAAEAOQIIAMgZMwR9yCk5I3KwhDn3HxsI7MwJEACQI4AAgBwBBADkCCAAIMdN0EDaqJnoyNTz9Zc5ydT5bZFPJ84JEACQI4AAgBwBBADkCCAAIGeKIeg5L2a9y5QcHM9TP9cXm5U94RG3n5IhdHbjBAgAyBFAAECOAAIAcgQQAJAzxRD0BSNywBLsEt/OEDq7cQIEAOQIIAAgRwABADkCCADIEUAAQM6Mb4Hd5h0BAE62dF7jBAgAyBFAAECOAAIAcgQQAJBz3rZt9Bp42m5/D2Rm5h8B+DInQABAjgACAHIEEACQI4AAgBwBBADkCCAAIEcAAQA5AggAyBFAAECOAAIAcgQQAJAjgACAHAEEAOQIIAAg57xt2+g1AADsygkQAJAjgACAHAEEAOQIIAAgRwABADkCCADIEUAAQM4/a2WjJyAhCfUAAAAASUVORK5CYII=",
+      "crop_prompt": "Identify this single object. Give only the color and shape in two words.",
+      "consensus": true
+    }
+  ],
+  "ace": [
+    {
+      "label": "green triangle",
+      "references": [
+        [
+          "ref12",
+          0.9119411110877991
+        ],
+        [
+          "ref20",
+          0.9086083769798279
+        ],
+        [
+          "ref28",
+          0.8482491374015808
+        ],
+        [
+          "ref38",
+          0.8449366688728333
+        ],
+        [
+          "ref26",
+          0.8189666271209717
+        ],
+        [
+          "ref10",
+          0.801837682723999
+        ]
+      ],
+      "observations": [
+        "green, triangle",
+        "green triangle",
+        " green triangle",
+        "green triangle",
+        " green, triangle",
+        "green triangle"
+      ],
+      "panel": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAwAAAACACAIAAAAzu5mcAAADq0lEQVR4nO3dPY4TQRhFUYOI2R8BqyNgf2zABCT8SDajcXd/VfecDCHAcrfaV6Xn4cP9fr8BAJR8vPoFAACcTQABADkCCADIEUAAQI4AAgByBBAAkCOAAIAcAQQA5AggACBHAAEAOQIIAMgRQABAjgACAHIEEACQI4AAgBwBBADkCCAAIEcAAQA5AggAyBFAAECOAAIAcgQQAJAjgACAHAEEAOQIIAAgRwABADkCCADI+XT1CzjW5+9ff//ljy/frnolALCx5T5wnQABADkCCADIEUAAQI4AAgByNh9Bc63lNnEARDgBAgByBBAAkCOAAIAcAQQA5AggACBnt2+B/fW1o8e/60tJbMYdPorLwd5W/8B1AgQA5AggACBHAAEAOQIIAMjZbQTNtVbfxAEL8UjhPZwAAQA5AggAyBFAAECOAAIAcpYfQT9e3b7pzxrQsRyr81FcDva22QeuEyAAIEcAAQA5AggAyBFAAEDO8iNorrXZJg6YzMycF3ICBADkCCAAIEcAAQA5AggAyFlvBP2e1e2b/mYDOgayOh/F5WBve3/gOgECAHIEEACQI4AAgBwBBADkrDeC5lp7b+KAUczMOY4TIAAgRwABADkCCADIEUAAQM4CI+jjVrdv/Xdt6Dif1fkoLgd7G/KBe8797wQIAMgRQABAjgACAHIEEACQs8AImmsN2cTdzEIhwMyc0zgBAgByBBAAkCOAAIAcAQQA5EwcQV+1un3Kho4TDFmdu71/GXI5bq4Ix5j5gXvO/e8ECADIEUAAQI4AAgByBBAAkDNxBM21Zm7ibla6sKMhM3PPkyAnQABAjgACAHIEEACQI4AAgJwRI+ixq9vHbOh4iZn3f/YnEc+8HDcPHF5k7B3+2BH3vxMgACBHAAEAOQIIAMgRQABAzogRNNeyiQNOM/OB43kS5AQIAMgRQABAjgACAHIEEACQI4AAgJxrvgU281sA7+RLBPynRe//Xe9wl4ONLXp7P/WS+98JEACQI4AAgBwBBADkCCAAIMd/hVG05SzOJhQGWvRp8+/LXvSRsujLPocTIAAgRwABADkCCADIEUAAQM6H+/1+9L+x6AjutUYt0QpXZM4bXni3b5Pe8KcKV2ShywFXcQIEAOQIIAAgRwABADkCCADIMYI+yYWbRO//zSYUgD85AQIAcgQQAJAjgACAHAEEAOQcMoK2un3KJhcALuQECADIEUAAQI4AAgByBBAAkHPGT4IGABjFCRAAkCOAAICcn8yv17myCURSAAAAAElFTkSuQmCC",
+      "crop_prompt": "Identify this single object. Give only the color and shape in two words.",
+      "consensus": true
+    },
+    {
+      "label": "red triangle",
+      "references": [
+        [
+          "ref16",
+          0.1257261335849762
+        ],
+        [
+          "ref48",
+          0.12505914270877838
+        ],
+        [
+          "ref26",
+          0.11712491512298584
+        ],
+        [
+          "ref30",
+          0.11413775384426117
+        ],
+        [
+          "ref24",
+          0.11353518813848495
+        ],
+        [
+          "ref32",
+          0.1117546409368515
+        ]
+      ],
+      "observations": [
+        "Red, Triangle",
+        "red triangle",
+        "Red, square",
+        "Red, Triangle",
+        "green, circle",
+        " red, triangle"
+      ],
+      "panel": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAwAAAACACAIAAAAzu5mcAAAEC0lEQVR4nO3dMW4jRxRF0ZahWLnhZLalQKtToG05MZxrA+1U7hlwQJHdXax7TsZAVIkgqx4+HktP67ouAAAlf5y9AACAowlAAECOAAQA5AhAAECOAAQA5AhAAECOAAQA5AhAAECOAAQA5AhAAECOAAQA5AhAAECOAAQA5AhAAECOAAQA5AhAAECOAAQA5DyfvYBb/fvXj68P//zn73PWAfB/dicYmQkQAJAjAAEAOQIQAJAjAAEAOQIQAJAjAAEAOQIQAJAjAAEAOQIQAJDztK7r2Wu4zuZy1ctcvQocxu40lJePt68PP1/fz1oJYzIBAgByBCAAIEcAAgByBCAAIOf57AUwuk2vU3Nzb1cVaU/kncDxNr3m/X5WY/qXJjsOTIAAgBwBCADIEYAAgBwBCADIEYAAgJwH+BbYLV+KmayyDgzF7rS3W772dd/f63th8zEBAgByBCAAIEcAAgByBCAAIOcBStAc7HKvU3MT2M9Zreff2iws0ome+zgwAQIAcgQgACBHAAIAcgQgACBnxBL0LZerXvXMD9fYAs5ld4JpmAABADkCEACQIwABADkCEACQM2IJmoPd0uvU3ASYRuo4MAECAHIEIAAgRwACAHIEIAAgZ4gS9H6Xq171e8dvbAEHG2R3WubdoF4+3s5ewndslv35+n7WSvg2EyAAIEcAAgByBCAAIEcAAgByhihBc7D9ep165cBVNvXhR+lET9N6Lh8HJkAAQI4ABADkCEAAQI4ABADknFOCPuty1cvGb2wBextzd1psUHBvJkAAQI4ABADkCEAAQI4ABADkuAl6fieWOtU2AYZy1okw4HFgAgQA5AhAAECOAAQA5AhAAEDOESXoYW9WveznZY9Q2gLua44Naprd6fP1/evDl4+3s1aysVkYEzABAgByBCAAIEcAAgByBCAAIMdN0BMattQ5a20T2MlZnehpKs+OgwtMgACAHAEIAMgRgACAHAEIAMh5Wtf17k86bOvqvobt8D7K6z/sC8jcHuUDcgsfruWnxvQ0vearPMq7XQkaAOAIAhAAkCMAAQA5AhAAkKME/X3j1AzneMHHeT2Z2xyfl8t8mrLmeHsf8wY2AQIAcgQgACBHAAIAcgQgACBHAAIAcp7v8ixz1M6vtfmrfe0CBmR3WuxO8CsmQABAjgAEAOQIQABAjgAEAOTc519hNGuGG0fWDAsvuNomwG8VjoNlnxPBBAgAyBGAAIAcAQgAyBGAAICcb94EHWldXcXVqwDwKEyAAIAcAQgAyBGAAIAcAQgAyLnPTdDsTet80SsHcBwsy3Kn48AECADIEYAAgBwBCADIEYAAgBwlaAAgxwQIAMgRgACAHAEIAMgRgACAHAEIAMgRgACAHAEIAMj5DxtA1iH+lKjTAAAAAElFTkSuQmCC",
+      "crop_prompt": "Identify this single object. Give only the color and shape in two words.",
+      "consensus": true
+    },
+    {
+      "label": "red triangle",
+      "references": [
+        [
+          "ref22",
+          0.930998682975769
+        ],
+        [
+          "ref30",
+          0.9292786121368408
+        ],
+        [
+          "ref14",
+          0.921279788017273
+        ],
+        [
+          "ref42",
+          0.9164521098136902
+        ],
+        [
+          "ref40",
+          0.9115862250328064
+        ],
+        [
+          "ref6",
+          0.8857252597808838
+        ]
+      ],
+      "observations": [
+        " red triangle",
+        "Red, Triangle",
+        "red triangle",
+        " red triangle",
+        "red triangle",
+        " red, triangle"
+      ],
+      "panel": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAwAAAACACAIAAAAzu5mcAAADk0lEQVR4nO3dTW7UQBhF0QSxCcSE/a+KCWIZzRQSyekmcfxV3XNmiL/IMdZV6bl5vt1uTwAAJV+u/gIAAD6bAAIAcgQQAJAjgACAHAEEAOQIIAAgRwABADkCCADIEUAAQI4AAgByBBAAkCOAAIAcAQQA5AggACBHAAEAOQIIAMgRQABAztervwB29vv7j79/+O3Xz2u+DgD4lxMgACBHAAEAOQIIAMgRQABAzgIjaENaytz/AGdwAgQA5AggACBHAAEAOQIIAMhZYATNQl4sdo9/1p4XYCGbPcOdAAEAOQIIAMgRQABAjgACAHImjqANaSlz/0/m+sM2nAABADkCCADIEUAAQI4AAgByBBAAkDPxLTAWcvzK0kO/1ws1wEM8Q86290upToAAgBwBBADkCCAAIEcAAQA5I0bQhrSUuf8n23sECmVOgACAHAEEAOQIIAAgRwABADkjRtAs5D2L3Yf+ZHtS4AWb9LOl3slwAgQA5AggACBHAAEAOQIIAMi5ZgRtSEuZ+3+y1AgUypwAAQA5AggAyBFAAECOAAIAcnwSNG84b7H76N9rUgo1NulnK7+T4QQIAMgRQABAjgACAHIEEACQ8xkj6KtWtK//6oEjLLbn/h+uPAKFMidAAECOAAIAcgQQAJAjgACAHJ8EzUsXjnaPmZTC9mzSzzbkw/0nXH8nQABAjgACAHIEEACQI4AAgJxTRtBWtJS5/4czAgWenAABAEECCADIEUAAQI4AAgByfBI0c0e7x0xKYQM26aca+3ifcP2dAAEAOQIIAMgRQABAjgACAHI+ZgQ9dmZ1bMIIiw24/ycb+92JXH8YywkQAJAjgACAHAEEAOQIIAAgxydBF42dhb6HSSksYebzZ5sHyMzL+6ZLrr8TIAAgRwABADkCCADIEUAAQM5/jqAXnVkd22YEx9nc/5Mt+t3Z5vpzLXfO/ZwAAQA5AggAyBFAAECOAAIAcgQQAJDjv8LY36IvxbzTqe/UeM8C7rTo8+f1l+1f/X6cAAEAOQIIAMgRQABAjgACAHKeb7fbPb9u0SHbxzKCg4EiT6dFnz/bfHcWvf4ccAIEAOQIIAAgRwABADkCCADIuXcEDQBv2mb1fMwmegNOgACAHAEEAOQIIAAgRwABADlG0ABAjhMgACBHAAEAOQIIAMgRQABAjgACAHIEEACQI4AAgBwBBADkCCAAIEcAAQA5AggAyBFAAEDOHxtJ1B897pDAAAAAAElFTkSuQmCC",
+      "crop_prompt": "Identify this single object. Give only the color and shape in two words.",
+      "consensus": true
+    },
+    {
+      "label": "mixed shapes",
+      "references": [
+        [
+          "ref17",
+          0.9941105246543884
+        ],
+        [
+          "ref1",
+          0.9919018149375916
+        ],
+        [
+          "ref33",
+          0.9899437427520752
+        ],
+        [
+          "ref19",
+          0.9485640525817871
+        ],
+        [
+          "ref3",
+          0.9381526112556458
+        ],
+        [
+          "ref35",
+          0.936271607875824
+        ]
+      ],
+      "observations": [
+        "blue circle",
+        "Red, circle",
+        "green square",
+        "Purple, diamond",
+        "Purple, diamond",
+        "Purple, diamond"
+      ],
+      "panel": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAwAAAACACAIAAAAzu5mcAAAE7klEQVR4nO3dMY7WRhzGYYi2jlKkiWhQxGFyhRScgnPkFBRcgcMgRBOloYhygS8FElrNghev7Zn/zPs83VYYe4tXo5+9z2+32zMAgCQ/jb4AAIDeDCAAII4BBADEMYAAgDgGEAAQxwACAOIYQABAHAMIAIhjAAEAcQwgACCOAQQAxDGAAIA4d6MvAGBWf/3+4f6Pbz6+GnUlwF5OgACAOAYQABDHAAIA4hhAAECc57fbbfQ1XOiXPz7f//Hf97+OuhJgAU31vE0TzezWzvydAAEAcQwgACCOAQQAxDGAAIA480XQTdd8HcX0cf+8eHn/x9/+/jTmOuCpdlXP2xYLSFlSVObvBAgAiGMAAQBxDCAAII4BBADEqRhBd8ucD8qspJuu+TqKaYY4sXreNntA2sfaXyKuIDnzdwIEAMQxgACAOAYQABDHAAIA4pSIoGepnrct00R3y5wPGlhJ//zu9ah/upv//nw7+hI66VY9b5suIL1I1JeIh5D5f+UECACIYwABAHEMIAAgjgEEAMQxgACAON4CO828b4HN8trXtp4vhXkLbGpFXvvaVv8NmrMk/ymGDur8thd8Ok6AAIA4BhAAEMcAAgDiGEAAQJwxEfQa1fO2iZpoEfReIuiJ1IlADyrYkD6NP8VwqVl+4Ss8HSdAAEAcAwgAiGMAAQBxDCAAII4I+iqVI+g1qudtlzbRIujKZolAD6rQkP6IOo9jlju2V507fMSQp+MECACIYwABAHEMIAAgjgEEAMS5G30BAIesEYHu1fyv6xS+ZR9H2Tu2V9k7fMSQp+MECACIYwABAHEMIAAgjgEEAMTp8SXohO8+P6rUh6F9CfogX4Iea8kI9Fw9C981HocmeixfggYA6MEAAgDiGEAAQBwDCACI0yOCfighi65TPSckz486t4kWQZeyRgR6kOr5XJroq1W4w06AAIA4BhAAEMcAAgDiGEAAQBwR9FXqRNAPJWTRvgR90EQRdGOWCPQg1XNnFaLdJ6jz7AreQCdAAEAcAwgAiGMAAQBxDCAAIM7d6AsAOFPTWtaJQA9SPY/V3JOCSe83PbzObg+3/i1yAgQAxDGAAIA4BhAAEMcAAgDijPkSdGOND0NX/vRzw5egD/Il6KlNUfiWCkinuGNXK/VETnTiw53uFjkBAgDiGEAAQBwDCACIYwABAHFE0KeZKIJurNFEX1o9N0TQKylS+E4UkBa5Y5ea6HGca9fDnf0uOQECAOIYQABAHAMIAIhjAAEAcUpE0I1Zmuh5q+eGCHovEfTCuhW+swekX63RRC/zOM7VPNzF7pITIAAgjgEEAMQxgACAOAYQABCnYgS9rVsivUzjvNcsTXTP6rkhgs5xYuG7WED6PbM00SGPgw1OgACAOAYQABDHAAIA4hhAAEAcAwgAiDPfW2C7NK+Mxb7YdaJu74gNfMnrUd4Ci7XrFSfvGT2r9FKYx0HDCRAAEMcAAgDiGEAAQBwDCACIs3gEzVhNMV25a95FBM0XTeErs/0R3bJoj4NtToAAgDgGEAAQxwACAOIYQABAHBE0AMOc2ESrntnFCRAAEMcAAgDiGEAAQBwDCACII4IGoIpdTbTqmSOcAAEAcQwgACCOAQQAxDGAAIA4ImgAimqaaNUzJ3ICBADEMYAAgDgGEAAQxwACAOKIoAGAOE6AAIA4BhAAEOd/z6xo2AHXtmwAAAAASUVORK5CYII=",
+      "crop_prompt": "Identify this single object. Give only the color and shape in two words.",
+      "consensus": true
+    }
+  ]
+}

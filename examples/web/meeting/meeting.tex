@@ -1,0 +1,143 @@
+\documentclass[aspectratio=169]{beamer}
+\usetheme{default}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{array}
+\graphicspath{{./}{../talk/}}
+
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+\title{Agentic Framework for Concept-Based Explanation}
+\subtitle{Generalizing LLEXICORP and evaluating faithfulness}
+\author{RationAI}
+\date{}
+
+\newcommand{\scene}[2]{\includegraphics[height=#1]{#2}}
+
+\begin{document}
+
+% 1
+\begin{frame}
+  \titlepage
+\end{frame}
+
+\newcommand{\key}[1]{\textcolor{structure.fg}{\textbf{#1}}}
+\newcommand{\topic}[2]{\key{#1}\par\smallskip #2\par}
+\begin{frame}{Recap of the original idea}
+  \topic{Concept-based explainability (CXAI)}{Explain a prediction through properties of the input that people can understand.}
+  \bigskip
+  \topic{What does the user still have to do?}{Interpret scores and heatmaps, work out what each concept means and decide which ones matter.}
+  \bigskip
+  \topic{Our idea}{Ask an agent to name the concepts and explain how they contributed to a particular prediction.}
+\end{frame}
+
+\begin{frame}{What the user sees}
+  \framesubtitle{Concept Relevance Propagation (CRP) on an ImageNet classifier}
+  \begin{columns}[c,onlytextwidth]
+    \column{0.20\textwidth}\centering
+    {\small ResNet-50}\par\medskip
+    \scene{1.85cm}{llexicorp-lizard.jpg}\par\smallskip
+    {\footnotesize American chameleon}
+    \column{0.48\textwidth}\centering
+    {\small Five most relevant concepts}\par\medskip
+    \includegraphics[width=\linewidth]{llexicorp-heatmaps.png}\par\smallskip
+    \scriptsize
+    \makebox[.2\linewidth]{40.62\%}%
+    \makebox[.2\linewidth]{21.35\%}%
+    \makebox[.2\linewidth]{21.29\%}%
+    \makebox[.2\linewidth]{8.60\%}%
+    \makebox[.2\linewidth]{\key{8.14\%}}\par\smallskip
+    Share of relevance among these five
+    \column{0.24\textwidth}\centering
+    {\small Reference images}\par\smallskip
+    \includegraphics[width=\linewidth,height=4.2cm,keepaspectratio]{llexicorp-representatives.png}
+  \end{columns}
+  \bigskip
+  \key{What would you call the fifth concept?}
+\end{frame}
+
+\begin{frame}{How LLEXICORP interpreted the fifth concept}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.49\textwidth}\centering
+    \key{Across reference images}\par\medskip
+    \makebox[\linewidth]{\includegraphics[height=2.55cm]{llexicorp-representatives-concept5.png}}\par\medskip
+    \textit{circular holes or openings}
+    \column{0.44\textwidth}\centering
+    \key{In this image}\par\medskip
+    \raisebox{.25cm}[2.55cm][0cm]{\includegraphics[width=.47\linewidth]{llexicorp-lizard.jpg}}\hfill
+    \includegraphics[width=.47\linewidth,height=2.55cm,keepaspectratio]{llexicorp-heatmap-concept5.png}\par\medskip
+    \textit{recognized in the lizard's eye}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{LLEXICORP's summary}
+  \begin{columns}[c,onlytextwidth]
+    \column{.35\textwidth}\centering
+    \includegraphics[width=\linewidth]{llexicorp-lizard.jpg}\par\medskip
+    \key{American chameleon}\par
+    {\small 86.11\% model confidence}
+    \column{.59\textwidth}
+    \key{Generated explanation (abridged)}\par\medskip
+    The CNN predicts an American chameleon. Its strongest concept highlights
+    the lizard's body, tail, and limbs.\par\medskip
+    Other concepts capture its elongated body structure, the surrounding
+    green foliage, its scaly skin texture, and its eye.
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Where we left off}
+  \topic{1. Generality}{LLEXICORP worked with one explanation method, CRP, on image classifiers. Can we reuse the agent across methods and data types?}
+  \bigskip\bigskip
+  \topic{2. Evaluation}{A plausible explanation can go beyond the evidence. How can we tell whether it gives people an accurate understanding of the model?}
+\end{frame}
+
+\begin{frame}{A common framework for concept explanations}
+  A concept representation can be a number, a vector or a map.\par
+  \medskip
+  \renewcommand{\arraystretch}{1.35}
+  \begin{tabular}{@{}p{.28\linewidth}@{}p{.68\linewidth}@{}}
+    \key{Presence} & How strongly does the concept appear?\\
+    \key{Localization} & Where does it appear in the input?\\
+    \key{Relevance} & How much does it matter for this prediction?\\
+    \key{Attribution} & How much does it raise or lower the score?\\
+    \key{Recovery rule} & How do the contributions combine into a score?
+  \end{tabular}\par
+  \bigskip
+  We distinguish where a concept appears from where it matters.
+\end{frame}
+
+\begin{frame}{What the framework lets us do}
+  Since September, we have reworked and expanded the mathematical framework.\par
+  \bigskip
+  \topic{Compare methods}{We compared the evidence available to an agent across 39 methods from 36 papers using one set of definitions.}
+  \medskip
+  \topic{Distinguish two scores}{The contributions can sum exactly to the score reconstructed from concepts, even when that score differs from the model's own score.}
+  \medskip
+  \topic{Transfer a guarantee}{One attribution rule extends the guarantee of exact recovery of the reconstructed score from \key{13 to 19 methods}.}
+  \bigskip
+  \textit{We aim to resubmit the paper soon.}\hfill
+  \href{http://127.0.0.1:8765/demo.html}{\colorbox{structure.fg}{\color{white}\strut\quad Open the demo\quad\(\rightarrow\)\quad}}
+\end{frame}
+
+\begin{frame}{What did the explanation reveal?}
+  \large
+  \key{We could suspect a shortcut before the first wrong answer.}\par
+  \bigskip
+  \normalsize
+  Changing only the diamond flipped B's decision on all 256 test layouts. A never flipped.\par
+  \bigskip
+  \topic{The same omission can change the answer.}{ICE missed the purple diamond. Its explanation favors Yes, even when B says No.}
+  \bigskip
+  \topic{Agreement can hide a gap.}{For A, both scores favor Yes. The writer reports the blue triangle pair, but the diamond still contributes to the model score.}
+\end{frame}
+
+\begin{frame}{Open discussion}
+  \large
+  \key{How would we know whether the explanation helped someone understand the model?}\par
+  \bigskip\bigskip
+  \normalsize
+  Could they predict which classifier would change its answer if we recolored the diamond?\par
+  \bigskip
+  How would we distinguish better understanding from greater confidence?
+\end{frame}
+\end{document}

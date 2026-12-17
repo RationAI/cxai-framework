@@ -1,0 +1,44 @@
+{
+  "blocks": [
+    {
+      "name": "Pouring",
+      "values": [
+        1.0000000000000002,
+        1.0000000000000002
+      ],
+      "token": "poured",
+      "index": 1
+    },
+    {
+      "name": "Beverage",
+      "values": [
+        2.0,
+        2.0
+      ],
+      "token": "tea",
+      "index": 2
+    }
+  ],
+  "trace": {
+    "stages": [
+      {
+        "title": "Pouring",
+        "inputs": [
+          "Pouring · peak token “poured” · both scores +1."
+        ],
+        "raw": "\"poured\" increases both scores by 1."
+      },
+      {
+        "title": "Beverage",
+        "inputs": [
+          "Beverage · peak token “tea” · both scores +2."
+        ],
+        "raw": "The token \"tea\" increases both scores by 2."
+      }
+    ],
+    "summary": "Words that increase both scores equally are those that add 1 to each. \"Tea\" adds 2 to both. \"Tea\" breaks the tie.",
+    "gap": 0.0,
+    "reader": "Turn the line into a short sentence describing how this token affects the two scores. Quote the token. Preserve the supplied numbers.",
+    "writer": "Use only these observations. Which words contribute equally to both scores? Does any word break the tie? Answer in plain English in under 35 words."
+  }
+}

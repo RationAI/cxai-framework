@@ -1,0 +1,1727 @@
+{
+  "red-triangle": {
+    "samples": {
+      "true/000002": {
+        "image": "data:image/png;base64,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",
+        "parts": [
+          {
+            "id": "A",
+            "name": "blue triangle",
+            "box": [
+              0.01896722987294197,
+              0.718451201915741,
+              0.09923680126667023,
+              0.7961133122444153
+            ],
+            "confidence": 0.982915997505188,
+            "value": 0.002220873022451997
+          },
+          {
+            "id": "B",
+            "name": "red square",
+            "box": [
+              0.8805102109909058,
+              0.4077063202857971,
+              0.9515734910964966,
+              0.4787658452987671
+            ],
+            "confidence": 0.9792616367340088,
+            "value": 1.7456959540140815e-05
+          },
+          {
+            "id": "C",
+            "name": "blue circle",
+            "box": [
+              0.3637099862098694,
+              0.2513890266418457,
+              0.45407742261886597,
+              0.3417397737503052
+            ],
+            "confidence": 0.9789958596229553,
+            "value": 0.3984455466270447
+          },
+          {
+            "id": "D",
+            "name": "yellow circle",
+            "box": [
+              0.5723633170127869,
+              0.6658172607421875,
+              0.6588523983955383,
+              0.7523601055145264
+            ],
+            "confidence": 0.9785934090614319,
+            "value": 0.0007369554368779063
+          },
+          {
+            "id": "E",
+            "name": "red triangle",
+            "box": [
+              0.29938262701034546,
+              0.18854650855064392,
+              0.3789227604866028,
+              0.2657071053981781
+            ],
+            "confidence": 0.9784646034240723,
+            "value": 0.4003612995147705
+          },
+          {
+            "id": "F",
+            "name": "red circle",
+            "box": [
+              0.11222131550312042,
+              0.6512391567230225,
+              0.1992136687040329,
+              0.7381173372268677
+            ],
+            "confidence": 0.9781221747398376,
+            "value": 0.0022067392710596323
+          }
+        ],
+        "values": [
+          0.05888878181576729,
+          0.05888880044221878,
+          0.05888880044221878,
+          0.05893249809741974,
+          0.05888878181576729,
+          0.058890096843242645,
+          0.05891133472323418,
+          0.05895622447133064,
+          0.05888878181576729,
+          0.058911681175231934,
+          0.058911312371492386,
+          0.0589776374399662,
+          0.05888891592621803,
+          0.05891311541199684,
+          0.05893393233418465,
+          0.05900139734148979,
+          0.05888913571834564,
+          0.05891695246100426,
+          0.058916691690683365,
+          0.05898786708712578,
+          0.862877607345581,
+          0.862877607345581,
+          0.862877607345581,
+          0.862877607345581,
+          0.06413692981004715,
+          0.06416692584753036,
+          0.06416655331850052,
+          0.06422216445207596,
+          0.862877607345581,
+          0.862877607345581,
+          0.862877607345581,
+          0.862877607345581,
+          0.05888880044221878,
+          0.06830582767724991,
+          0.05889125168323517,
+          0.06832384318113327,
+          0.05889008566737175,
+          0.0683068335056305,
+          0.058915071189403534,
+          0.06833361834287643,
+          0.05889008566737175,
+          0.06831525266170502,
+          0.05891503766179085,
+          0.06834201514720917,
+          0.05889149382710457,
+          0.06831631064414978,
+          0.05893892049789429,
+          0.06835182011127472,
+          0.0589166097342968,
+          0.06832752376794815,
+          0.05894651636481285,
+          0.06835619360208511,
+          0.862877607345581,
+          0.862877607345581,
+          0.862877607345581,
+          0.862877607345581,
+          0.06415396183729172,
+          0.07071355730295181,
+          0.06418495625257492,
+          0.07074304670095444,
+          0.862877607345581,
+          0.862877607345581,
+          0.862877607345581,
+          0.862877607345581
+        ],
+        "masks": [
+          20
+        ],
+        "groups": {
+          "trace": {
+            "readers": [
+              {
+                "inputs": [
+                  "Sufficient group: blue circle + red triangle"
+                ],
+                "question": "Name the objects in this group in plain English. Preserve their colors and shapes. Omit IDs.",
+                "raw": "blue circle and red triangle"
+              }
+            ],
+            "writer": {
+              "inputs": [
+                "blue circle and red triangle"
+              ],
+              "question": "These objects together are enough. Put this in one sentence, using every object exactly once. No commentary.",
+              "raw": "A blue circle and a red triangle together are enough."
+            }
+          }
+        },
+        "shapley": {
+          "trace": {
+            "readers": [
+              {
+                "inputs": [
+                  "red triangle contributes +0.400."
+                ],
+                "question": "Name this object with its color, shape and signed contribution. One short phrase.",
+                "raw": "Red triangle with a triangular shape, contributing +0.400."
+              },
+              {
+                "inputs": [
+                  "blue circle contributes +0.398."
+                ],
+                "question": "Name this object with its color, shape and signed contribution. One short phrase.",
+                "raw": "Blue circle, circular, +0.398."
+              }
+            ],
+            "writer": {
+              "inputs": [
+                "Red triangle with a triangular shape, contributing +0.400.",
+                "Blue circle, circular, +0.398."
+              ],
+              "question": "Describe the leading contributions in one short sentence. Keep the colors and shapes. Do not invent a decision.",
+              "raw": "A red triangle and a blue circle are the leading contributions, with the red triangle contributing +0.400 and the blue circle contributing +0.398."
+            }
+          }
+        }
+      },
+      "true/000000": {
+        "image": "data:image/png;base64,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",
+        "parts": [
+          {
+            "id": "A",
+            "name": "blue square",
+            "box": [
+              0.6683160662651062,
+              0.17523476481437683,
+              0.7359376549720764,
+              0.24288436770439148
+            ],
+            "confidence": 0.9795874953269958,
+            "value": 0.19678321480751038
+          },
+          {
+            "id": "B",
+            "name": "red triangle",
+            "box": [
+              0.43875962495803833,
+              0.24085664749145508,
+              0.5196110010147095,
+              0.31945693492889404
+            ],
+            "confidence": 0.9782909750938416,
+            "value": 0.20619608461856842
+          },
+          {
+            "id": "C",
+            "name": "yellow circle",
+            "box": [
+              0.18934279680252075,
+              0.8094137907028198,
+              0.2787446081638336,
+              0.8987847566604614
+            ],
+            "confidence": 0.9781484007835388,
+            "value": 0.001538432901725173
+          },
+          {
+            "id": "D",
+            "name": "red triangle",
+            "box": [
+              0.7316340208053589,
+              0.2883686423301697,
+              0.8092300891876221,
+              0.36367905139923096
+            ],
+            "confidence": 0.9760147333145142,
+            "value": 0.19024400413036346
+          },
+          {
+            "id": "E",
+            "name": "yellow square",
+            "box": [
+              0.3737715780735016,
+              0.3150603175163269,
+              0.44399628043174744,
+              0.3853718042373657
+            ],
+            "confidence": 0.9745086431503296,
+            "value": 0.1977718472480774
+          },
+          {
+            "id": "F",
+            "name": "blue triangle",
+            "box": [
+              0.2985077202320099,
+              0.8488399386405945,
+              0.3784266412258148,
+              0.926611602306366
+            ],
+            "confidence": 0.9741748571395874,
+            "value": 0.0006398756522685289
+          }
+        ],
+        "values": [
+          0.05888878181576729,
+          0.05888878181576729,
+          0.05888913571834564,
+          0.11099575459957123,
+          0.05888878181576729,
+          0.05889080837368965,
+          0.06409534811973572,
+          0.11103300005197525,
+          0.058889131993055344,
+          0.8334486484527588,
+          0.05889229103922844,
+          0.8334486484527588,
+          0.0638854056596756,
+          0.8334486484527588,
+          0.0673542320728302,
+          0.8334486484527588,
+          0.05888878181576729,
+          0.05888891592621803,
+          0.8503726124763489,
+          0.8503726124763489,
+          0.05888891592621803,
+          0.058891069144010544,
+          0.8503726124763489,
+          0.8503726124763489,
+          0.06369271129369736,
+          0.8334486484527588,
+          0.8503726124763489,
+          0.8520622253417969,
+          0.06706387549638748,
+          0.8334486484527588,
+          0.8503726124763489,
+          0.8520622253417969,
+          0.05888880044221878,
+          0.05889006331562996,
+          0.05891629680991173,
+          0.11099591851234436,
+          0.06408190727233887,
+          0.06408386677503586,
+          0.06750384718179703,
+          0.11107011884450912,
+          0.05891600623726845,
+          0.8334486484527588,
+          0.05894622579216957,
+          0.8334486484527588,
+          0.06735486537218094,
+          0.8334486484527588,
+          0.06993426382541656,
+          0.8334486484527588,
+          0.058910492807626724,
+          0.05891188979148865,
+          0.8503726124763489,
+          0.8503726124763489,
+          0.0640948936343193,
+          0.06409692764282227,
+          0.8503726124763489,
+          0.8503726124763489,
+          0.06372274458408356,
+          0.8334486484527588,
+          0.8503726124763489,
+          0.8520622253417969,
+          0.06970881670713425,
+          0.8334486484527588,
+          0.8503726124763489,
+          0.8520622253417969
+        ],
+        "masks": [
+          9,
+          18
+        ],
+        "groups": {
+          "trace": {
+            "readers": [
+              {
+                "inputs": [
+                  "Sufficient group: blue square + red triangle"
+                ],
+                "question": "Name the objects in this group in plain English. Preserve their colors and shapes. Omit IDs.",
+                "raw": "blue square, red triangle"
+              },
+              {
+                "inputs": [
+                  "Sufficient group: red triangle + yellow square"
+                ],
+                "question": "Name the objects in this group in plain English. Preserve their colors and shapes. Omit IDs.",
+                "raw": "red triangle, yellow square"
+              }
+            ],
+            "writer": {
+              "inputs": [
+                "blue square, red triangle",
+                "red triangle, yellow square"
+              ],
+              "question": "Each line is a sufficient pair. Reformat as (object and object) OR (object and object). Include every pair. No other text.",
+              "raw": "(blue square and red triangle)  \n(red triangle and yellow square)"
+            }
+          }
+        },
+        "shapley": {
+          "trace": {
+            "readers": [
+              {
+                "inputs": [
+                  "red triangle contributes +0.206."
+                ],
+                "question": "Name this object with its color, shape and signed contribution. One short phrase.",
+                "raw": "Red triangle with a triangular shape, contributing +0.206."
+              },
+              {
+                "inputs": [
+                  "yellow square contributes +0.198."
+                ],
+                "question": "Name this object with its color, shape and signed contribution. One short phrase.",
+                "raw": "Yellow square, square, +0.198."
+              },
+              {
+                "inputs": [
+                  "blue square contributes +0.197."
+                ],
+                "question": "Name this object with its color, shape and signed contribution. One short phrase.",
+                "raw": "Blue square, square, +0.197."
+              }
+            ],
+            "writer": {
+              "inputs": [
+                "Red triangle with a triangular shape, contributing +0.206.",
+                "Yellow square, square, +0.198.",
+                "Blue square, square, +0.197."
+              ],
+              "question": "Describe the leading contributions in one short sentence. Keep the colors and shapes. Do not invent a decision.",
+              "raw": "The leading contributions are a red triangle (+0.206), a yellow square (+0.198), and a blue square (+0.197)."
+            }
+          }
+        }
+      },
+      "false/000007": {
+        "image": "data:image/png;base64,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ggeEEDwghOABIQQPCCF4QAjBA0IIHhBC8IAQggeEEDwghOABIQQPCCF4QAjBA0IIHhBC8IAQggeEEDwghOABIQQPCCF4QAjBA0IIHhBC8IAQggeEEDwghOABIQQPCCF4QAjBA0IIHhBC8IAQggeEEDwghOABIQQPCCF4QAjBA0IIHhBC8IAQggeEEDwghOABIQQPCCF4QAjBA0IIHhBC8IAQggeEEDwghOABIQQPCCF4QAjBA0IIHhBC8IAQggeEEDwghOABIQQPCCF4QAjBA0IIHhBC8IAQggeEEDwghOABIQQPCCF4QAjBA0IIHhBC8IAQggeEEDwghOABIQQPCCF4QAjBA0IIHhBC8IAQggeEEDwghOABIQQPCCF4QAjBA0IIHhBC8IAQggeEEDwghOABIQQPCCF4QAjBA0IIHhBC8IAQggeEEDwghOABIQQPCCF4QAjBA0IIHhBC8IAQggeEEDwghOABIQQPCCF4QAjBA0IIHhBC8IAQggeEEDwghOABIQQPCCF4QAjBA0IIHhBC8IAQggeEEDwghOABIQQPCCF4QAjBA0IIHhBC8IAQggeEEDwghOABIQQPCCF4QAjBA0IIHhBC8IAQggeEEDwghOABIQQPCCF4QAjBA0IIHhBC8IAQggeEEDwghOABIQQPCCF4QAjBA0IIHhBC8IAQggeEEDwghOABIf8FIsuMBxBN3JkAAAAASUVORK5CYII=",
+        "parts": [
+          {
+            "id": "A",
+            "name": "yellow circle",
+            "box": [
+              0.5347169637680054,
+              0.43263280391693115,
+              0.6254019737243652,
+              0.5234968066215515
+            ],
+            "confidence": 0.9779380559921265,
+            "value": 0.0007122838287614286
+          },
+          {
+            "id": "B",
+            "name": "blue square",
+            "box": [
+              0.13450324535369873,
+              0.02890004590153694,
+              0.20481014251708984,
+              0.09917895495891571
+            ],
+            "confidence": 0.9772195219993591,
+            "value": 0.0006956540164537728
+          },
+          {
+            "id": "C",
+            "name": "yellow square",
+            "box": [
+              0.1673329472541809,
+              0.19074663519859314,
+              0.23469772934913635,
+              0.2580321133136749
+            ],
+            "confidence": 0.9768005609512329,
+            "value": 0.38839471340179443
+          },
+          {
+            "id": "D",
+            "name": "red square",
+            "box": [
+              0.5994126200675964,
+              0.22911061346530914,
+              0.6696503758430481,
+              0.2993814945220947
+            ],
+            "confidence": 0.9760807156562805,
+            "value": 0.00013430191029328853
+          },
+          {
+            "id": "E",
+            "name": "red triangle",
+            "box": [
+              0.12174906581640244,
+              0.2949620187282562,
+              0.20058223605155945,
+              0.37154820561408997
+            ],
+            "confidence": 0.9759953022003174,
+            "value": 0.3927552103996277
+          },
+          {
+            "id": "F",
+            "name": "yellow triangle",
+            "box": [
+              0.3947592079639435,
+              0.1566898226737976,
+              0.4733113944530487,
+              0.2325296401977539
+            ],
+            "confidence": 0.9725943207740784,
+            "value": 0.00010981714876834303
+          }
+        ],
+        "values": [
+          0.05888878181576729,
+          0.05888878181576729,
+          0.05888880416750908,
+          0.05889081954956055,
+          0.05888878181576729,
+          0.05888891592621803,
+          0.05889097601175308,
+          0.058893121778964996,
+          0.05888880044221878,
+          0.05902886763215065,
+          0.05889009311795235,
+          0.059032123535871506,
+          0.05889006331562996,
+          0.05903024971485138,
+          0.05889352783560753,
+          0.05903564766049385,
+          0.058889131993055344,
+          0.0638723224401474,
+          0.06392194330692291,
+          0.06721949577331543,
+          0.8416907787322998,
+          0.8416907787322998,
+          0.8416907787322998,
+          0.8416907787322998,
+          0.058916136622428894,
+          0.06397391855716705,
+          0.06393904238939285,
+          0.06729285418987274,
+          0.8416907787322998,
+          0.8416907787322998,
+          0.8416907787322998,
+          0.8416907787322998,
+          0.05888880044221878,
+          0.05889005586504936,
+          0.05891057476401329,
+          0.058913834393024445,
+          0.05889150872826576,
+          0.05889289081096649,
+          0.05891544744372368,
+          0.05891883373260498,
+          0.05935775116086006,
+          0.05949263274669647,
+          0.059379734098911285,
+          0.05951621010899544,
+          0.05936155095696449,
+          0.059496503323316574,
+          0.05938559025526047,
+          0.0595221072435379,
+          0.05891589820384979,
+          0.06388935446739197,
+          0.0639512687921524,
+          0.0672411397099495,
+          0.8416907787322998,
+          0.8416907787322998,
+          0.8416907787322998,
+          0.8416907787322998,
+          0.05940929427742958,
+          0.06427495181560516,
+          0.06425310671329498,
+          0.06751896440982819,
+          0.8416907787322998,
+          0.8416907787322998,
+          0.8416907787322998,
+          0.8416907787322998
+        ],
+        "masks": [
+          20
+        ],
+        "groups": {
+          "trace": {
+            "readers": [
+              {
+                "inputs": [
+                  "Sufficient group: yellow square + red triangle"
+                ],
+                "question": "Name the objects in this group in plain English. Preserve their colors and shapes. Omit IDs.",
+                "raw": "yellow square, red triangle"
+              }
+            ],
+            "writer": {
+              "inputs": [
+                "yellow square, red triangle"
+              ],
+              "question": "These objects together are enough. Put this in one sentence, using every object exactly once. No commentary.",
+              "raw": "A yellow square and a red triangle together are enough."
+            }
+          }
+        },
+        "shapley": {
+          "trace": {
+            "readers": [
+              {
+                "inputs": [
+                  "red triangle contributes +0.393."
+                ],
+                "question": "Name this object with its color, shape and signed contribution. One short phrase.",
+                "raw": "Red triangle with a triangular shape, signed contribution of +0.393."
+              },
+              {
+                "inputs": [
+                  "yellow square contributes +0.388."
+                ],
+                "question": "Name this object with its color, shape and signed contribution. One short phrase.",
+                "raw": "Yellow square, square, +0.388."
+              }
+            ],
+            "writer": {
+              "inputs": [
+                "Red triangle with a triangular shape, signed contribution of +0.393.",
+                "Yellow square, square, +0.388."
+              ],
+              "question": "Describe the leading contributions in one short sentence. Keep the colors and shapes. Do not invent a decision.",
+              "raw": "A red triangle with a triangular shape contributes +0.393, and a yellow square contributes +0.388."
+            }
+          }
+        }
+      },
+      "false/000000": {
+        "image": "data:image/png;base64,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",
+        "parts": [
+          {
+            "id": "A",
+            "name": "blue circle",
+            "box": [
+              0.8133043050765991,
+              0.5807097554206848,
+              0.9008916616439819,
+              0.6683912873268127
+            ],
+            "confidence": 0.98026043176651,
+            "value": 0.0014537868555635214
+          },
+          {
+            "id": "B",
+            "name": "red square",
+            "box": [
+              0.7783594131469727,
+              0.02549658715724945,
+              0.8498876094818115,
+              0.09685559570789337
+            ],
+            "confidence": 0.9794278144836426,
+            "value": 4.9911064706975594e-05
+          },
+          {
+            "id": "C",
+            "name": "blue triangle",
+            "box": [
+              0.10548248887062073,
+              0.1785890907049179,
+              0.18856704235076904,
+              0.25940191745758057
+            ],
+            "confidence": 0.9793350696563721,
+            "value": 2.0467055946937762e-05
+          },
+          {
+            "id": "D",
+            "name": "yellow triangle",
+            "box": [
+              0.3907792270183563,
+              0.4144449234008789,
+              0.46999242901802063,
+              0.4913463592529297
+            ],
+            "confidence": 0.9749552607536316,
+            "value": 2.677831616892945e-05
+          },
+          {
+            "id": "E",
+            "name": "blue triangle",
+            "box": [
+              0.5775572061538696,
+              0.8752127885818481,
+              0.6566994190216064,
+              0.9522521495819092
+            ],
+            "confidence": 0.9738308787345886,
+            "value": 0.004361474886536598
+          },
+          {
+            "id": "F",
+            "name": "red triangle",
+            "box": [
+              0.5013255476951599,
+              0.9134232997894287,
+              0.5813420414924622,
+              0.9912900924682617
+            ],
+            "confidence": 0.9727820158004761,
+            "value": 0.006764920428395271
+          }
+        ],
+        "values": [
+          0.05888878181576729,
+          0.05888878181576729,
+          0.05888880044221878,
+          0.05891145020723343,
+          0.05888880044221878,
+          0.05889009311795235,
+          0.058931902050971985,
+          0.05895574018359184,
+          0.05888880044221878,
+          0.058911003172397614,
+          0.05893115699291229,
+          0.05897577479481697,
+          0.058891233056783676,
+          0.05891471728682518,
+          0.05897647142410278,
+          0.05902215838432312,
+          0.05888880044221878,
+          0.05889006331562996,
+          0.05893096327781677,
+          0.05895478278398514,
+          0.05888896435499191,
+          0.058891523629426956,
+          0.05897403508424759,
+          0.05899903178215027,
+          0.05889119580388069,
+          0.0589146614074707,
+          0.05897550284862518,
+          0.05902117118239403,
+          0.05889378488063812,
+          0.05891852825880051,
+          0.059020765125751495,
+          0.0590674988925457,
+          0.058889131993055344,
+          0.06370996683835983,
+          0.05891595408320427,
+          0.06374050676822662,
+          0.05891594663262367,
+          0.06372734159231186,
+          0.058985546231269836,
+          0.06378432363271713,
+          0.0589156374335289,
+          0.06374004483222961,
+          0.05898449942469597,
+          0.0637964978814125,
+          0.058944787830114365,
+          0.06375884264707565,
+          0.05905599892139435,
+          0.06384153664112091,
+          0.0695609375834465,
+          0.07149288803339005,
+          0.0695846751332283,
+          0.07151887565851212,
+          0.06957022845745087,
+          0.07150089740753174,
+          0.06960873305797577,
+          0.07153905928134918,
+          0.06957089155912399,
+          0.07150737941265106,
+          0.0696091279387474,
+          0.0715453028678894,
+          0.06958099454641342,
+          0.07151606678962708,
+          0.06963395327329636,
+          0.07156611979007721
+        ],
+        "masks": [],
+        "groups": {
+          "trace": {
+            "readers": [
+              {
+                "inputs": [
+                  "Detected objects: A blue circle, B red square, C blue triangle, D yellow triangle, E blue triangle, F red triangle. No subset reached the threshold."
+                ],
+                "question": "Describe the objects and whether any combination sufficed. One short sentence.",
+                "raw": "The detected objects are a blue circle, red square, blue triangle, yellow triangle, blue triangle, and red triangle; no combination reached the threshold."
+              }
+            ],
+            "writer": {
+              "inputs": [
+                "The detected objects are a blue circle, red square, blue triangle, yellow triangle, blue triangle, and red triangle; no combination reached the threshold."
+              ],
+              "question": "Summarize the result in one plain sentence under 20 words. No speculation.",
+              "raw": "No valid object combinations reached the threshold."
+            }
+          }
+        },
+        "shapley": {
+          "trace": {
+            "readers": [
+              {
+                "inputs": [
+                  "red triangle contributes +0.007."
+                ],
+                "question": "Name this object with its color, shape and signed contribution. One short phrase.",
+                "raw": "Red triangle with a triangle shape, signed contribution of +0.007."
+              },
+              {
+                "inputs": [
+                  "blue triangle contributes +0.004."
+                ],
+                "question": "Name this object with its color, shape and signed contribution. One short phrase.",
+                "raw": "Blue triangle with a triangular shape, contributing +0.004."
+              }
+            ],
+            "writer": {
+              "inputs": [
+                "Red triangle with a triangle shape, signed contribution of +0.007.",
+                "Blue triangle with a triangular shape, contributing +0.004."
+              ],
+              "question": "Describe the leading contributions in one short sentence. Keep the colors and shapes. Do not invent a decision.",
+              "raw": "A red triangle with a triangular shape contributes +0.007, while a blue triangle with a triangular shape contributes +0.004."
+            }
+          }
+        }
+      }
+    },
+    "correct": 39,
+    "scores": {
+      "false/000000": 0.07156611979007721,
+      "false/000001": 0.059361618012189865,
+      "false/000002": 0.06948241591453552,
+      "false/000003": 0.06972268223762512,
+      "false/000004": 0.058995187282562256,
+      "false/000005": 0.06733580678701401,
+      "false/000006": 0.06409409642219543,
+      "false/000007": 0.8416907787322998,
+      "false/000008": 0.058895766735076904,
+      "false/000009": 0.07451766729354858,
+      "false/000010": 0.07211706787347794,
+      "false/000011": 0.06198304519057274,
+      "false/000012": 0.0633128210902214,
+      "false/000013": 0.05923514813184738,
+      "false/000014": 0.06248679384589195,
+      "false/000015": 0.07004117965698242,
+      "false/000016": 0.09387663006782532,
+      "false/000017": 0.06895595788955688,
+      "false/000018": 0.06340146064758301,
+      "false/000019": 0.061973366886377335,
+      "true/000000": 0.8520622253417969,
+      "true/000001": 0.8403222560882568,
+      "true/000002": 0.862877607345581,
+      "true/000003": 0.8654110431671143,
+      "true/000004": 0.8468220233917236,
+      "true/000005": 0.856594443321228,
+      "true/000006": 0.8217560648918152,
+      "true/000007": 0.8477999567985535,
+      "true/000008": 0.8466073274612427,
+      "true/000009": 0.84087073802948,
+      "true/000010": 0.8474535942077637,
+      "true/000011": 0.777673065662384,
+      "true/000012": 0.8453400135040283,
+      "true/000013": 0.8547374606132507,
+      "true/000014": 0.8382222056388855,
+      "true/000015": 0.8171659111976624,
+      "true/000016": 0.8531149625778198,
+      "true/000017": 0.8519361615180969,
+      "true/000018": 0.8408031463623047,
+      "true/000019": 0.8592755794525146
+    },
+    "threshold": 0.33
+  },
+  "twopairs": {
+    "samples": {
+      "true/000000": {
+        "image": "data:image/png;base64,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",
+        "parts": [
+          {
+            "id": "A",
+            "name": "yellow circle",
+            "box": [
+              0.4770679175853729,
+              0.059037476778030396,
+              0.6897066831588745,
+              0.2712991237640381
+            ],
+            "confidence": 0.9871601462364197,
+            "value": 0.21035078167915344
+          },
+          {
+            "id": "B",
+            "name": "red square",
+            "box": [
+              0.5503359436988831,
+              0.29308193922042847,
+              0.7662422060966492,
+              0.5086380839347839
+            ],
+            "confidence": 0.9865249991416931,
+            "value": 0.21035070717334747
+          },
+          {
+            "id": "C",
+            "name": "yellow circle",
+            "box": [
+              0.6510611772537231,
+              0.7216745615005493,
+              0.8754040002822876,
+              0.9458175897598267
+            ],
+            "confidence": 0.9855159521102905,
+            "value": 0.21035078167915344
+          },
+          {
+            "id": "D",
+            "name": "blue square",
+            "box": [
+              0.1370716691017151,
+              0.3554418385028839,
+              0.3135451674461365,
+              0.5315757989883423
+            ],
+            "confidence": 0.9854116439819336,
+            "value": 0.21035070717334747
+          }
+        ],
+        "values": [
+          0.05953243002295494,
+          0.05953243002295494,
+          0.05953243002295494,
+          0.059532444924116135,
+          0.05953243002295494,
+          0.059532660990953445,
+          0.059532444924116135,
+          0.05953831225633621,
+          0.05953243002295494,
+          0.059532444924116135,
+          0.059532660990953445,
+          0.05953808128833771,
+          0.059532444924116135,
+          0.05953830108046532,
+          0.059538066387176514,
+          0.9009354114532471
+        ],
+        "masks": [
+          15
+        ],
+        "groups": {
+          "trace": {
+            "readers": [
+              {
+                "inputs": [
+                  "Sufficient group: yellow circle + red square + yellow circle + blue square"
+                ],
+                "question": "Name the objects in this group in plain English. Preserve their colors and shapes. Omit IDs.",
+                "raw": "yellow circle, red square, yellow circle, blue square"
+              }
+            ],
+            "writer": {
+              "inputs": [
+                "yellow circle, red square, yellow circle, blue square"
+              ],
+              "question": "These objects together are enough. Put this in one sentence, using every object exactly once. No commentary.",
+              "raw": "A yellow circle, a red square, a yellow circle, and a blue square."
+            }
+          }
+        },
+        "shapley": {
+          "trace": {
+            "readers": [
+              {
+                "inputs": [
+                  "yellow circle contributes +0.210."
+                ],
+                "question": "Name this object with its color, shape and signed contribution. One short phrase.",
+                "raw": "Yellow circle, round shape, +0.210."
+              },
+              {
+                "inputs": [
+                  "yellow circle contributes +0.210."
+                ],
+                "question": "Name this object with its color, shape and signed contribution. One short phrase.",
+                "raw": "Yellow circle, round shape, +0.210."
+              },
+              {
+                "inputs": [
+                  "red square contributes +0.210."
+                ],
+                "question": "Name this object with its color, shape and signed contribution. One short phrase.",
+                "raw": "Red square, square, +0.210."
+              },
+              {
+                "inputs": [
+                  "blue square contributes +0.210."
+                ],
+                "question": "Name this object with its color, shape and signed contribution. One short phrase.",
+                "raw": "Blue square, square, +0.210."
+              }
+            ],
+            "writer": {
+              "inputs": [
+                "Yellow circle, round shape, +0.210.",
+                "Yellow circle, round shape, +0.210.",
+                "Red square, square, +0.210.",
+                "Blue square, square, +0.210."
+              ],
+              "question": "Describe the leading contributions in one short sentence. Keep the colors and shapes. Do not invent a decision.",
+              "raw": "The leading contributions are a yellow circle, a red square, and a blue square, each with a round shape and a value of +0.210."
+            }
+          }
+        }
+      },
+      "false/000007": {
+        "image": "data:image/png;base64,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",
+        "parts": [
+          {
+            "id": "A",
+            "name": "blue circle",
+            "box": [
+              0.13923880457878113,
+              0.4482959508895874,
+              0.4090668857097626,
+              0.7176526784896851
+            ],
+            "confidence": 0.9867963194847107,
+            "value": 0.01036207377910614
+          },
+          {
+            "id": "B",
+            "name": "blue circle",
+            "box": [
+              0.7054479122161865,
+              0.697905957698822,
+              0.9605789184570312,
+              0.9524086117744446
+            ],
+            "confidence": 0.9865121245384216,
+            "value": 0.010362067259848118
+          },
+          {
+            "id": "C",
+            "name": "blue circle",
+            "box": [
+              0.6427347660064697,
+              0.39800408482551575,
+              0.8233938217163086,
+              0.5786029100418091
+            ],
+            "confidence": 0.9860854148864746,
+            "value": 0.010362062603235245
+          },
+          {
+            "id": "D",
+            "name": "blue circle",
+            "box": [
+              0.4084547758102417,
+              0.2175825536251068,
+              0.6361052989959717,
+              0.4447776973247528
+            ],
+            "confidence": 0.9858888983726501,
+            "value": 0.010362057946622372
+          }
+        ],
+        "values": [
+          0.05953243002295494,
+          0.05953243002295494,
+          0.05953243002295494,
+          0.05953266844153404,
+          0.05953243002295494,
+          0.05953266844153404,
+          0.059532660990953445,
+          0.05954822525382042,
+          0.05953243002295494,
+          0.059532660990953445,
+          0.059532660990953445,
+          0.059548214077949524,
+          0.059532660990953445,
+          0.05954819917678833,
+          0.059548184275627136,
+          0.10098069161176682
+        ],
+        "masks": [],
+        "groups": {
+          "trace": {
+            "readers": [
+              {
+                "inputs": [
+                  "Detected objects: A blue circle, B blue circle, C blue circle, D blue circle. No subset reached the threshold."
+                ],
+                "question": "Describe the objects and whether any combination sufficed. One short sentence.",
+                "raw": "Four blue circles are detected, but no subset reached the threshold, so no combination sufficed."
+              }
+            ],
+            "writer": {
+              "inputs": [
+                "Four blue circles are detected, but no subset reached the threshold, so no combination sufficed."
+              ],
+              "question": "Summarize the result in one plain sentence under 20 words. No speculation.",
+              "raw": "Four blue circles detected, no valid combination reached threshold."
+            }
+          }
+        },
+        "shapley": {
+          "trace": {
+            "readers": [
+              {
+                "inputs": [
+                  "blue circle contributes +0.010."
+                ],
+                "question": "Name this object with its color, shape and signed contribution. One short phrase.",
+                "raw": "Blue circle, circular, +0.010."
+              },
+              {
+                "inputs": [
+                  "blue circle contributes +0.010."
+                ],
+                "question": "Name this object with its color, shape and signed contribution. One short phrase.",
+                "raw": "Blue circle, circular, +0.010."
+              },
+              {
+                "inputs": [
+                  "blue circle contributes +0.010."
+                ],
+                "question": "Name this object with its color, shape and signed contribution. One short phrase.",
+                "raw": "Blue circle, circular, +0.010."
+              },
+              {
+                "inputs": [
+                  "blue circle contributes +0.010."
+                ],
+                "question": "Name this object with its color, shape and signed contribution. One short phrase.",
+                "raw": "Blue circle, circular, +0.010."
+              }
+            ],
+            "writer": {
+              "inputs": [
+                "Blue circle, circular, +0.010.",
+                "Blue circle, circular, +0.010.",
+                "Blue circle, circular, +0.010.",
+                "Blue circle, circular, +0.010."
+              ],
+              "question": "Describe the leading contributions in one short sentence. Keep the colors and shapes. Do not invent a decision.",
+              "raw": "The leading contributions are four identical blue circular shapes, each with a +0.010 value, arranged in a sequence."
+            }
+          }
+        }
+      },
+      "true/000002": {
+        "image": "data:image/png;base64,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",
+        "parts": [
+          {
+            "id": "A",
+            "name": "red triangle",
+            "box": [
+              0.16636407375335693,
+              0.22921697795391083,
+              0.34789788722991943,
+              0.40490269660949707
+            ],
+            "confidence": 0.985425591468811,
+            "value": 0.2070249617099762
+          },
+          {
+            "id": "B",
+            "name": "red triangle",
+            "box": [
+              0.06707791984081268,
+              0.59185391664505,
+              0.24191786348819733,
+              0.7611351609230042
+            ],
+            "confidence": 0.9851041436195374,
+            "value": 0.2070249617099762
+          },
+          {
+            "id": "C",
+            "name": "yellow square",
+            "box": [
+              0.15141203999519348,
+              0.3742561638355255,
+              0.2895665764808655,
+              0.5123654007911682
+            ],
+            "confidence": 0.9849646687507629,
+            "value": 0.20702487230300903
+          },
+          {
+            "id": "D",
+            "name": "red square",
+            "box": [
+              0.30028727650642395,
+              0.6698167324066162,
+              0.4568924605846405,
+              0.8261576890945435
+            ],
+            "confidence": 0.9840874075889587,
+            "value": 0.20702487230300903
+          }
+        ],
+        "values": [
+          0.05953243002295494,
+          0.05953243002295494,
+          0.05953243002295494,
+          0.059532660990953445,
+          0.05953243002295494,
+          0.059532444924116135,
+          0.059532444924116135,
+          0.05953825265169144,
+          0.05953243002295494,
+          0.059532444924116135,
+          0.059532444924116135,
+          0.05953827127814293,
+          0.059532660990953445,
+          0.05953802913427353,
+          0.05953802913427353,
+          0.8876320719718933
+        ],
+        "masks": [
+          15
+        ],
+        "groups": {
+          "trace": {
+            "readers": [
+              {
+                "inputs": [
+                  "Sufficient group: red triangle + red triangle + yellow square + red square"
+                ],
+                "question": "Name the objects in this group in plain English. Preserve their colors and shapes. Omit IDs.",
+                "raw": "red triangle, red triangle, yellow square, red square"
+              }
+            ],
+            "writer": {
+              "inputs": [
+                "red triangle, red triangle, yellow square, red square"
+              ],
+              "question": "These objects together are enough. Put this in one sentence, using every object exactly once. No commentary.",
+              "raw": "Red triangle, red triangle, yellow square, red square."
+            }
+          }
+        },
+        "shapley": {
+          "trace": {
+            "readers": [
+              {
+                "inputs": [
+                  "red triangle contributes +0.207."
+                ],
+                "question": "Name this object with its color, shape and signed contribution. One short phrase.",
+                "raw": "Red triangle with a triangular shape, signed contribution of +0.207."
+              },
+              {
+                "inputs": [
+                  "red triangle contributes +0.207."
+                ],
+                "question": "Name this object with its color, shape and signed contribution. One short phrase.",
+                "raw": "Red triangle with a triangular shape, signed contribution of +0.207."
+              },
+              {
+                "inputs": [
+                  "yellow square contributes +0.207."
+                ],
+                "question": "Name this object with its color, shape and signed contribution. One short phrase.",
+                "raw": "Yellow square, square, +0.207."
+              },
+              {
+                "inputs": [
+                  "red square contributes +0.207."
+                ],
+                "question": "Name this object with its color, shape and signed contribution. One short phrase.",
+                "raw": "Red square, square, +0.207."
+              }
+            ],
+            "writer": {
+              "inputs": [
+                "Red triangle with a triangular shape, signed contribution of +0.207.",
+                "Red triangle with a triangular shape, signed contribution of +0.207.",
+                "Yellow square, square, +0.207.",
+                "Red square, square, +0.207."
+              ],
+              "question": "Describe the leading contributions in one short sentence. Keep the colors and shapes. Do not invent a decision.",
+              "raw": "A red triangle, a yellow square, and a red square each contribute +0.207 to the total."
+            }
+          }
+        }
+      }
+    },
+    "correct": 20,
+    "scores": {
+      "false/000000": 0.08067850768566132,
+      "false/000001": 0.06022464483976364,
+      "false/000002": 0.08033780008554459,
+      "false/000003": 0.059792354702949524,
+      "false/000004": 0.0905468538403511,
+      "false/000005": 0.0801418200135231,
+      "false/000006": 0.05979475751519203,
+      "false/000007": 0.10098069161176682,
+      "false/000008": 0.08971494436264038,
+      "false/000009": 0.07993791252374649,
+      "true/000000": 0.9009354114532471,
+      "true/000001": 0.8930026888847351,
+      "true/000002": 0.8876320719718933,
+      "true/000003": 0.8944563269615173,
+      "true/000004": 0.8960778713226318,
+      "true/000005": 0.8900544047355652,
+      "true/000006": 0.8996661305427551,
+      "true/000007": 0.8907790780067444,
+      "true/000008": 0.897190511226654,
+      "true/000009": 0.9000493288040161
+    },
+    "threshold": 0.33
+  },
+  "closeby": {
+    "samples": {
+      "true/000000": {
+        "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAVAAAAFQCAIAAABmirGOAAAKIUlEQVR4nO3dz5NcZb3H8efp+UV+YBJDUpDCslQQqlBLtCxLF1a5cIdWKbsge/8Gd0qVC/fuLUovuf4sLBGColFMwARE8ZLhEqOQpBLCEJL5kWQyM93nLm7UGAPp7jkzHf28XpVNJj1Pfxd5z3PO6enTdXp6ugAZOqMeAFg/gocggocggocggocggocggocggocggocggocggocggocggocggocggocggocggocggocggocggocggocggocggocggocggocggocggocggocggocggocggocggocggocggocggocggocggocggocggocggocggocggocggocggocggocggocggocggocggocggocggocggocggocggocggocggocggocggocggocggocggocggocggocggocggocggocggocggocggocggocggocggocggocggocggocggocggocggocggocggocggocggocggocggocggocggocggocggocggocggocggocggocggocggocggocggocggocggocggocggocggocg46MegHC9Va9g0xqA4BmZ8bEzOzY/0qlLQ6/Qa26amd+90tva3lD/4QTPyHTq4uapP47Vi0Ov0G02vblwf4sj/cdzOARBBA9BBA9BBA9BBA9BBA9BBA9BBA9BBA9BBA9BBA9BBA9BBA9BBA9BBA9BBA9BBA9BBA9B3OKKltRamqZZWektLvbOny+l1LGxzqZNdXKyjo2NejguEzwtaFZWFv/857kDBy689NLyzEx3fr6UUsfGxrZsmdy1a/PHPnbzJz85edttpdZ//dbVPfGqvjtQnZ6eHvUM/Hubf+aZmT17Fo8eLU1zraRL6fXq1NTmj39854MPTr3vfaV3+dbUY535LTc9Xevy0E/dNJOzi5/p9jYNvUIawTOsWpdnZk5961sLBw9eu/OrNE2dmNj+pS/teOCBKw7y62o26VqKXX4ggmcotV567bXjDz20dPJkX7VfYfMnPvGer361Tkys0Wi8A1fpGVytl44dO/b1ry+dOjVo7aWUhYMHT3zzm72Lw9+OnqEJnoH1FhZOfOMby6dODfn9tc4fOHD6299uut1W5+L6BM+AmuaNhx++dOzYEHv7P9R67oknFn73u/bGoi+CZzCLf/nL2b17V1V7KaWUptud2bOnu7DQylT0SfAMotc78+ijzfLwL6RdafHo0YXnnlv9zw76J3gGsHL27MKhQy0mOrtvX7M0/KfHMijB07daLx45snLuXIsLLh49unL2bGsLcj2Cp29Nc/Hll2urR+Ars7NDvJLP0ARP33q9pdOnW45zZWX5zTcFv24ET7+aXq87N9dunE3TdGdn5b5uBM8gbMX/5gRPv2qnM751a2nafLNKrXVs2zZvf1k3gqdvnc7kbbc17QY/MTG5c2e7P0R4B4Knb7VuuOuudpcc27Zt8tZbBb9uBE/fmuamO+6Y2L69xQU3fPCDY1u3trYg1yN4BjC+ZcvNn/pUaxtyp7Pls5/1xvj1JHgGUev2L3yhTk21stjGu+7a/NGPOp5fT4JnMJO33779i1/8+33phlbHx3c8+GBnw4ZWpqJPgmdgO3bvvunOO1e1M/d62++/f9NHPtLeUPRF8Aysjo2996GHpt7//iGb7/Xe/fnP73zgAb/Gs/4EzzDG3vWu937taxvuvnuI5rfdd9+tX/lK6fi/NwLuWsvwunNzM488cvbJJ5vFxetv100zvn37jt27t37ucz6LZlQEz6o03e6Fw4ff+slPLrz4Ynd+vtR6dflNU2qduOWWmz/96Xffd9/krl0jmpRSBE8Lam2WlpZOnlx44YULhw8vv/FGd3a2lFLHx8e2bp3atWvTvfduvOeeiVtucdI+coKnPbWWbrd36dLle853Op0NGzpTU///OZOjHo5SfJgkbWqay5Ff9eq62m8YrpRCEMFDEMFDEMFDEMFDEMFDEMFDEMFDEMFDEMFDEMFDEMFDEMFDEMFDEMFDEMFDEMFDEMFDEMFDEMFDEMFDEMFDEMFDEMFDEMFDEMFDEMFDEMFDEMFDEMFDEMFDEMFDEMFDEMFDkPFRD3CDqbWuboGmlNI0rcwCrRP8FZpmbv/+pRMnytDVN83GD3944z33aJ4bk+Cv0DSz+/bNHTgw9DbfNM3OL39544c+JHhuTM7hr7aaQ/payvBHB7D2BA9BBA9BBA9BBA9BBA9BBA9BBA9BBA9BBA9BBA9BBA9BBA9BBA9BBA9BBA9BBA9BBA9BBA9BBA9B3MTyCrVuuPPOpttdzV3ppnbtam0eaFudnp4e9Qw3kqZpVnfD2Vqr+1hyw7LD/7NaV/1RFHDjcg4PQQQPQQQPQQQPQQQPQQQPQQQPQQQPQQQPQQQPQQQPQQQPQQQPQQQPQQQPQQQPQQQPQQQPQQQPQQQPQQQPQQQPQQQPQQQPQQQPQQQPQQQPQQQPQQQPQQQPQQQPQQQPQQQPQQQPQQQPQQQPQQQPQQQPQQQPQQQPQQQPQQQPQQQP66HXK73eqIcQPKyPZ/5UDr1Uah3xGOMjfn4IcHau/PfeMjFe7r27TE6MchI7PKytpilPPluOny6vniw/f3bEm7zgYQ3VUo6fLnsPlE4tpZTv/7zMnx/lPIKHNbTSKz96qpybv/zXufPlB78Y5TyCh7VSa3nxlfLsn/5xGF9reXx/Of76yEYSPKyV8xfL954sS8v/9MXllfLwT8tKdzQjCR7WRKeWXx0qR45ffZWu1vLCy+X56dFcvRM8rInTb5XHni5Nc41/akZ39U7w0L5ay6P7yum33vYBfz1RfnVoHQf6G8FD+44cK7/5/Ts+opbHfltef3Od5vk7wUPLer2yZ285f/E6D3vjrfLYb0vvWsf8a0fw0KZay8H/KX98pa9H/vr5cuS1db16J3ho06Wl8p2f9fvGuIUL5ce/vPp1uzUleGhNreVn+8vJmQEe/8L/lucOr98mL3hozZnZ8oNfDFbv8kr54VPXP+Fvi+ChHU1T/uvxcmHAdGstr54sT/zt3TVrTfDQglrKK6+V3zw/zMF505SfPl1OrctLdIKHFiwule8+PvxvyM/OD3wuMBzBQwueebG8dHRVxe7/Q3n51dbmeTuCh9U6c6788KnSa0qzij8Xl8p3+349b2juaQerUmt5/Uz5wO3ljve0sNqZ2bJjWwvrvJ06PT29hstDhrZOv6/57roW2eGhBWsdalucw0MQwUMQwUMQwUMQwUMQwUMQwUMQwUMQwUMQwUMQwUMQwUMQwUMQwUMQwUMQwUMQwUMQwUMQwUMQwUMQwUMQwUMQwUMQwUMQwUMQwUMQwUMQwUMQwUMQwUMQwUMQwUMQwUMQwUMQwUMQwUMQwUMQwUMQwUMQwUMQwUMQwUMQwUMQwUMQwUMQwUMQwUMQwUMQwUMQwUMQwUMQwUMQwUMQwUMQwUOQ/wNom1uXx6BdxQAAAABJRU5ErkJggg==",
+        "parts": [
+          {
+            "id": "A",
+            "name": "blue triangle",
+            "box": [
+              0.8276065587997437,
+              0.7669038772583008,
+              0.905411958694458,
+              0.8425624370574951
+            ],
+            "confidence": 0.9788137078285217,
+            "value": 0.004469314590096474
+          },
+          {
+            "id": "B",
+            "name": "red circle",
+            "box": [
+              0.5499858260154724,
+              0.363247275352478,
+              0.6405584216117859,
+              0.4537320137023926
+            ],
+            "confidence": 0.9780740141868591,
+            "value": 0.45988237857818604
+          },
+          {
+            "id": "C",
+            "name": "red square",
+            "box": [
+              0.26218825578689575,
+              0.5586590766906738,
+              0.3367617726325989,
+              0.6332688331604004
+            ],
+            "confidence": 0.9768561720848083,
+            "value": 0.004454794805496931
+          },
+          {
+            "id": "D",
+            "name": "yellow square",
+            "box": [
+              0.6288712024688721,
+              0.30208590626716614,
+              0.7011491060256958,
+              0.37464627623558044
+            ],
+            "confidence": 0.9721522927284241,
+            "value": 0.45979347825050354
+          }
+        ],
+        "values": [
+          0.03966502472758293,
+          0.03965699300169945,
+          0.03965671360492706,
+          0.051737308502197266,
+          0.03965625539422035,
+          0.05170820653438568,
+          0.05169782415032387,
+          0.060474708676338196,
+          0.03965447470545769,
+          0.05159614980220795,
+          0.9682649970054626,
+          0.9682649970054626,
+          0.051549989730119705,
+          0.06035475432872772,
+          0.9682649970054626,
+          0.9682649970054626
+        ],
+        "masks": [
+          10
+        ],
+        "groups": {
+          "trace": {
+            "readers": [
+              {
+                "inputs": [
+                  "Sufficient group: red circle + yellow square"
+                ],
+                "question": "Name the objects in this group in plain English. Preserve their colors and shapes. Omit IDs.",
+                "raw": "red circle and yellow square"
+              }
+            ],
+            "writer": {
+              "inputs": [
+                "red circle and yellow square"
+              ],
+              "question": "These objects together are enough. Put this in one sentence, using every object exactly once. No commentary.",
+              "raw": "A red circle and a yellow square together are enough."
+            }
+          }
+        },
+        "shapley": {
+          "trace": {
+            "readers": [
+              {
+                "inputs": [
+                  "red circle contributes +0.460."
+                ],
+                "question": "Name this object with its color, shape and signed contribution. One short phrase.",
+                "raw": "Red circle, circular, +0.460."
+              },
+              {
+                "inputs": [
+                  "yellow square contributes +0.460."
+                ],
+                "question": "Name this object with its color, shape and signed contribution. One short phrase.",
+                "raw": "Yellow square, square, +0.460."
+              }
+            ],
+            "writer": {
+              "inputs": [
+                "Red circle, circular, +0.460.",
+                "Yellow square, square, +0.460."
+              ],
+              "question": "Describe the leading contributions in one short sentence. Keep the colors and shapes. Do not invent a decision.",
+              "raw": "The leading contributions are a red circle, a circular shape with a value of +0.460, and a yellow square, a square shape with a value of +0.460."
+            }
+          }
+        }
+      },
+      "true/000004": {
+        "image": "data:image/png;base64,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",
+        "parts": [
+          {
+            "id": "A",
+            "name": "yellow square",
+            "box": [
+              0.5918478965759277,
+              0.24212351441383362,
+              0.6642131805419922,
+              0.3145085871219635
+            ],
+            "confidence": 0.9771895408630371,
+            "value": 0.3346364200115204
+          },
+          {
+            "id": "B",
+            "name": "yellow circle",
+            "box": [
+              0.6195327043533325,
+              0.4499889016151428,
+              0.7059428691864014,
+              0.5363999605178833
+            ],
+            "confidence": 0.977016031742096,
+            "value": 0.020403770729899406
+          },
+          {
+            "id": "C",
+            "name": "red square",
+            "box": [
+              0.6527841091156006,
+              0.12154476344585419,
+              0.7265627384185791,
+              0.19537605345249176
+            ],
+            "confidence": 0.9769381880760193,
+            "value": 0.2836918234825134
+          },
+          {
+            "id": "D",
+            "name": "red triangle",
+            "box": [
+              0.5175584554672241,
+              0.16833482682704926,
+              0.5963519811630249,
+              0.24491776525974274
+            ],
+            "confidence": 0.976211667060852,
+            "value": 0.29407650232315063
+          }
+        ],
+        "values": [
+          0.03966502472758293,
+          0.0396563820540905,
+          0.03965631499886513,
+          0.2604053318500519,
+          0.03965628519654274,
+          0.9501982927322388,
+          0.051683876663446426,
+          0.9501982927322388,
+          0.039656009525060654,
+          0.9709454774856567,
+          0.05175085365772247,
+          0.9709454774856567,
+          0.938630223274231,
+          0.9724735021591187,
+          0.938630223274231,
+          0.9724735021591187
+        ],
+        "masks": [
+          5,
+          9,
+          12
+        ],
+        "groups": {
+          "trace": {
+            "readers": [
+              {
+                "inputs": [
+                  "Sufficient group: yellow square + red square"
+                ],
+                "question": "Name the objects in this group in plain English. Preserve their colors and shapes. Omit IDs.",
+                "raw": "yellow square, red square"
+              },
+              {
+                "inputs": [
+                  "Sufficient group: yellow square + red triangle"
+                ],
+                "question": "Name the objects in this group in plain English. Preserve their colors and shapes. Omit IDs.",
+                "raw": "yellow square, red triangle"
+              },
+              {
+                "inputs": [
+                  "Sufficient group: red square + red triangle"
+                ],
+                "question": "Name the objects in this group in plain English. Preserve their colors and shapes. Omit IDs.",
+                "raw": "red square, red triangle"
+              }
+            ],
+            "writer": {
+              "inputs": [
+                "yellow square, red square",
+                "yellow square, red triangle",
+                "red square, red triangle"
+              ],
+              "question": "Each line is a sufficient pair. Reformat as (object and object) OR (object and object). Include every pair. No other text.",
+              "raw": "(yellow square, red square)  \n(yellow square, red triangle)  \n(red square, red triangle)"
+            }
+          }
+        },
+        "shapley": {
+          "trace": {
+            "readers": [
+              {
+                "inputs": [
+                  "yellow square contributes +0.335."
+                ],
+                "question": "Name this object with its color, shape and signed contribution. One short phrase.",
+                "raw": "Yellow square, square, +0.335."
+              },
+              {
+                "inputs": [
+                  "red triangle contributes +0.294."
+                ],
+                "question": "Name this object with its color, shape and signed contribution. One short phrase.",
+                "raw": "Red triangle with a triangular shape, contributing +0.294."
+              }
+            ],
+            "writer": {
+              "inputs": [
+                "Yellow square, square, +0.335.",
+                "Red triangle with a triangular shape, contributing +0.294."
+              ],
+              "question": "Describe the leading contributions in one short sentence. Keep the colors and shapes. Do not invent a decision.",
+              "raw": "The leading contribution is a yellow square with a value of +0.335, followed by a red triangle with a value of +0.294."
+            }
+          }
+        }
+      },
+      "false/000000": {
+        "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAVAAAAFQCAIAAABmirGOAAAJSElEQVR4nO3cW4tkZ73H8f9T1dWT7pmJxh5JJKBxiyh4AMUD3ql4IV6oCJu9rzYbfAUbfBm+AS+EiBceUKOJiRrUjCYRMRGNkjTJeGBHJ8YZJ5PJTJ+ranmhqNEQp6a7qrrq9/kwF0N3PYv/0P2dteqpqtU2NzcLyNCb9wDA7AgegggegggegggegggegqzMewAOo1WNWxtVjapadStd9apaVTfvwTimBL+gukH/uZOrj60Nzg1WLvTadlf90ehVu8PXbu+9bWf4H103mPeEHEfNG28WTRv0L26cvOvmm37caztVrar9w3fHVW13+LpLWx+7uvveuc3IcSX4BXPzTQ/fevOd/bb94s7/1fjq3nuffeGTo/FpV/j8jUv6hdFqtHHqaxsn72k1/ne1V1Xv9ImfrN7yh/NX/m9/eJvm+Qu79Avjlevf21j/Zqvxda9oJ1Z+d9vNn+n3rkxxLBaK4BdCWxs8tXHyrtZGky5cHzx55uRdrSZdyHIS/AJobX/j5N0rvRdubPUr1h5cWz13Hc8CWH6CXwBrg1+tr27ecLG9tvOKtbPlJI/gF0Hv1IlHe233EEdo66tPDPqXjmwiFpbgj7vW9tcG5w55kJXelRMr513VI/jjrt+2VnrPH7LVVsNB/1nBI/jjrtfbbr29Qx+mW+lf9lo8gl8AzsscFcEfd6PxqfH4pkMfpg1HZ/zHgeCPu/F4fTi+5ZDvje26lf3hbTXBu/RYToI/7roabO+/+ZAHORjfsje8/UjmYaEJ/vgbX91796hbP8QRuq39tw/HtxzZRCwswS+AveEdW3tvv+Gr+tH41JWd99v7owS/ELquf2n7owfjjRtbfnnnQ7sHdxzpRCwqwS+GvYPXXbz6X+PuxITrumt777i8/RE/aP7C78HCeGH3fRev/ee4m+Aluq39tzx79X9H45PTm4rF4o43C6R3efvDB6Nbbz39uUH/Ty//0K76z++8/+LV/x53a7MZjoUg+AVzbe+dOwdveNX6fa9cO9vvXa2qF+/GdV31t/ffdGnr49v7b3VnK/6Jm1guqF6v7ayvPr4+eHKw8ky/d63rVoajV+8evH5r/637o9u9x4aXJPhF16pa9/ezfOeszstwSb/ouqrOK+xcJ7v0EETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEGRl3gNMXWvV71U36aqq0bi6SZfB8bb8wf/xUn3263UwnGxV19UnPlhve+N0ZoI5Wf7gd/bql+dq92CyVd24PvCu6QwE87P8wVdVtWoTrugmXQCLwKYdBBE8BBE8BBE8BBE8BBE8BBE8BBE8BBE8BBE8BBE8BBE8BBE8BBE8BMn4eGw3+b1r3OuGZbT8wa8O6vW3T3zHm3FXp05OZyCYn7a5uTnvGaaud0N3s+g6p3mWzfKf4atqLFyoKpt2EEXwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEETwEGRl3gMEGV25Mrx8eeJl/f7qa17TVvykOAJ+jWal13v+7NkLd97ZepNdVfVPn77j058enDkzpbmIIvgZaVU1HI53d1u/P9nC1dXquukMRRzP4SGI4CGI4GfERTnHgeBnpM17ACjBQxTBQxDBQxDBQxDBQxDBQxDBQxDBQxDBQxDBQxDBQxCfh5+RrqrruhqPq034tnofhufoCH5Wuu70e94z2NiYdF0bDPqnT09jIgK1zc3Nec8AzIjn8BBE8BBE8BBE8BBE8BBE8BBE8BBE8BBE8BBE8BBE8BBE8BBE8BBE8BBE8BBE8BBE8BBE8BBE8BBE8BBE8BBE8BBE8BBE8BBE8BBE8BBE8BBE8BBE8BBE8BBE8BBE8BBE8BBE8BBE8BBE8BBE8BBE8BBE8BBE8BBE8BBE8BBE8BBE8BBE8BBE8BBE8BBE8BBE8BBE8BBE8BBE8BBE8BBE8BBE8BBE8BBE8BBE8BBE8BBE8BBE8BBE8BBE8BBE8BBE8BBE8BBE8BBE8BBE8BBE8BBE8BBE8BBE8BBE8BBE8BBE8FCtzXuCWRE86Vqrc0/Xs5fmPcdMCJ5013bq8/fWN87Oe46ZEDzRWquHf16P/7oe+lmde3re00yf4Il24bm6+2x1XW3v1pfur66b90BTJnii3fdQPXPxr3//xVP1yOO13Pt3gifXb35f33/k71v0o3F9/t7aH851pikTPKG6rr74nbq69aIvnr9Q9z64zK/SCZ5ErdWPHqvHnvrntlurr36vnrsyp7GmT/Ak2t6tr3y3DkYv8a2tnfry/bWsm3eCJ05r9a2H63d/fOn9udbqgUfrV08v5+6d4Ilz4bm6+wcv9wrc/kF9+f7aO5jhTLMieLK09hJ7df/6mJ8/WY8+sYS7d4Iny1P/Xz/86b9/2Liru75fV65Nf6DZEjxBDob1uXtqdH07cr/+fT3wyJQHmjnBE+THv6gnfnO9u3Gt1b0P1vkL0x1pxgRPihe26ov3T/a0/E/P1z0/XKo32AueFPc9VM9MeLpurR78WW3+dnl27wRPhN+er68/UF1Xo9Fkf65t1Re+XXv78/4HHJGVeQ8As7B+U33qf27wRN3v1Wh81APNieCJcOtG3XbmxpcvzdN4wZNiaaI9DM/hIYjgIYjgIYjgIYjgIYjgIYjgIYjgIYjgIYjgIYjgIYjgIYjgIYjgIYjgIYjgIYjgIcifAeiI5IPuY2NFAAAAAElFTkSuQmCC",
+        "parts": [
+          {
+            "id": "A",
+            "name": "yellow circle",
+            "box": [
+              0.41061216592788696,
+              0.019147120416164398,
+              0.4867887496948242,
+              0.09538531303405762
+            ],
+            "confidence": 0.9744276404380798,
+            "value": 0.006686787120997906
+          },
+          {
+            "id": "B",
+            "name": "blue square",
+            "box": [
+              0.2222837209701538,
+              0.3396315276622772,
+              0.2811368703842163,
+              0.39842507243156433
+            ],
+            "confidence": 0.9700709581375122,
+            "value": 0.00670913839712739
+          },
+          {
+            "id": "C",
+            "name": "blue triangle",
+            "box": [
+              0.7361921668052673,
+              0.8909602761268616,
+              0.8001939654350281,
+              0.9531438946723938
+            ],
+            "confidence": 0.9700266122817993,
+            "value": 0.006622825283557177
+          },
+          {
+            "id": "D",
+            "name": "red square",
+            "box": [
+              0.3551160991191864,
+              0.59742271900177,
+              0.4140893518924713,
+              0.6563588380813599
+            ],
+            "confidence": 0.966951847076416,
+            "value": 0.006663323380053043
+          }
+        ],
+        "values": [
+          0.03966502472758293,
+          0.03965533524751663,
+          0.039653681218624115,
+          0.051446232944726944,
+          0.03965366631746292,
+          0.051442701369524,
+          0.05134083330631256,
+          0.060093872249126434,
+          0.0396525040268898,
+          0.05137043818831444,
+          0.05154615268111229,
+          0.06015000119805336,
+          0.051268137991428375,
+          0.06003184989094734,
+          0.06006363406777382,
+          0.06634709984064102
+        ],
+        "masks": [],
+        "groups": {
+          "trace": {
+            "readers": [
+              {
+                "inputs": [
+                  "Detected objects: A yellow circle, B blue square, C blue triangle, D red square. No subset reached the threshold."
+                ],
+                "question": "Describe the objects and whether any combination sufficed. One short sentence.",
+                "raw": "The detected objects are a yellow circle, a blue square, a blue triangle, and a red square; no combination reached the threshold."
+              }
+            ],
+            "writer": {
+              "inputs": [
+                "The detected objects are a yellow circle, a blue square, a blue triangle, and a red square; no combination reached the threshold."
+              ],
+              "question": "Summarize the result in one plain sentence under 20 words. No speculation.",
+              "raw": "No object combination met the detection threshold."
+            }
+          }
+        },
+        "shapley": {
+          "trace": {
+            "readers": [
+              {
+                "inputs": [
+                  "blue square contributes +0.007."
+                ],
+                "question": "Name this object with its color, shape and signed contribution. One short phrase.",
+                "raw": "Blue square, square, +0.007."
+              },
+              {
+                "inputs": [
+                  "yellow circle contributes +0.007."
+                ],
+                "question": "Name this object with its color, shape and signed contribution. One short phrase.",
+                "raw": "Yellow circle, round shape, +0.007."
+              },
+              {
+                "inputs": [
+                  "red square contributes +0.007."
+                ],
+                "question": "Name this object with its color, shape and signed contribution. One short phrase.",
+                "raw": "Red square, square, +0.007."
+              },
+              {
+                "inputs": [
+                  "blue triangle contributes +0.007."
+                ],
+                "question": "Name this object with its color, shape and signed contribution. One short phrase.",
+                "raw": "Blue triangle with a signed contribution of +0.007."
+              }
+            ],
+            "writer": {
+              "inputs": [
+                "Blue square, square, +0.007.",
+                "Yellow circle, round shape, +0.007.",
+                "Red square, square, +0.007.",
+                "Blue triangle with a signed contribution of +0.007."
+              ],
+              "question": "Describe the leading contributions in one short sentence. Keep the colors and shapes. Do not invent a decision.",
+              "raw": "Blue square, square, +0.007; Yellow circle, round shape, +0.007; Red square, square, +0.007; Blue triangle with a signed contribution of +0.007."
+            }
+          }
+        }
+      }
+    },
+    "correct": 40,
+    "scores": {
+      "false/000000": 0.06634709984064102,
+      "false/000001": 0.0797988697886467,
+      "false/000002": 0.06641631573438644,
+      "false/000003": 0.06644478440284729,
+      "false/000004": 0.06647661328315735,
+      "false/000005": 0.06643836945295334,
+      "false/000006": 0.06657947599887848,
+      "false/000007": 0.10385306924581528,
+      "false/000008": 0.06645575165748596,
+      "false/000009": 0.0666118934750557,
+      "false/000010": 0.06673185527324677,
+      "false/000011": 0.0665687844157219,
+      "false/000012": 0.06648454815149307,
+      "false/000013": 0.06642690300941467,
+      "false/000014": 0.06866542994976044,
+      "false/000015": 0.06626444309949875,
+      "false/000016": 0.06638361513614655,
+      "false/000017": 0.06648766249418259,
+      "false/000018": 0.0670168399810791,
+      "false/000019": 0.06664812564849854,
+      "true/000000": 0.9682649970054626,
+      "true/000001": 0.966549277305603,
+      "true/000002": 0.96836256980896,
+      "true/000003": 0.9733588099479675,
+      "true/000004": 0.9724735021591187,
+      "true/000005": 0.9718062281608582,
+      "true/000006": 0.9771303534507751,
+      "true/000007": 0.9672161936759949,
+      "true/000008": 0.9741105437278748,
+      "true/000009": 0.9728426933288574,
+      "true/000010": 0.9720081090927124,
+      "true/000011": 0.9622533917427063,
+      "true/000012": 0.9775575995445251,
+      "true/000013": 0.9776999354362488,
+      "true/000014": 0.9673628211021423,
+      "true/000015": 0.9695727229118347,
+      "true/000016": 0.9678162336349487,
+      "true/000017": 0.970883309841156,
+      "true/000018": 0.978128969669342,
+      "true/000019": 0.9768718481063843
+    },
+    "threshold": 0.33
+  }
+}

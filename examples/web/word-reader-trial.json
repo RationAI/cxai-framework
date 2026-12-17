@@ -1,0 +1,46 @@
+{
+  "blocks": [
+    {
+      "name": "Pouring",
+      "values": [
+        1.0000000000000002,
+        1.0000000000000002
+      ],
+      "token": "poured",
+      "index": 1
+    },
+    {
+      "name": "Beverage",
+      "values": [
+        2.0,
+        2.0
+      ],
+      "token": "tea",
+      "index": 2
+    }
+  ],
+  "trace": {
+    "stages": [
+      {
+        "title": "Pouring",
+        "inputs": [
+          "The Pouring concept supports both options equally.",
+          "First peak detector response at “poured”."
+        ],
+        "raw": "The Pouring concept supports both options equally, and it favors option A."
+      },
+      {
+        "title": "Beverage",
+        "inputs": [
+          "The Beverage concept supports both options equally.",
+          "First peak detector response at “tea”."
+        ],
+        "raw": "The Beverage concept supports both options equally, and first peak detector response at “tea” favors neither option."
+      }
+    ],
+    "summary": "The Pouring concept supports both options equally and favors option A, while the Beverage concept supports both options equally and first peak detector response at “tea” favors neither option. These clues cannot distinguish the two options.",
+    "gap": 0.0,
+    "reader": "Rewrite the evidence as one simple sentence. Start with the quoted word. Include the concept name and whether it favors option A, option B or neither. Omit numbers.",
+    "writer": "Summarize the readers in one sentence. Which word favors one option? If there is none, say that these clues cannot distinguish the two options. Keep the quoted words. Use only these reports."
+  }
+}

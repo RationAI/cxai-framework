@@ -1,0 +1,1607 @@
+{
+  "ice": {
+    "t185/At least two triangles/attribution": {
+      "source": {
+        "target": "At least two triangles",
+        "names": [
+          "Block 1 “red triangle”",
+          "Block 2 “green triangle”",
+          "Block 3 “red square”"
+        ],
+        "groups": {
+          "Presence": [
+            {
+              "text": "The presence score for Block 1 “red triangle” is 0.15061.",
+              "value": 0.1506076455116272,
+              "concept": 0
+            },
+            {
+              "text": "The presence score for Block 2 “green triangle” is 0.1428.",
+              "value": 0.1427951455116272,
+              "concept": 1
+            },
+            {
+              "text": "The presence score for Block 3 “red square” is 0.35981.",
+              "value": 0.3598090410232544,
+              "concept": 2
+            }
+          ],
+          "Native activation": [
+            {
+              "text": "The native activation score for Block 1 “red triangle” is 0.090567.",
+              "value": 0.09056676924228668,
+              "concept": 0
+            },
+            {
+              "text": "The native activation score for Block 2 “green triangle” is 0.13515.",
+              "value": 0.13514988124370575,
+              "concept": 1
+            },
+            {
+              "text": "The native activation score for Block 3 “red square” is 0.27125.",
+              "value": 0.2712518572807312,
+              "concept": 2
+            }
+          ],
+          "Attribution": [
+            {
+              "text": "Block 1 “red triangle” has a signed contribution of +3.252.",
+              "value": 3.251621723175049,
+              "concept": 0
+            },
+            {
+              "text": "Block 2 “green triangle” has a signed contribution of +2.362.",
+              "value": 2.362114429473877,
+              "concept": 1
+            },
+            {
+              "text": "Block 3 “red square” has a signed contribution of -4.681.",
+              "value": -4.68100643157959,
+              "concept": 2
+            }
+          ],
+          "Relevance": [
+            {
+              "text": "The relevance score for Block 1 “red triangle” is 0.96129.",
+              "value": 0.9612886309623718,
+              "concept": 0
+            },
+            {
+              "text": "The relevance score for Block 2 “green triangle” is 0.90578.",
+              "value": 0.9057791829109192,
+              "concept": 1
+            },
+            {
+              "text": "The relevance score for Block 3 “red square” is 0.99073.",
+              "value": 0.990730345249176,
+              "concept": 2
+            }
+          ],
+          "Concept map": [
+            {
+              "text": "Strongest spatial evidence: top left.",
+              "value": 347.0,
+              "concept": 0
+            },
+            {
+              "text": "Strongest spatial evidence: top right.",
+              "value": 329.0,
+              "concept": 1
+            },
+            {
+              "text": "Strongest spatial evidence: bottom center.",
+              "value": 829.0,
+              "concept": 2
+            }
+          ],
+          "Attribution map": [
+            {
+              "text": "Strongest spatial evidence: top left.",
+              "value": 3.251621767412871,
+              "concept": 0
+            },
+            {
+              "text": "Strongest spatial evidence: top right.",
+              "value": 2.3621142705669627,
+              "concept": 1
+            },
+            {
+              "text": "Strongest spatial evidence: bottom center.",
+              "value": 4.681006481405348,
+              "concept": 2
+            }
+          ],
+          "Relevance map": [
+            {
+              "text": "Strongest spatial evidence: top left.",
+              "value": 0.9612886094255373,
+              "concept": 0
+            },
+            {
+              "text": "Strongest spatial evidence: top right.",
+              "value": 0.9057791834929958,
+              "concept": 1
+            },
+            {
+              "text": "Strongest spatial evidence: bottom center.",
+              "value": 0.9907303540967405,
+              "concept": 2
+            }
+          ],
+          "Relative magnitude": [
+            {
+              "text": "Block 1 “red triangle” accounts for 31.59% of absolute attribution.",
+              "value": 0.315852649696799,
+              "concept": 0
+            },
+            {
+              "text": "Block 2 “green triangle” accounts for 22.94% of absolute attribution.",
+              "value": 0.2294486151691274,
+              "concept": 1
+            },
+            {
+              "text": "Block 3 “red square” accounts for 45.47% of absolute attribution.",
+              "value": 0.45469873513407355,
+              "concept": 2
+            }
+          ]
+        },
+        "rule": "Rule: sum the signed contributions and add the reference 0.057971. Positive terms raise the score. Negative terms lower it.",
+        "reference": 0.05797078087925911
+      },
+      "traces": [
+        {
+          "focus": {
+            "measure": "Relative magnitude",
+            "concepts": [
+              2
+            ],
+            "retained": 0.45469873513407355,
+            "bound": 5.613736152648926,
+            "error": 5.613736152648926
+          },
+          "stages": [
+            {
+              "title": "Block 3 “red square”",
+              "concept": 2,
+              "question": "In one short sentence, say which block raises or lowers the score, by how much and where its evidence peaks. Keep the block number and value. Quoted names are guesses from other images, never proof that an object is present.",
+              "inputs": [
+                "Block 3 “red square” lowers the score by 4.681.",
+                "Strongest spatial evidence: bottom center."
+              ],
+              "raw": "Block 3, \"red square,\" lowers the score by 4.681, with strongest spatial evidence at the bottom center."
+            }
+          ],
+          "synthesis": [
+            {
+              "title": "Agent interpretation",
+              "question": null,
+              "inputs": [
+                "Block 3, \"red square,\" lowers the score by 4.681, with strongest spatial evidence at the bottom center."
+              ],
+              "raw": "Block 3, \"red square,\" lowers the score by 4.681, with strongest spatial evidence at the bottom center."
+            }
+          ],
+          "balance": {
+            "positive": 0.0,
+            "negative": -4.68100643157959,
+            "reference": 0.05797078087925911,
+            "omitted": 5.613736152648926,
+            "selected": -4.623035650700331,
+            "total": 0.990700501948595,
+            "text": "The selected terms lower the score by 4.681. With the reference (+0.05797), the subtotal is -4.623. Omitted terms add +5.614, giving 0.9907 in full."
+          },
+          "summary": "The selected terms lower the score by 4.681. With the reference (+0.05797), the subtotal is -4.623. Omitted terms add +5.614, giving 0.9907 in full.\nBlock 3, \"red square,\" lowers the score by 4.681, with strongest spatial evidence at the bottom center."
+        },
+        {
+          "focus": {
+            "measure": "Relative magnitude",
+            "concepts": [
+              2,
+              0
+            ],
+            "retained": 0.7705513848308726,
+            "bound": 2.362114429473877,
+            "error": 2.362114429473877
+          },
+          "stages": [
+            {
+              "title": "Block 3 “red square”",
+              "concept": 2,
+              "question": "In one short sentence, say which block raises or lowers the score, by how much and where its evidence peaks. Keep the block number and value. Quoted names are guesses from other images, never proof that an object is present.",
+              "inputs": [
+                "Block 3 “red square” lowers the score by 4.681.",
+                "Strongest spatial evidence: bottom center."
+              ],
+              "raw": "Block 3, \"red square,\" lowers the score by 4.681, with strongest spatial evidence at the bottom center."
+            },
+            {
+              "title": "Block 1 “red triangle”",
+              "concept": 0,
+              "question": "In one short sentence, say which block raises or lowers the score, by how much and where its evidence peaks. Keep the block number and value. Quoted names are guesses from other images, never proof that an object is present.",
+              "inputs": [
+                "Block 1 “red triangle” raises the score by 3.252.",
+                "Strongest spatial evidence: top left."
+              ],
+              "raw": "Block 1, \"red triangle,\" raises the score by 3.252, with strongest spatial evidence in the top left."
+            }
+          ],
+          "synthesis": [
+            {
+              "title": "Agent interpretation",
+              "question": "Write one sentence under 35 words explaining how the largest term is offset or reinforced. Mention block numbers and signed values. Omit locations, names, new arithmetic and claims about the original prediction.",
+              "inputs": [
+                "Block 3, \"red square,\" lowers the score by 4.681, with strongest spatial evidence at the bottom center.",
+                "Block 1, \"red triangle,\" raises the score by 3.252, with strongest spatial evidence in the top left."
+              ],
+              "raw": "Block 3, \"red square,\" lowers the score by 4.681, offsetting Block 1's increase of 3.252, resulting in a net decrease."
+            }
+          ],
+          "balance": {
+            "positive": 3.251621723175049,
+            "negative": -4.68100643157959,
+            "reference": 0.05797078087925911,
+            "omitted": 2.362114429473877,
+            "selected": -1.371413927525282,
+            "total": 0.990700501948595,
+            "text": "Increases of 3.252 fall short of decreases of 4.681. With the reference (+0.05797), the subtotal is -1.371. Omitted terms add +2.362, giving 0.9907 in full."
+          },
+          "summary": "Increases of 3.252 fall short of decreases of 4.681. With the reference (+0.05797), the subtotal is -1.371. Omitted terms add +2.362, giving 0.9907 in full.\nBlock 3, \"red square,\" lowers the score by 4.681, offsetting Block 1's increase of 3.252, resulting in a net decrease."
+        },
+        {
+          "focus": {
+            "measure": "Relative magnitude",
+            "concepts": [
+              2,
+              0,
+              1
+            ],
+            "retained": 1.0,
+            "bound": 0.0,
+            "error": 0.0
+          },
+          "stages": [
+            {
+              "title": "Block 3 “red square”",
+              "concept": 2,
+              "question": "In one short sentence, say which block raises or lowers the score, by how much and where its evidence peaks. Keep the block number and value. Quoted names are guesses from other images, never proof that an object is present.",
+              "inputs": [
+                "Block 3 “red square” lowers the score by 4.681.",
+                "Strongest spatial evidence: bottom center."
+              ],
+              "raw": "Block 3, \"red square,\" lowers the score by 4.681, with strongest spatial evidence at the bottom center."
+            },
+            {
+              "title": "Block 1 “red triangle”",
+              "concept": 0,
+              "question": "In one short sentence, say which block raises or lowers the score, by how much and where its evidence peaks. Keep the block number and value. Quoted names are guesses from other images, never proof that an object is present.",
+              "inputs": [
+                "Block 1 “red triangle” raises the score by 3.252.",
+                "Strongest spatial evidence: top left."
+              ],
+              "raw": "Block 1, \"red triangle,\" raises the score by 3.252, with strongest spatial evidence in the top left."
+            },
+            {
+              "title": "Block 2 “green triangle”",
+              "concept": 1,
+              "question": "In one short sentence, say which block raises or lowers the score, by how much and where its evidence peaks. Keep the block number and value. Quoted names are guesses from other images, never proof that an object is present.",
+              "inputs": [
+                "Block 2 “green triangle” raises the score by 2.362.",
+                "Strongest spatial evidence: top right."
+              ],
+              "raw": "Block 2, \"green triangle,\" raises the score by 2.362, with strongest evidence in the top right."
+            }
+          ],
+          "synthesis": [
+            {
+              "title": "Agent interpretation",
+              "question": "Write one sentence under 35 words explaining how the largest term is offset or reinforced. Mention block numbers and signed values. Omit locations, names, new arithmetic and claims about the original prediction.",
+              "inputs": [
+                "Block 3, \"red square,\" lowers the score by 4.681, with strongest spatial evidence at the bottom center.",
+                "Block 1, \"red triangle,\" raises the score by 3.252, with strongest spatial evidence in the top left.",
+                "Block 2, \"green triangle,\" raises the score by 2.362, with strongest evidence in the top right."
+              ],
+              "raw": "Block 3, \"red square,\" lowers the score by 4.681, offsetting the increase from Block 1 and 2, which together raise the score by 5.613."
+            }
+          ],
+          "balance": {
+            "positive": 5.613736152648926,
+            "negative": -4.68100643157959,
+            "reference": 0.05797078087925911,
+            "omitted": 0.0,
+            "selected": 0.990700501948595,
+            "total": 0.990700501948595,
+            "text": "Increases of 5.614 outweigh decreases of 4.681. With the reference (+0.05797), the recovered score is 0.9907."
+          },
+          "summary": "Increases of 5.614 outweigh decreases of 4.681. With the reference (+0.05797), the recovered score is 0.9907.\nBlock 3, \"red square,\" lowers the score by 4.681, offsetting the increase from Block 1 and 2, which together raise the score by 5.613."
+        }
+      ],
+      "notes": {
+        "3": "The two triangle names fit this image. The agent also says “red square,” but the square is blue. Compare the three reference crops for block 3."
+      }
+    }
+  },
+  "mcd": {
+    "t185/At least two triangles/attribution": {
+      "source": {
+        "target": "At least two triangles",
+        "names": [
+          "Block 1 “green triangle”",
+          "Block 2 “pink triangle”",
+          "Block 3 “red square”",
+          "Block 4 “red circle”"
+        ],
+        "groups": {
+          "Presence": [
+            {
+              "text": "The presence score for Block 1 “green triangle” is 1.",
+              "value": 1.0,
+              "concept": 0
+            },
+            {
+              "text": "The presence score for Block 2 “pink triangle” is 0.99995.",
+              "value": 0.9999451041221619,
+              "concept": 1
+            },
+            {
+              "text": "The presence score for Block 3 “red square” is 1.",
+              "value": 1.0,
+              "concept": 2
+            },
+            {
+              "text": "The presence score for Block 4 “red circle” is 1.",
+              "value": 0.9999979138374329,
+              "concept": 3
+            }
+          ],
+          "Attribution": [
+            {
+              "text": "Block 1 “green triangle” has a signed contribution of +10.53.",
+              "value": 10.526683807373047,
+              "concept": 0
+            },
+            {
+              "text": "Block 2 “pink triangle” has a signed contribution of -2.764.",
+              "value": -2.763732671737671,
+              "concept": 1
+            },
+            {
+              "text": "Block 3 “red square” has a signed contribution of -8.363.",
+              "value": -8.363420486450195,
+              "concept": 2
+            },
+            {
+              "text": "Block 4 “red circle” has a signed contribution of -0.7778.",
+              "value": -0.7777596712112427,
+              "concept": 3
+            }
+          ],
+          "Relevance": [
+            {
+              "text": "The relevance score for Block 1 “green triangle” is 0.99997.",
+              "value": 0.9999731779098511,
+              "concept": 0
+            },
+            {
+              "text": "The relevance score for Block 2 “pink triangle” is 0.93694.",
+              "value": 0.9369440674781799,
+              "concept": 1
+            },
+            {
+              "text": "The relevance score for Block 3 “red square” is 0.99977.",
+              "value": 0.9997667670249939,
+              "concept": 2
+            },
+            {
+              "text": "The relevance score for Block 4 “red circle” is 0.54057.",
+              "value": 0.5405658483505249,
+              "concept": 3
+            }
+          ],
+          "Concept map": [
+            {
+              "text": "Strongest spatial evidence: bottom center.",
+              "value": 2293.1444549560547,
+              "concept": 0
+            },
+            {
+              "text": "Strongest spatial evidence: bottom left.",
+              "value": 2120.0391693115234,
+              "concept": 1
+            },
+            {
+              "text": "Strongest spatial evidence: bottom center.",
+              "value": 2289.503616333008,
+              "concept": 2
+            },
+            {
+              "text": "Strongest spatial evidence: bottom left.",
+              "value": 2275.5174293518066,
+              "concept": 3
+            }
+          ],
+          "Attribution map": [
+            {
+              "text": "Strongest spatial evidence: top left.",
+              "value": 10.544685022905469,
+              "concept": 0
+            },
+            {
+              "text": "Strongest spatial evidence: bottom left.",
+              "value": 2.7851414256729186,
+              "concept": 1
+            },
+            {
+              "text": "Strongest spatial evidence: bottom center.",
+              "value": 14.362263299524784,
+              "concept": 2
+            },
+            {
+              "text": "Strongest spatial evidence: top left.",
+              "value": 0.7977077902760357,
+              "concept": 3
+            }
+          ],
+          "Relevance map": [
+            {
+              "text": "Strongest spatial evidence: top left.",
+              "value": 0.999973135185428,
+              "concept": 0
+            },
+            {
+              "text": "Strongest spatial evidence: bottom left.",
+              "value": 0.9369439979782328,
+              "concept": 1
+            },
+            {
+              "text": "Strongest spatial evidence: bottom center.",
+              "value": 0.9997666704002768,
+              "concept": 2
+            },
+            {
+              "text": "Strongest spatial evidence: top left.",
+              "value": 0.5405658062081784,
+              "concept": 3
+            }
+          ],
+          "Relative magnitude": [
+            {
+              "text": "Block 1 “green triangle” accounts for 46.93% of absolute attribution.",
+              "value": 0.4692792928576754,
+              "concept": 0
+            },
+            {
+              "text": "Block 2 “pink triangle” accounts for 12.32% of absolute attribution.",
+              "value": 0.12320713128405131,
+              "concept": 1
+            },
+            {
+              "text": "Block 3 “red square” accounts for 37.28% of absolute attribution.",
+              "value": 0.37284106975871817,
+              "concept": 2
+            },
+            {
+              "text": "Block 4 “red circle” accounts for 3.47% of absolute attribution.",
+              "value": 0.03467250609955512,
+              "concept": 3
+            }
+          ]
+        },
+        "rule": "Rule: sum the signed contributions and add the reference 0.057971. Positive terms raise the score. Negative terms lower it.",
+        "reference": 0.05797078087925911
+      },
+      "traces": [
+        {
+          "focus": {
+            "measure": "Relative magnitude",
+            "concepts": [
+              0
+            ],
+            "retained": 0.4692792928576754,
+            "bound": 11.904912829399109,
+            "error": 11.904912829399109
+          },
+          "stages": [
+            {
+              "title": "Block 1 “green triangle”",
+              "concept": 0,
+              "question": "In one short sentence, say which block raises or lowers the score, by how much and where its evidence peaks. Keep the block number and value. Quoted names are guesses from other images, never proof that an object is present.",
+              "inputs": [
+                "Block 1 “green triangle” raises the score by 10.53.",
+                "Strongest spatial evidence: top left."
+              ],
+              "raw": "Block 1, \"green triangle,\" raises the score by 10.53, with strongest spatial evidence in the top left."
+            }
+          ],
+          "synthesis": [
+            {
+              "title": "Agent interpretation",
+              "question": null,
+              "inputs": [
+                "Block 1, \"green triangle,\" raises the score by 10.53, with strongest spatial evidence in the top left."
+              ],
+              "raw": "Block 1, \"green triangle,\" raises the score by 10.53, with strongest spatial evidence in the top left."
+            }
+          ],
+          "balance": {
+            "positive": 10.526683807373047,
+            "negative": 0.0,
+            "reference": 0.05797078087925911,
+            "omitted": -11.904912829399109,
+            "selected": 10.584654588252306,
+            "total": -1.320258241146803,
+            "text": "The selected terms raise the score by 10.53. With the reference (+0.05797), the subtotal is 10.58. Omitted terms add -11.9, giving -1.32 in full."
+          },
+          "summary": "The selected terms raise the score by 10.53. With the reference (+0.05797), the subtotal is 10.58. Omitted terms add -11.9, giving -1.32 in full.\nBlock 1, \"green triangle,\" raises the score by 10.53, with strongest spatial evidence in the top left."
+        },
+        {
+          "focus": {
+            "measure": "Relative magnitude",
+            "concepts": [
+              0,
+              2
+            ],
+            "retained": 0.8421203626163936,
+            "bound": 3.5414923429489136,
+            "error": 3.5414923429489136
+          },
+          "stages": [
+            {
+              "title": "Block 1 “green triangle”",
+              "concept": 0,
+              "question": "In one short sentence, say which block raises or lowers the score, by how much and where its evidence peaks. Keep the block number and value. Quoted names are guesses from other images, never proof that an object is present.",
+              "inputs": [
+                "Block 1 “green triangle” raises the score by 10.53.",
+                "Strongest spatial evidence: top left."
+              ],
+              "raw": "Block 1, \"green triangle,\" raises the score by 10.53, with strongest spatial evidence in the top left."
+            },
+            {
+              "title": "Block 3 “red square”",
+              "concept": 2,
+              "question": "In one short sentence, say which block raises or lowers the score, by how much and where its evidence peaks. Keep the block number and value. Quoted names are guesses from other images, never proof that an object is present.",
+              "inputs": [
+                "Block 3 “red square” lowers the score by 8.363.",
+                "Strongest spatial evidence: bottom center."
+              ],
+              "raw": "Block 3, \"red square,\" lowers the score by 8.363, with strongest spatial evidence at the bottom center."
+            }
+          ],
+          "synthesis": [
+            {
+              "title": "Agent interpretation",
+              "question": "Write one sentence under 35 words explaining how the largest term is offset or reinforced. Mention block numbers and signed values. Omit locations, names, new arithmetic and claims about the original prediction.",
+              "inputs": [
+                "Block 1, \"green triangle,\" raises the score by 10.53, with strongest spatial evidence in the top left.",
+                "Block 3, \"red square,\" lowers the score by 8.363, with strongest spatial evidence at the bottom center."
+              ],
+              "raw": "Block 1 (+10.53) offsets Block 3 (−8.363), resulting in a net increase of 2.167, with the larger term being reinforced by the positive contribution of Block 1."
+            }
+          ],
+          "balance": {
+            "positive": 10.526683807373047,
+            "negative": -8.363420486450195,
+            "reference": 0.05797078087925911,
+            "omitted": -3.5414923429489136,
+            "selected": 2.2212341018021107,
+            "total": -1.320258241146803,
+            "text": "Increases of 10.53 outweigh decreases of 8.363. With the reference (+0.05797), the subtotal is 2.221. Omitted terms add -3.541, giving -1.32 in full."
+          },
+          "summary": "Increases of 10.53 outweigh decreases of 8.363. With the reference (+0.05797), the subtotal is 2.221. Omitted terms add -3.541, giving -1.32 in full.\nBlock 1 (+10.53) offsets Block 3 (−8.363), resulting in a net increase of 2.167, with the larger term being reinforced by the positive contribution of Block 1."
+        },
+        {
+          "focus": {
+            "measure": "Relative magnitude",
+            "concepts": [
+              0,
+              2,
+              1
+            ],
+            "retained": 0.9653274939004449,
+            "bound": 0.7777596712112427,
+            "error": 0.7777596712112427
+          },
+          "stages": [
+            {
+              "title": "Block 1 “green triangle”",
+              "concept": 0,
+              "question": "In one short sentence, say which block raises or lowers the score, by how much and where its evidence peaks. Keep the block number and value. Quoted names are guesses from other images, never proof that an object is present.",
+              "inputs": [
+                "Block 1 “green triangle” raises the score by 10.53.",
+                "Strongest spatial evidence: top left."
+              ],
+              "raw": "Block 1, \"green triangle,\" raises the score by 10.53, with strongest spatial evidence in the top left."
+            },
+            {
+              "title": "Block 3 “red square”",
+              "concept": 2,
+              "question": "In one short sentence, say which block raises or lowers the score, by how much and where its evidence peaks. Keep the block number and value. Quoted names are guesses from other images, never proof that an object is present.",
+              "inputs": [
+                "Block 3 “red square” lowers the score by 8.363.",
+                "Strongest spatial evidence: bottom center."
+              ],
+              "raw": "Block 3, \"red square,\" lowers the score by 8.363, with strongest spatial evidence at the bottom center."
+            },
+            {
+              "title": "Block 2 “pink triangle”",
+              "concept": 1,
+              "question": "In one short sentence, say which block raises or lowers the score, by how much and where its evidence peaks. Keep the block number and value. Quoted names are guesses from other images, never proof that an object is present.",
+              "inputs": [
+                "Block 2 “pink triangle” lowers the score by 2.764.",
+                "Strongest spatial evidence: bottom left."
+              ],
+              "raw": "Block 2, \"pink triangle,\" lowers the score by 2.764, with strongest spatial evidence in the bottom left."
+            }
+          ],
+          "synthesis": [
+            {
+              "title": "Agent interpretation",
+              "question": "Write one sentence under 35 words explaining how the largest term is offset or reinforced. Mention block numbers and signed values. Omit locations, names, new arithmetic and claims about the original prediction.",
+              "inputs": [
+                "Block 1, \"green triangle,\" raises the score by 10.53, with strongest spatial evidence in the top left.",
+                "Block 3, \"red square,\" lowers the score by 8.363, with strongest spatial evidence at the bottom center.",
+                "Block 2, \"pink triangle,\" lowers the score by 2.764, with strongest spatial evidence in the bottom left."
+              ],
+              "raw": "Block 1 (+10.53) offsets Block 3 (−8.363) and Block 2 (−2.764), with the largest term being reinforced by the positive contribution of Block 1."
+            }
+          ],
+          "balance": {
+            "positive": 10.526683807373047,
+            "negative": -11.127153158187866,
+            "reference": 0.05797078087925911,
+            "omitted": -0.7777596712112427,
+            "selected": -0.5424985699355602,
+            "total": -1.320258241146803,
+            "text": "Increases of 10.53 fall short of decreases of 11.13. With the reference (+0.05797), the subtotal is -0.5425. Omitted terms add -0.7778, giving -1.32 in full."
+          },
+          "summary": "Increases of 10.53 fall short of decreases of 11.13. With the reference (+0.05797), the subtotal is -0.5425. Omitted terms add -0.7778, giving -1.32 in full.\nBlock 1 (+10.53) offsets Block 3 (−8.363) and Block 2 (−2.764), with the largest term being reinforced by the positive contribution of Block 1."
+        },
+        {
+          "focus": {
+            "measure": "Relative magnitude",
+            "concepts": [
+              0,
+              2,
+              1,
+              3
+            ],
+            "retained": 1.0,
+            "bound": 0.0,
+            "error": 0.0
+          },
+          "stages": [
+            {
+              "title": "Block 1 “green triangle”",
+              "concept": 0,
+              "question": "In one short sentence, say which block raises or lowers the score, by how much and where its evidence peaks. Keep the block number and value. Quoted names are guesses from other images, never proof that an object is present.",
+              "inputs": [
+                "Block 1 “green triangle” raises the score by 10.53.",
+                "Strongest spatial evidence: top left."
+              ],
+              "raw": "Block 1, \"green triangle,\" raises the score by 10.53, with strongest spatial evidence in the top left."
+            },
+            {
+              "title": "Block 3 “red square”",
+              "concept": 2,
+              "question": "In one short sentence, say which block raises or lowers the score, by how much and where its evidence peaks. Keep the block number and value. Quoted names are guesses from other images, never proof that an object is present.",
+              "inputs": [
+                "Block 3 “red square” lowers the score by 8.363.",
+                "Strongest spatial evidence: bottom center."
+              ],
+              "raw": "Block 3, \"red square,\" lowers the score by 8.363, with strongest spatial evidence at the bottom center."
+            },
+            {
+              "title": "Block 2 “pink triangle”",
+              "concept": 1,
+              "question": "In one short sentence, say which block raises or lowers the score, by how much and where its evidence peaks. Keep the block number and value. Quoted names are guesses from other images, never proof that an object is present.",
+              "inputs": [
+                "Block 2 “pink triangle” lowers the score by 2.764.",
+                "Strongest spatial evidence: bottom left."
+              ],
+              "raw": "Block 2, \"pink triangle,\" lowers the score by 2.764, with strongest spatial evidence in the bottom left."
+            },
+            {
+              "title": "Block 4 “red circle”",
+              "concept": 3,
+              "question": "In one short sentence, say which block raises or lowers the score, by how much and where its evidence peaks. Keep the block number and value. Quoted names are guesses from other images, never proof that an object is present.",
+              "inputs": [
+                "Block 4 “red circle” lowers the score by 0.7778.",
+                "Strongest spatial evidence: top left."
+              ],
+              "raw": "Block 4, named \"red circle,\" lowers the score by 0.7778, with the strongest spatial evidence at the top left."
+            }
+          ],
+          "synthesis": [
+            {
+              "title": "Agent interpretation",
+              "question": "Write one sentence under 35 words explaining how the largest term is offset or reinforced. Mention block numbers and signed values. Omit locations, names, new arithmetic and claims about the original prediction.",
+              "inputs": [
+                "Block 1, \"green triangle,\" raises the score by 10.53, with strongest spatial evidence in the top left.",
+                "Block 3, \"red square,\" lowers the score by 8.363, with strongest spatial evidence at the bottom center.",
+                "Block 2, \"pink triangle,\" lowers the score by 2.764, with strongest spatial evidence in the bottom left.",
+                "Block 4, named \"red circle,\" lowers the score by 0.7778, with the strongest spatial evidence at the top left."
+              ],
+              "raw": "Block 1 (+10.53) offsets Block 3 (−8.363), Block 2 (−2.764), and Block 4 (−0.7778), with the largest increase from Block 1 outweighing the combined decreases."
+            }
+          ],
+          "balance": {
+            "positive": 10.526683807373047,
+            "negative": -11.904912829399109,
+            "reference": 0.05797078087925911,
+            "omitted": 0.0,
+            "selected": -1.320258241146803,
+            "total": -1.320258241146803,
+            "text": "Increases of 10.53 fall short of decreases of 11.9. With the reference (+0.05797), the recovered score is -1.32."
+          },
+          "summary": "Increases of 10.53 fall short of decreases of 11.9. With the reference (+0.05797), the recovered score is -1.32.\nBlock 1 (+10.53) offsets Block 3 (−8.363), Block 2 (−2.764), and Block 4 (−0.7778), with the largest increase from Block 1 outweighing the combined decreases."
+        }
+      ],
+      "notes": {
+        "3": "The agent named block 2 “pink triangle.” No triangle in this dataset can be pink. Inspect its three reference crops below.",
+        "4": "The writer reverses the comparison. The decreases total 11.90, more than the 10.53 increase. The name “pink triangle” is also impossible in this dataset."
+      }
+    }
+  },
+  "ace": {
+    "t68/At least two triangles/attribution": {
+      "source": {
+        "target": "At least two triangles",
+        "names": [
+          "Block 1 “green circle”",
+          "Block 2 “blue circle”",
+          "Block 3 “red triangle”",
+          "Block 4 “red circle”"
+        ],
+        "groups": {
+          "Presence": [
+            {
+              "text": "The presence score for Block 1 “green circle” is 0.12413.",
+              "value": 0.12412585318088531,
+              "concept": 0
+            },
+            {
+              "text": "The presence score for Block 2 “blue circle” is 0.01567.",
+              "value": 0.015669656917452812,
+              "concept": 1
+            },
+            {
+              "text": "The presence score for Block 3 “red triangle” is 0.93109.",
+              "value": 0.9310914874076843,
+              "concept": 2
+            },
+            {
+              "text": "The presence score for Block 4 “red circle” is 0.69158.",
+              "value": 0.691575288772583,
+              "concept": 3
+            }
+          ],
+          "Attribution": [
+            {
+              "text": "Block 1 “green circle” has a signed contribution of +5.562.",
+              "value": 5.562212944030762,
+              "concept": 0
+            },
+            {
+              "text": "Block 2 “blue circle” has a signed contribution of +14.59.",
+              "value": 14.587756156921387,
+              "concept": 1
+            },
+            {
+              "text": "Block 3 “red triangle” has a signed contribution of -7.75.",
+              "value": -7.749979019165039,
+              "concept": 2
+            },
+            {
+              "text": "Block 4 “red circle” has a signed contribution of -4.588.",
+              "value": -4.588091850280762,
+              "concept": 3
+            }
+          ],
+          "Relevance": [
+            {
+              "text": "The relevance score for Block 1 “green circle” is 1.",
+              "value": 1.0,
+              "concept": 0
+            },
+            {
+              "text": "The relevance score for Block 2 “blue circle” is 1.",
+              "value": 1.0,
+              "concept": 1
+            },
+            {
+              "text": "The relevance score for Block 3 “red triangle” is 1.",
+              "value": 1.0,
+              "concept": 2
+            },
+            {
+              "text": "The relevance score for Block 4 “red circle” is 0.",
+              "value": 0.0,
+              "concept": 3
+            }
+          ],
+          "Concept map": [
+            {
+              "text": "Strongest spatial evidence: bottom left.",
+              "value": 0.12412584805861115,
+              "concept": 0
+            },
+            {
+              "text": "Strongest spatial evidence: top right.",
+              "value": 0.01566965509846341,
+              "concept": 1
+            },
+            {
+              "text": "Strongest spatial evidence: top left.",
+              "value": 0.9310915139503777,
+              "concept": 2
+            },
+            {
+              "text": "Strongest spatial evidence: top right.",
+              "value": 0.6915752654895186,
+              "concept": 3
+            }
+          ],
+          "Attribution map": [
+            {
+              "text": "Strongest spatial evidence: bottom left.",
+              "value": 5.5622130408883095,
+              "concept": 0
+            },
+            {
+              "text": "Strongest spatial evidence: top right.",
+              "value": 14.587755382061005,
+              "concept": 1
+            },
+            {
+              "text": "Strongest spatial evidence: top left.",
+              "value": 7.749979790300131,
+              "concept": 2
+            },
+            {
+              "text": "Strongest spatial evidence: top right.",
+              "value": 4.588091254234314,
+              "concept": 3
+            }
+          ],
+          "Relevance map": [
+            {
+              "text": "Strongest spatial evidence: bottom left.",
+              "value": 0.996159553527832,
+              "concept": 0
+            },
+            {
+              "text": "Strongest spatial evidence: top right.",
+              "value": 0.9999995296820998,
+              "concept": 1
+            },
+            {
+              "text": "Strongest spatial evidence: top left.",
+              "value": 0.9995692572556436,
+              "concept": 2
+            },
+            {
+              "text": "Strongest spatial evidence: top right.",
+              "value": 0.9898277465254068,
+              "concept": 3
+            }
+          ],
+          "Relative magnitude": [
+            {
+              "text": "Block 1 “green circle” accounts for 17.12% of absolute attribution.",
+              "value": 0.17120801836918664,
+              "concept": 0
+            },
+            {
+              "text": "Block 2 “blue circle” accounts for 44.90% of absolute attribution.",
+              "value": 0.4490192750997991,
+              "concept": 1
+            },
+            {
+              "text": "Block 3 “red triangle” accounts for 23.85% of absolute attribution.",
+              "value": 0.23854867902854618,
+              "concept": 2
+            },
+            {
+              "text": "Block 4 “red circle” accounts for 14.12% of absolute attribution.",
+              "value": 0.14122402750246807,
+              "concept": 3
+            }
+          ]
+        },
+        "rule": "Rule: sum the signed contributions and add the reference -7.9847. Positive terms raise the score. Negative terms lower it.",
+        "reference": -7.984702110290527
+      },
+      "traces": [
+        {
+          "focus": {
+            "measure": "Relative magnitude",
+            "concepts": [
+              1
+            ],
+            "retained": 0.4490192750997991,
+            "bound": 17.900283813476562,
+            "error": 6.775857925415039
+          },
+          "stages": [
+            {
+              "title": "Block 2 “blue circle”",
+              "concept": 1,
+              "question": "In one short sentence, say which block raises or lowers the score, by how much and where its evidence peaks. Keep the block number and value. Quoted names are guesses from other images, never proof that an object is present.",
+              "inputs": [
+                "Block 2 “blue circle” raises the score by 14.59.",
+                "Strongest spatial evidence: top right."
+              ],
+              "raw": "Block 2, \"blue circle,\" raises the score by 14.59, with strongest spatial evidence in the top right."
+            }
+          ],
+          "synthesis": [
+            {
+              "title": "Agent interpretation",
+              "question": null,
+              "inputs": [
+                "Block 2, \"blue circle,\" raises the score by 14.59, with strongest spatial evidence in the top right."
+              ],
+              "raw": "Block 2, \"blue circle,\" raises the score by 14.59, with strongest spatial evidence in the top right."
+            }
+          ],
+          "balance": {
+            "positive": 14.587756156921387,
+            "negative": 0.0,
+            "reference": -7.984702110290527,
+            "omitted": -6.775857925415039,
+            "selected": 6.603054046630859,
+            "total": -0.1728038787841797,
+            "text": "The selected terms raise the score by 14.59. With the reference (-7.985), the subtotal is 6.603. Omitted terms add -6.776, giving -0.1728 in full."
+          },
+          "summary": "The selected terms raise the score by 14.59. With the reference (-7.985), the subtotal is 6.603. Omitted terms add -6.776, giving -0.1728 in full.\nBlock 2, \"blue circle,\" raises the score by 14.59, with strongest spatial evidence in the top right."
+        },
+        {
+          "focus": {
+            "measure": "Relative magnitude",
+            "concepts": [
+              1,
+              2
+            ],
+            "retained": 0.6875679541283453,
+            "bound": 10.150304794311523,
+            "error": 0.97412109375
+          },
+          "stages": [
+            {
+              "title": "Block 2 “blue circle”",
+              "concept": 1,
+              "question": "In one short sentence, say which block raises or lowers the score, by how much and where its evidence peaks. Keep the block number and value. Quoted names are guesses from other images, never proof that an object is present.",
+              "inputs": [
+                "Block 2 “blue circle” raises the score by 14.59.",
+                "Strongest spatial evidence: top right."
+              ],
+              "raw": "Block 2, \"blue circle,\" raises the score by 14.59, with strongest spatial evidence in the top right."
+            },
+            {
+              "title": "Block 3 “red triangle”",
+              "concept": 2,
+              "question": "In one short sentence, say which block raises or lowers the score, by how much and where its evidence peaks. Keep the block number and value. Quoted names are guesses from other images, never proof that an object is present.",
+              "inputs": [
+                "Block 3 “red triangle” lowers the score by 7.75.",
+                "Strongest spatial evidence: top left."
+              ],
+              "raw": "Block 3, \"red triangle,\" lowers the score by 7.75, with strongest spatial evidence in the top left."
+            }
+          ],
+          "synthesis": [
+            {
+              "title": "Agent interpretation",
+              "question": "Write one sentence under 35 words explaining how the largest term is offset or reinforced. Mention block numbers and signed values. Omit locations, names, new arithmetic and claims about the original prediction.",
+              "inputs": [
+                "Block 2, \"blue circle,\" raises the score by 14.59, with strongest spatial evidence in the top right.",
+                "Block 3, \"red triangle,\" lowers the score by 7.75, with strongest spatial evidence in the top left."
+              ],
+              "raw": "Block 2's +14.59 offsets Block 3's -7.75, resulting in a net change of +6.84, with the largest term being reinforced by the positive contribution of Block 2."
+            }
+          ],
+          "balance": {
+            "positive": 14.587756156921387,
+            "negative": -7.749979019165039,
+            "reference": -7.984702110290527,
+            "omitted": 0.97412109375,
+            "selected": -1.1469249725341797,
+            "total": -0.1728038787841797,
+            "text": "Increases of 14.59 outweigh decreases of 7.75. With the reference (-7.985), the subtotal is -1.147. Omitted terms add +0.9741, giving -0.1728 in full."
+          },
+          "summary": "Increases of 14.59 outweigh decreases of 7.75. With the reference (-7.985), the subtotal is -1.147. Omitted terms add +0.9741, giving -0.1728 in full.\nBlock 2's +14.59 offsets Block 3's -7.75, resulting in a net change of +6.84, with the largest term being reinforced by the positive contribution of Block 2."
+        },
+        {
+          "focus": {
+            "measure": "Relative magnitude",
+            "concepts": [
+              1,
+              2,
+              0
+            ],
+            "retained": 0.8587759724975319,
+            "bound": 4.588091850280762,
+            "error": 4.588091850280762
+          },
+          "stages": [
+            {
+              "title": "Block 2 “blue circle”",
+              "concept": 1,
+              "question": "In one short sentence, say which block raises or lowers the score, by how much and where its evidence peaks. Keep the block number and value. Quoted names are guesses from other images, never proof that an object is present.",
+              "inputs": [
+                "Block 2 “blue circle” raises the score by 14.59.",
+                "Strongest spatial evidence: top right."
+              ],
+              "raw": "Block 2, \"blue circle,\" raises the score by 14.59, with strongest spatial evidence in the top right."
+            },
+            {
+              "title": "Block 3 “red triangle”",
+              "concept": 2,
+              "question": "In one short sentence, say which block raises or lowers the score, by how much and where its evidence peaks. Keep the block number and value. Quoted names are guesses from other images, never proof that an object is present.",
+              "inputs": [
+                "Block 3 “red triangle” lowers the score by 7.75.",
+                "Strongest spatial evidence: top left."
+              ],
+              "raw": "Block 3, \"red triangle,\" lowers the score by 7.75, with strongest spatial evidence in the top left."
+            },
+            {
+              "title": "Block 1 “green circle”",
+              "concept": 0,
+              "question": "In one short sentence, say which block raises or lowers the score, by how much and where its evidence peaks. Keep the block number and value. Quoted names are guesses from other images, never proof that an object is present.",
+              "inputs": [
+                "Block 1 “green circle” raises the score by 5.562.",
+                "Strongest spatial evidence: bottom left."
+              ],
+              "raw": "Block 1, \"green circle,\" raises the score by 5.562, with strongest spatial evidence at the bottom left."
+            }
+          ],
+          "synthesis": [
+            {
+              "title": "Agent interpretation",
+              "question": "Write one sentence under 35 words explaining how the largest term is offset or reinforced. Mention block numbers and signed values. Omit locations, names, new arithmetic and claims about the original prediction.",
+              "inputs": [
+                "Block 2, \"blue circle,\" raises the score by 14.59, with strongest spatial evidence in the top right.",
+                "Block 3, \"red triangle,\" lowers the score by 7.75, with strongest spatial evidence in the top left.",
+                "Block 1, \"green circle,\" raises the score by 5.562, with strongest spatial evidence at the bottom left."
+              ],
+              "raw": "Block 2 raises score by 14.59, offsetting Block 3's 7.75 decrease, while Block 1's 5.562 increase is partially reinforced by the combined effect of these adjustments."
+            }
+          ],
+          "balance": {
+            "positive": 20.14996910095215,
+            "negative": -7.749979019165039,
+            "reference": -7.984702110290527,
+            "omitted": -4.588091850280762,
+            "selected": 4.415287971496582,
+            "total": -0.1728038787841797,
+            "text": "Increases of 20.15 outweigh decreases of 7.75. With the reference (-7.985), the subtotal is 4.415. Omitted terms add -4.588, giving -0.1728 in full."
+          },
+          "summary": "Increases of 20.15 outweigh decreases of 7.75. With the reference (-7.985), the subtotal is 4.415. Omitted terms add -4.588, giving -0.1728 in full.\nBlock 2 raises score by 14.59, offsetting Block 3's 7.75 decrease, while Block 1's 5.562 increase is partially reinforced by the combined effect of these adjustments."
+        },
+        {
+          "focus": {
+            "measure": "Relative magnitude",
+            "concepts": [
+              1,
+              2,
+              0,
+              3
+            ],
+            "retained": 1.0,
+            "bound": 0.0,
+            "error": 0.0
+          },
+          "stages": [
+            {
+              "title": "Block 2 “blue circle”",
+              "concept": 1,
+              "question": "In one short sentence, say which block raises or lowers the score, by how much and where its evidence peaks. Keep the block number and value. Quoted names are guesses from other images, never proof that an object is present.",
+              "inputs": [
+                "Block 2 “blue circle” raises the score by 14.59.",
+                "Strongest spatial evidence: top right."
+              ],
+              "raw": "Block 2, \"blue circle,\" raises the score by 14.59, with strongest spatial evidence in the top right."
+            },
+            {
+              "title": "Block 3 “red triangle”",
+              "concept": 2,
+              "question": "In one short sentence, say which block raises or lowers the score, by how much and where its evidence peaks. Keep the block number and value. Quoted names are guesses from other images, never proof that an object is present.",
+              "inputs": [
+                "Block 3 “red triangle” lowers the score by 7.75.",
+                "Strongest spatial evidence: top left."
+              ],
+              "raw": "Block 3, \"red triangle,\" lowers the score by 7.75, with strongest spatial evidence in the top left."
+            },
+            {
+              "title": "Block 1 “green circle”",
+              "concept": 0,
+              "question": "In one short sentence, say which block raises or lowers the score, by how much and where its evidence peaks. Keep the block number and value. Quoted names are guesses from other images, never proof that an object is present.",
+              "inputs": [
+                "Block 1 “green circle” raises the score by 5.562.",
+                "Strongest spatial evidence: bottom left."
+              ],
+              "raw": "Block 1, \"green circle,\" raises the score by 5.562, with strongest spatial evidence at the bottom left."
+            },
+            {
+              "title": "Block 4 “red circle”",
+              "concept": 3,
+              "question": "In one short sentence, say which block raises or lowers the score, by how much and where its evidence peaks. Keep the block number and value. Quoted names are guesses from other images, never proof that an object is present.",
+              "inputs": [
+                "Block 4 “red circle” lowers the score by 4.588.",
+                "Strongest spatial evidence: top right."
+              ],
+              "raw": "Block 4, named \"red circle,\" lowers the score by 4.588, with the strongest spatial evidence at the top right."
+            }
+          ],
+          "synthesis": [
+            {
+              "title": "Agent interpretation",
+              "question": "Write one sentence under 35 words explaining how the largest term is offset or reinforced. Mention block numbers and signed values. Omit locations, names, new arithmetic and claims about the original prediction.",
+              "inputs": [
+                "Block 2, \"blue circle,\" raises the score by 14.59, with strongest spatial evidence in the top right.",
+                "Block 3, \"red triangle,\" lowers the score by 7.75, with strongest spatial evidence in the top left.",
+                "Block 1, \"green circle,\" raises the score by 5.562, with strongest spatial evidence at the bottom left.",
+                "Block 4, named \"red circle,\" lowers the score by 4.588, with the strongest spatial evidence at the top right."
+              ],
+              "raw": "Block 2 (+14.59) offsets Block 3 (-7.75) and Block 1 (+5.562) and Block 4 (-4.588), with the largest change being the +14.59 from Block 2."
+            }
+          ],
+          "balance": {
+            "positive": 20.14996910095215,
+            "negative": -12.3380708694458,
+            "reference": -7.984702110290527,
+            "omitted": 0.0,
+            "selected": -0.1728038787841797,
+            "total": -0.1728038787841797,
+            "text": "Increases of 20.15 outweigh decreases of 12.34. With the reference (-7.985), the recovered score is -0.1728."
+          },
+          "summary": "Increases of 20.15 outweigh decreases of 12.34. With the reference (-7.985), the recovered score is -0.1728.\nBlock 2 (+14.59) offsets Block 3 (-7.75) and Block 1 (+5.562) and Block 4 (-4.588), with the largest change being the +14.59 from Block 2."
+        }
+      ],
+      "notes": {
+        "4": "The writer groups blocks 1 and 3 together, but block 1 reinforces block 2. Both raise the score. The negative reference pushes the total below zero. The “green circle” name also disagrees with the green square in this scene."
+      }
+    }
+  },
+  "craft": {
+    "t61/At least two triangles/attribution": {
+      "source": {
+        "target": "At least two triangles",
+        "names": [
+          "Block 1 “red circle”",
+          "Block 2 “green triangle”",
+          "Block 3 “red triangle”",
+          "Block 4 “blue square”"
+        ],
+        "groups": {
+          "Presence": [
+            {
+              "text": "The presence score for Block 1 “red circle” is 0.0082352.",
+              "value": 0.008235217072069645,
+              "concept": 0
+            },
+            {
+              "text": "The presence score for Block 2 “green triangle” is 0.10794.",
+              "value": 0.10794088244438171,
+              "concept": 1
+            },
+            {
+              "text": "The presence score for Block 3 “red triangle” is 0.15291.",
+              "value": 0.15290910005569458,
+              "concept": 2
+            },
+            {
+              "text": "The presence score for Block 4 “blue square” is 0.51499.",
+              "value": 0.5149921774864197,
+              "concept": 3
+            }
+          ],
+          "Native activation": [
+            {
+              "text": "The native activation score for Block 1 “red circle” is 0.0082693.",
+              "value": 0.008269313722848892,
+              "concept": 0
+            },
+            {
+              "text": "The native activation score for Block 2 “green triangle” is 0.11422.",
+              "value": 0.11422287672758102,
+              "concept": 1
+            },
+            {
+              "text": "The native activation score for Block 3 “red triangle” is 0.16595.",
+              "value": 0.16594727337360382,
+              "concept": 2
+            },
+            {
+              "text": "The native activation score for Block 4 “blue square” is 0.72359.",
+              "value": 0.7235902547836304,
+              "concept": 3
+            }
+          ],
+          "Attribution": [
+            {
+              "text": "Block 1 “red circle” has a signed contribution of -0.5826.",
+              "value": -0.582603931427002,
+              "concept": 0
+            },
+            {
+              "text": "Block 2 “green triangle” has a signed contribution of +2.651.",
+              "value": 2.6512539386749268,
+              "concept": 1
+            },
+            {
+              "text": "Block 3 “red triangle” has a signed contribution of +3.57.",
+              "value": 3.5700786113739014,
+              "concept": 2
+            },
+            {
+              "text": "Block 4 “blue square” has a signed contribution of -5.645.",
+              "value": -5.645394802093506,
+              "concept": 3
+            }
+          ],
+          "Relevance": [
+            {
+              "text": "The relevance score for Block 1 “red circle” is 0.44156.",
+              "value": 0.4415576756000519,
+              "concept": 0
+            },
+            {
+              "text": "The relevance score for Block 2 “green triangle” is 0.92944.",
+              "value": 0.9294373393058777,
+              "concept": 1
+            },
+            {
+              "text": "The relevance score for Block 3 “red triangle” is 0.97185.",
+              "value": 0.971846342086792,
+              "concept": 2
+            },
+            {
+              "text": "The relevance score for Block 4 “blue square” is 0.99647.",
+              "value": 0.9964662194252014,
+              "concept": 3
+            }
+          ],
+          "Concept map": [
+            {
+              "text": "Strongest spatial evidence: bottom right.",
+              "value": 0.008235216606554019,
+              "concept": 0
+            },
+            {
+              "text": "Strongest spatial evidence: top left.",
+              "value": 0.10794088427774717,
+              "concept": 1
+            },
+            {
+              "text": "Strongest spatial evidence: top right.",
+              "value": 0.15290911024554532,
+              "concept": 2
+            },
+            {
+              "text": "Strongest spatial evidence: bottom left.",
+              "value": 0.5149921540907059,
+              "concept": 3
+            }
+          ],
+          "Attribution map": [
+            {
+              "text": "Strongest spatial evidence: bottom right.",
+              "value": 0.5826039630023843,
+              "concept": 0
+            },
+            {
+              "text": "Strongest spatial evidence: top left.",
+              "value": 2.6512537922158117,
+              "concept": 1
+            },
+            {
+              "text": "Strongest spatial evidence: top right.",
+              "value": 3.5700788423775975,
+              "concept": 2
+            },
+            {
+              "text": "Strongest spatial evidence: bottom left.",
+              "value": 5.645394545709905,
+              "concept": 3
+            }
+          ],
+          "Relevance map": [
+            {
+              "text": "Strongest spatial evidence: bottom right.",
+              "value": 0.44155766114892003,
+              "concept": 0
+            },
+            {
+              "text": "Strongest spatial evidence: top left.",
+              "value": 0.9294373051118896,
+              "concept": 1
+            },
+            {
+              "text": "Strongest spatial evidence: top right.",
+              "value": 0.971846385050867,
+              "concept": 2
+            },
+            {
+              "text": "Strongest spatial evidence: bottom left.",
+              "value": 0.9964662702505507,
+              "concept": 3
+            }
+          ],
+          "Relative magnitude": [
+            {
+              "text": "Block 1 “red circle” accounts for 4.68% of absolute attribution.",
+              "value": 0.046798010122513514,
+              "concept": 0
+            },
+            {
+              "text": "Block 2 “green triangle” accounts for 21.30% of absolute attribution.",
+              "value": 0.2129635623219425,
+              "concept": 1
+            },
+            {
+              "text": "Block 3 “red triangle” accounts for 28.68% of absolute attribution.",
+              "value": 0.2867687050858468,
+              "concept": 2
+            },
+            {
+              "text": "Block 4 “blue square” accounts for 45.35% of absolute attribution.",
+              "value": 0.4534697224696972,
+              "concept": 3
+            }
+          ]
+        },
+        "rule": "Rule: sum the signed contributions and add the reference 0.057971. Positive terms raise the score. Negative terms lower it.",
+        "reference": 0.05797078087925911
+      },
+      "traces": [
+        {
+          "focus": {
+            "measure": "Relative magnitude",
+            "concepts": [
+              3
+            ],
+            "retained": 0.4534697224696972,
+            "bound": 6.80393648147583,
+            "error": 5.638728618621826
+          },
+          "stages": [
+            {
+              "title": "Block 4 “blue square”",
+              "concept": 3,
+              "question": "In one short sentence, say which block raises or lowers the score, by how much and where its evidence peaks. Keep the block number and value. Quoted names are guesses from other images, never proof that an object is present.",
+              "inputs": [
+                "Block 4 “blue square” lowers the score by 5.645.",
+                "Strongest spatial evidence: bottom left."
+              ],
+              "raw": "Block 4, \"blue square,\" lowers the score by 5.645, with strongest spatial evidence at the bottom left."
+            }
+          ],
+          "synthesis": [
+            {
+              "title": "Agent interpretation",
+              "question": null,
+              "inputs": [
+                "Block 4, \"blue square,\" lowers the score by 5.645, with strongest spatial evidence at the bottom left."
+              ],
+              "raw": "Block 4, \"blue square,\" lowers the score by 5.645, with strongest spatial evidence at the bottom left."
+            }
+          ],
+          "balance": {
+            "positive": 0.0,
+            "negative": -5.645394802093506,
+            "reference": 0.05797078087925911,
+            "omitted": 5.638728618621826,
+            "selected": -5.587424021214247,
+            "total": 0.05130459740757942,
+            "text": "The selected terms lower the score by 5.645. With the reference (+0.05797), the subtotal is -5.587. Omitted terms add +5.639, giving 0.0513 in full."
+          },
+          "summary": "The selected terms lower the score by 5.645. With the reference (+0.05797), the subtotal is -5.587. Omitted terms add +5.639, giving 0.0513 in full.\nBlock 4, \"blue square,\" lowers the score by 5.645, with strongest spatial evidence at the bottom left."
+        },
+        {
+          "focus": {
+            "measure": "Relative magnitude",
+            "concepts": [
+              3,
+              2
+            ],
+            "retained": 0.740238427555544,
+            "bound": 3.2338578701019287,
+            "error": 2.068650007247925
+          },
+          "stages": [
+            {
+              "title": "Block 4 “blue square”",
+              "concept": 3,
+              "question": "In one short sentence, say which block raises or lowers the score, by how much and where its evidence peaks. Keep the block number and value. Quoted names are guesses from other images, never proof that an object is present.",
+              "inputs": [
+                "Block 4 “blue square” lowers the score by 5.645.",
+                "Strongest spatial evidence: bottom left."
+              ],
+              "raw": "Block 4, \"blue square,\" lowers the score by 5.645, with strongest spatial evidence at the bottom left."
+            },
+            {
+              "title": "Block 3 “red triangle”",
+              "concept": 2,
+              "question": "In one short sentence, say which block raises or lowers the score, by how much and where its evidence peaks. Keep the block number and value. Quoted names are guesses from other images, never proof that an object is present.",
+              "inputs": [
+                "Block 3 “red triangle” raises the score by 3.57.",
+                "Strongest spatial evidence: top right."
+              ],
+              "raw": "Block 3, \"red triangle,\" raises the score by 3.57, with strongest evidence in the top right."
+            }
+          ],
+          "synthesis": [
+            {
+              "title": "Agent interpretation",
+              "question": "Write one sentence under 35 words explaining how the largest term is offset or reinforced. Mention block numbers and signed values. Omit locations, names, new arithmetic and claims about the original prediction.",
+              "inputs": [
+                "Block 4, \"blue square,\" lowers the score by 5.645, with strongest spatial evidence at the bottom left.",
+                "Block 3, \"red triangle,\" raises the score by 3.57, with strongest evidence in the top right."
+              ],
+              "raw": "Block 4's -5.645 offsets Block 3's +3.57, resulting in a net change of -2.075."
+            }
+          ],
+          "balance": {
+            "positive": 3.5700786113739014,
+            "negative": -5.645394802093506,
+            "reference": 0.05797078087925911,
+            "omitted": 2.068650007247925,
+            "selected": -2.0173454098403454,
+            "total": 0.05130459740757942,
+            "text": "Increases of 3.57 fall short of decreases of 5.645. With the reference (+0.05797), the subtotal is -2.017. Omitted terms add +2.069, giving 0.0513 in full."
+          },
+          "summary": "Increases of 3.57 fall short of decreases of 5.645. With the reference (+0.05797), the subtotal is -2.017. Omitted terms add +2.069, giving 0.0513 in full.\nBlock 4's -5.645 offsets Block 3's +3.57, resulting in a net change of -2.075."
+        },
+        {
+          "focus": {
+            "measure": "Relative magnitude",
+            "concepts": [
+              3,
+              2,
+              1
+            ],
+            "retained": 0.9532019898774865,
+            "bound": 0.582603931427002,
+            "error": 0.582603931427002
+          },
+          "stages": [
+            {
+              "title": "Block 4 “blue square”",
+              "concept": 3,
+              "question": "In one short sentence, say which block raises or lowers the score, by how much and where its evidence peaks. Keep the block number and value. Quoted names are guesses from other images, never proof that an object is present.",
+              "inputs": [
+                "Block 4 “blue square” lowers the score by 5.645.",
+                "Strongest spatial evidence: bottom left."
+              ],
+              "raw": "Block 4, \"blue square,\" lowers the score by 5.645, with strongest spatial evidence at the bottom left."
+            },
+            {
+              "title": "Block 3 “red triangle”",
+              "concept": 2,
+              "question": "In one short sentence, say which block raises or lowers the score, by how much and where its evidence peaks. Keep the block number and value. Quoted names are guesses from other images, never proof that an object is present.",
+              "inputs": [
+                "Block 3 “red triangle” raises the score by 3.57.",
+                "Strongest spatial evidence: top right."
+              ],
+              "raw": "Block 3, \"red triangle,\" raises the score by 3.57, with strongest evidence in the top right."
+            },
+            {
+              "title": "Block 2 “green triangle”",
+              "concept": 1,
+              "question": "In one short sentence, say which block raises or lowers the score, by how much and where its evidence peaks. Keep the block number and value. Quoted names are guesses from other images, never proof that an object is present.",
+              "inputs": [
+                "Block 2 “green triangle” raises the score by 2.651.",
+                "Strongest spatial evidence: top left."
+              ],
+              "raw": "Block 2, \"green triangle,\" raises the score by 2.651, with strongest spatial evidence in the top left."
+            }
+          ],
+          "synthesis": [
+            {
+              "title": "Agent interpretation",
+              "question": "Write one sentence under 35 words explaining how the largest term is offset or reinforced. Mention block numbers and signed values. Omit locations, names, new arithmetic and claims about the original prediction.",
+              "inputs": [
+                "Block 4, \"blue square,\" lowers the score by 5.645, with strongest spatial evidence at the bottom left.",
+                "Block 3, \"red triangle,\" raises the score by 3.57, with strongest evidence in the top right.",
+                "Block 2, \"green triangle,\" raises the score by 2.651, with strongest spatial evidence in the top left."
+              ],
+              "raw": "Block 4 lowers the score by 5.645, offsetting Block 3's +3.57 and Block 2's +2.651, resulting in a net decrease."
+            }
+          ],
+          "balance": {
+            "positive": 6.221332550048828,
+            "negative": -5.645394802093506,
+            "reference": 0.05797078087925911,
+            "omitted": -0.582603931427002,
+            "selected": 0.6339085288345814,
+            "total": 0.05130459740757942,
+            "text": "Increases of 6.221 outweigh decreases of 5.645. With the reference (+0.05797), the subtotal is 0.6339. Omitted terms add -0.5826, giving 0.0513 in full."
+          },
+          "summary": "Increases of 6.221 outweigh decreases of 5.645. With the reference (+0.05797), the subtotal is 0.6339. Omitted terms add -0.5826, giving 0.0513 in full.\nBlock 4 lowers the score by 5.645, offsetting Block 3's +3.57 and Block 2's +2.651, resulting in a net decrease."
+        },
+        {
+          "focus": {
+            "measure": "Relative magnitude",
+            "concepts": [
+              3,
+              2,
+              1,
+              0
+            ],
+            "retained": 1.0,
+            "bound": 0.0,
+            "error": 0.0
+          },
+          "stages": [
+            {
+              "title": "Block 4 “blue square”",
+              "concept": 3,
+              "question": "In one short sentence, say which block raises or lowers the score, by how much and where its evidence peaks. Keep the block number and value. Quoted names are guesses from other images, never proof that an object is present.",
+              "inputs": [
+                "Block 4 “blue square” lowers the score by 5.645.",
+                "Strongest spatial evidence: bottom left."
+              ],
+              "raw": "Block 4, \"blue square,\" lowers the score by 5.645, with strongest spatial evidence at the bottom left."
+            },
+            {
+              "title": "Block 3 “red triangle”",
+              "concept": 2,
+              "question": "In one short sentence, say which block raises or lowers the score, by how much and where its evidence peaks. Keep the block number and value. Quoted names are guesses from other images, never proof that an object is present.",
+              "inputs": [
+                "Block 3 “red triangle” raises the score by 3.57.",
+                "Strongest spatial evidence: top right."
+              ],
+              "raw": "Block 3, \"red triangle,\" raises the score by 3.57, with strongest evidence in the top right."
+            },
+            {
+              "title": "Block 2 “green triangle”",
+              "concept": 1,
+              "question": "In one short sentence, say which block raises or lowers the score, by how much and where its evidence peaks. Keep the block number and value. Quoted names are guesses from other images, never proof that an object is present.",
+              "inputs": [
+                "Block 2 “green triangle” raises the score by 2.651.",
+                "Strongest spatial evidence: top left."
+              ],
+              "raw": "Block 2, \"green triangle,\" raises the score by 2.651, with strongest spatial evidence in the top left."
+            },
+            {
+              "title": "Block 1 “red circle”",
+              "concept": 0,
+              "question": "In one short sentence, say which block raises or lowers the score, by how much and where its evidence peaks. Keep the block number and value. Quoted names are guesses from other images, never proof that an object is present.",
+              "inputs": [
+                "Block 1 “red circle” lowers the score by 0.5826.",
+                "Strongest spatial evidence: bottom right."
+              ],
+              "raw": "Block 1, \"red circle,\" lowers the score by 0.5826, with strongest evidence in the bottom right."
+            }
+          ],
+          "synthesis": [
+            {
+              "title": "Agent interpretation",
+              "question": "Write one sentence under 35 words explaining how the largest term is offset or reinforced. Mention block numbers and signed values. Omit locations, names, new arithmetic and claims about the original prediction.",
+              "inputs": [
+                "Block 4, \"blue square,\" lowers the score by 5.645, with strongest spatial evidence at the bottom left.",
+                "Block 3, \"red triangle,\" raises the score by 3.57, with strongest evidence in the top right.",
+                "Block 2, \"green triangle,\" raises the score by 2.651, with strongest spatial evidence in the top left.",
+                "Block 1, \"red circle,\" lowers the score by 0.5826, with strongest evidence in the bottom right."
+              ],
+              "raw": "Block 4 lowers the score by 5.645, offsetting the increase from Block 3 (3.57) and Block 2 (2.651), while Block 1 reduces the score by 0.5826, resulting in a net decrease."
+            }
+          ],
+          "balance": {
+            "positive": 6.221332550048828,
+            "negative": -6.227998733520508,
+            "reference": 0.05797078087925911,
+            "omitted": 0.0,
+            "selected": 0.05130459740757942,
+            "total": 0.05130459740757942,
+            "text": "Increases of 6.221 fall short of decreases of 6.228. With the reference (+0.05797), the recovered score is 0.0513."
+          },
+          "summary": "Increases of 6.221 fall short of decreases of 6.228. With the reference (+0.05797), the recovered score is 0.0513.\nBlock 4 lowers the score by 5.645, offsetting the increase from Block 3 (3.57) and Block 2 (2.651), while Block 1 reduces the score by 0.5826, resulting in a net decrease."
+        }
+      ],
+      "notes": {
+        "4": "The four terms decrease the score by about 0.007 overall. The positive reference still leaves the total above zero. Check the “red circle” guess against the image and the separate crop responses."
+      }
+    }
+  }
+}

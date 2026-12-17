@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CXAI · A closer look</title>
+  <style>{{presentation.css}}</style>
+</head>
+<body>
+  <header>
+    <div class="brand"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32"><path d="M2 21l14 8 14-8M2 15l14 8 14-8" fill="none" stroke="currentColor" stroke-width="3"/><path d="M1 9L16 1l15 8-15 8Z" fill="currentColor"/></svg>CXAI <span>Can we trust the explanation?</span></div>
+    <a id="paper" href="#slide=9">NSFR examples</a>
+    <a id="lab" href="index.html">Full explorer ↗</a>
+  </header>
+  <main>
+    <nav aria-label="Configure the example">
+      <label>Dataset<select id="dataset"></select></label>
+      <label>Model<select id="model"></select></label>
+      <label>Explanation method<select id="method"></select></label>
+    </nav>
+    <section id="slide" aria-live="polite">
+      <div class="input">
+        <h1 id="question"></h1>
+        <div id="challengeRule"></div>
+        <div id="picture"></div>
+        <div id="intervene"></div>
+        <div id="gallery"></div>
+        <div id="choices" role="group" aria-label="Choose an input"></div>
+      </div>
+      <div class="output">
+        <h2 id="outputTitle">Model prediction</h2>
+        <div id="prediction"></div>
+        <div id="concepts">
+          <h2><span id="evidenceTitle">Concept evidence</span> <span id="signs"></span></h2>
+          <div id="terms"></div>
+          <div id="balance"></div>
+        </div>
+        <h2 id="agent">Agent explanation</h2>
+        <blockquote id="response"></blockquote>
+        <button hidden id="reveal">Reveal names</button>
+        <button id="inspect">Show evidence <span>↗</span></button>
+      </div>
+    </section>
+    <footer>
+      <div id="takeaway"></div>
+      <div id="controls">
+        <button id="prev" title="Previous example (←)" aria-label="Previous example">←</button>
+        <span id="counter"></span>
+        <button id="next" title="Next example (→)">Next →</button>
+      </div>
+    </footer>
+  </main>
+  <dialog id="evidence" aria-labelledby="heading">
+    <form method="dialog"><button aria-label="Close evidence" title="Close (Esc)">×</button></form>
+    <h3 id="heading">Behind the explanation</h3>
+    <div id="details"></div>
+  </dialog>
+  <script type="application/json" id="examples">{{examples}}</script>
+  <script>{{nsfr.js}}</script>
+  <script>{{presentation.js}}</script>
+</body>
+</html>

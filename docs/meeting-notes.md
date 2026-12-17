@@ -1,0 +1,79 @@
+# Meeting with Andreas Holzinger
+
+[Start the presentation](meeting.html) · [Go to the demonstration](meeting.html#demo/pairs/balanced/cbm/purple) · [Takeaway](meeting.html#9) · [Discussion](meeting.html#10) · [PDF slides](meeting.pdf)
+
+Open the downloaded meeting HTML in a browser and press F11. It contains the slides, demo, images and recorded replies in one file. No server is needed. If presenting the PDF, keep the [standalone demo](demo.html) open in another tab. The button on slide 8 of the PDF points to the local server.
+
+Allow about three minutes for slides 1–8 and four minutes for the demo. Leave the rest for discussion. Advance from slide 8 to enter the demo. Keys **1–5** select examples and **E** opens the evidence. **Escape** closes the evidence. Press **Escape** again or click **Back to slides** for the takeaway. Advance once for open discussion.
+
+## Opening and recap
+
+**1.** “Last time we showed you LLEXICORP. We left with two questions. Could the same idea work beyond one explanation method? And how would we know if it actually helped someone understand a model? We have made progress on the first. We would like to design the evaluation with you.”
+
+**2–3.** Ask what the fifth heatmap means. The red region identifies a location. The examples on the right are the clues a person has to use to name the concept. The five percentages are normalized within the displayed set.
+
+**4.** The cassette tapes and birdhouses suggest circular openings. Point to the eye. This is how LLEXICORP interpreted a recurring pattern in this particular image.
+
+**5.** Pause for the audience to read the abridged summary from the original presentation. The 86.11% is the classifier’s confidence in its prediction. The percentages on slide 3 describe relative relevance. They answer different questions.
+
+**6.** LLEXICORP worked with one method on images. A fluent response could still add a claim that the method never made.
+
+## Technical progress
+
+**7.** A representation might be a vector of activations. A presence score summarizes whether the concept appears. Relevance asks how much it matters here. An attribution can point in either direction. A method can supply some of these components and leave others open.
+
+**8.** “Most of our work since September has gone into the framework itself. We can now compare what 39 different methods give the agent. One distinction changes how we evaluate it. A writer could add up every contribution correctly and still get a different score from the classifier. We proved when those scores agree and transferred a rule for recovering the reconstructed score to six more methods. We aim to resubmit the paper soon.”
+
+If asked about the count, 13 methods already recover the reconstructed score exactly. The same attribution rule applies to six more because their predictions from concepts are affine. These are mathematical guarantees at the outputs and layers we studied. We did not run the agent on all 39 methods.
+
+**Go straight to the demo.** “We can now give the agent evidence from different explanation methods. Let’s see whether that helps us spot a problem while the model is still giving the right answer.”
+
+## Live demonstration
+
+“Each image has two triangles, a diamond and a green circle. They can appear in any order on the grid. If both triangles are red or both are blue, the answer is Yes. If one is red and one is blue, the answer is No.” The classifier outputs one logit for Yes. A positive logit gives Yes, and zero or a negative logit gives No. The contributions are in logit units.
+
+All five stops use Kandinsky patterns. We call the classifiers A and B to avoid giving away the shortcut. Ask the audience to predict what each change will do before opening **Show evidence** with **E**. Expand **What changes the decision?** to see the model tests. Below it you can inspect the concept names, reader reports and writer reply.
+
+| Key | Change | What to notice |
+|---|---|---|
+| [1](meeting.html#demo/pairs/balanced/cbm/purple) | Start with A and a purple diamond. Ask which edit should flip the decision. | A answers Yes correctly. **What changes the decision?** shows that changing one triangle flips the answer and changing the diamond leaves it unchanged. Both diamond colors contribute the same +0.332, so a nonzero term alone does not demonstrate a color bias. |
+| [2](meeting.html#demo/pairs/biased/cbm/orange) | Show B with an orange diamond. | The answer is still correct, the contributions sum to +2.598 and the agent reports them accurately. The orange diamond contributes twice as much as the pair. Ask what will happen if it turns purple. |
+| [3](meeting.html#demo/pairs/biased/cbm/purple) | Change only the diamond. | B now says No although the triangles still match. The score is −0.543. Expand **What changes the decision?** to compare the two edits. This is the shortcut in action. |
+| [4](meeting.html#demo/pairs/biased/ice/purple) | Keep B and the same drawing. Switch to ICE. | The agent sees only the blue triangle pair (+0.866). Its evidence favors Yes. The missing purple diamond (−1.409) explains why B actually says No. |
+| [5](meeting.html#demo/pairs/balanced/ice/purple) | Return to the exact image and classifier from **1**. Change only the explanation method to ICE. | Ask what the writer could have known. Press **E** to compare the two explanations side by side. The blue pair still contributes +1.592. ICE has no purple feature, so +0.332 never reaches the writer. Both sums favor Yes. |
+
+A trained on balanced data. B saw only orange diamonds with matching triangles and purple diamonds with mismatches. The training condition changes which cue works. The paired test establishes whether the decision depends on diamond color. It cannot establish the model’s full reasoning on arbitrary inputs.
+
+If asked, the Kandinsky-style classifier has a trained tile detector. We split each concept’s relative importance evenly over its detected tiles, an illustrative extension. The blue pair counts once. ICE was fitted on matching scenes with orange diamonds. This limitation belongs to this fit. Changing the diamond flipped 256 of 256 held-out decisions of the biased classifier and none of the balanced classifier’s decisions. Model accuracy was 256/512 and 512/512 respectively. These are controlled interventions. The hand-picked agent replies give no estimate of error frequency.
+
+## Slide 9, takeaway
+
+“The diamond gave us a reason to suspect a shortcut. Changing its color confirmed it. ICE misses the purple diamond for both classifiers. That changes which answer the evidence favors for B. For A, the omission is easy to miss because both scores favor Yes.”
+
+## Slide 10, open discussion
+
+“Would someone who saw the explanation predict which classifier changes its answer? What would count as good evidence of understanding in your work?”
+
+Pause here. If useful, suggest randomly assigning participants to see the same evidence in a table or in prose. Ask them to predict decisions on new inputs and report confidence. Include cases where the evidence is insufficient to predict the decision.
+
+## Background for questions
+
+**Vehicle drawings.** For an optional comparison, open [the basket example](meeting.html#demo/vehicles/parts/ice/x3) and switch between ICE, MCD, TCAV, CRP and CBM logits. All five use the same vehicle classifier. Its bicycle logit is 5. ICE and the extended TCAV example recover 3, while MCD, CRP and the extended CBM recover 5. Open **Show evidence** to see where the extra two points come from. The remaining 24 illustrative methods use other classifier configurations. Their scores need not be comparable.
+
+The drawings use supplied labels. The five shared-classifier examples replay recorded replies. The other methods show computed summaries offline. With the local server, choose **Show evidence** and **Run local agent** to inspect a fresh response and its inputs. A new run replaces the visible reply and reader reports for that example. The language model can misstate numbers or invent details.
+
+**Generality.** The generalization is a shared description of evidence. A concept bottleneck uses explicit concepts in the prediction. ICE learns a dictionary after training. Text gives us word positions instead of image regions. Different methods require adapters and sometimes different prompts. The text demonstration uses a controlled predictor, so we know exactly what it remembers. We have not established generality across arbitrary language models.
+
+**Evaluation.** Start by asking whether the model solved the task. Then check the arithmetic, the concepts and the reasoning separately. The sum is invariant to renaming the concepts. Checking a name requires evidence about what the detector responds to, including examples where the proposed property changes.
+
+**Agent inputs.** The agent has no query access to the predictor, original score or answer key. A method can supply enough information to reconstruct the score. That is precisely what we want to test. We record separate prompts and replies. The image example uses a visual naming call, one reader per contributing concept and a writer. Text uses existing names, one reader per concept and a writer comparing two anonymous options.
+
+Model correctness concerns the current image. The diamond check asks whether the answer stays fixed across each pair of test images. Score recovery means the sum including the starting value equals the classifier’s Yes logit up to rounding. Agent support asks whether the claims follow from the evidence the agent received. This last judgment is qualitative. A correct sum cannot establish that the concept labels are valid, that the model used the intended rule or that the writer interpreted the evidence correctly.
+
+In **4**, ask whether the agent can explain the negative score from the evidence it receives. Expand **What changes the decision?** to see how changing the diamond affects the model. The writer never sees those additional tests.
+
+## Sources and rehearsal
+
+The recap follows the original RationAI Beamer talk in explain-alphailp, slides 1–8. The [Beamer source](../examples/web/meeting/meeting.tex) and [demo builder](../scripts/meeting.py) are editable. Inspect the [color intervention](../examples/web/pairs.json), [agent calls](../examples/web/talk/agents.json), [word comparisons](../examples/web/recordings-words.json) and [digits](../examples/web/sums.json).
+
+Rebuild from the repository root with `uv run python scripts/meeting.py` using pdfLaTeX and Poppler. For optional [live calls](verbalization.md), start the local server and open [the meeting](http://127.0.0.1:8765/meeting.html). Use recorded replies during the presentation. They preserve the comparison and avoid inference delays.

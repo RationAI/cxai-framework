@@ -2,9 +2,9 @@
 
 All 39 reviewed variants have executable configurations. 39 also have an executable extension.
 
-The three attribution columns record the contribution function Φ, the fixed recovery function ρ, and the bounded relevance readout τ. A specified ρ can have nonzero recovery error. A dash in a original row means that the method leaves the component unspecified. Each extended row uses the same fitted parameters. The paper links use the manuscript identifiers.
+The three attribution columns record the contribution function Φ, the fixed recovery function ρ, and the bounded relevance readout τ. A specified ρ can have nonzero recovery error. A dash in an original row means that the method leaves the component unspecified. Each extended row uses the same fitted parameters. The paper links use the manuscript identifiers.
 
-Run any row in the [variant explorer](../examples/review.ipynb) or with `uv run cxai-run METHOD --extended`. Read the original and extended rows together for alternative displays. FACE explains the full distribution at its pooled decomposition. Its extension moves the dictionary before pooling and attributes one selected decoded class probability (class 0 in the example).
+Browse the [offline explorer](index.html). Run any row in the [notebook](../examples/review.ipynb) or with `uv run cxai-run METHOD --extended`. Read the original and extended rows together for alternative displays. FACE explains the full distribution at its pooled decomposition. Its extension moves the dictionary before pooling and attributes one selected decoded class probability (class 0 in the example).
 
 A recovery rule gives a value to compare with the original and induced predictions. For PCBM-h, generative CB-LLM, ClassifSAE and MLP SAE, the extension fixes auxiliary information to a reference value.
 

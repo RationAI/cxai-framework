@@ -78,7 +78,7 @@ def scaled_maps(method, *, dims):
 def transferred_maps(method, cells):
     return dict(
         ell_attr=OnInputs(
-            transfer, lambda x: (cells(method.representations(x)), x.shape[:2])
+            transfer, lambda x: (cells(method.representations(x)), method.image_size(x))
         ),
         alpha_attr=spatial_sum,
     )

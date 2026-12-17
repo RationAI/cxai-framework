@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CXAI · Explanation explorer</title>
+<style>{{style.css}}</style>
+</head>
+<body>
+<header>
+  <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+    <path d="M2 21l14 8 14-8" fill="none" stroke="#6747d9" stroke-width="3"/>
+    <path d="M2 15l14 8 14-8" fill="none" stroke="#9173f7" stroke-width="3"/>
+    <path d="M1 9L16 1l15 8-15 8Z" fill="#6242cf"/>
+  </svg>
+  <b>CXAI</b><span class="divider"></span><a class="subtitle" href="presentation.html">← Presentation</a>
+  <a id="lab-link" href="#view=states">8 language cases</a>
+  <button id="help"><span aria-hidden="true">?</span> Reading guide</button>
+  <a class="source" href="https://github.com/RationAI/cxai-framework" target="_blank" rel="noopener">GitHub ↗</a>
+</header>
+<main>
+<section id="walkthrough" aria-label="Guided examples">
+  <select id="example" aria-label="Choose a guided example"></select>
+  <span id="example-note"></span>
+  <button id="next-example">Next example →</button>
+</section>
+<section id="setup" aria-label="Choose an explanation">
+  <label><span>Dataset</span><select id="dataset"></select></label>
+  <label><span>Model</span><select id="model"></select></label>
+  <label><span>CXAI method</span><select id="method"></select></label>
+</section>
+<div id="content" aria-live="polite">Loading examples…</div>
+<noscript>Enable JavaScript to explore the examples.</noscript>
+</main>
+<dialog id="guide">
+  <form method="dialog"><button aria-label="Close guide">×</button></form>
+  <h2>Reading the explorer</h2>
+  <p>Choose a dataset, then a predictor, then an explanation method. Only combinations with saved examples appear. Switching methods keeps the selected predictor and input fixed. Some methods define their own predictor, so their model has just one choice.</p>
+  <p>For example, the language dataset supports both next-token prediction and classification. Both use the words cup and pot. The next-token predictor scores continuations, while the classifiers assign scores to the prefix itself.</p>
+  <p>The examples use fixed parameters at inference. The four original Kandinsky-style inputs test a CNN trained to detect red triangles and blue squares independently. The two photographs use pretrained ResNet-50 with ICE fitted on both images. All scores and maps were computed in Python on the included inputs. They illustrate the methods and make no claim about performance on real data.</p>
+  <p>In <b>Count triangles</b>, pick a thumbnail to explore a CNN decision that the selected recovery preserves or reverses. Change the diamond color or click a recovered score to compare methods on the same scene. The counts cover all test scenes. The slider changes only the verbal summary.</p>
+  <p>Click a thumbnail to change the input. The image panel shows the original model’s prediction. The explanation starts with the highest-scoring class or the first detected shape. Choose another target under <b>Explain</b> to see its concepts. On Count triangles, open <b>Compare methods and test scenes</b> to see the recovery comparisons.</p>
+  <h3>Compare two versions</h3>
+  <p><b>Original</b> shows the components of the reviewed method. <b>Extended</b> uses the same fitted parameters with additional or alternative components. Expand the component table to see the differences. A dash means no value was supplied.</p>
+  <h3>Which prediction is recovered?</h3>
+  <p>The <b>model</b> uses its latent state. The <b>induced model</b> uses the reconstruction from the concepts. The <b>recovered score</b> applies the recovery rule to the concept attributions. Compare all three on the same input. Agreement on one example does not prove a guarantee.</p>
+  <h3>Read the concepts</h3>
+  <p><b>Native scores</b> use a method’s own scale. <b>Presence</b> measures detection on a scale from 0 to 1. <b>Attribution</b> gives the term assigned to a concept. <b>Relevance</b> measures importance from 0 to 1. A method can supply several of these quantities independently.</p>
+  <p>Each map uses a common scale across the concepts, outputs and versions of this input for that map type. Blue is positive and red is negative. Stronger color indicates greater magnitude. Map values and scalar scores can use different units and aggregation rules.</p>
+  <p>Both Kandinsky tasks use four fixed quadrants for the region methods. ACE clusters isolated regions and fits concept probes. CRAFT learns a nonnegative dictionary from crop features. Extended ACE adds a least-squares decoder. Both extensions use integrated gradients (IG) from zero concept coordinates. Their signed terms and the reference score recover the induced logit.</p>
+  <p>On Count triangles, choose <b>CNN right · ICE flips · MCD recovers</b>. The MCD residual is the part of the feature vector left after the three projections. Its attribution can have either sign. CRP keeps each of the 24 channels separate, routes scores through the max-pooling winners and propagates them to RGB pixels. Both recover the CNN score, even on a wrong answer.</p>
+  <p>For MCD, the final concept is the residual left after projecting onto the chosen subspaces. On the vehicle drawings this is exactly the basket channel. On the shape CNN the residual can mix several features. The extension measures presence by the largest bounded component norm and distributes signed attributions across the image.</p>
+  <h3>Concept names</h3>
+  <p>The extended Kandinsky methods let you choose supplied labels, descriptions of highly present concepts or descriptions of regions contributing to a target. Qwen3-VL sees localized examples. Names are reused across inputs from the same fitted concepts. The numerical explanation stays fixed. Open the vision calls to see their prompts and raw responses.</p>
+  <h3>Summary and evidence</h3>
+  <p>Start with the concept summary. Its numbers come directly from the method. Open <b>Explanation evidence</b> to see what the agent received and the original responses. Some archived calls say “block” for a concept. Open <b>Full CXAI output</b> to compare scores, inspect every concept and map, or download the example.</p>
+  <p>The summary updates automatically when you change the input or target. The rule baseline is deterministic. ICE, MCD, ACE and CRAFT include a recorded local Qwen3-VL 2B counting run on their opening scene with attribution naming. On the local server, choose a live engine and click Verbalize to run fresh calls. For additive scores, adjust relevance coverage to keep the smallest set reaching the requested share of absolute attribution. Other methods show up to two concepts. Each reader sees one selected concept and its spatial evidence when available. For additive scores each reader also receives one signed term. A writer combines observations about opposing or reinforcing terms. Earlier replays describe locations grouped by sign. Single observations appear directly. The calculation shown above the generated text uses the numerical attributions directly. Agent names and interpretations can be wrong. Target names stay outside the calls. The comparison scores are withheld throughout. Spatial cues identify the strongest regions of a 3 × 3 grid, tokens or nodes by absolute mass.</p>
+  <p>Inspired by <a href="https://arxiv.org/abs/2511.02720">LLEXICORP</a>. The text model receives concept evidence and names. The optional visual naming stage uses images separately.</p>
+  <h3>Photographs</h3>
+  <p>ICE includes two scikit-learn sample photographs. Both are resized and center-cropped. <a href="https://www.flickr.com/photos/danielbuechele/6061409035/">China</a> by danielbuechele and <a href="https://www.flickr.com/photos/vultilion/6056698931/">Flower</a> by vultilion are licensed under <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>.</p>
+  <h3>Method families</h3>
+  <p>Supervised methods use concept annotations. Unsupervised methods discover concepts. Ante-hoc models predict through concepts. Post-hoc methods examine an existing model.</p>
+</dialog>
+<script id="data" type="application/json">{{data}}</script>
+<script>{{verbalize.js}}</script>
+<script>{{states.js}}</script>
+<script>{{explorer.js}}</script>
+</body></html>

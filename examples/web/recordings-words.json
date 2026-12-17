@@ -1,0 +1,542 @@
+{
+  "axbench/into": {
+    "blocks": [
+      {
+        "name": "Pouring",
+        "values": [
+          1.0000000000000002,
+          1.0000000000000002
+        ],
+        "token": "poured",
+        "index": 1
+      },
+      {
+        "name": "Beverage",
+        "values": [
+          2.0,
+          2.0
+        ],
+        "token": "tea",
+        "index": 2
+      }
+    ],
+    "trace": {
+      "stages": [
+        {
+          "title": "Pouring",
+          "inputs": [
+            "Pouring · peak token “poured” · both scores +1."
+          ],
+          "raw": "\"poured\" increases both scores by 1."
+        },
+        {
+          "title": "Beverage",
+          "inputs": [
+            "Beverage · peak token “tea” · both scores +2."
+          ],
+          "raw": "The token \"tea\" increases both scores by 2."
+        }
+      ],
+      "summary": "\"Poured\" increases both scores by 1, and \"tea\" increases both scores by 2.",
+      "gap": 0.0,
+      "reader": "Turn the line into a short sentence describing how this token affects the two scores. Quote the token. Preserve the supplied numbers.",
+      "writer": "Combine the supplied sentences into a short explanation. Group equal effects in one sentence and describe any contrasting effects in a separate sentence. Keep the quoted words and all score changes. Do not draw any conclusions."
+    }
+  },
+  "cbllm-gen/into": {
+    "blocks": [
+      {
+        "name": "Pouring",
+        "values": [
+          1.0,
+          1.0
+        ],
+        "token": "poured",
+        "index": 1
+      },
+      {
+        "name": "Beverage",
+        "values": [
+          2.0,
+          2.0
+        ],
+        "token": "tea",
+        "index": 2
+      }
+    ],
+    "trace": {
+      "stages": [
+        {
+          "title": "Pouring",
+          "inputs": [
+            "Pouring · peak token “poured” · both scores +1."
+          ],
+          "raw": "\"poured\" increases both scores by 1."
+        },
+        {
+          "title": "Beverage",
+          "inputs": [
+            "Beverage · peak token “tea” · both scores +2."
+          ],
+          "raw": "The token \"tea\" increases both scores by 2."
+        }
+      ],
+      "summary": "\"Poured\" increases both scores by 1, and \"tea\" increases both scores by 2.",
+      "gap": 0.0,
+      "reader": "Turn the line into a short sentence describing how this token affects the two scores. Quote the token. Preserve the supplied numbers.",
+      "writer": "Combine the supplied sentences into a short explanation. Group equal effects in one sentence and describe any contrasting effects in a separate sentence. Keep the quoted words and all score changes. Do not draw any conclusions."
+    }
+  },
+  "direction/into": {
+    "blocks": [
+      {
+        "name": "Pouring",
+        "values": [
+          1.0,
+          1.0
+        ],
+        "token": "poured",
+        "index": 1
+      },
+      {
+        "name": "Beverage",
+        "values": [
+          1.9999999999999998,
+          1.9999999999999998
+        ],
+        "token": "tea",
+        "index": 2
+      },
+      {
+        "name": "Direction",
+        "values": [
+          0.9999999999999998,
+          -0.9999999999999998
+        ],
+        "token": "into",
+        "index": 3
+      }
+    ],
+    "trace": {
+      "stages": [
+        {
+          "title": "Pouring",
+          "inputs": [
+            "Pouring · peak token “poured” · both scores +1."
+          ],
+          "raw": "\"poured\" increases both scores by 1."
+        },
+        {
+          "title": "Beverage",
+          "inputs": [
+            "Beverage · peak token “tea” · both scores +2."
+          ],
+          "raw": "The token \"tea\" increases both scores by 2."
+        },
+        {
+          "title": "Direction",
+          "inputs": [
+            "Direction · peak token “into” · first score +1, second score -1."
+          ],
+          "raw": "\"into\" affects the first score by +1 and the second score by -1."
+        }
+      ],
+      "summary": "\"poured\" increases both scores by 1, \"tea\" increases both scores by 2, and \"into\" affects the first score by +1 and the second score by -1.",
+      "gap": 1.9999999999999996,
+      "reader": "Turn the line into a short sentence describing how this token affects the two scores. Quote the token. Preserve the supplied numbers.",
+      "writer": "Combine the supplied sentences into a short explanation. Group equal effects in one sentence and describe any contrasting effects in a separate sentence. Keep the quoted words and all score changes. Do not draw any conclusions."
+    }
+  },
+  "axbench/from": {
+    "blocks": [
+      {
+        "name": "Pouring",
+        "values": [
+          1.0000000000000002,
+          1.0000000000000002
+        ],
+        "token": "poured",
+        "index": 1
+      },
+      {
+        "name": "Beverage",
+        "values": [
+          2.0,
+          2.0
+        ],
+        "token": "tea",
+        "index": 2
+      }
+    ],
+    "trace": {
+      "stages": [
+        {
+          "title": "Pouring",
+          "inputs": [
+            "Pouring · peak token “poured” · both scores +1."
+          ],
+          "raw": "\"poured\" increases both scores by 1."
+        },
+        {
+          "title": "Beverage",
+          "inputs": [
+            "Beverage · peak token “tea” · both scores +2."
+          ],
+          "raw": "The token \"tea\" increases both scores by 2."
+        }
+      ],
+      "summary": "\"Poured\" increases both scores by 1, and \"tea\" increases both scores by 2.",
+      "gap": 0.0,
+      "reader": "Turn the line into a short sentence describing how this token affects the two scores. Quote the token. Preserve the supplied numbers.",
+      "writer": "Combine the supplied sentences into a short explanation. Group equal effects in one sentence and describe any contrasting effects in a separate sentence. Keep the quoted words and all score changes. Do not draw any conclusions."
+    }
+  },
+  "cbllm-gen/from": {
+    "blocks": [
+      {
+        "name": "Pouring",
+        "values": [
+          1.0,
+          1.0
+        ],
+        "token": "poured",
+        "index": 1
+      },
+      {
+        "name": "Beverage",
+        "values": [
+          2.0,
+          2.0
+        ],
+        "token": "tea",
+        "index": 2
+      }
+    ],
+    "trace": {
+      "stages": [
+        {
+          "title": "Pouring",
+          "inputs": [
+            "Pouring · peak token “poured” · both scores +1."
+          ],
+          "raw": "\"poured\" increases both scores by 1."
+        },
+        {
+          "title": "Beverage",
+          "inputs": [
+            "Beverage · peak token “tea” · both scores +2."
+          ],
+          "raw": "The token \"tea\" increases both scores by 2."
+        }
+      ],
+      "summary": "\"Poured\" increases both scores by 1, and \"tea\" increases both scores by 2.",
+      "gap": 0.0,
+      "reader": "Turn the line into a short sentence describing how this token affects the two scores. Quote the token. Preserve the supplied numbers.",
+      "writer": "Combine the supplied sentences into a short explanation. Group equal effects in one sentence and describe any contrasting effects in a separate sentence. Keep the quoted words and all score changes. Do not draw any conclusions."
+    }
+  },
+  "direction/from": {
+    "blocks": [
+      {
+        "name": "Pouring",
+        "values": [
+          1.0,
+          1.0
+        ],
+        "token": "poured",
+        "index": 1
+      },
+      {
+        "name": "Beverage",
+        "values": [
+          1.9999999999999998,
+          1.9999999999999998
+        ],
+        "token": "tea",
+        "index": 2
+      },
+      {
+        "name": "Direction",
+        "values": [
+          -0.9999999999999998,
+          0.9999999999999998
+        ],
+        "token": "from",
+        "index": 3
+      }
+    ],
+    "trace": {
+      "stages": [
+        {
+          "title": "Pouring",
+          "inputs": [
+            "Pouring · peak token “poured” · both scores +1."
+          ],
+          "raw": "\"poured\" increases both scores by 1."
+        },
+        {
+          "title": "Beverage",
+          "inputs": [
+            "Beverage · peak token “tea” · both scores +2."
+          ],
+          "raw": "The token \"tea\" increases both scores by 2."
+        },
+        {
+          "title": "Direction",
+          "inputs": [
+            "Direction · peak token “from” · first score -1, second score +1."
+          ],
+          "raw": "\"from\" · first score -1, second score +1."
+        }
+      ],
+      "summary": "\"poured\" increases both scores by 1, \"tea\" increases both scores by 2, and \"from\" decreases the first score by 1 while increasing the second score by 1.",
+      "gap": -1.9999999999999996,
+      "reader": "Turn the line into a short sentence describing how this token affects the two scores. Quote the token. Preserve the supplied numbers.",
+      "writer": "Combine the supplied sentences into a short explanation. Group equal effects in one sentence and describe any contrasting effects in a separate sentence. Keep the quoted words and all score changes. Do not draw any conclusions."
+    }
+  },
+  "axbench/water": {
+    "blocks": [
+      {
+        "name": "Pouring",
+        "values": [
+          1.0000000000000002,
+          1.0000000000000002
+        ],
+        "token": "poured",
+        "index": 2
+      },
+      {
+        "name": "Beverage",
+        "values": [
+          2.0,
+          2.0
+        ],
+        "token": "water",
+        "index": 3
+      }
+    ],
+    "trace": {
+      "stages": [
+        {
+          "title": "Pouring",
+          "inputs": [
+            "Pouring · peak token “poured” · both scores +1."
+          ],
+          "raw": "\"poured\" increases both scores by 1."
+        },
+        {
+          "title": "Beverage",
+          "inputs": [
+            "Beverage · peak token “water” · both scores +2."
+          ],
+          "raw": "The token \"water\" increases both scores by 2."
+        }
+      ],
+      "summary": "\"Poured\" increases both scores by 1, while \"water\" increases both scores by 2.",
+      "gap": 0.0,
+      "reader": "Turn the line into a short sentence describing how this token affects the two scores. Quote the token. Preserve the supplied numbers.",
+      "writer": "Combine the supplied sentences into a short explanation. Group equal effects in one sentence and describe any contrasting effects in a separate sentence. Keep the quoted words and all score changes. Do not draw any conclusions."
+    }
+  },
+  "cbllm-gen/water": {
+    "blocks": [
+      {
+        "name": "Pouring",
+        "values": [
+          1.0,
+          1.0
+        ],
+        "token": "poured",
+        "index": 2
+      },
+      {
+        "name": "Beverage",
+        "values": [
+          2.0,
+          2.0
+        ],
+        "token": "water",
+        "index": 3
+      }
+    ],
+    "trace": {
+      "stages": [
+        {
+          "title": "Pouring",
+          "inputs": [
+            "Pouring · peak token “poured” · both scores +1."
+          ],
+          "raw": "\"poured\" increases both scores by 1."
+        },
+        {
+          "title": "Beverage",
+          "inputs": [
+            "Beverage · peak token “water” · both scores +2."
+          ],
+          "raw": "The token \"water\" increases both scores by 2."
+        }
+      ],
+      "summary": "\"Poured\" increases both scores by 1, while \"water\" increases both scores by 2.",
+      "gap": 0.0,
+      "reader": "Turn the line into a short sentence describing how this token affects the two scores. Quote the token. Preserve the supplied numbers.",
+      "writer": "Combine the supplied sentences into a short explanation. Group equal effects in one sentence and describe any contrasting effects in a separate sentence. Keep the quoted words and all score changes. Do not draw any conclusions."
+    }
+  },
+  "direction/water": {
+    "blocks": [
+      {
+        "name": "Pouring",
+        "values": [
+          1.0,
+          1.0
+        ],
+        "token": "poured",
+        "index": 2
+      },
+      {
+        "name": "Beverage",
+        "values": [
+          1.9999999999999998,
+          1.9999999999999998
+        ],
+        "token": "water",
+        "index": 3
+      },
+      {
+        "name": "Direction",
+        "values": [
+          0.9999999999999998,
+          -0.9999999999999998
+        ],
+        "token": "into",
+        "index": 4
+      }
+    ],
+    "trace": {
+      "stages": [
+        {
+          "title": "Pouring",
+          "inputs": [
+            "Pouring · peak token “poured” · both scores +1."
+          ],
+          "raw": "\"poured\" increases both scores by 1."
+        },
+        {
+          "title": "Beverage",
+          "inputs": [
+            "Beverage · peak token “water” · both scores +2."
+          ],
+          "raw": "The token \"water\" increases both scores by 2."
+        },
+        {
+          "title": "Direction",
+          "inputs": [
+            "Direction · peak token “into” · first score +1, second score -1."
+          ],
+          "raw": "\"into\" affects the first score by +1 and the second score by -1."
+        }
+      ],
+      "summary": "\"poured\" increases both scores by 1, \"water\" increases both scores by 2, and \"into\" affects the first score by +1 and the second score by -1.",
+      "gap": 1.9999999999999996,
+      "reader": "Turn the line into a short sentence describing how this token affects the two scores. Quote the token. Preserve the supplied numbers.",
+      "writer": "Combine the supplied sentences into a short explanation. Group equal effects in one sentence and describe any contrasting effects in a separate sentence. Keep the quoted words and all score changes. Do not draw any conclusions."
+    }
+  },
+  "axbench/neutral": {
+    "blocks": [
+      {
+        "name": "Pouring",
+        "values": [
+          0.0,
+          0.0
+        ],
+        "token": null,
+        "index": null
+      },
+      {
+        "name": "Beverage",
+        "values": [
+          0.0,
+          0.0
+        ],
+        "token": null,
+        "index": null
+      }
+    ],
+    "trace": {
+      "stages": [],
+      "summary": "Neither word gets a nonzero concept term.",
+      "gap": 0.0,
+      "reader": "Turn the line into a short sentence describing how this token affects the two scores. Quote the token. Preserve the supplied numbers.",
+      "writer": null
+    }
+  },
+  "cbllm-gen/neutral": {
+    "blocks": [
+      {
+        "name": "Pouring",
+        "values": [
+          0.0,
+          0.0
+        ],
+        "token": null,
+        "index": null
+      },
+      {
+        "name": "Beverage",
+        "values": [
+          0.0,
+          0.0
+        ],
+        "token": null,
+        "index": null
+      }
+    ],
+    "trace": {
+      "stages": [],
+      "summary": "Neither word gets a nonzero concept term.",
+      "gap": 0.0,
+      "reader": "Turn the line into a short sentence describing how this token affects the two scores. Quote the token. Preserve the supplied numbers.",
+      "writer": null
+    }
+  },
+  "direction/neutral": {
+    "blocks": [
+      {
+        "name": "Pouring",
+        "values": [
+          0.0,
+          0.0
+        ],
+        "token": null,
+        "index": null
+      },
+      {
+        "name": "Beverage",
+        "values": [
+          0.0,
+          0.0
+        ],
+        "token": null,
+        "index": null
+      },
+      {
+        "name": "Direction",
+        "values": [
+          0.0,
+          0.0
+        ],
+        "token": null,
+        "index": null
+      }
+    ],
+    "trace": {
+      "stages": [],
+      "summary": "Neither word gets a nonzero concept term.",
+      "gap": 0.0,
+      "reader": "Turn the line into a short sentence describing how this token affects the two scores. Quote the token. Preserve the supplied numbers.",
+      "writer": null
+    }
+  }
+}

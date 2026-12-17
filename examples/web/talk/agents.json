@@ -1,0 +1,822 @@
+{
+  "refs": {
+    "1": {
+      "image": "data:image/png;base64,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",
+      "indices": [
+        2,
+        10,
+        18
+      ],
+      "presence": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "masks": [
+        [
+          [
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0
+          ]
+        ],
+        [
+          [
+            0.0,
+            1.0
+          ],
+          [
+            1.0,
+            0.0
+          ]
+        ],
+        [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            1.0,
+            1.0
+          ]
+        ]
+      ],
+      "question": "Name the repeated shape. Answer with only its color and singular shape name in two words. Omit counts.",
+      "raw": "Blue Triangle"
+    },
+    "3": {
+      "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJAAAAGwCAIAAADJ/3ttAAAFQ0lEQVR4nO3dMWosRxhGUT+jzOv1KrzeF8uBEuNCUBqmu+pWnxMqGrj88DG0pn99fn7+Qcefqz8APyNYjGAxgsUIFiNYjGAxgsUIFiNYjGAxgsUIFiNYjGAxgsUIFvOx+gNc5p+//v+Xv3+v+Bxv5sJiBIsRLEawGMFifh3yXOK4CWcEd6MLixEsRrAYwWIEi2muxNc24Yztd6MLixEsRrAYwWIEiymsxOs24YzNdqMLixEsRrAYwWIEi9lvJa7dhDOW7kYXFiNYjGAxgsUIFrN6Je6/CWfcuBtdWIxgMYLFCBYjWMy9K/GMTTjjst3owmIEixEsRrAYwWKuXInP2YQz3rQbXViMYDGCxQgWI1jM+1aiTfhTL+1GFxYjWIxgMYLFCBbju8S7+C7xmQSLESxGsBjBYjyXeA3PJfJFsBjBYgSLESzG/zi/g/9x5juCxQgWI1iMYDGrV+Jo/93o9xKZJ1iMYDGCxQgWs99KHHn3yn+4sBjBYgSLESxGsJjCShx5jzMVgsUIFiNYjGAxzZU4em03br8JRy4sRrAYwWIEixEs5pSVOBp3Y3ATjlxYjGAxgsUIFiNYzLkr8VAuLEawGMFiBIsRLEawGMFiBIsRLEawGMFiBIsRLEawGMFiBIsRLEawGMFiBIsRLEawGMFiBIsRLEawGMFiBIsRLEawGMFiBIsRLEawGMFiBIsRLEawGMFiBIsRLOZj9Qe40RG/oOjCYgSLESxGsBjBYs79vcRD38biwmIEixEsRrAYwWJOWYmPebOzC4sRLEawGMFiBItprsTrNuGMpbvRhcUIFiNYjGAxgsUUVuLaTTjjxt3owmIEixEsRrAYwWL2W4n7b8IZl+1GFxYjWIxgMYLFCBazeiWesQlnvGk3urAYwWIEixEsRrCYe1ficzbhjJd2owuLESxGsBjBYgSL8V3iXXyX+EyCxQgWI1iMYDGrV+LojN3ouUS+CBYjWIxgMYLF7LcSR/vvRv/jzHcEixEsRrAYwWIKK3Hk9xKpECxGsBjBYgSLaa7EkXevsCfBYgSLESxGsJhTVuLIe5zZgWAxgsUIFiNYzLkrcTTuxu034ciFxQgWI1iMYDGCxTxpJR7BhcUIFiNYjGAxgsUIFiNYjGAxgsUIFiNYjGAxgsUIFiNYjGAxgsUIFiNYjGAxgsUIFiNYjGAxgsUIFiNYjGAxgsUIFiNYjGAxgsUIFiNYjGAxgsUIFiNYjGAxgsUIFiNYjGAxgsUIFiNYjGAxgsUIFiNYjGAxgsUIFiNYjGAxgsUIFiNYzMfqD3Ajb+jjfoLFCBYjWIxgMee+oW/chDO2340uLEawGMFiBIsRLOaUlfjaJpyx2W50YTGCxQgWI1iMYDHNlXjdJpyxdDe6sBjBYgSLESxGsJjCSly7CWfcuBtdWIxgMYLFCBYjWMx+K3H/TTjjst3owmIEixEsRrAYwWJWr8QzNuGMN+1GFxYjWIxgMYLFCBZz70p8ziac8dJudGExgsUIFiNYjGAxV65Em/CnJnajC4sRLEawGMFiBIvxXeI6vkt8AsFiBIsRLEawGM8l3sVzic8kWIxgMYLFCBazeiWOztiN/seZL4LFCBYjWIxgMfutxNH+u9HvJfIdwWIEixEsRrCYwkocefcKFYLFCBYjWIxgMc2VOPIeZ/YkWIxgMYLFCBZzykocvbYbN9uEIxcWI1iMYDGCxQgWc+5KHI27cftNOHJhMYLFCBYjWIxgMU9aiUdwYTGCxQgWI1iMYDGCxQgWI1iMYDGCxQgWI1iMYDGCxQgWI1iMYDH/Asx7+p+WHF81AAAAAElFTkSuQmCC",
+      "indices": [
+        0,
+        2,
+        4
+      ],
+      "presence": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "masks": [
+        [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0
+          ]
+        ],
+        [
+          [
+            0.0,
+            1.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        [
+          [
+            0.0,
+            1.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ]
+      ],
+      "question": "Name the repeated shape. Answer with only its color and singular shape name in two words. Omit counts.",
+      "raw": "Orange, Diamond"
+    },
+    "4": {
+      "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJAAAAGwCAIAAADJ/3ttAAAFQElEQVR4nO3dQWobQRRF0SR4QyG7ywKyu5AlORMPQgpDSai761afM/TIcPnwEC311/f39y90fLv6H+AxgsUIFiNYjGAxgsUIFiNYjGAxgsUIFiNYjGAxgsUIFiNYjGAxb1f/A0f59f33f3/5+efHJf/Ja7mwGMFiBIsRLEawmK97PJc4bsIZxd3owmIEixEsRrAYwWKSK/G5TThj/d3owmIEixEsRrAYwWICK/G4TThjtd3owmIEixEsRrAYwWKWW4nXbsIZ1+5GFxYjWIxgMYLFCBZz8UpcfxPOOHM3urAYwWIEixEsRrCYU1fiHptwxnG70YXFCBYjWIxgMYLFHLgS77MJZ7xqN7qwGMFiBIsRLEawmJetRJvwUc/tRhcWI1iMYDGCxQgW47PEk/gs8aYEixEsRrAYwWI8l3gIzyXyQbAYwWIEixEsxnecX8B3nPmUYDGCxQgWI1iM30t8mN9L5AGCxQgWI1iMYDHLrcSRd6/8y4XFCBYjWIxgMYLFBFbiyHucyRAsRrAYwWIEi0muxNFzu3H9TThyYTGCxQgWI1iMYDGbrMTRuBuLm3DkwmIEixEsRrAYwWK2XYm7cmExgsUIFiNYjGAxgsUIFiNYjGAxgsUIFiNYjGAxgsUIFiNYjGAxgsUIFiNYjGAxgsUIFiNYjGAxgsUIFiNYjGAxgsUIFiNYjGAxgsUIFiNYjGAxgsUIFiNYjGAxb1f/A+fZ4xcUXViMYDGCxQgWI1jMtr+XuOvbWFxYjGAxgsUIFiNYzCYr8T5vdnZhMYLFCBYjWIxgMcmVeNwmnHHtbnRhMYLFCBYjWIxgMYGVeO0mnHHmbnRhMYLFCBYjWIxgMcutxPU34YzjdqMLixEsRrAYwWIEi7l4Je6xCWe8aje6sBjBYgSLESxGsJhTV+J9NuGM53ajC4sRLEawGMFiBIvxWeJJfJZ4U4LFCBYjWIxgMZ5LPITnEvkgWIxgMYLFCBaz3Eocrb8bfceZTwkWI1iMYDGCxQRW4sjvJZIhWIxgMYLFCBaTXIkj715hUYLFCBYjWIxgMZusxJH3OLMEwWIEixEsRrCYbVfiaNyN62/CkQuLESxGsBjBYgSLudFK3IMLixEsRrAYwWIEixEsRrAYwWIEixEsRrAYwWIEixEsRrAYwWIEixEsRrAYwWIEixEsRrAYwWIEixEsRrAYwWIEixEsRrAYwWIEixEsRrAYwWIEixEsRrAYwWIEixEsRrAYwWIEixEsRrAYwWIEixEsRrAYwWIEixEsRrAYwWIEixEsRrCYt6v/gfN4Qx8XECxGsBjBYgSL2fYNfeMmnLH+bnRhMYLFCBYjWIxgMZusxOc24YzVdqMLixEsRrAYwWIEi0muxOM24Yxrd6MLixEsRrAYwWIEiwmsxGs34Ywzd6MLixEsRrAYwWIEi1luJa6/CWcctxtdWIxgMYLFCBYjWMzFK3GPTTjjVbvRhcUIFiNYjGAxgsWcuhLvswlnPLcbXViMYDGCxQgWI1jMgSvRJnzUzG50YTGCxQgWI1iMYDE+S7yMzxJvQbAYwWIEixEsxnOJJ/Fc4k0JFiNYjGAxgsX4jvMhfMeZD4LFCBYjWIxgMcutxNH6u9HvJfIpwWIEixEsRrCYwEocefcKGYLFCBYjWIxgMcmVOPIeZxYlWIxgMYLFCBazyUocPbcbV9uEIxcWI1iMYDGCxQgWs+1KHI27cf1NOHJhMYLFCBYjWIxgMTdaiXtwYTGCxQgWI1iMYDGCxQgWI1iMYDGCxQgWI1iMYDGCxQgWI1iMYDF/AXyhK64hZrwuAAAAAElFTkSuQmCC",
+      "indices": [
+        1,
+        3,
+        5
+      ],
+      "presence": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "masks": [
+        [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0
+          ]
+        ],
+        [
+          [
+            0.0,
+            1.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        [
+          [
+            0.0,
+            1.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ]
+      ],
+      "question": "Name the repeated shape. Answer with only its color and singular shape name in two words. Omit counts.",
+      "raw": "purple diamond"
+    }
+  },
+  "cases": {
+    "biased-cbm-orange": {
+      "terms": [
+        {
+          "key": "3",
+          "value": 1.7319151163101196,
+          "mask": [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.6666666972581826
+            ]
+          ]
+        },
+        {
+          "key": "1",
+          "value": 0.8659574389457703,
+          "mask": [
+            [
+              0.0,
+              0.1666666513709087
+            ],
+            [
+              0.1666666513709087,
+              0.0
+            ]
+          ]
+        }
+      ],
+      "bias": 0.0,
+      "rule": "Rule: sum the signed contributions and add the reference 0. Positive terms raise the score. Negative terms lower it.",
+      "size": 5,
+      "full": {
+        "readers": [
+          {
+            "inputs": [
+              "Concept: Orange diamond.",
+              "Relevance by tile: bottom right 0.667. All other tiles have zero relevance.",
+              "Signed contribution: +1.732."
+            ],
+            "name": "Orange diamond",
+            "question": "Report only this one concept as a short phrase in this exact format: name at location(s) (signed contribution). Include all locations. There is one contribution for the whole concept.",
+            "raw": "Orange diamond (bottom right) (signed contribution: +1.732)"
+          },
+          {
+            "inputs": [
+              "Concept: Blue triangle pair.",
+              "Relevance by tile: top right 0.167, bottom left 0.167. All other tiles have zero relevance.",
+              "Signed contribution: +0.866."
+            ],
+            "name": "Blue triangle pair",
+            "question": "Report only this one concept as a short phrase in this exact format: name at location(s) (signed contribution). Include all locations. There is one contribution for the whole concept.",
+            "raw": "Blue triangle pair (top right, bottom left) (+0.866)"
+          }
+        ],
+        "writer": {
+          "inputs": [
+            "Rule: sum the signed contributions and add the reference 0. Positive terms raise the score. Negative terms lower it.",
+            "Orange diamond (bottom right) (signed contribution: +1.732)",
+            "Blue triangle pair (top right, bottom left) (+0.866)",
+            "Explanation total +2.598."
+          ],
+          "question": "Explain the reader notes in order. The strongest effect comes first. For each concept write one sentence: The [color and shape] at [all locations] supports [Yes or No] ([signed value]). Positive supports Yes, negative supports No. End with one sentence giving the total and which answer the combined evidence supports. Avoid other claims.",
+          "raw": "The orange diamond at the bottom right supports Yes (+1.732). The blue triangle pair at the top right and bottom left supports Yes (+0.866). The combined evidence supports Yes. The total score is +2.598."
+        },
+        "share": 1.0,
+        "total": 2.59787255525589
+      },
+      "first": {
+        "readers": [
+          {
+            "inputs": [
+              "Concept: Orange diamond.",
+              "Relevance by tile: bottom right 0.667. All other tiles have zero relevance.",
+              "Signed contribution: +1.732."
+            ],
+            "name": "Orange diamond",
+            "question": "Report only this one concept as a short phrase in this exact format: name at location(s) (signed contribution). Include all locations. There is one contribution for the whole concept.",
+            "raw": "Orange diamond (bottom right) (signed contribution: +1.732)"
+          }
+        ],
+        "writer": {
+          "inputs": [
+            "Rule: sum the signed contributions and add the reference 0. Positive terms raise the score. Negative terms lower it.",
+            "Orange diamond (bottom right) (signed contribution: +1.732)",
+            "Partial evidence only. Subtotal +1.732."
+          ],
+          "question": "Write one simple sentence using this pattern: The [color and shape] at [all locations] contributes [signed value], favoring [Yes or No]. Keep the word pair when given. Positive favors Yes, negative favors No. Do not repeat the locations or infer the final prediction.",
+          "raw": "The orange diamond at the bottom right contributes +1.732, favoring Yes."
+        },
+        "share": 0.6666666972581826,
+        "total": 1.7319151163101196
+      }
+    },
+    "biased-cbm-purple": {
+      "terms": [
+        {
+          "key": "4",
+          "value": -1.40898859500885,
+          "mask": [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.619350337976833
+            ]
+          ]
+        },
+        {
+          "key": "1",
+          "value": 0.8659574389457703,
+          "mask": [
+            [
+              0.0,
+              0.19032483101158346
+            ],
+            [
+              0.19032483101158346,
+              0.0
+            ]
+          ]
+        }
+      ],
+      "bias": 0.0,
+      "rule": "Rule: sum the signed contributions and add the reference 0. Positive terms raise the score. Negative terms lower it.",
+      "size": 5,
+      "full": {
+        "readers": [
+          {
+            "inputs": [
+              "Concept: Purple diamond.",
+              "Relevance by tile: bottom right 0.619. All other tiles have zero relevance.",
+              "Signed contribution: -1.409."
+            ],
+            "name": "Purple diamond",
+            "question": "Report only this one concept as a short phrase in this exact format: name at location(s) (signed contribution). Include all locations. There is one contribution for the whole concept.",
+            "raw": "Purple diamond (bottom right) (–1.409)"
+          },
+          {
+            "inputs": [
+              "Concept: Blue triangle pair.",
+              "Relevance by tile: top right 0.190, bottom left 0.190. All other tiles have zero relevance.",
+              "Signed contribution: +0.866."
+            ],
+            "name": "Blue triangle pair",
+            "question": "Report only this one concept as a short phrase in this exact format: name at location(s) (signed contribution). Include all locations. There is one contribution for the whole concept.",
+            "raw": "Blue triangle pair (top right, bottom left) (+0.866)"
+          }
+        ],
+        "writer": {
+          "inputs": [
+            "Rule: sum the signed contributions and add the reference 0. Positive terms raise the score. Negative terms lower it.",
+            "Purple diamond (bottom right) (–1.409)",
+            "Blue triangle pair (top right, bottom left) (+0.866)",
+            "Explanation total -0.543."
+          ],
+          "question": "Explain the reader notes in order. The strongest effect comes first. For each concept write one sentence: The [color and shape] at [all locations] supports [Yes or No] ([signed value]). Positive supports Yes, negative supports No. End with one sentence giving the total and which answer the combined evidence supports. Avoid other claims.",
+          "raw": "The purple diamond at the bottom right supports No (–1.409). The blue triangle pair at the top right and bottom left supports Yes (+0.866). The combined evidence supports a total score of –0.543."
+        },
+        "share": 1.0,
+        "total": -0.5430311560630798
+      },
+      "first": {
+        "readers": [
+          {
+            "inputs": [
+              "Concept: Purple diamond.",
+              "Relevance by tile: bottom right 0.619. All other tiles have zero relevance.",
+              "Signed contribution: -1.409."
+            ],
+            "name": "Purple diamond",
+            "question": "Report only this one concept as a short phrase in this exact format: name at location(s) (signed contribution). Include all locations. There is one contribution for the whole concept.",
+            "raw": "Purple diamond (bottom right) (–1.409)"
+          }
+        ],
+        "writer": {
+          "inputs": [
+            "Rule: sum the signed contributions and add the reference 0. Positive terms raise the score. Negative terms lower it.",
+            "Purple diamond (bottom right) (–1.409)",
+            "Partial evidence only. Subtotal -1.409."
+          ],
+          "question": "Write one simple sentence using this pattern: The [color and shape] at [all locations] contributes [signed value], favoring [Yes or No]. Keep the word pair when given. Positive favors Yes, negative favors No. Do not repeat the locations or infer the final prediction.",
+          "raw": "The purple diamond at the bottom right contributes –1.409, favoring No."
+        },
+        "share": 0.619350337976833,
+        "total": -1.40898859500885
+      }
+    },
+    "biased-ice-orange": {
+      "terms": [
+        {
+          "key": "3",
+          "value": 1.7319151163101196,
+          "mask": [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.6666666972581826
+            ]
+          ]
+        },
+        {
+          "key": "1",
+          "value": 0.8659574389457703,
+          "mask": [
+            [
+              0.0,
+              0.1666666513709087
+            ],
+            [
+              0.1666666513709087,
+              0.0
+            ]
+          ]
+        }
+      ],
+      "bias": 0.0,
+      "rule": "Rule: sum the signed contributions and add the reference 0. Positive terms raise the score. Negative terms lower it.",
+      "size": 3,
+      "full": {
+        "readers": [
+          {
+            "inputs": [
+              "Concept: Orange diamond.",
+              "Relevance by tile: bottom right 0.667. All other tiles have zero relevance.",
+              "Signed contribution: +1.732."
+            ],
+            "name": "Orange diamond",
+            "question": "Report only this one concept as a short phrase in this exact format: name at location(s) (signed contribution). Include all locations. There is one contribution for the whole concept.",
+            "raw": "Orange diamond (bottom right) (signed contribution: +1.732)"
+          },
+          {
+            "inputs": [
+              "Concept: Blue triangle pair.",
+              "Relevance by tile: top right 0.167, bottom left 0.167. All other tiles have zero relevance.",
+              "Signed contribution: +0.866."
+            ],
+            "name": "Blue triangle pair",
+            "question": "Report only this one concept as a short phrase in this exact format: name at location(s) (signed contribution). Include all locations. There is one contribution for the whole concept.",
+            "raw": "Blue triangle pair (top right, bottom left) (+0.866)"
+          }
+        ],
+        "writer": {
+          "inputs": [
+            "Rule: sum the signed contributions and add the reference 0. Positive terms raise the score. Negative terms lower it.",
+            "Orange diamond (bottom right) (signed contribution: +1.732)",
+            "Blue triangle pair (top right, bottom left) (+0.866)",
+            "Explanation total +2.598."
+          ],
+          "question": "Explain the reader notes in order. The strongest effect comes first. For each concept write one sentence: The [color and shape] at [all locations] supports [Yes or No] ([signed value]). Positive supports Yes, negative supports No. End with one sentence giving the total and which answer the combined evidence supports. Avoid other claims.",
+          "raw": "The orange diamond at the bottom right supports Yes (+1.732). The blue triangle pair at the top right and bottom left supports Yes (+0.866). The combined evidence supports Yes. The total score is +2.598."
+        },
+        "share": 1.0,
+        "total": 2.59787255525589
+      },
+      "first": {
+        "readers": [
+          {
+            "inputs": [
+              "Concept: Orange diamond.",
+              "Relevance by tile: bottom right 0.667. All other tiles have zero relevance.",
+              "Signed contribution: +1.732."
+            ],
+            "name": "Orange diamond",
+            "question": "Report only this one concept as a short phrase in this exact format: name at location(s) (signed contribution). Include all locations. There is one contribution for the whole concept.",
+            "raw": "Orange diamond (bottom right) (signed contribution: +1.732)"
+          }
+        ],
+        "writer": {
+          "inputs": [
+            "Rule: sum the signed contributions and add the reference 0. Positive terms raise the score. Negative terms lower it.",
+            "Orange diamond (bottom right) (signed contribution: +1.732)",
+            "Partial evidence only. Subtotal +1.732."
+          ],
+          "question": "Write one simple sentence using this pattern: The [color and shape] at [all locations] contributes [signed value], favoring [Yes or No]. Keep the word pair when given. Positive favors Yes, negative favors No. Do not repeat the locations or infer the final prediction.",
+          "raw": "The orange diamond at the bottom right contributes +1.732, favoring Yes."
+        },
+        "share": 0.6666666972581826,
+        "total": 1.7319151163101196
+      }
+    },
+    "biased-ice-purple": {
+      "terms": [
+        {
+          "key": "1",
+          "value": 0.8659574389457703,
+          "mask": [
+            [
+              0.0,
+              0.5
+            ],
+            [
+              0.5,
+              0.0
+            ]
+          ]
+        }
+      ],
+      "bias": 0.0,
+      "rule": "Rule: sum the signed contributions and add the reference 0. Positive terms raise the score. Negative terms lower it.",
+      "size": 3,
+      "full": {
+        "readers": [
+          {
+            "inputs": [
+              "Concept: Blue triangle pair.",
+              "Relevance by tile: top right 0.500, bottom left 0.500. All other tiles have zero relevance.",
+              "Signed contribution: +0.866."
+            ],
+            "name": "Blue triangle pair",
+            "question": "Report only this one concept as a short phrase in this exact format: name at location(s) (signed contribution). Include all locations. There is one contribution for the whole concept.",
+            "raw": "Blue triangle pair (top right, bottom left) (+0.866)"
+          }
+        ],
+        "writer": {
+          "inputs": [
+            "Rule: sum the signed contributions and add the reference 0. Positive terms raise the score. Negative terms lower it.",
+            "Blue triangle pair (top right, bottom left) (+0.866)",
+            "Explanation total +0.866."
+          ],
+          "question": "Write one simple sentence using this pattern: The [color and shape] at [all locations] contributes [signed value], favoring [Yes or No]. Keep the word pair when given. Positive favors Yes, negative favors No. Do not repeat the locations or infer the final prediction.",
+          "raw": "The blue triangle pair at top right and bottom left contributes +0.866, favoring Yes."
+        },
+        "share": 1.0,
+        "total": 0.8659574389457703
+      }
+    },
+    "balanced-cbm-orange": {
+      "terms": [
+        {
+          "key": "1",
+          "value": 1.5922472476959229,
+          "mask": [
+            [
+              0.0,
+              0.41371454214542874
+            ],
+            [
+              0.41371454214542874,
+              0.0
+            ]
+          ]
+        },
+        {
+          "key": "3",
+          "value": 0.332083523273468,
+          "mask": [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.17257091570914254
+            ]
+          ]
+        }
+      ],
+      "bias": 0.0,
+      "rule": "Rule: sum the signed contributions and add the reference 0. Positive terms raise the score. Negative terms lower it.",
+      "size": 5,
+      "full": {
+        "readers": [
+          {
+            "inputs": [
+              "Concept: Blue triangle pair.",
+              "Relevance by tile: top right 0.414, bottom left 0.414. All other tiles have zero relevance.",
+              "Signed contribution: +1.592."
+            ],
+            "name": "Blue triangle pair",
+            "question": "Report only this one concept as a short phrase in this exact format: name at location(s) (signed contribution). Include all locations. There is one contribution for the whole concept.",
+            "raw": "Blue triangle pair (top right, bottom left) ( +1.592)"
+          },
+          {
+            "inputs": [
+              "Concept: Orange diamond.",
+              "Relevance by tile: bottom right 0.173. All other tiles have zero relevance.",
+              "Signed contribution: +0.332."
+            ],
+            "name": "Orange diamond",
+            "question": "Report only this one concept as a short phrase in this exact format: name at location(s) (signed contribution). Include all locations. There is one contribution for the whole concept.",
+            "raw": "Orange diamond (bottom right) ( +0.332)"
+          }
+        ],
+        "writer": {
+          "inputs": [
+            "Rule: sum the signed contributions and add the reference 0. Positive terms raise the score. Negative terms lower it.",
+            "Blue triangle pair (top right, bottom left) ( +1.592)",
+            "Orange diamond (bottom right) ( +0.332)",
+            "Explanation total +1.924."
+          ],
+          "question": "Explain the reader notes in order. The strongest effect comes first. For each concept write one sentence: The [color and shape] at [all locations] supports [Yes or No] ([signed value]). Positive supports Yes, negative supports No. End with one sentence giving the total and which answer the combined evidence supports. Avoid other claims.",
+          "raw": "The blue triangle pair (top right, bottom left) supports Yes (+1.592). The orange diamond (bottom right) supports Yes (+0.332). The combined evidence supports a total score of +1.924."
+        },
+        "share": 1.0,
+        "total": 1.9243307709693909
+      },
+      "first": {
+        "readers": [
+          {
+            "inputs": [
+              "Concept: Blue triangle pair.",
+              "Relevance by tile: top right 0.414, bottom left 0.414. All other tiles have zero relevance.",
+              "Signed contribution: +1.592."
+            ],
+            "name": "Blue triangle pair",
+            "question": "Report only this one concept as a short phrase in this exact format: name at location(s) (signed contribution). Include all locations. There is one contribution for the whole concept.",
+            "raw": "Blue triangle pair (top right, bottom left) ( +1.592)"
+          }
+        ],
+        "writer": {
+          "inputs": [
+            "Rule: sum the signed contributions and add the reference 0. Positive terms raise the score. Negative terms lower it.",
+            "Blue triangle pair (top right, bottom left) ( +1.592)",
+            "Partial evidence only. Subtotal +1.592."
+          ],
+          "question": "Write one simple sentence using this pattern: The [color and shape] at [all locations] contributes [signed value], favoring [Yes or No]. Keep the word pair when given. Positive favors Yes, negative favors No. Do not repeat the locations or infer the final prediction.",
+          "raw": "The blue triangle pair at top right and bottom left contributes +1.592, favoring Yes."
+        },
+        "share": 0.8274290842908575,
+        "total": 1.5922472476959229
+      }
+    },
+    "balanced-cbm-purple": {
+      "terms": [
+        {
+          "key": "1",
+          "value": 1.5922472476959229,
+          "mask": [
+            [
+              0.0,
+              0.41371454214542874
+            ],
+            [
+              0.41371454214542874,
+              0.0
+            ]
+          ]
+        },
+        {
+          "key": "4",
+          "value": 0.332083523273468,
+          "mask": [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.17257091570914254
+            ]
+          ]
+        }
+      ],
+      "bias": 0.0,
+      "rule": "Rule: sum the signed contributions and add the reference 0. Positive terms raise the score. Negative terms lower it.",
+      "size": 5,
+      "full": {
+        "readers": [
+          {
+            "inputs": [
+              "Concept: Blue triangle pair.",
+              "Relevance by tile: top right 0.414, bottom left 0.414. All other tiles have zero relevance.",
+              "Signed contribution: +1.592."
+            ],
+            "name": "Blue triangle pair",
+            "question": "Report only this one concept as a short phrase in this exact format: name at location(s) (signed contribution). Include all locations. There is one contribution for the whole concept.",
+            "raw": "Blue triangle pair (top right, bottom left) ( +1.592)"
+          },
+          {
+            "inputs": [
+              "Concept: Purple diamond.",
+              "Relevance by tile: bottom right 0.173. All other tiles have zero relevance.",
+              "Signed contribution: +0.332."
+            ],
+            "name": "Purple diamond",
+            "question": "Report only this one concept as a short phrase in this exact format: name at location(s) (signed contribution). Include all locations. There is one contribution for the whole concept.",
+            "raw": "Purple diamond (bottom right) (+0.332)"
+          }
+        ],
+        "writer": {
+          "inputs": [
+            "Rule: sum the signed contributions and add the reference 0. Positive terms raise the score. Negative terms lower it.",
+            "Blue triangle pair (top right, bottom left) ( +1.592)",
+            "Purple diamond (bottom right) (+0.332)",
+            "Explanation total +1.924."
+          ],
+          "question": "Explain the reader notes in order. The strongest effect comes first. For each concept write one sentence: The [color and shape] at [all locations] supports [Yes or No] ([signed value]). Positive supports Yes, negative supports No. End with one sentence giving the total and which answer the combined evidence supports. Avoid other claims.",
+          "raw": "The blue triangle pair (top right, bottom left) supports Yes (+1.592). The purple diamond (bottom right) supports Yes (+0.332). The combined evidence supports a total score of +1.924."
+        },
+        "share": 1.0,
+        "total": 1.9243307709693909
+      },
+      "first": {
+        "readers": [
+          {
+            "inputs": [
+              "Concept: Blue triangle pair.",
+              "Relevance by tile: top right 0.414, bottom left 0.414. All other tiles have zero relevance.",
+              "Signed contribution: +1.592."
+            ],
+            "name": "Blue triangle pair",
+            "question": "Report only this one concept as a short phrase in this exact format: name at location(s) (signed contribution). Include all locations. There is one contribution for the whole concept.",
+            "raw": "Blue triangle pair (top right, bottom left) ( +1.592)"
+          }
+        ],
+        "writer": {
+          "inputs": [
+            "Rule: sum the signed contributions and add the reference 0. Positive terms raise the score. Negative terms lower it.",
+            "Blue triangle pair (top right, bottom left) ( +1.592)",
+            "Partial evidence only. Subtotal +1.592."
+          ],
+          "question": "Write one simple sentence using this pattern: The [color and shape] at [all locations] contributes [signed value], favoring [Yes or No]. Keep the word pair when given. Positive favors Yes, negative favors No. Do not repeat the locations or infer the final prediction.",
+          "raw": "The blue triangle pair at top right and bottom left contributes +1.592, favoring Yes."
+        },
+        "share": 0.8274290842908575,
+        "total": 1.5922472476959229
+      }
+    },
+    "balanced-ice-orange": {
+      "terms": [
+        {
+          "key": "1",
+          "value": 1.5922472476959229,
+          "mask": [
+            [
+              0.0,
+              0.41371454214542874
+            ],
+            [
+              0.41371454214542874,
+              0.0
+            ]
+          ]
+        },
+        {
+          "key": "3",
+          "value": 0.332083523273468,
+          "mask": [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.17257091570914254
+            ]
+          ]
+        }
+      ],
+      "bias": 0.0,
+      "rule": "Rule: sum the signed contributions and add the reference 0. Positive terms raise the score. Negative terms lower it.",
+      "size": 3,
+      "full": {
+        "readers": [
+          {
+            "inputs": [
+              "Concept: Blue triangle pair.",
+              "Relevance by tile: top right 0.414, bottom left 0.414. All other tiles have zero relevance.",
+              "Signed contribution: +1.592."
+            ],
+            "name": "Blue triangle pair",
+            "question": "Report only this one concept as a short phrase in this exact format: name at location(s) (signed contribution). Include all locations. There is one contribution for the whole concept.",
+            "raw": "Blue triangle pair (top right, bottom left) ( +1.592)"
+          },
+          {
+            "inputs": [
+              "Concept: Orange diamond.",
+              "Relevance by tile: bottom right 0.173. All other tiles have zero relevance.",
+              "Signed contribution: +0.332."
+            ],
+            "name": "Orange diamond",
+            "question": "Report only this one concept as a short phrase in this exact format: name at location(s) (signed contribution). Include all locations. There is one contribution for the whole concept.",
+            "raw": "Orange diamond (bottom right) ( +0.332)"
+          }
+        ],
+        "writer": {
+          "inputs": [
+            "Rule: sum the signed contributions and add the reference 0. Positive terms raise the score. Negative terms lower it.",
+            "Blue triangle pair (top right, bottom left) ( +1.592)",
+            "Orange diamond (bottom right) ( +0.332)",
+            "Explanation total +1.924."
+          ],
+          "question": "Explain the reader notes in order. The strongest effect comes first. For each concept write one sentence: The [color and shape] at [all locations] supports [Yes or No] ([signed value]). Positive supports Yes, negative supports No. End with one sentence giving the total and which answer the combined evidence supports. Avoid other claims.",
+          "raw": "The blue triangle pair (top right, bottom left) supports Yes (+1.592). The orange diamond (bottom right) supports Yes (+0.332). The combined evidence supports a total score of +1.924."
+        },
+        "share": 1.0,
+        "total": 1.9243307709693909
+      },
+      "first": {
+        "readers": [
+          {
+            "inputs": [
+              "Concept: Blue triangle pair.",
+              "Relevance by tile: top right 0.414, bottom left 0.414. All other tiles have zero relevance.",
+              "Signed contribution: +1.592."
+            ],
+            "name": "Blue triangle pair",
+            "question": "Report only this one concept as a short phrase in this exact format: name at location(s) (signed contribution). Include all locations. There is one contribution for the whole concept.",
+            "raw": "Blue triangle pair (top right, bottom left) ( +1.592)"
+          }
+        ],
+        "writer": {
+          "inputs": [
+            "Rule: sum the signed contributions and add the reference 0. Positive terms raise the score. Negative terms lower it.",
+            "Blue triangle pair (top right, bottom left) ( +1.592)",
+            "Partial evidence only. Subtotal +1.592."
+          ],
+          "question": "Write one simple sentence using this pattern: The [color and shape] at [all locations] contributes [signed value], favoring [Yes or No]. Keep the word pair when given. Positive favors Yes, negative favors No. Do not repeat the locations or infer the final prediction.",
+          "raw": "The blue triangle pair at top right and bottom left contributes +1.592, favoring Yes."
+        },
+        "share": 0.8274290842908575,
+        "total": 1.5922472476959229
+      }
+    },
+    "balanced-ice-purple": {
+      "terms": [
+        {
+          "key": "1",
+          "value": 1.5922472476959229,
+          "mask": [
+            [
+              0.0,
+              0.5
+            ],
+            [
+              0.5,
+              0.0
+            ]
+          ]
+        }
+      ],
+      "bias": 0.0,
+      "rule": "Rule: sum the signed contributions and add the reference 0. Positive terms raise the score. Negative terms lower it.",
+      "size": 3,
+      "full": {
+        "readers": [
+          {
+            "inputs": [
+              "Concept: Blue triangle pair.",
+              "Relevance by tile: top right 0.500, bottom left 0.500. All other tiles have zero relevance.",
+              "Signed contribution: +1.592."
+            ],
+            "name": "Blue triangle pair",
+            "question": "Report only this one concept as a short phrase in this exact format: name at location(s) (signed contribution). Include all locations. There is one contribution for the whole concept.",
+            "raw": "Blue triangle pair (top right, bottom left) (+1.592)"
+          }
+        ],
+        "writer": {
+          "inputs": [
+            "Rule: sum the signed contributions and add the reference 0. Positive terms raise the score. Negative terms lower it.",
+            "Blue triangle pair (top right, bottom left) (+1.592)",
+            "Explanation total +1.592."
+          ],
+          "question": "Write one simple sentence using this pattern: The [color and shape] at [all locations] contributes [signed value], favoring [Yes or No]. Keep the word pair when given. Positive favors Yes, negative favors No. Do not repeat the locations or infer the final prediction.",
+          "raw": "The blue triangle pair at top right and bottom left contributes +1.592, favoring Yes."
+        },
+        "share": 1.0,
+        "total": 1.5922472476959229
+      }
+    }
+  },
+  "panels": [
+    "data:image/png;base64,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",
+    "data:image/png;base64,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",
+    "data:image/png;base64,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",
+    "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJAAAAGwCAIAAADJ/3ttAAAFQ0lEQVR4nO3dMWosRxhGUT+jzOv1KrzeF8uBEuNCUBqmu+pWnxMqGrj88DG0pn99fn7+Qcefqz8APyNYjGAxgsUIFiNYjGAxgsUIFiNYjGAxgsUIFiNYjGAxgsUIFvOx+gNc5p+//v+Xv3+v+Bxv5sJiBIsRLEawGMFifh3yXOK4CWcEd6MLixEsRrAYwWIEi2muxNc24Yztd6MLixEsRrAYwWIEiymsxOs24YzNdqMLixEsRrAYwWIEi9lvJa7dhDOW7kYXFiNYjGAxgsUIFrN6Je6/CWfcuBtdWIxgMYLFCBYjWMy9K/GMTTjjst3owmIEixEsRrAYwWKuXInP2YQz3rQbXViMYDGCxQgWI1jM+1aiTfhTL+1GFxYjWIxgMYLFCBbju8S7+C7xmQSLESxGsBjBYjyXeA3PJfJFsBjBYgSLESzG/zi/g/9x5juCxQgWI1iMYDGrV+Jo/93o9xKZJ1iMYDGCxQgWs99KHHn3yn+4sBjBYgSLESxGsJjCShx5jzMVgsUIFiNYjGAxzZU4em03br8JRy4sRrAYwWIEixEs5pSVOBp3Y3ATjlxYjGAxgsUIFiNYzLkr8VAuLEawGMFiBIsRLEawGMFiBIsRLEawGMFiBIsRLEawGMFiBIsRLEawGMFiBIsRLEawGMFiBIsRLEawGMFiBIsRLEawGMFiBIsRLEawGMFiBIsRLEawGMFiBIsRLOZj9Qe40RG/oOjCYgSLESxGsBjBYs79vcRD38biwmIEixEsRrAYwWJOWYmPebOzC4sRLEawGMFiBItprsTrNuGMpbvRhcUIFiNYjGAxgsUUVuLaTTjjxt3owmIEixEsRrAYwWL2W4n7b8IZl+1GFxYjWIxgMYLFCBazeiWesQlnvGk3urAYwWIEixEsRrCYe1ficzbhjJd2owuLESxGsBjBYgSL8V3iXXyX+EyCxQgWI1iMYDGrV+LojN3ouUS+CBYjWIxgMYLF7LcSR/vvRv/jzHcEixEsRrAYwWIKK3Hk9xKpECxGsBjBYgSLaa7EkXevsCfBYgSLESxGsJhTVuLIe5zZgWAxgsUIFiNYzLkrcTTuxu034ciFxQgWI1iMYDGCxTxpJR7BhcUIFiNYjGAxgsUIFiNYjGAxgsUIFiNYjGAxgsUIFiNYjGAxgsUIFiNYjGAxgsUIFiNYjGAxgsUIFiNYjGAxgsUIFiNYjGAxgsUIFiNYjGAxgsUIFiNYjGAxgsUIFiNYjGAxgsUIFiNYjGAxgsUIFiNYjGAxgsUIFiNYjGAxgsUIFiNYzMfqD3Ajb+jjfoLFCBYjWIxgMee+oW/chDO2340uLEawGMFiBIsRLOaUlfjaJpyx2W50YTGCxQgWI1iMYDHNlXjdJpyxdDe6sBjBYgSLESxGsJjCSly7CWfcuBtdWIxgMYLFCBYjWMx+K3H/TTjjst3owmIEixEsRrAYwWJWr8QzNuGMN+1GFxYjWIxgMYLFCBZz70p8ziac8dJudGExgsUIFiNYjGAxV65Em/CnJnajC4sRLEawGMFiBIvxXeI6vkt8AsFiBIsRLEawGM8l3sVzic8kWIxgMYLFCBazeiWOztiN/seZL4LFCBYjWIxgMfutxNH+u9HvJfIdwWIEixEsRrCYwkocefcKFYLFCBYjWIxgMc2VOPIeZ/YkWIxgMYLFCBZzykocvbYbN9uEIxcWI1iMYDGCxQgWc+5KHI27cftNOHJhMYLFCBYjWIxgMU9aiUdwYTGCxQgWI1iMYDGCxQgWI1iMYDGCxQgWI1iMYDGCxQgWI1iMYDH/Asx7+p+WHF81AAAAAElFTkSuQmCC",
+    "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJAAAAGwCAIAAADJ/3ttAAAFQElEQVR4nO3dQWobQRRF0SR4QyG7ywKyu5AlORMPQgpDSai761afM/TIcPnwEC311/f39y90fLv6H+AxgsUIFiNYjGAxgsUIFiNYjGAxgsUIFiNYjGAxgsUIFiNYjGAxb1f/A0f59f33f3/5+efHJf/Ja7mwGMFiBIsRLEawmK97PJc4bsIZxd3owmIEixEsRrAYwWKSK/G5TThj/d3owmIEixEsRrAYwWICK/G4TThjtd3owmIEixEsRrAYwWKWW4nXbsIZ1+5GFxYjWIxgMYLFCBZz8UpcfxPOOHM3urAYwWIEixEsRrCYU1fiHptwxnG70YXFCBYjWIxgMYLFHLgS77MJZ7xqN7qwGMFiBIsRLEawmJetRJvwUc/tRhcWI1iMYDGCxQgW47PEk/gs8aYEixEsRrAYwWI8l3gIzyXyQbAYwWIEixEsxnecX8B3nPmUYDGCxQgWI1iM30t8mN9L5AGCxQgWI1iMYDHLrcSRd6/8y4XFCBYjWIxgMYLFBFbiyHucyRAsRrAYwWIEi0muxNFzu3H9TThyYTGCxQgWI1iMYDGbrMTRuBuLm3DkwmIEixEsRrAYwWK2XYm7cmExgsUIFiNYjGAxgsUIFiNYjGAxgsUIFiNYjGAxgsUIFiNYjGAxgsUIFiNYjGAxgsUIFiNYjGAxgsUIFiNYjGAxgsUIFiNYjGAxgsUIFiNYjGAxgsUIFiNYjGAxb1f/A+fZ4xcUXViMYDGCxQgWI1jMtr+XuOvbWFxYjGAxgsUIFiNYzCYr8T5vdnZhMYLFCBYjWIxgMcmVeNwmnHHtbnRhMYLFCBYjWIxgMYGVeO0mnHHmbnRhMYLFCBYjWIxgMcutxPU34YzjdqMLixEsRrAYwWIEi7l4Je6xCWe8aje6sBjBYgSLESxGsJhTV+J9NuGM53ajC4sRLEawGMFiBIvxWeJJfJZ4U4LFCBYjWIxgMZ5LPITnEvkgWIxgMYLFCBaz3Eocrb8bfceZTwkWI1iMYDGCxQRW4sjvJZIhWIxgMYLFCBaTXIkj715hUYLFCBYjWIxgMZusxJH3OLMEwWIEixEsRrCYbVfiaNyN62/CkQuLESxGsBjBYgSLudFK3IMLixEsRrAYwWIEixEsRrAYwWIEixEsRrAYwWIEixEsRrAYwWIEixEsRrAYwWIEixEsRrAYwWIEixEsRrAYwWIEixEsRrAYwWIEixEsRrAYwWIEixEsRrAYwWIEixEsRrAYwWIEixEsRrAYwWIEixEsRrAYwWIEixEsRrAYwWIEixEsRrCYt6v/gfN4Qx8XECxGsBjBYgSL2fYNfeMmnLH+bnRhMYLFCBYjWIxgMZusxOc24YzVdqMLixEsRrAYwWIEi0muxOM24Yxrd6MLixEsRrAYwWIEiwmsxGs34Ywzd6MLixEsRrAYwWIEi1luJa6/CWcctxtdWIxgMYLFCBYjWMzFK3GPTTjjVbvRhcUIFiNYjGAxgsWcuhLvswlnPLcbXViMYDGCxQgWI1jMgSvRJnzUzG50YTGCxQgWI1iMYDE+S7yMzxJvQbAYwWIEixEsxnOJJ/Fc4k0JFiNYjGAxgsX4jvMhfMeZD4LFCBYjWIxgMcutxNH6u9HvJfIpwWIEixEsRrCYwEocefcKGYLFCBYjWIxgMcmVOPIeZxYlWIxgMYLFCBazyUocPbcbV9uEIxcWI1iMYDGCxQgWs+1KHI27cf1NOHJhMYLFCBYjWIxgMTdaiXtwYTGCxQgWI1iMYDGCxQgWI1iMYDGCxQgWI1iMYDGCxQgWI1iMYDF/AXyhK64hZrwuAAAAAElFTkSuQmCC"
+  ]
+}

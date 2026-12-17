@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Can we trust the explanation? · RationAI</title>
+  <style>{{css}}</style>
+</head>
+<body>
+<main id="deck">
+  <div class="paper">
+    <header><span class="brand">RationAI</span><span id="part"></span><span id="pageNo"></span></header>
+
+    <article data-part="Concept-based explanations">
+      <div class="spread opening">
+        <div>
+          <div class="label">Vojtěch Kůr · Masaryk University</div>
+          <h1>Can we trust<br>the explanation?</h1>
+          <p>An agentic framework for<br>concept-based explanations</p>
+        </div>
+        <figure><img src="{{lizard}}" alt="A small brown lizard on a branch">
+          <figcaption>ResNet-50 prediction · American chameleon</figcaption></figure>
+      </div>
+    </article>
+
+    <article data-part="Recap · Motivation" hidden>
+      <h1>Who interprets the explanation?</h1>
+      <p>Concept Relevance Propagation (CRP) shows where each concept matters.</p>
+      <div class="crp">
+        <figure><img src="{{lizard}}" alt="Lizard on branch"><figcaption>American chameleon</figcaption></figure>
+        <figure><img src="{{heatmaps}}" alt="Five relevance maps. The fifth highlights the eye.">
+          <figcaption class="weights"><span>40.62%</span><span>21.35%</span><span>21.29%</span><span>8.60%</span><b>8.14%</b></figcaption>
+        </figure>
+      </div>
+      <p class="note">Relative relevance among the five highest-ranked concepts</p>
+      <div class="point">The user still has to name each concept and relate it to the prediction.</div>
+    </article>
+
+    <article data-part="Recap · Our first prototype" hidden>
+      <h1>What would you call concept five?</h1>
+      <div class="spread first">
+        <figure><div class="label">Six reference images and their maps</div>
+          <img src="{{references}}" alt="Cassette tapes and birdhouses. The red regions highlight circular openings."></figure>
+        <figure><div class="label">The same concept here</div>
+          <div class="eye"><img src="{{lizard}}" alt="Original image"><img src="{{eye}}" alt="Red highlight near the eye"></div></figure>
+      </div>
+      <div class="point"><b>LLEXICORP</b> asked a visual agent to name a concept from examples, then explain its role in this image.</div>
+    </article>
+
+    <article data-part="Recap · The open problem" hidden>
+      <h1>Where does the evidence end?</h1>
+      <div class="excerpt">
+        <div class="label">From the agent’s explanation</div>
+        <blockquote>“circular holes or openings”</blockquote>
+        <blockquote>“recognized in the lizard’s eye”</blockquote>
+        <blockquote>“a <em>defining physical feature</em>”</blockquote>
+      </div>
+      <div class="point">The references suggest a name. The map suggests a location.<br>What supports the last claim?</div>
+    </article>
+
+    <article data-part="Recap · Faithfulness" hidden>
+      <h1>Faithful to what?</h1>
+      <div class="chain"><b>Model</b><i>→</i><b>Concept evidence</b><i>→</i><b>Agent’s words</b></div>
+      <div class="spread checks">
+        <div><div class="label">Check the method</div><p>Do the reported contributions recover the model’s score?</p></div>
+        <div><div class="label">Check the agent</div><p>Does the evidence support each claim in the summary?</p></div>
+      </div>
+      <div class="point">An accurate summary can still give us the wrong idea about the model.</div>
+    </article>
+
+    <article data-part="What’s new · The framework" hidden>
+      <h1>Change the method, keep the same agents</h1>
+      <p>Our first prototype could only read CRP. Now we describe what each method provides in a shared framework.</p>
+      <div class="lines">
+        <div><h2>Detection</h2><p>Which examples show the concept, and where?</p></div>
+        <div><h2>Attribution</h2><p>Where does it matter, and by how much?</p></div>
+        <div><h2>Recovery</h2><p>How do the contributions combine into a score?</p></div>
+      </div>
+      <div class="point">The same reader can explain a feature built into a model or one discovered after training.</div>
+    </article>
+
+    <article data-part="What’s new · The agents" hidden>
+      <h1>What does each agent get to see?</h1>
+      <div class="roles">
+        <div><h2>Name</h2><p>Show the naming agent crops from examples with high concept presence.</p>
+          <div class="cue"><img src="{{namesPanel}}" alt="Three examples, each showing a blue triangle pair"><b>“{{namesLabel}}”</b></div></div>
+        <div><h2>Read</h2><p>Give each reader a name, a relevance mask and a signed contribution.</p>
+          <div class="cue"><img src="{{mask}}" alt="Top right and bottom left highlighted"><b>One pair<br>{{icePair}} in total</b></div></div>
+        <div><h2>Write</h2><p>Give the writer the readers’ replies and the recovery rule.</p>
+          <div class="cue"><b>Start at the bias.<br>Add each contribution<br>once.</b></div></div>
+      </div>
+      <div class="point">The agents never see the classifier’s answer or the correct label.</div>
+    </article>
+
+    <article data-part="Experiment · Kandinsky patterns" id="setup" hidden>
+      <h1>Do the triangles match in color?</h1>
+      <div class="spread setup">
+        <div class="pair"><img src="{{orange}}" alt="Two blue triangles and an orange diamond"><i>→</i><img src="{{purple}}" alt="The same shapes with a purple diamond"></div>
+        <div><div class="label">Training the first classifier</div>
+          <p>During training, every match had an orange diamond. Every mismatch had a purple one.</p>
+          <p>The triangles alone determine the correct answer.</p>
+        </div>
+      </div>
+      <div class="point">Will the classifier follow the triangles or the diamond? A positive score means Yes.</div>
+    </article>
+
+    <article data-part="The framework in practice · Two methods" hidden>
+      <h1>Which concepts can each method report?</h1>
+      <p>The bottleneck exposes five features. ICE learns three from matching scenes.</p>
+      <table class="vocabulary">
+        <thead><tr><th></th>
+          <th><img src="{{axis0}}" alt="Two red triangles">Red pair</th>
+          <th><img src="{{axis1}}" alt="Two blue triangles">Blue pair</th>
+          <th><img src="{{axis2}}" alt="One red and one blue triangle">Mixed pair</th>
+          <th><img src="{{axis3}}" alt="Orange diamond">Orange</th>
+          <th><img src="{{axis4}}" alt="Purple diamond">Purple</th>
+        </tr></thead>
+        <tbody>
+          <tr><th>Bottleneck</th><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+          <tr><th>ICE</th><td>Yes</td><td>Yes</td><td class="neg">Missing</td><td>Yes</td><td class="neg">Missing</td></tr>
+        </tbody>
+      </table>
+      <div class="point">ICE never saw purple during fitting. Can it explain a decision that relies on purple?</div>
+    </article>
+
+    <article id="demo" data-part="Demo · Kandinsky patterns" hidden>
+      <h1 id="demoTitle"></h1>
+      <div class="spread scene">
+        <div>
+          <figure><img id="sceneImage" alt=""><figcaption id="truth"></figcaption></figure>
+          <div id="variants">
+            <label>Diamond<select id="color"><option value="orange">Orange</option><option value="purple">Purple</option></select></label>
+            <label>Model<select id="model"><option value="biased">Biased</option><option value="balanced">Balanced</option></select></label>
+            <label>Method<select id="method"><option value="cbm">Bottleneck</option><option value="ice">ICE</option></select></label>
+          </div>
+        </div>
+        <div class="results">
+          <div class="decision"><h2>Model prediction</h2><strong id="answer"></strong></div>
+          <div><div class="label" id="evidenceTitle"></div><div id="terms"></div><div class="total" id="total"></div></div>
+          <div><div class="label">Writer’s explanation</div><blockquote id="response"></blockquote></div>
+          <div id="coverage"></div>
+        </div>
+      </div>
+      <div id="takeaway" class="point"></div>
+    </article>
+
+    <article data-part="Faithfulness · The method" hidden>
+      <h1>Can a wrong answer be explained faithfully?</h1>
+      <div class="spread summary">
+        <figure><img src="{{purple}}" alt="Two blue triangles and a purple diamond"><figcaption>Correct answer · Yes</figcaption></figure>
+        <div>
+          <div class="label">Same biased classifier · same image</div>
+          <table><thead><tr><th>Concept</th><th>Bottleneck</th><th>ICE</th></tr></thead>
+          <tbody><tr><td>Blue triangle pair</td><td>{{icePair}}</td><td>{{icePair}}</td></tr>
+          <tr><td>Purple diamond</td><td>{{purpleScore}}</td><td>Missing</td></tr>
+          <tr><th>Recovered score</th><th>{{badScore}}</th><th>{{icePair}}</th></tr></tbody></table>
+          <p>The model scores <b>{{badScore}}</b> and says <b>No</b>.</p>
+        </div>
+      </div>
+      <div class="point">The bottleneck explains the mistake. ICE drops the very feature that caused it.</div>
+    </article>
+
+    <article class="writer-case" data-part="Faithfulness · The writer" hidden>
+      <h1>Can the writer explain the missing term?</h1>
+      <div class="spread summary">
+        <figure><img src="{{purple}}" alt="Purple diamond below blue triangle"><figcaption>The same image with ICE</figcaption></figure>
+        <div>
+          <div class="label">Writer’s reply from ICE evidence</div>
+          <blockquote>“{{currentReply}}”</blockquote>
+        </div>
+      </div>
+      <div class="chain"><b>Pair &nbsp; {{icePair}}</b><b>Diamond &nbsp; {{purpleScore}}</b><b>Sum &nbsp; {{badScore}}</b></div>
+      <div class="point">The writer sees the pair. Only the full model score includes the diamond here.</div>
+    </article>
+
+    <article data-part="Faithfulness · What the reader leaves out" hidden>
+      <h1>What if the reader drops the numbers?</h1>
+      <div class="spread summary">
+        <figure><img src="{{purple}}" alt="Blue triangles and purple diamond"><figcaption>Same image and ICE method</figcaption></figure>
+        <div>
+          <table><thead><tr><th></th><th>Biased</th><th>Balanced</th></tr></thead>
+          <tbody><tr><td>Model prediction</td><td class="neg">No</td><td>Yes</td></tr>
+          <tr><td>Triangle contribution</td><td>{{icePair}}</td><td>{{otherPair}}</td></tr>
+          <tr><td>Diamond swaps that<br>flip the decision</td><td>{{biasedFlips}} / 256</td><td>{{balancedFlips}} / 256</td></tr>
+          <tr><td>Sign-only input</td><td colspan="2">“{{sharedInput}}”</td></tr></tbody></table>
+          <blockquote>“{{iceWords}}”</blockquote>
+        </div>
+      </div>
+      <div class="point">With only the direction of the effect, the writer gets the same message for opposite predictions.</div>
+    </article>
+
+    <article data-part="Discussion · Human evaluation" hidden>
+      <h1>Would you know when to distrust the model?</h1>
+      <div class="spread setup">
+        <div class="pair"><img src="{{orange}}" alt="Orange diamond"><i>→</i><img src="{{purple}}" alt="Purple diamond"></div>
+        <div><div class="label">Proposed human study</div>
+          <p>Show the same evidence as a table or an agent explanation.</p>
+          <p>Ask people to predict the model’s next answer after a color swap.</p>
+        </div>
+      </div>
+      <div class="point">Does the explanation improve people’s predictions, or just their confidence?</div>
+    </article>
+
+    <footer>
+      <a id="jump" href="#slide=1">Jump to demo</a>
+      <button id="inspect" hidden>Show evidence</button>
+      <button id="backSlide" aria-label="Previous slide">←</button>
+      <button id="forwardSlide">Next →</button>
+    </footer>
+  </div>
+</main>
+<dialog id="evidence" aria-labelledby="heading">
+  <form method="dialog"><button aria-label="Close">×</button></form>
+  <h2 id="heading">What did the agent see?</h2>
+  <div id="chain"></div>
+  <details><summary>Model and method</summary><p id="methodNote"></p></details>
+  <div id="live"></div>
+</dialog>
+<script type="application/json" id="examples">{{examples}}</script>
+<script>{{js}}</script>
+</body>
+</html>

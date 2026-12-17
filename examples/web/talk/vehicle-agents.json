@@ -1,0 +1,554 @@
+{
+  "cbm-logits/x1": {
+    "readers": [
+      {
+        "inputs": [
+          "Concept: Wheels.",
+          "Signed contribution +2.25"
+        ],
+        "question": "Return only the exact concept name, any listed locations and the number with its sign. Use one short phrase.",
+        "raw": "Wheels. +2.25"
+      },
+      {
+        "inputs": [
+          "Concept: Basket.",
+          "Signed contribution -1"
+        ],
+        "question": "Return only the exact concept name, any listed locations and the number with its sign. Use one short phrase.",
+        "raw": "Basket, -1"
+      }
+    ],
+    "writer": {
+      "inputs": [
+        "Each value is a signed contribution to the same score.",
+        "Wheels. +2.25",
+        "Basket, -1"
+      ],
+      "question": "Combine the reports into one natural sentence about the score. Use each part name as the subject and keep all locations and signed numbers. Use the plural for wheels. No lists, arithmetic or commentary.",
+      "raw": "Wheels contribute +2.25, and the basket contributes -1."
+    }
+  },
+  "cbm-logits/x2": {
+    "readers": [
+      {
+        "inputs": [
+          "Concept: Wheels.",
+          "Signed contribution +0.75"
+        ],
+        "question": "Return only the exact concept name, any listed locations and the number with its sign. Use one short phrase.",
+        "raw": "Wheels. +0.75"
+      },
+      {
+        "inputs": [
+          "Concept: Helmet.",
+          "Signed contribution +1.5"
+        ],
+        "question": "Return only the exact concept name, any listed locations and the number with its sign. Use one short phrase.",
+        "raw": "Helmet. +1.5"
+      }
+    ],
+    "writer": {
+      "inputs": [
+        "Each value is a signed contribution to the same score.",
+        "Wheels. +0.75",
+        "Helmet. +1.5"
+      ],
+      "question": "Combine the reports into one natural sentence about the score. Use each part name as the subject and keep all locations and signed numbers. Use the plural for wheels. No lists, arithmetic or commentary.",
+      "raw": "Wheels +0.75 and Helmet +1.5 combine to contribute to the score."
+    }
+  },
+  "cbm-logits/x3": {
+    "readers": [
+      {
+        "inputs": [
+          "Concept: Wheels.",
+          "Signed contribution +2.25"
+        ],
+        "question": "Return only the exact concept name, any listed locations and the number with its sign. Use one short phrase.",
+        "raw": "Wheels. +2.25"
+      },
+      {
+        "inputs": [
+          "Concept: Basket.",
+          "Signed contribution +1"
+        ],
+        "question": "Return only the exact concept name, any listed locations and the number with its sign. Use one short phrase.",
+        "raw": "Basket +1"
+      }
+    ],
+    "writer": {
+      "inputs": [
+        "Each value is a signed contribution to the same score.",
+        "Wheels. +2.25",
+        "Basket +1"
+      ],
+      "question": "Combine the reports into one natural sentence about the score. Use each part name as the subject and keep all locations and signed numbers. Use the plural for wheels. No lists, arithmetic or commentary.",
+      "raw": "Wheels +2.25, Basket +1."
+    }
+  },
+  "cbm-logits/x4": {
+    "readers": [
+      {
+        "inputs": [
+          "Concept: Wheels.",
+          "Signed contribution +0.75"
+        ],
+        "question": "Return only the exact concept name, any listed locations and the number with its sign. Use one short phrase.",
+        "raw": "Wheels. +0.75"
+      },
+      {
+        "inputs": [
+          "Concept: Helmet.",
+          "Signed contribution +1.5"
+        ],
+        "question": "Return only the exact concept name, any listed locations and the number with its sign. Use one short phrase.",
+        "raw": "Helmet. +1.5"
+      }
+    ],
+    "writer": {
+      "inputs": [
+        "Each value is a signed contribution to the same score.",
+        "Wheels. +0.75",
+        "Helmet. +1.5"
+      ],
+      "question": "Combine the reports into one natural sentence about the score. Use each part name as the subject and keep all locations and signed numbers. Use the plural for wheels. No lists, arithmetic or commentary.",
+      "raw": "Wheels +0.75 and Helmet +1.5 combine to contribute to the score."
+    }
+  },
+  "tcav/x1": {
+    "readers": [
+      {
+        "inputs": [
+          "Concept: Wheels.",
+          "Signed contribution +3",
+          "Strongest spatial evidence: both lower corners."
+        ],
+        "question": "Return only the exact concept name, any listed locations and the number with its sign. Use one short phrase.",
+        "raw": "Wheels, both lower corners, +3"
+      }
+    ],
+    "writer": {
+      "inputs": [
+        "Each value is a signed contribution to the same score.",
+        "Wheels, both lower corners, +3"
+      ],
+      "question": "Combine the reports into one natural sentence about the score. Use each part name as the subject and keep all locations and signed numbers. Use the plural for wheels. No lists, arithmetic or commentary.",
+      "raw": "Wheels, both lower corners, +3."
+    }
+  },
+  "tcav/x2": {
+    "readers": [
+      {
+        "inputs": [
+          "Concept: Wheels.",
+          "Signed contribution +1",
+          "Strongest spatial evidence: both lower corners."
+        ],
+        "question": "Return only the exact concept name, any listed locations and the number with its sign. Use one short phrase.",
+        "raw": "Wheels, lower corners, +1"
+      },
+      {
+        "inputs": [
+          "Concept: Helmet.",
+          "Signed contribution +3",
+          "Strongest spatial evidence: top center."
+        ],
+        "question": "Return only the exact concept name, any listed locations and the number with its sign. Use one short phrase.",
+        "raw": "Helmet, top center, +3"
+      }
+    ],
+    "writer": {
+      "inputs": [
+        "Each value is a signed contribution to the same score.",
+        "Wheels, lower corners, +1",
+        "Helmet, top center, +3"
+      ],
+      "question": "Combine the reports into one natural sentence about the score. Use each part name as the subject and keep all locations and signed numbers. Use the plural for wheels. No lists, arithmetic or commentary.",
+      "raw": "Wheels, lower corners, +1; Helmet, top center, +3."
+    }
+  },
+  "tcav/x3": {
+    "readers": [
+      {
+        "inputs": [
+          "Concept: Wheels.",
+          "Signed contribution +3",
+          "Strongest spatial evidence: both lower corners."
+        ],
+        "question": "Return only the exact concept name, any listed locations and the number with its sign. Use one short phrase.",
+        "raw": "Wheels, both lower corners, +3"
+      }
+    ],
+    "writer": {
+      "inputs": [
+        "Each value is a signed contribution to the same score.",
+        "Wheels, both lower corners, +3"
+      ],
+      "question": "Combine the reports into one natural sentence about the score. Use each part name as the subject and keep all locations and signed numbers. Use the plural for wheels. No lists, arithmetic or commentary.",
+      "raw": "Wheels, both lower corners, +3."
+    }
+  },
+  "tcav/x4": {
+    "readers": [
+      {
+        "inputs": [
+          "Concept: Wheels.",
+          "Signed contribution +1",
+          "Strongest spatial evidence: both lower corners."
+        ],
+        "question": "Return only the exact concept name, any listed locations and the number with its sign. Use one short phrase.",
+        "raw": "Wheels, lower corners, +1"
+      },
+      {
+        "inputs": [
+          "Concept: Helmet.",
+          "Signed contribution +3",
+          "Strongest spatial evidence: top center."
+        ],
+        "question": "Return only the exact concept name, any listed locations and the number with its sign. Use one short phrase.",
+        "raw": "Helmet, top center, +3"
+      }
+    ],
+    "writer": {
+      "inputs": [
+        "Each value is a signed contribution to the same score.",
+        "Wheels, lower corners, +1",
+        "Helmet, top center, +3"
+      ],
+      "question": "Combine the reports into one natural sentence about the score. Use each part name as the subject and keep all locations and signed numbers. Use the plural for wheels. No lists, arithmetic or commentary.",
+      "raw": "Wheels, lower corners, +1; Helmet, top center, +3."
+    }
+  },
+  "ice/x1": {
+    "readers": [
+      {
+        "inputs": [
+          "Concept: Wheels.",
+          "Signed contribution +3",
+          "Strongest spatial evidence: both lower corners."
+        ],
+        "question": "Return only the exact concept name, any listed locations and the number with its sign. Use one short phrase.",
+        "raw": "Wheels, both lower corners, +3"
+      }
+    ],
+    "writer": {
+      "inputs": [
+        "Each value is a signed contribution to the same score.",
+        "Wheels, both lower corners, +3"
+      ],
+      "question": "Combine the reports into one natural sentence about the score. Use each part name as the subject and keep all locations and signed numbers. Use the plural for wheels. No lists, arithmetic or commentary.",
+      "raw": "Wheels, both lower corners, +3."
+    }
+  },
+  "ice/x2": {
+    "readers": [
+      {
+        "inputs": [
+          "Concept: Wheels.",
+          "Signed contribution +1",
+          "Strongest spatial evidence: both lower corners."
+        ],
+        "question": "Return only the exact concept name, any listed locations and the number with its sign. Use one short phrase.",
+        "raw": "Wheels, lower corners, +1"
+      },
+      {
+        "inputs": [
+          "Concept: Helmet.",
+          "Signed contribution +3",
+          "Strongest spatial evidence: top center."
+        ],
+        "question": "Return only the exact concept name, any listed locations and the number with its sign. Use one short phrase.",
+        "raw": "Helmet, top center, +3"
+      }
+    ],
+    "writer": {
+      "inputs": [
+        "Each value is a signed contribution to the same score.",
+        "Wheels, lower corners, +1",
+        "Helmet, top center, +3"
+      ],
+      "question": "Combine the reports into one natural sentence about the score. Use each part name as the subject and keep all locations and signed numbers. Use the plural for wheels. No lists, arithmetic or commentary.",
+      "raw": "Wheels, lower corners, +1; Helmet, top center, +3."
+    }
+  },
+  "ice/x3": {
+    "readers": [
+      {
+        "inputs": [
+          "Concept: Wheels.",
+          "Signed contribution +3",
+          "Strongest spatial evidence: both lower corners."
+        ],
+        "question": "Return only the exact concept name, any listed locations and the number with its sign. Use one short phrase.",
+        "raw": "Wheels, both lower corners, +3"
+      }
+    ],
+    "writer": {
+      "inputs": [
+        "Each value is a signed contribution to the same score.",
+        "Wheels, both lower corners, +3"
+      ],
+      "question": "Combine the reports into one natural sentence about the score. Use each part name as the subject and keep all locations and signed numbers. Use the plural for wheels. No lists, arithmetic or commentary.",
+      "raw": "Wheels, both lower corners, +3."
+    }
+  },
+  "ice/x4": {
+    "readers": [
+      {
+        "inputs": [
+          "Concept: Wheels.",
+          "Signed contribution +1",
+          "Strongest spatial evidence: both lower corners."
+        ],
+        "question": "Return only the exact concept name, any listed locations and the number with its sign. Use one short phrase.",
+        "raw": "Wheels, lower corners, +1"
+      },
+      {
+        "inputs": [
+          "Concept: Helmet.",
+          "Signed contribution +3",
+          "Strongest spatial evidence: top center."
+        ],
+        "question": "Return only the exact concept name, any listed locations and the number with its sign. Use one short phrase.",
+        "raw": "Helmet, top center, +3"
+      }
+    ],
+    "writer": {
+      "inputs": [
+        "Each value is a signed contribution to the same score.",
+        "Wheels, lower corners, +1",
+        "Helmet, top center, +3"
+      ],
+      "question": "Combine the reports into one natural sentence about the score. Use each part name as the subject and keep all locations and signed numbers. Use the plural for wheels. No lists, arithmetic or commentary.",
+      "raw": "Wheels, lower corners, +1; Helmet, top center, +3."
+    }
+  },
+  "crp/x1": {
+    "readers": [
+      {
+        "inputs": [
+          "Concept: Wheels.",
+          "Signed contribution +3",
+          "Strongest spatial evidence: both lower corners."
+        ],
+        "question": "Return only the exact concept name, any listed locations and the number with its sign. Use one short phrase.",
+        "raw": "Wheels, both lower corners, +3"
+      }
+    ],
+    "writer": {
+      "inputs": [
+        "Each value is a signed contribution to the same score.",
+        "Wheels, both lower corners, +3"
+      ],
+      "question": "Combine the reports into one natural sentence about the score. Use each part name as the subject and keep all locations and signed numbers. Use the plural for wheels. No lists, arithmetic or commentary.",
+      "raw": "Wheels, both lower corners, +3."
+    }
+  },
+  "crp/x2": {
+    "readers": [
+      {
+        "inputs": [
+          "Concept: Wheels.",
+          "Signed contribution +1",
+          "Strongest spatial evidence: both lower corners."
+        ],
+        "question": "Return only the exact concept name, any listed locations and the number with its sign. Use one short phrase.",
+        "raw": "Wheels, lower corners, +1"
+      },
+      {
+        "inputs": [
+          "Concept: Helmet.",
+          "Signed contribution +3",
+          "Strongest spatial evidence: top center."
+        ],
+        "question": "Return only the exact concept name, any listed locations and the number with its sign. Use one short phrase.",
+        "raw": "Helmet, top center, +3"
+      }
+    ],
+    "writer": {
+      "inputs": [
+        "Each value is a signed contribution to the same score.",
+        "Wheels, lower corners, +1",
+        "Helmet, top center, +3"
+      ],
+      "question": "Combine the reports into one natural sentence about the score. Use each part name as the subject and keep all locations and signed numbers. Use the plural for wheels. No lists, arithmetic or commentary.",
+      "raw": "Wheels, lower corners, +1; Helmet, top center, +3."
+    }
+  },
+  "crp/x3": {
+    "readers": [
+      {
+        "inputs": [
+          "Concept: Wheels.",
+          "Signed contribution +3",
+          "Strongest spatial evidence: both lower corners."
+        ],
+        "question": "Return only the exact concept name, any listed locations and the number with its sign. Use one short phrase.",
+        "raw": "Wheels, both lower corners, +3"
+      },
+      {
+        "inputs": [
+          "Concept: Basket.",
+          "Signed contribution +2",
+          "Strongest spatial evidence: middle left."
+        ],
+        "question": "Return only the exact concept name, any listed locations and the number with its sign. Use one short phrase.",
+        "raw": "Basket, middle left, +2"
+      }
+    ],
+    "writer": {
+      "inputs": [
+        "Each value is a signed contribution to the same score.",
+        "Wheels, both lower corners, +3",
+        "Basket, middle left, +2"
+      ],
+      "question": "Combine the reports into one natural sentence about the score. Use each part name as the subject and keep all locations and signed numbers. Use the plural for wheels. No lists, arithmetic or commentary.",
+      "raw": "Wheels, both lower corners, +3 and Basket, middle left, +2 combine to give a total score."
+    }
+  },
+  "crp/x4": {
+    "readers": [
+      {
+        "inputs": [
+          "Concept: Wheels.",
+          "Signed contribution +1",
+          "Strongest spatial evidence: both lower corners."
+        ],
+        "question": "Return only the exact concept name, any listed locations and the number with its sign. Use one short phrase.",
+        "raw": "Wheels, lower corners, +1"
+      },
+      {
+        "inputs": [
+          "Concept: Helmet.",
+          "Signed contribution +3",
+          "Strongest spatial evidence: top center."
+        ],
+        "question": "Return only the exact concept name, any listed locations and the number with its sign. Use one short phrase.",
+        "raw": "Helmet, top center, +3"
+      }
+    ],
+    "writer": {
+      "inputs": [
+        "Each value is a signed contribution to the same score.",
+        "Wheels, lower corners, +1",
+        "Helmet, top center, +3"
+      ],
+      "question": "Combine the reports into one natural sentence about the score. Use each part name as the subject and keep all locations and signed numbers. Use the plural for wheels. No lists, arithmetic or commentary.",
+      "raw": "Wheels, lower corners, +1; Helmet, top center, +3."
+    }
+  },
+  "mcd/x1": {
+    "readers": [
+      {
+        "inputs": [
+          "Concept: Wheels.",
+          "Signed contribution +3",
+          "Strongest spatial evidence: both lower corners."
+        ],
+        "question": "Return only the exact concept name, any listed locations and the number with its sign. Use one short phrase.",
+        "raw": "Wheels, both lower corners, +3"
+      }
+    ],
+    "writer": {
+      "inputs": [
+        "Each value is a signed contribution to the same score.",
+        "Wheels, both lower corners, +3"
+      ],
+      "question": "Combine the reports into one natural sentence about the score. Use each part name as the subject and keep all locations and signed numbers. Use the plural for wheels. No lists, arithmetic or commentary.",
+      "raw": "Wheels, both lower corners, +3."
+    }
+  },
+  "mcd/x2": {
+    "readers": [
+      {
+        "inputs": [
+          "Concept: Wheels.",
+          "Signed contribution +1",
+          "Strongest spatial evidence: both lower corners."
+        ],
+        "question": "Return only the exact concept name, any listed locations and the number with its sign. Use one short phrase.",
+        "raw": "Wheels, lower corners, +1"
+      },
+      {
+        "inputs": [
+          "Concept: Helmet.",
+          "Signed contribution +3",
+          "Strongest spatial evidence: top center."
+        ],
+        "question": "Return only the exact concept name, any listed locations and the number with its sign. Use one short phrase.",
+        "raw": "Helmet, top center, +3"
+      }
+    ],
+    "writer": {
+      "inputs": [
+        "Each value is a signed contribution to the same score.",
+        "Wheels, lower corners, +1",
+        "Helmet, top center, +3"
+      ],
+      "question": "Combine the reports into one natural sentence about the score. Use each part name as the subject and keep all locations and signed numbers. Use the plural for wheels. No lists, arithmetic or commentary.",
+      "raw": "Wheels, lower corners, +1; Helmet, top center, +3."
+    }
+  },
+  "mcd/x3": {
+    "readers": [
+      {
+        "inputs": [
+          "Concept: Wheels.",
+          "Signed contribution +3",
+          "Strongest spatial evidence: both lower corners."
+        ],
+        "question": "Return only the exact concept name, any listed locations and the number with its sign. Use one short phrase.",
+        "raw": "Wheels, both lower corners, +3"
+      },
+      {
+        "inputs": [
+          "Concept: Basket (residual).",
+          "Signed contribution +2",
+          "Strongest spatial evidence: middle left."
+        ],
+        "question": "Return only the exact concept name, any listed locations and the number with its sign. Use one short phrase.",
+        "raw": "Basket (residual), +2, middle left"
+      }
+    ],
+    "writer": {
+      "inputs": [
+        "Each value is a signed contribution to the same score.",
+        "Wheels, both lower corners, +3",
+        "Basket (residual), +2, middle left"
+      ],
+      "question": "Combine the reports into one natural sentence about the score. Use each part name as the subject and keep all locations and signed numbers. Use the plural for wheels. No lists, arithmetic or commentary.",
+      "raw": "Wheels, both lower corners, +3; Basket (residual), +2; middle left."
+    }
+  },
+  "mcd/x4": {
+    "readers": [
+      {
+        "inputs": [
+          "Concept: Wheels.",
+          "Signed contribution +1",
+          "Strongest spatial evidence: both lower corners."
+        ],
+        "question": "Return only the exact concept name, any listed locations and the number with its sign. Use one short phrase.",
+        "raw": "Wheels, lower corners, +1"
+      },
+      {
+        "inputs": [
+          "Concept: Helmet.",
+          "Signed contribution +3",
+          "Strongest spatial evidence: top center."
+        ],
+        "question": "Return only the exact concept name, any listed locations and the number with its sign. Use one short phrase.",
+        "raw": "Helmet, top center, +3"
+      }
+    ],
+    "writer": {
+      "inputs": [
+        "Each value is a signed contribution to the same score.",
+        "Wheels, lower corners, +1",
+        "Helmet, top center, +3"
+      ],
+      "question": "Combine the reports into one natural sentence about the score. Use each part name as the subject and keep all locations and signed numbers. Use the plural for wheels. No lists, arithmetic or commentary.",
+      "raw": "Wheels, lower corners, +1; Helmet, top center, +3."
+    }
+  }
+}
