@@ -48,14 +48,9 @@ If asked, the Kandinsky-style classifier has a trained tile detector. We split e
 
 ## Slide 10, conclusion and future work
 
-“On a new image, could someone tell us which classifier will change its answer when we recolor the diamond? How would we know whether the explanation helped?”
+“Think back to the heatmaps we started with. We asked whether a person could understand them. Now we have an explanation in words. It may be easier to read, but what does the person actually take away about the model? Can they tell what the model relied on, where the explanation falls short, and when they have reason to question the decision?”
 
-Use these four proposed criteria to guide the discussion.
-
-- **Fidelity to the model.** Measure the absolute difference between the reconstructed score and the model’s logit. Check this even when both scores favor the same answer.
-- **Meaningful concept names.** Ask people to use the name to predict which images activate the detector. Vary the named property and an unrelated cue separately.
-- **Fidelity to the evidence.** Compare the agent’s claims with the evidence it received. Check the signs and values of contributions and flag unsupported interpretations. An omission by ICE and an omission by the writer are different errors.
-- **Human understanding.** Randomly assign participants to see the same evidence in a table or in the agent’s prose. On unseen image pairs, ask whether the model will switch its answer. Compare prediction accuracy across groups and record confidence separately.
+Leave the question of how to evaluate human understanding open for discussion.
 
 ## Background for questions
 
