@@ -22,11 +22,13 @@ Allow about three minutes for slides 1–8 and four minutes for the demo. Leave 
 
 **7.** A representation might be a vector of activations. A presence score summarizes whether the concept appears. Relevance asks how much it matters here. An attribution can point in either direction. A method can supply some of these components and leave others open.
 
-**8.** “Most of our work since September has gone into the framework itself. We can now compare what 39 different methods give the agent. One distinction changes how we evaluate it. A writer could add up every contribution correctly and still get a different score from the classifier. We proved when those scores agree and transferred a rule for recovering the reconstructed score to six more methods. We aim to resubmit the paper soon.”
+**8.** “Since September, we’ve expanded the mathematical framework. We described 39 methods from 36 papers in the same terms. That lets us see exactly what each method gives the agent. For instance, knowing where the triangle is doesn’t tell us whether it mattered. And when two methods combine concepts in the same way, we can sometimes reuse a proof or add a missing part of the explanation.”
 
-If asked about the count, 13 methods already recover the reconstructed score exactly. The same attribution rule applies to six more because their predictions from concepts are affine. These are mathematical guarantees at the outputs and layers we studied. We did not run the agent on all 39 methods.
+For the extension, imagine reporting a concept as present when at least one location crosses a threshold. The user chooses that threshold. This gives a presence score for the concept if its own representation determines the result.
 
-**Go straight to the demo.** “We can now give the agent evidence from different explanation methods. Let’s see whether that helps us spot a problem while the model is still giving the right answer.”
+For the proof, 13 methods already recover the score reconstructed from concepts. The same attribution rule extends this guarantee to six more because they combine the concepts linearly with a possible offset. The recovered score can still differ from the classifier’s score. These counts describe the mathematics of the methods we reviewed, not 39 agent experiments.
+
+**Go straight to the demo.** “We’re starting with toy examples because we know exactly what the classifier should do. Can the explanation help us spot a shortcut before the model makes a mistake? Next we want to test the agent on classifiers that work with real images.”
 
 ## Live demonstration
 
