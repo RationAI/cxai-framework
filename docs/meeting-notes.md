@@ -48,9 +48,9 @@ If asked, the Kandinsky-style classifier has a trained tile detector. We split e
 
 ## Slide 10, conclusion and future work
 
-“Think back to the heatmaps we started with. We asked whether a person could understand them. Now we have an explanation in words. It may be easier to read, but what does the person actually take away about the model? Can they tell what the model relied on, where the explanation falls short, and when they have reason to question the decision?”
+“The method can lose information about a prediction when it represents the input through concepts. It can also retain information in those representations and leave it out of the explanation it gives the agent. Our framework lets us distinguish the two.”
 
-Leave the question of how to evaluate human understanding open for discussion.
+“Two evaluation questions remain open. How do we measure whether the agent faithfully conveys the evidence it actually received? And even if it does, how do we know whether the explanation is useful to the person making a decision?”
 
 ## Background for questions
 
