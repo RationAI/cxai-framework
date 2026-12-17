@@ -114,8 +114,19 @@
   \topic{Transfer guarantees}{We proved when a guarantee for one method also holds for others.}
   \bigskip
   \topic{Extend methods}{We identified missing components and showed when we can add them using information the method already provides.}
-  \bigskip
-  \textit{Next, we plan to test the agent on real-world classifiers.}\hfill
+\end{frame}
+
+\begin{frame}{Demo with Kandinsky patterns}
+  \begin{columns}[c,onlytextwidth]
+    \column{.30\textwidth}\centering
+    \includegraphics[width=\linewidth]{first-pattern.png}
+    \column{.64\textwidth}
+    \topic{Do the two triangles match in color?}{The shapes can appear in any position. Only the colors of the triangles determine the correct answer.}
+    \bigskip
+    \topic{What does the agent see?}{It receives the concept explanation. It cannot query the classifier or see its prediction.}
+  \end{columns}
+  \bigskip\bigskip
+  \key{Can we tell whether the classifier learned the rule?}\hfill
   \href{http://127.0.0.1:8765/demo.html}{\colorbox{structure.fg}{\color{white}\strut\quad Open the demo\quad\(\rightarrow\)\quad}}
 \end{frame}
 

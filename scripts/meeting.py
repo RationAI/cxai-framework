@@ -138,7 +138,7 @@ def slides():
             .split("Pages:")[1]
             .split()[0]
         )
-        if int(count) != 9:
+        if int(count) != 10:
             raise ValueError("Check slide and demo navigation")
         images = []
         for i in range(1, int(count) + 1):

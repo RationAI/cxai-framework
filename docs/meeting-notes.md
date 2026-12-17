@@ -1,10 +1,10 @@
 # Meeting with Andreas Holzinger
 
-[Start the presentation](meeting.html) · [Go to the demonstration](meeting.html#demo/pairs/balanced/cbm/purple) · [Evaluation discussion](meeting.html#9) · [PDF slides](meeting.pdf)
+[Start the presentation](meeting.html) · [Go to the demonstration](meeting.html#demo/pairs/balanced/cbm/purple) · [Evaluation discussion](meeting.html#10) · [PDF slides](meeting.pdf)
 
-Open the downloaded meeting HTML in a browser and press F11. It contains the slides, demo, images and recorded replies in one file. No server is needed. If presenting the PDF, keep the [standalone demo](demo.html) open in another tab. The button on slide 8 of the PDF points to the local server.
+Open the downloaded meeting HTML in a browser and press F11. It contains the slides, demo, images and recorded replies in one file. No server is needed. If presenting the PDF, keep the [standalone demo](demo.html) open in another tab. The button on slide 9 of the PDF points to the local server.
 
-Allow about three minutes for slides 1–8 and four minutes for the demo. Leave the rest for discussion. Advance from slide 8 to enter the demo. Keys **1–5** select examples and **E** opens the evidence. **Escape** closes the evidence. Press **Escape** again or click **Discuss evaluation** to go straight to slide 9.
+Allow about three minutes for slides 1–9 and four minutes for the demo. Leave the rest for discussion. Advance from slide 9 to enter the demo. Keys **1–5** select examples and **E** opens the evidence. **Escape** closes the evidence. Press **Escape** again or click **Discuss evaluation** to go straight to slide 10.
 
 ## Opening and recap
 
@@ -24,9 +24,11 @@ Allow about three minutes for slides 1–8 and four minutes for the demo. Leave 
 
 **8.** “Since September, we’ve expanded the mathematical framework. We used it to compare 39 methods from 36 papers. We can now say what evidence each method gives the agent, when a result carries over to another method, and when we can use the available evidence to fill a gap. We aim to resubmit the paper soon.”
 
-**Go straight to the demo.** “We’ve started testing the agent in a controlled setting. The next step is to evaluate it on real-world classifiers.”
+## Slide 9, demo with Kandinsky patterns
 
-## Live demonstration
+“Both triangles are blue, so the correct answer is Yes. We’ll compare two classifiers. Can we tell from the agent’s explanation whether they learned the same rule?”
+
+The audience sees the classifier’s prediction alongside the explanation. The agent only sees what the explanation method provides.
 
 “Each image has two triangles, a diamond and a green circle. They can appear in any order on the grid. If both triangles are red or both are blue, the answer is Yes. If one is red and one is blue, the answer is No.” The classifier outputs one logit for Yes. A positive logit gives Yes, and zero or a negative logit gives No. The contributions are in logit units.
 
@@ -44,7 +46,7 @@ A trained on balanced data. B saw only orange diamonds with matching triangles a
 
 If asked, the Kandinsky-style classifier has a trained tile detector. We split each concept’s relative importance evenly over its detected tiles, an illustrative extension. The blue pair counts once. ICE was fitted on matching scenes with orange diamonds. This limitation belongs to this fit. Changing the diamond flipped 256 of 256 held-out decisions of the biased classifier and none of the balanced classifier’s decisions. Model accuracy was 256/512 and 512/512 respectively. These are controlled interventions. The hand-picked agent replies give no estimate of error frequency.
 
-## Slide 9, open discussion on evaluation
+## Slide 10, open discussion on evaluation
 
 “On a new image, could someone tell us which classifier will change its answer when we recolor the diamond? How would we know whether the explanation helped?”
 
