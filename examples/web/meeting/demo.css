@@ -139,7 +139,7 @@ dialog button+button{margin-left:.5em}
 [data-dataset="vehicles"] #stimulus img{image-rendering:pixelated}
 [data-dataset="vehicles"] #score{white-space:normal}
 
-dialog:has(.tabs){width:min(820px,94vw);height:min(620px,92dvh);max-height:92dvh}
+dialog:has(.tabs){width:min(820px,94vw);height:min(680px,92dvh);max-height:92dvh}
 dialog:has(.context) h2{display:flex;flex-wrap:wrap;align-items:baseline;gap:.2em .65em;margin:0 0 .45em;letter-spacing:-.03em}
 dialog:has(.tabs) #body{display:flex;flex-direction:column;min-height:0;flex:1}
 dialog:has(.tabs)[open]{display:flex;flex-direction:column;overflow:hidden;padding-bottom:.9em}
@@ -157,8 +157,7 @@ dialog .context{color:var(--soft);font-size:.65em;font-weight:450;letter-spacing
 .evidence .balance{border:none;background:var(--tint);padding:.68em .85em;border-radius:7px;margin:.9em 0;font-weight:600}
 .evidence .concept{display:flex;align-items:center;gap:.9em;font-weight:600}
 .evidence .tiles{flex:none;width:66px;height:66px;grid-template-rows:1fr 1fr}
-.evidence .missing,.evidence .mismatch{color:#a44021;font-weight:600}
-.evidence .contributions td:last-child{font-weight:650}
+.evidence .mismatch{color:#a44021;font-weight:600}
 .evidence .checks img{width:3.1em;image-rendering:pixelated}
 .evidence .checks td{padding:.3em .45em}
 .evidence .checks .concept{font-weight:400;gap:.7em}
@@ -187,8 +186,42 @@ dialog .context{color:var(--soft);font-size:.65em;font-weight:450;letter-spacing
 
 .pair-names{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1em;text-align:center}
 .pair-names div{display:grid;justify-items:center;gap:.22em;font-size:.92em}
-.pair-names img{height:clamp(90px,16vh,142px);max-width:100%;object-fit:contain;image-rendering:pixelated}
+.pair-names img{height:clamp(88px,13vh,125px);max-width:100%;object-fit:contain;image-rendering:pixelated}
 .pair-names span{color:var(--blue)}
 dialog:has(.pair-names){height:min(740px,94dvh)}
-.evidence:has(.pair-names) .contributions td{padding-block:.3em}
+.evidence:has(.pair-names) .contributions td{padding-block:.24em}
 .evidence:has(.pair-names) .balance{margin:.5em 0}
+
+.evidence .inactive{color:var(--soft)}
+.evidence .contributions td:nth-child(3){font-weight:650}
+.evidence .contributions td:last-child{font-weight:400}
+.evidence .fields tr:last-child,.evidence details tr:last-child{font-weight:400}
+.evidence .contributions small,.evidence .fields small{color:var(--soft);display:block;font-weight:400;font-size:.81em}
+.fields img{width:min(100%,95px);image-rendering:pixelated;display:block;margin:auto}
+.fields.drawings,.fields.tile-table{table-layout:fixed}
+.evidence .drawings tr>:not(:first-child),.evidence .tile-table tr>:not(:first-child){text-align:center}
+.evidence .drawings td,.evidence .tile-table td{padding-block:.32em}
+.evidence .drawings th img{width:min(100%,62px)}
+.evidence .tile-table tr>:nth-child(2){width:17%}
+.tile-table .tiles{margin:auto}
+.evidence .drawings td img{outline:1px solid var(--line);border-radius:4px}
+.evidence:has(.pair-names) .tiles{width:50px;height:50px}
+.evidence:has(.pair-names) .contributions{font-size:.92em}
+.tile-values{display:grid;grid-template-columns:repeat(2,1fr);gap:2px;max-width:145px;margin:auto;font-size:.9em}
+.tile-values span{background:#f6f7fa;color:#778198;padding:.34em 0;border-radius:4px}
+.tile-values .positive{background:#e5eaff;color:#1b37a0;font-weight:600}
+.tile-values .negative{background:#feeae6;color:#9c2c14;font-weight:600}
+.digit-crop{width:68px;height:68px;overflow:hidden;margin-left:auto}
+.digit-crop img{width:200%;display:block;image-rendering:pixelated}
+.digit-crop.right img{transform:translateX(-50%)}
+@media(max-width:600px){
+ .evidence table{overflow-wrap:anywhere;hyphens:auto}
+ .evidence .drawings tr>:first-child{width:24%}
+ .evidence .fields,.evidence .contributions{font-size:.84em}
+ .evidence .tile-table .tiles{width:40px;height:40px}
+ .evidence .tile-table tr>:first-child{width:20%}
+ .tile-values{font-size:clamp(10px,2.7vw,13px)}
+ .evidence .tile-table th,.evidence .drawings th{font-size:.8em}
+ .evidence .contributions th{font-size:.82em}
+ .tabs button{padding-inline:0;margin-left:0}
+}

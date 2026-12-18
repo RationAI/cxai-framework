@@ -91,6 +91,25 @@ def ice_dictionaries(features):
     return {k: order[:k].sort().values for k in (5, 3)}
 
 
+def explanation(axes, values, support, activation, bias):
+    """Keep the full selected dictionary separate from the nonzero reader inputs."""
+    case = spatial_evidence(axes, values, support, bias)
+    # This demo distributes each contribution over its detected tiles, just
+    # like the relevance shares in spatial_evidence. A pair counts once.
+    count = support.sum((1, 2), keepdim=True).clamp_min(1)
+    signed = support.double() / count * values.double()[:, None, None]
+    case["concepts"] = [
+        dict(
+            key=str(axis),
+            activation=float(activation[i]),
+            support=support[i].tolist(),
+            attribution=signed[i].tolist(),
+        )
+        for i, axis in enumerate(axes)
+    ]
+    return case
+
+
 @torch.no_grad()
 def assemble(net, heads, train):
     test = scenes(256, 20)
@@ -133,10 +152,11 @@ def assemble(net, heads, train):
             for model, explainers in models.items():
                 for k, obj in explainers.items():
                     axes = dictionaries[k]
-                    case = spatial_evidence(
+                    case = explanation(
                         axes.tolist(),
                         obj.attributions(image),
                         masks[axes],
+                        obj.native_scores(image),
                         additive_reference(obj),
                     )
                     case.update(
@@ -146,10 +166,12 @@ def assemble(net, heads, train):
                 # A naming intervention on the full fit, not a rank-four fit.
                 full = explainers[5]
                 terms = full.attributions(image)
-                grouped = spatial_evidence(
+                activation = full.native_scores(image)
+                grouped = explanation(
                     [5, 2, 3, 4],
                     torch.cat((terms[:2].sum(0, keepdim=True), terms[2:])),
                     torch.cat((masks[:2].sum(0, keepdim=True), masks[2:])),
+                    torch.cat((activation[:2].sum(0, keepdim=True), activation[2:])),
                     additive_reference(full),
                 )
                 grouped.update(

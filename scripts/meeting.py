@@ -33,7 +33,25 @@ def text_samples():
                 if method == "direction"
                 else sample_data(next(c for c in VARIANTS if c.id == method), tokens)
             )
-            case[method] = dict(blocks=paired_evidence(sample, tokens))
+            case[method] = dict(
+                blocks=paired_evidence(sample, tokens),
+                outputs=[
+                    {
+                        key: row[key].tolist()
+                        for key in (
+                            "native_scores",
+                            "c",
+                            "r",
+                            "native_maps",
+                            "concept_maps",
+                            "attribution_maps",
+                            "relevance_maps",
+                        )
+                        if key in row
+                    }
+                    for _, row in (sample["targets"][name] for name in text.TARGETS)
+                ],
+            )
         cases[key] = case
     return cases
 
@@ -114,7 +132,8 @@ def demo_data():
             raise ValueError(f"Stale naming evidence for concept {k}")
     data["pairs"]["refs"] = refs
     data["pairs"]["pairNames"] = {
-        key: description(refs[key]["raw"], 2) for key in ("5", "2")
+        key: description(ref["raw"], 1 if key in ("3", "4") else 2)
+        for key, ref in refs.items()
     }
     data["agent"] = archive["model"]
     saved = archive["traces"]

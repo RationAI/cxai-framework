@@ -2,6 +2,8 @@
 
 from math import isclose
 
+import torch
+
 from cxai.verbalization import evidence
 
 from build_explorer import sample_data, image_data
@@ -18,6 +20,18 @@ SPECIAL_NAMES = {
     "cbm-zero": (*PATTERNS, "Combined parts"),
     "hu-mcd": (*PATTERNS[:2], "Residual"),
 }
+
+
+def heatmaps(field):
+    """Render the whole field on a shared symmetric scale across concepts."""
+    peak = float(field.abs().max())
+    scaled = field.movedim(-1, 0) / (peak or 1)
+    # White at zero, blue for positive values, red for negative values.
+    positive = field.new_tensor([0.11, 0.26, 0.78])
+    negative = field.new_tensor([0.8, 0.13, 0.09])
+    ink = torch.where(scaled[..., None] < 0, negative, positive)
+    images = 1 - scaled.abs()[..., None] * (1 - ink)
+    return dict(peak=peak, images=[image_data(image) for image in images])
 
 
 def vehicle_case(case, image):
@@ -59,6 +73,22 @@ def vehicle_case(case, image):
         reference=reference,
         terms=terms,
         recovered=recovered,
+        measures={
+            key: row[key].tolist()
+            for key in ("native_scores", "native_relevance", "original_relevance", "r")
+            if key in row
+        },
+        maps={
+            key: heatmaps(row[key])
+            for key in (
+                "native_maps",
+                "concept_maps",
+                "attribution_maps",
+                "relevance_maps",
+            )
+            if key in row
+        },
+        undefined=row["undefined"],
         added="phi" not in original or "recovered" not in original,
     )
 

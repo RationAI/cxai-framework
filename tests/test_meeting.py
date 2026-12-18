@@ -299,3 +299,50 @@ def test_vehicle_gallery_matches_review_and_scoring_rules(monkeypatch):
             assert entry["recovered"] == pytest.approx(expected)
             assert all(0 <= term["presence"] <= 1 for term in entry["terms"])
             assert entry["trace"]["totals"] == pytest.approx([expected])
+
+
+def test_selected_ice_fields_preserve_support_attribution_and_relevance():
+    import numpy as np
+
+    pairs = payload((ROOT / "docs/demo.html").read_text(), "data")["pairs"]
+    axes = {"ice3": "013", "ice5": "01234", "ice5grouped": "5234"}
+    for key, case in pairs["cases"].items():
+        method = key.split("-")[1]
+        assert [c["key"] for c in case["concepts"]] == list(axes[method])
+        active = {t["key"]: t for t in case["terms"]}
+        mass = sum(abs(t["value"]) for t in active.values())
+        for field in case["concepts"]:
+            term = active.get(field["key"])
+            support = np.array(field["support"])
+            attribution = np.array(field["attribution"])
+            assert support.shape == attribution.shape == (2, 2)
+            assert field["activation"] == (0.5 if term else 0)
+            np.testing.assert_array_equal(support, attribution != 0)
+            if term:
+                assert attribution.sum() == pytest.approx(term["value"])
+                np.testing.assert_allclose(abs(attribution) / mass, term["mask"])
+
+
+def test_meeting_localizations_cover_every_concept():
+    data = payload((ROOT / "docs/demo.html").read_text(), "data")
+    for drawing in data["vehicles"].values():
+        for method in data["vehicleMethods"]:
+            entry = drawing[method]
+            assert {"concept_maps", "attribution_maps", "relevance_maps"} <= (
+                entry["maps"].keys() | entry["undefined"].keys()
+            )
+            for field in entry["maps"].values():
+                assert len(field["images"]) == len(entry["terms"])
+                assert all(url.startswith("data:image/png;") for url in field["images"])
+    for row in data["words"].values():
+        for key in ("direction", "cbllm-gen", "axbench"):
+            item = row[key]
+            first, second = item["outputs"]
+            for name in ("native_scores", "c", "r"):
+                assert first[name] == second[name]
+            for i, out in enumerate(item["outputs"]):
+                assert len(out["attribution_maps"]) == len(row["tokens"])
+                for j, t in enumerate(item["blocks"]):
+                    assert sum(m[j] for m in out["attribution_maps"]) == pytest.approx(
+                        t["values"][i]
+                    )
