@@ -36,6 +36,8 @@ h1{font-size:clamp(30px,3.35vw,50px);letter-spacing:-.042em;line-height:1.1}
 #threshold{color:var(--soft);font-size:.91em;margin-top:.25em}
 #pattern b,#threshold b{color:var(--ink)}
 .line{padding:.15em 0 1.25em;border-bottom:1px solid var(--line);margin-bottom:1.25em}
+.decision{flex-wrap:wrap;row-gap:.3em}
+#model-tests{margin-left:auto;color:var(--blue);font-size:.85em;padding:.35em .75em}
 #answer{font-size:2em;line-height:1.2;letter-spacing:-.04em}
 #score{font-variant-numeric:tabular-nums}
 blockquote{font-size:1.2em;line-height:1.4;letter-spacing:-.016em;margin:.4em 0 1em}

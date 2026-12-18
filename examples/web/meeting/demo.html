@@ -35,7 +35,10 @@
     <div id="report" aria-live="polite">
       <div class="eyebrow">Model prediction</div>
       <div class="line">
-        <div class="decision"><strong id="answer"></strong><span id="score"></span></div>
+        <div class="decision">
+          <strong id="answer"></strong><span id="score"></span>
+          <button id="model-tests" aria-haspopup="dialog" aria-keyshortcuts="M" hidden>Model tests</button>
+        </div>
         <p id="threshold" hidden>The model predicts <b>Yes</b> above zero and <b>No</b> at or below zero.</p>
       </div>
       <div class="eyebrow">Agent explanation</div>

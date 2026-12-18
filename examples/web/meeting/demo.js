@@ -131,7 +131,7 @@ function showCase(path){
    if(c.tie)$("vehicle-task").textContent+=" Both classes tie. The explanation shows the bicycle score.";
  }
  $("digit-task").hidden=set!=="digits";
- $("pattern").hidden=$("threshold").hidden=set!=="pairs";
+ $("model-tests").hidden=$("pattern").hidden=$("threshold").hidden=set!=="pairs";
  document.title=d.question+" | RationAI";
  if(set==="words"){
    const str=data.words[input].tokens.join(" ");
@@ -181,6 +181,7 @@ window.addEventListener("keydown",event=>{
  if(!page&&/^[1-9]$/.test(key)&&Number(key)<=stops.length)go(stops[Number(key)-1]);
  else if(key==="Escape"&&!page&&slides.length)location.hash=conclusionSlide;
  else if(key.toLowerCase()==="e"&&!page)$("inspect").click();
+ else if(key.toLowerCase()==="m"&&!page&&!$("model-tests").hidden)$("model-tests").click();
  else if(key==="Home"&&slides.length)location.hash=1;
  else if(key==="End"&&slides.length)location.hash=lastSlide;
  else if(key==="ArrowRight"||key==="PageDown"||key==="ArrowLeft"||key==="PageUp"||key===" "){
@@ -241,7 +242,10 @@ function evidenceTable(headings,rows){
  }
  return table;
 }
-function modelChecks(panel){
+$("model-tests").onclick=()=>{
+ const body=open("Model tests");
+ const panel=node("section","","evidence");
+ body.append(panel);
  const {model,input,d}=current;
  const checks=data.pairs.checks,stats=data.pairs.stats[model];
  const other=data.pairs.swaps[input];
@@ -259,10 +263,11 @@ function modelChecks(panel){
    cells[0].replaceChildren(edit);
    if((test.scores[model]>0)!==test.matches)cells[3].className="mismatch";
  });
+ $("heading").append(node("span",d.models[model],"context"));
  panel.append(node("h3","What changes the decision?"),
-   node("p","The rule depends only on the triangles. The agent never saw these tests.","supplement"),
+   node("p","Each test changes the color of one shape. Only the triangles matter for the task. The agent never sees these tests.","supplement"),
    table,node("p","Changing only the diamond flipped "+stats.flips+" of "+stats.layouts+" decisions. The "+d.models[model].toLowerCase()+" classified "+stats.correct+" of "+stats.total+" held-out images correctly.","balance"));
-}
+};
 function comparePairNames(panel,c){
  const comparison=node("div","","pair-names");
  const names={...data.pairs.pairNames};
@@ -366,7 +371,7 @@ function agentEvidence(panel,c){
  if(w.question)panel.append(node("h3","Writer summary"),node("p","Original reply. The main view formats the writer’s notes as sentences without recalculating the numbers.","supplement"),node("blockquote",w.raw),fold("Writer input and prompt",[...w.inputs,w.question].join("\n")));
 }
 function addEvidence(body,c,selected){
- const {model,method,d,set}=current;
+ const {model,method,d}=current;
  const tabs=node("div","","tabs");
  const panels=[];
  function add(label,render){
@@ -388,7 +393,6 @@ function addEvidence(body,c,selected){
  }
  const concepts=add("Concepts",conceptEvidence);
  const calls=c.trace?add("Agent steps",agentEvidence):null;
- if(set==="pairs")add("Model tests",modelChecks);
  $("heading").append(node("span",d.models[model]+" · "+d.methods[method],"context"));
  if(panels.length>1)body.append(tabs);
  for(const [,panel] of panels)body.append(panel);

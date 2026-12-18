@@ -4,7 +4,7 @@
 
 Open the downloaded meeting HTML in a browser and press F11. It contains the slides, demo, images and recorded replies in one file. No server is needed. If presenting the PDF, keep the [standalone demo](demo.html) open in another tab. The button on slide 9 of the PDF opens the public demo and requires an internet connection.
 
-Allow about three minutes for slides 1–9 and five minutes for the demo. Leave the rest for discussion. Advance from slide 9 to enter the demo. Keys **1–8** select examples and **E** opens the evidence. **Escape** closes the evidence. Press **Escape** again or click **Conclusion** to go straight to slide 10.
+Allow about three minutes for slides 1–9 and five minutes for the demo. Leave the rest for discussion. Advance from slide 9 to enter the demo. Keys **1–8** select examples and **E** opens the explanation evidence. **M** opens the model tests for Kandinsky patterns. **Escape** closes the evidence. Press **Escape** again or click **Conclusion** to go straight to slide 10.
 
 ## Opening and recap
 
@@ -38,7 +38,7 @@ The audience sees the classifier’s prediction alongside the explanation. The a
 
 “Each image has two triangles, a diamond and a green circle. They can appear in any order on the grid. If both triangles are red or both are blue, the answer is Yes. If one is red and one is blue, the answer is No.” The classifier outputs one logit for Yes. A positive logit gives Yes, and zero or a negative logit gives No. The contributions are in logit units.
 
-All eight stops use Kandinsky patterns. “Good” and “Bad” refer to accuracy across the test set. Even the bad model can give a correct answer. Ask the audience to predict what each change will do before opening **Show evidence** with **E**. Start on **Concepts** to see the highlighted regions and contributions. **Agent steps** shows how the agents named, read and summarized the evidence. **Model tests** shows what happens when you change one shape’s color.
+All eight stops use Kandinsky patterns. “Good” and “Bad” refer to accuracy across the test set. Even the bad model can give a correct answer. Ask the audience to predict what each change will do before opening **Show evidence** with **E**. Start on **Concepts** to see the highlighted regions and contributions. **Agent steps** shows how the agents named, read and summarized the evidence. Use **Model tests** next to the prediction to see what happens when you change one shape’s color. These checks are independent of the explanation and never reach the agent.
 
 | Key | Change | What to notice |
 |---|---|---|
