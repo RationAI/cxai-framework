@@ -69,7 +69,9 @@ If asked, the Kandinsky-style classifier has a trained tile detector. We split e
 
 ## Slide 10, conclusion and future work
 
-“The method can lose information about a prediction when it represents the input through concepts. It can also retain information in those representations and leave it out of the explanation it gives the agent. Our framework lets us distinguish the two.”
+“We started with CRP on images. Now the same readers and writer work across methods and with text. The vehicle demo alone covers 29 methods. Where needed, we added a way to attribute the score or recover it from the attributions.”
+
+“We can also measure fidelity to the model. We compare the original score with the score the model gives when we reconstruct its features from concepts. Even if the scores match, we still need to check what the agent tells people.”
 
 “Think back to the fifth heatmap. We called the concept ‘circular holes or openings’. That phrase is easy to understand. But is that what the detector responds to across images, or just what we noticed in the examples?”
 
