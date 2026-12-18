@@ -22,7 +22,7 @@ def test_meeting_offline_replays(monkeypatch):
 
     meeting = (ROOT / "docs/meeting.html").read_text()
     demo = (ROOT / "docs/demo.html").read_text()
-    assert len(payload(meeting, "slides")) == 10 and not payload(demo, "slides")
+    assert len(payload(meeting, "slides")) == 11 and not payload(demo, "slides")
     for asset in ["demo.js", "prose.js", "demo.css"]:
         for page in [demo, meeting]:
             assert (HERE / asset).read_text() in page

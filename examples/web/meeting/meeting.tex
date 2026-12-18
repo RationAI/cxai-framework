@@ -91,19 +91,6 @@
   \topic{2. Evaluation}{A plausible explanation can go beyond the evidence. How can we tell whether it gives people an accurate understanding of the model?}
 \end{frame}
 
-\begin{frame}{A common framework for concept explanations}
-  In short, we care about five questions.\par
-  \medskip
-  \renewcommand{\arraystretch}{1.35}
-  \begin{tabular}{@{}p{.28\linewidth}@{}p{.68\linewidth}@{}}
-    \key{Presence} & How strongly does the concept appear?\\
-    \key{Localization} & Where does it appear in the input?\\
-    \key{Relevance} & How much does it matter for this prediction?\\
-    \key{Attribution} & How much does it raise or lower the score?\\
-    \key{Recovery rule} & How do the contributions combine into a score?
-  \end{tabular}\par
-\end{frame}
-
 \begin{frame}{What the framework lets us do}
   We developed a mathematical framework for concept-based explanations.\par
   \bigskip
@@ -116,6 +103,16 @@
   \textit{Resubmission in preparation}
 \end{frame}
 
+\begin{frame}{Four questions about a concept}
+  \renewcommand{\arraystretch}{1.65}
+  \begin{tabular}{@{}p{.28\linewidth}@{}p{.70\linewidth}@{}}
+    \key{Presence} & Is the concept present?\\
+    \key{Localization} & Where does it appear?\\
+    \key{Attribution} & How much does it raise or lower the score?\\
+    \key{Relevance} & How important is it for this prediction?
+  \end{tabular}
+\end{frame}
+
 \begin{frame}[c]
   \vspace*{1.45cm}
   \centering
@@ -123,15 +120,17 @@
   \href{https://raw.githack.com/RationAI/cxai-framework/937fa03a62c8011c099c407e873d637501a732c5/docs/demo.html}{\colorbox{structure.fg}{\color{white}\strut\quad Open demo\quad\(\rightarrow\)\quad}}
 \end{frame}
 
-\begin{frame}{Conclusion and future work}
+\begin{frame}{Conclusion}
   \topic{More methods and modalities}{The same agent workflow now handles images and text. For vehicle drawings alone, it supports 29 CXAI methods, some with extensions.}
-  \medskip
+  \bigskip\bigskip
   \topic{Fidelity to the model}{We can measure how closely a method reproduces the model's score from concepts.}
+\end{frame}
+
+\begin{frame}{Future work}
+  \topic{Concept naming}{Can we give a concept a name that people understand and that accurately describes what the detector responds to?}
   \bigskip
-  \topic{Open question 1. Concept naming}{Can we give a concept a name that people understand and that accurately describes what the detector responds to?}
-  \medskip
-  \topic{Open question 2. Fidelity to the CXAI method}{How can we measure whether the agent faithfully conveys the evidence it receives?}
-  \medskip
-  \topic{Open question 3. Usefulness to people}{Does the explanation help people understand the model and decide when to rely on it?}
+  \topic{Fidelity to the CXAI method}{How can we measure whether the agent faithfully conveys the evidence it receives?}
+  \bigskip
+  \topic{Usefulness to people}{Does the explanation help people understand the model and decide when to rely on it?}
 \end{frame}
 \end{document}

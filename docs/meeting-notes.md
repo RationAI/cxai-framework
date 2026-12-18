@@ -1,6 +1,6 @@
 # Meeting with Andreas Holzinger
 
-[Start the presentation](meeting.html) · [Go to the demonstration](meeting.html#demo/pairs/balanced/ice5/purple) · [Conclusion and future work](meeting.html#10) · [PDF slides](meeting.pdf)
+[Start the presentation](meeting.html) · [Go to the demonstration](meeting.html#demo/pairs/balanced/ice5/purple) · [Conclusion](meeting.html#10) · [Future work](meeting.html#11) · [PDF slides](meeting.pdf)
 
 Open the downloaded meeting HTML in a browser and press F11. It contains the slides, demo, images and recorded replies in one file. No server is needed. If presenting the PDF, keep the [standalone demo](demo.html) open in another tab. The button on slide 9 of the PDF opens the public demo and requires an internet connection.
 
@@ -20,9 +20,9 @@ Allow about three minutes for slides 1–9 and five minutes for the demo. Leave 
 
 ## Technical progress
 
-**7.** A representation might be a vector of activations. A presence score summarizes whether the concept appears. Relevance asks how much it matters here. An attribution can point in either direction. A method can supply some of these components and leave others open.
+**7.** “Since September, we’ve expanded the mathematical framework. Across 39 methods from 36 papers, we looked at what they have in common and where they differ. What does each method represent? How does that relate to the prediction? How much does the user actually see? We proved new results about how closely explanations reflect model predictions. Once we know which assumptions a guarantee depends on, we can see which other methods it covers. We’re preparing the paper for resubmission.”
 
-**8.** “Since September, we’ve expanded the mathematical framework. Across 39 methods from 36 papers, we looked at what they have in common and where they differ. What does each method represent? How does that relate to the prediction? How much does the user actually see? We proved new results about how closely explanations reflect model predictions. Once we know which assumptions a guarantee depends on, we can see which other methods it covers. We’re preparing the paper for resubmission.”
+**8.** “Is the concept present, and where? If it matters for this prediction, does it push the score up or down? In the demo, watch how the agent turns those numbers and locations into words.”
 
 ## Slide 9, demo
 
@@ -67,11 +67,13 @@ The good model trained on balanced data. The bad model saw only orange diamonds 
 
 If asked, the Kandinsky-style classifier has a trained tile detector. We split each concept’s attribution and relative importance evenly over its detected tiles, an illustrative extension. Each pair counts once. Both ICE fits use the same 320 training scenes. Because each feature row is one-hot, the optimal rank-three dictionary keeps the three most frequent features. The mixed pair and purple diamond occur less often in this sample. Open **Dictionary and fit** for the counts of the selected concepts. Switch methods in the main view to compare dictionaries. Which features disappear depends on the reference distribution. Changing the diamond flipped 256 of 256 held-out decisions of the biased classifier and none of the balanced classifier’s decisions. Model accuracy was 256/512 and 512/512 respectively. These are controlled interventions. The prompts were developed on these examples. The selected cases give no estimate of error frequency.
 
-## Slide 10, conclusion and future work
+## Slide 10, conclusion
 
 “We started with CRP on images. Now the same readers and writer work across methods and with text. The vehicle demo alone covers 29 methods. Where needed, we added a way to attribute the score or recover it from the attributions.”
 
 “We can also measure fidelity to the model. We compare the original score with the score the model gives when we reconstruct its features from concepts. Even if the scores match, we still need to check what the agent tells people.”
+
+## Slide 11, future work
 
 “Think back to the fifth heatmap. We called the concept ‘circular holes or openings’. That phrase is easy to understand. But is that what the detector responds to across images, or just what we noticed in the examples?”
 
