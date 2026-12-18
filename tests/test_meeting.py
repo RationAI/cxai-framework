@@ -64,6 +64,33 @@ def test_bookmarked_contrasts():
     assert data["vehicles"]["x3"]["mcd"]["recovered"] == 5
 
 
+def test_negative_example_changes_only_the_writer_prompt(monkeypatch):
+    monkeypatch.syspath_prepend(str(ROOT / "scripts"))
+    from serve_explorer import talk_run
+
+    data = payload((ROOT / "docs/demo.html").read_text(), "data")["pairs"]
+    key = "balanced-cbm-mixed-orange"
+    case = data["cases"][key]
+    assert not case["matches"] and case["score"] < 0
+    a, b = case["numbers"], case["full"]
+    assert a["total"] == pytest.approx(case["score"])
+    assert a["readers"] == b["readers"]
+    assert a["writer"]["inputs"] == b["writer"]["inputs"]
+    assert a["writer"]["question"] != b["writer"]["question"]
+    assert all(f"{term['value']:+.3f}" in a["writer"]["raw"] for term in case["terms"])
+    assert f"{case['score']:.3f}" in a["writer"]["raw"]
+    assert b["writer"]["raw"].count("+0.332") == 2
+
+    calls = iter([*a["readers"], a["writer"]])
+
+    def replay(question, inputs):
+        saved = next(calls)
+        assert saved["question"] == question and saved["inputs"] == list(inputs)
+        return saved["raw"]
+
+    assert talk_run(data, key, "numbers", replay)["trace"] == a
+
+
 def test_writer_keeps_the_method_score_separate_from_the_model():
     data = payload((ROOT / "docs/demo.html").read_text(), "data")
     for key, case in data["pairs"]["cases"].items():

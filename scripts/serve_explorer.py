@@ -101,17 +101,20 @@ def replay_presentation(agent, readers, question):
 
 
 def talk_run(data, key, mode, agent, vision=None):
-    if mode not in ("full", "first"):
+    if mode not in ("full", "first", "numbers") or (
+        mode == "numbers" and mode not in data["cases"][key]
+    ):
         raise ValueError("Invalid selection")
     case = data["cases"][key]
-    terms = case["terms"] if mode == "full" else case["terms"][:1]
+    terms = case["terms"][:1] if mode == "first" else case["terms"]
     names = {}
     for term in terms:
         ref = data["refs"][term["key"]]
         names[term["key"]] = (
             vision([ref["image"]], prompt=ref["question"]) if vision else ref["raw"]
         )
-    trace = compose_spatial(case, names, agent, limit=len(terms))
+    prompt = case["numbers"]["writer"]["question"] if mode == "numbers" else None
+    trace = compose_spatial(case, names, agent, limit=len(terms), writer_prompt=prompt)
     return dict(names=names, trace=trace)
 
 

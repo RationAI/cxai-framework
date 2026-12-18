@@ -25,6 +25,12 @@ EXTRA = OUT.parents[1] / "meeting" / "patterns.json"
 # Index the orange member of each held-out pair. Keep the original blue bookmarks.
 LAYOUTS = {"": 2, "red-": 32, "mixed-": 6}
 COLORS = ("orange", "purple")
+WRITER_CASE = "balanced-cbm-mixed-orange"
+VALUES_PROMPT = (
+    "Explain these contributions in plain English. Preserve both signed values, "
+    "the names and the locations. Write how much each concept raises or lowers "
+    "the Yes score. Then give the total and say which answer it favors. Use three sentences."
+)
 
 
 def interventions(test, idx, net, heads):
@@ -132,10 +138,22 @@ def record(model, projector):
             trace = compose_spatial(case, names, call)
             traces[key] = trace
             print(key, trace["writer"]["raw"], flush=True)
+        # Reuse the exact evidence and reader reports, changing only the writer prompt.
+        evidence = traces[WRITER_CASE]["writer"]["inputs"]
+        alternate_writer = dict(
+            question=VALUES_PROMPT,
+            inputs=evidence,
+            raw=call(VALUES_PROMPT, tuple(evidence)),
+        )
     finally:
         agent.model.close()
     EXTRA.write_text(
-        json.dumps(dict(refs=refs, traces=traces), indent=2, ensure_ascii=False) + "\n"
+        json.dumps(
+            dict(refs=refs, traces=traces, alternate_writer=alternate_writer),
+            indent=2,
+            ensure_ascii=False,
+        )
+        + "\n"
     )
 
 
@@ -165,6 +183,16 @@ def meeting_pairs():
         if replay != trace:
             raise ValueError(f"Stale explanation for {key}")
         case["full"] = trace
+    case = data["cases"][WRITER_CASE]
+    writer = extra["alternate_writer"]
+    if (
+        writer["inputs"] != case["full"]["writer"]["inputs"]
+        or writer["question"] != VALUES_PROMPT
+    ):
+        raise ValueError(
+            "The writer comparison requires identical evidence and reader reports"
+        )
+    case["numbers"] = dict(case["full"], writer=writer)
     return data
 
 

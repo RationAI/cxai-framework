@@ -5,7 +5,7 @@ const data=read("data"), slides=read("slides");
 $("data").remove();$("slides").remove();
 const datasets={
  pairs:{name:"Kandinsky patterns",question:"Triangle color matching",
-   models:{balanced:"CNN A",biased:"CNN B"},
+   models:{balanced:"Good model",biased:"Bad model"},
    methods:{cbm:"Concept bottleneck",ice:"ICE"},inputs:Object.keys(data.pairs.images)},
  words:{name:"Sentence prefixes",question:"Which word comes next, cup or pot?",
    models:{toy:"Toy next-word model"},
@@ -18,10 +18,12 @@ const datasets={
    methods:{cbm:"Concept bottleneck",ice:"ICE"},inputs:Object.keys(data.digits.images)}
 };
 const route=[
- ["pairs/balanced/cbm/purple","What should make the answer change?"],
- ["pairs/biased/cbm/red-orange","New layout, new classifier. Same rule?"],
+ ["pairs/balanced/cbm/purple","What supports Yes?"],
+ ["pairs/balanced/cbm/mixed-orange","What supports No?"],
+ ["pairs/balanced/cbm/mixed-orange/prompt-b","Same evidence. Did the writer preserve it?"],
+ ["pairs/biased/cbm/red-orange","Right answer. What did the model rely on?"],
  ["pairs/biased/cbm/red-purple","Why did changing the diamond flip the answer?"],
- ["pairs/biased/ice/red-purple","Does ICE explain why CNN B said No?"],
+ ["pairs/biased/ice/red-purple","Does ICE explain the model’s No?"],
  ["pairs/balanced/ice/purple","Back to example 1. What did ICE leave out?"]
 ];
 const stops=route.map(([path])=>path);
@@ -56,7 +58,10 @@ function parse(path){
  const [set,model,method,input]=path.split("/");
  const d=datasets[set];
  if(!Object.hasOwn(datasets,set)||!Object.hasOwn(d.models,model)||!Object.hasOwn(d.methods,method)||!d.inputs.includes(input))return parse(stops[0]);
- return {set,model,method,input,d,path:[set,model,method,input].join("/")};
+ const base=[set,model,method,input].join("/");
+ const compare=set==="pairs"&&!!data.pairs.cases[[model,method,input].join("-")].numbers;
+ const promptB=compare&&path===base+"/prompt-b";
+ return {set,model,method,input,d,path:promptB?path:base,compare,mode:compare&&!promptB?"numbers":"full"};
 }
 function go(path){location.hash="demo/"+path}
 function datasetChange(){
@@ -98,7 +103,7 @@ function getCase(state){
  const {set,input,model,method}=state;
  if(set==="pairs"){
    const c=data.pairs.cases[[model,method,input].join("-")];
-   const trace=c.full;
+   const trace=c[state.mode];
    const summary=trace?undefined:"ICE found no contributing concepts in this image. The agent received no evidence, so it did not generate an explanation.";
    return {answer:c.score>0?"Yes":"No",score:"Yes logit "+number(c.score,true),truth:"Correct answer: "+(c.matches?"Yes":"No"),trace,summary,
     original:[c.score],terms:c.terms.map((t,i)=>({name:trace.readers[i].name,values:[t.value],mask:t.mask,key:t.key})),
@@ -122,6 +127,11 @@ function getCase(state){
    original:[row.answer],terms:item.terms.map(t=>({name:t.name,values:[t.value]})),
    bias:item.reference||0,trace:item.trace,labels:["Sum"],
    rule:"Each digit contributes its value. A missing term means the method did not supply that digit to the reader."};
+}
+function reportTitle(c){
+ if(current.compare)return "Agent explanation · Writer prompt "+(current.mode==="numbers"?"A":"B");
+ if(c.trace)return "Agent explanation";
+ return current.set==="pairs"?"No agent explanation":"Computed concept summary";
 }
 function showCase(path){
  if(document.activeElement.tagName==="SELECT")document.activeElement.blur();
@@ -152,7 +162,7 @@ function showCase(path){
  $("inputs").onchange=()=>go([set,model,method,$("inputs").value].join("/"));
  for(const id of ["answer","score","truth"])$(id).textContent=c[id];
  $("response").textContent=c.summary??c.trace.writer.raw;
- $("report").querySelectorAll(".eyebrow")[1].textContent=c.trace?"Agent explanation":set==="pairs"?"No agent explanation":"Computed concept summary";
+ $("report").querySelectorAll(".eyebrow")[1].textContent=reportTitle(c);
  const i=stops.indexOf(current.path);
  $("before").disabled=i===0;
  $("counter").textContent=i<0?"":route[i][1]+"  ·  "+(i+1)+" / "+stops.length;
@@ -203,7 +213,7 @@ window.addEventListener("keydown",event=>{
 const help={
  pairs:[
   "Each image contains two triangles, an orange or purple diamond and a green circle. Each shape can occupy any of the four cells, one shape per cell. Sizes and positions within cells vary slightly. Only the triangle colors determine the answer. Two red or two blue triangles give Yes. One of each gives No.",
-  "A convolutional network detects shapes in four tiles. Two classifiers use the same detections. CNN A saw both diamond colors equally often for each label. For CNN B, orange always accompanied a match and purple a mismatch during training.",
+  "A convolutional network detects shapes in four tiles. Two classifiers use the same detections. The good model saw both diamond colors equally often for each label. The bad model saw orange only with matching triangles and purple only with mismatches. On 512 held-out images, the good model got 512 right and the bad model got 256 right.",
   "The concept bottleneck exposes five features. Invertible Concept-based Explanations (ICE) learns three from matching examples with orange diamonds. It has no feature for a purple diamond or a mixed pair."],
  words:[
   "The toy predictor ranks two possible next words. Neither continuation is designated as ground truth.",
@@ -273,7 +283,7 @@ function modelChecks(panel){
  });
  panel.append(node("h3","What changes the decision?"),
    node("p","The rule depends only on the triangles. The agent never saw these tests.","supplement"),
-   table,node("p","Changing only the diamond flipped "+stats.flips+" of "+stats.layouts+" decisions. "+d.models[model]+" classified "+stats.correct+" of "+stats.total+" held-out images correctly.","balance"));
+   table,node("p","Changing only the diamond flipped "+stats.flips+" of "+stats.layouts+" decisions. The "+d.models[model].toLowerCase()+" classified "+stats.correct+" of "+stats.total+" held-out images correctly.","balance"));
 }
 function pairEvidence(panel,c){
  const {model,method,input,d}=current;
@@ -298,9 +308,9 @@ function pairEvidence(panel,c){
  table.className="contributions";
  const same=Math.abs(gap)<1e-6;
  const outcome=!c.trace?"ICE found neither concept. The agent received no evidence.":
-   same?"The concepts recover "+cnn+"’s score exactly.":
+   same?"The concepts recover the model’s score exactly.":
    (total>0)===(score>0)?"ICE leaves out "+number(gap,true)+". Both scores still favor "+c.answer+".":
-   "ICE favors "+(total>0?"Yes":"No")+", but "+cnn+" predicts "+c.answer+".";
+   "ICE favors "+(total>0?"Yes":"No")+", but the model predicts "+c.answer+".";
  panel.append(table,node("p",outcome,"balance"));
  const details=fold("How to read the scores",c.rule+" The starting logit is "+number(c.bias)+".");
  details.append(node("p",ice?
@@ -355,7 +365,7 @@ function agentEvidence(panel,c){
    panel.append(mask?traceRow(maskPanel(mask,current.input),text):text);
  }
  const w=c.trace.writer;
- if(w.question)panel.append(node("h3","Writer summary"),node("blockquote",w.raw),fold("Writer input and prompt",[...w.inputs,w.question].join("\n")));
+ if(w.question)panel.append(node("h3",current.compare?"Writer summary · Prompt "+(current.mode==="numbers"?"A":"B"):"Writer summary"),node("blockquote",w.raw),fold("Writer input and prompt",[...w.inputs,w.question].join("\n")));
 }
 function addEvidence(body,c,selected){
  const {model,method,d,set}=current;
@@ -391,7 +401,7 @@ async function rerun(state,full){
  const {set,input,model,method}=state;
  let endpoint,body;
  if(set==="pairs"){
-   endpoint="/talk-agent";body={case:[model,method,input].join("-"),mode:"full",fresh:full};
+   endpoint="/talk-agent";body={case:[model,method,input].join("-"),mode:state.mode,fresh:full};
  }else if(set==="vehicles"){
    endpoint="/vehicle-agent";body={method,input};
  }else if(set==="words"){
@@ -409,7 +419,7 @@ async function rerun(state,full){
  else if(set==="digits")data.digits.models[model].samples[input][method].trace=trace;
  else{
    trace.names=reply.names;
-   data.pairs.cases[[model,method,input].join("-")].full=trace;
+   data.pairs.cases[[model,method,input].join("-")][state.mode]=trace;
  }
 }
 function inspectEvidence(selected=0){
@@ -427,7 +437,7 @@ function inspectEvidence(selected=0){
        if(state.path!==current.path)return;
        const next=getCase(current);
        $("response").textContent=next.trace.writer.raw;
-       $("report").querySelectorAll(".eyebrow")[1].textContent="Agent explanation";
+       $("report").querySelectorAll(".eyebrow")[1].textContent=reportTitle(next);
        if(b.isConnected&&$("detail").open){
          $("detail").close();
          inspectEvidence(1);

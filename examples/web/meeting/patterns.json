@@ -556,5 +556,15 @@
       "share": 1.0,
       "total": -2.188247859477997
     }
+  },
+  "alternate_writer": {
+    "question": "Explain these contributions in plain English. Preserve both signed values, the names and the locations. Write how much each concept raises or lowers the Yes score. Then give the total and say which answer it favors. Use three sentences.",
+    "inputs": [
+      "Rule: sum the signed contributions and add the reference 0. Positive terms raise the score. Negative terms lower it.",
+      "Red-blue triangle pair (top left, bottom right) (signed contribution: -2.520)",
+      "Orange diamond (bottom left) (+0.332)",
+      "Explanation total -2.188."
+    ],
+    "raw": "The red-blue triangle pair in the top-left and bottom-right positions contributes -2.520, which lowers the Yes score. The orange diamond in the bottom-left contributes +0.332, which slightly raises the score. The total score is -2.188, which favors the \"No\" answer."
   }
 }

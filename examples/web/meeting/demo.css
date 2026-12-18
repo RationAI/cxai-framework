@@ -71,7 +71,7 @@ dialog button+button{margin-left:.5em}
  header,footer{padding:.6em 0}.filters{padding:.9em 0 1em}.stage{padding:1em 0}
 }
 @media(min-width:901px){
- [data-dataset="pairs"] .filters{grid-template-columns:1.04fr .62fr 1.07fr 1.47fr}
+ [data-dataset="pairs"] .filters{grid-template-columns:1.04fr .70fr 1.07fr 1.39fr}
 }
 @media(max-width:900px){
  .filters{grid-template-columns:1fr 1fr;gap:.8em;padding:1em 0}

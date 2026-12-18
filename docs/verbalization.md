@@ -67,7 +67,9 @@ PYTHONPATH=examples uv run --with llama-cpp-python==0.3.38 --extra-index-url htt
 uv run python scripts/presentation.py
 ```
 
-The meeting demo reuses the blue pair recordings and adds [red and mixed triangle pairs](../examples/web/meeting/patterns.json). To regenerate those additional calls and rebuild the demo, run
+The meeting demo reuses the blue pair recordings and adds [red and mixed triangle pairs](../examples/web/meeting/patterns.json). The two mixed-pair stops hold the reader reports and total fixed. Only the writer instruction changes. Prompt A asks for signed changes to the Yes score. Prompt B asks which answer each term supports. We selected this contrast after trying several prompts on the same input. It illustrates a failure mode and does not measure prompt quality.
+
+To regenerate those additional calls and rebuild the demo, run
 
 ```bash
 PYTHONPATH=examples uv run --with llama-cpp-python==0.3.38 --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu scripts/meeting_pairs.py /tmp/cx-v2.gguf /tmp/cx-v2-proj.gguf

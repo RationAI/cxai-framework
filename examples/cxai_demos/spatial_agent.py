@@ -60,7 +60,7 @@ def spatial_evidence(axes, values, support, bias):
     return dict(terms=terms, bias=float(bias), rule=source["rule"], size=len(values))
 
 
-def compose_spatial(case, names, call, *, limit=None):
+def compose_spatial(case, names, call, *, limit=None, writer_prompt=None):
     """Calls are isolated. Only the reader outputs, rule and arithmetic reach the writer."""
     terms = case["terms"]
     selected = terms[:limit]
@@ -95,6 +95,6 @@ def compose_spatial(case, names, call, *, limit=None):
         else f"Partial evidence only. Subtotal {total:+.3f}."
     )
     inputs = (case["rule"], *(r["raw"] for r in readers), accounting)
-    prompt = SINGLE if len(readers) == 1 else WRITE
+    prompt = writer_prompt or (SINGLE if len(readers) == 1 else WRITE)
     writer = dict(inputs=list(inputs), question=prompt, raw=call(prompt, inputs))
     return dict(readers=readers, writer=writer, share=share, total=total)
