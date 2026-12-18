@@ -6,7 +6,7 @@ $("data").remove();$("slides").remove();
 const datasets={
  pairs:{name:"Kandinsky patterns",question:"Triangle color matching",
    models:{balanced:"Good model",biased:"Bad model"},
-   methods:{cbm:"Concept bottleneck",grouped:"Grouped concepts",ice:"ICE"},inputs:Object.keys(data.pairs.images)},
+   methods:{ice5:"ICE (k = 5)",ice3:"ICE (k = 3)",ice5grouped:"ICE (k = 5, grouped)"},inputs:Object.keys(data.pairs.images)},
  words:{name:"Sentence prefixes",question:"Which word comes next, cup or pot?",
    models:{toy:"Toy next-word model"},
    methods:{axbench:"AxBench, two concepts",direction:"AxBench with direction","cbllm-gen":"CB-LLM, two concepts"},
@@ -18,14 +18,14 @@ const datasets={
    methods:{cbm:"Concept bottleneck",ice:"ICE"},inputs:Object.keys(data.digits.images)}
 };
 const route=[
- ["pairs/balanced/cbm/purple","What supports Yes?"],
- ["pairs/balanced/cbm/split-orange","What supports No?"],
- ["pairs/balanced/grouped/purple","Does the concept name fit the image?"],
- ["pairs/biased/cbm/red-orange","Right answer. What did the model rely on?"],
- ["pairs/biased/cbm/red-purple","Why did changing the diamond flip the answer?"],
- ["pairs/biased/ice/red-purple","Does ICE explain the model’s No?"],
- ["pairs/balanced/ice/purple","Back to example 1. What did ICE leave out?"],
- ["pairs/balanced/cbm/mixed-orange","Would you trust this explanation?"]
+ ["pairs/balanced/ice5/purple","What supports Yes?"],
+ ["pairs/balanced/ice5/split-orange","What supports No?"],
+ ["pairs/balanced/ice5grouped/purple","Does the concept name fit the image?"],
+ ["pairs/biased/ice5/red-orange","Right answer. What did the model rely on?"],
+ ["pairs/biased/ice5/red-purple","Why did changing the diamond flip the answer?"],
+ ["pairs/biased/ice3/red-purple","With k = 3, does ICE still explain the No?"],
+ ["pairs/balanced/ice3/purple","Back to example 1. What changes at k = 3?"],
+ ["pairs/balanced/ice5/mixed-orange","Would you trust this explanation?"]
 ];
 const stops=route.map(([path])=>path);
 const titles=["Agentic Framework for Concept-Based Explanation","Recap of the original idea","What the user sees","How LLEXICORP interpreted the fifth concept","LLEXICORP's summary","Where we left off","A common framework for concept explanations","What the framework lets us do","Demo of the revised framework","Conclusion and future work"];
@@ -193,7 +193,7 @@ const help={
  pairs:[
   "Each image contains two triangles, an orange or purple diamond and a green circle. Each shape can occupy any of the four cells, one shape per cell. Sizes and positions within cells vary slightly. Only the triangle colors determine the answer. Two red or two blue triangles give Yes. One of each gives No.",
   "A convolutional network detects shapes in four tiles. Two classifiers use the same detections. The good model saw both diamond colors equally often for each label. The bad model saw orange only with matching triangles and purple only with mismatches. On 512 held-out images, the good model got 512 right and the bad model got 256 right.",
-  "The concept bottleneck exposes five features. The grouped method combines the red-pair and blue-pair detectors into one matching-pair detector and adds their contributions. Invertible Concept-based Explanations (ICE) learns three from matching examples with orange diamonds. It has no feature for a purple diamond or a mixed pair."],
+  "ICE explains the Yes logit using a dictionary of k concepts. Both fits use the same 320 training images. With k = 5, ICE captures all five features. With k = 3, it keeps the three most frequent ones and misses mixed pairs and purple diamonds. The grouped view combines the two matching-pair concepts after fitting ICE with k = 5."],
  words:[
   "The toy predictor ranks two possible next words. Neither continuation is designated as ground truth.",
   "The model remembers the action, the beverage and the preposition. It assigns opposite effects to “into” and “from”. This is a fixed illustrative model.",
@@ -285,10 +285,10 @@ function comparePairNames(panel,c){
      "Each row is one example. Compare the colors within each pair with the name below it.","supplement"));
 }
 function pairEvidence(panel,c){
- const {model,method,input,d}=current;
- const cnn=d.models[model],ice=method==="ice";
+ const {model,method,input}=current;
+ const reduced=method==="ice3",grouped=method==="ice5grouped";
  const total=c.trace?.totals[0]??c.bias,score=c.original[0],gap=score-total;
- const baseline=data.pairs.cases[model+(method==="grouped"?"-grouped-":"-cbm-")+input];
+ const baseline=data.pairs.cases[[model,grouped?method:"ice5",input].join("-")];
  const rows=baseline.terms.map((base,i)=>{
    const t=c.terms.find(term=>term.key===base.key);
    const name=t?.name??baseline.trace.readers[i].name;
@@ -297,25 +297,30 @@ function pairEvidence(panel,c){
    mask.setAttribute("role","img");
    mask.setAttribute("aria-label",["top left","top right","bottom left","bottom right"].filter((_,j)=>base.mask.flat()[j]).join(" and "));
    concept.append(mask,node("span",name));
-   if(ice)return [concept,number(base.value,true),t?number(t.values[0],true):node("span","Missing","missing")];
+   if(reduced)return [concept,number(base.value,true),t?number(t.values[0],true):node("span","Missing","missing")];
    const share=t.mask.flat().reduce((s,x)=>s+x,0);
    return [concept,t.values[0]>0?"Yes":"No",(100*share).toFixed(1)+"%",number(t.values[0],true)];
  });
- if(c.bias||baseline.bias)rows.push(ice?["Starting logit",number(baseline.bias),number(c.bias)]:["Starting logit","","",number(c.bias)]);
- rows.push(ice?["Yes logit",number(score,true),number(total,true)]:["Total","","",number(total,true)]);
- const table=evidenceTable(ice?["Concept",cnn,"ICE"]:[method==="grouped"?"Assigned name":"Concept","Favors","Share","Yes logit"],rows);
+ if(c.bias||baseline.bias)rows.push(reduced?["Starting logit",number(baseline.bias),number(c.bias)]:["Starting logit","","",number(c.bias)]);
+ rows.push(reduced?["Yes logit",number(baseline.trace.totals[0],true),number(total,true)]:["Total","","",number(total,true)]);
+ const table=evidenceTable(reduced?["Concept","ICE (k = 5)","ICE (k = 3)"]:[grouped?"Assigned name":"Concept","Favors","Share","Yes logit"],rows);
  table.className="contributions";
  const same=Math.abs(gap)<1e-6;
- const outcome=!c.trace?"ICE found neither concept. The agent received no evidence.":
+ const outcome=!c.trace?"At k = 3, ICE captures neither active feature. The agent received no evidence.":
    same?"The concepts recover the model’s score exactly.":
-   (total>0)===(score>0)?"ICE leaves out "+number(gap,true)+". Both scores still favor "+c.answer+".":
-   "ICE favors "+(total>0?"Yes":"No")+", but the model predicts "+c.answer+".";
- if(method==="grouped")comparePairNames(panel,c);
+   (total>0)===(score>0)?"With k = 3, ICE leaves out "+number(gap,true)+". Both scores still favor "+c.answer+".":
+   "With k = 3, ICE favors "+(total>0?"Yes":"No")+", but the model predicts "+c.answer+".";
+ if(grouped)comparePairNames(panel,c);
  panel.append(table,node("p",outcome,"balance"));
  const details=fold("How to read the scores",c.rule+" The starting logit is "+number(c.bias)+".");
- details.append(node("p",ice?
-   "The highlights show the model’s concepts. Only concepts with an ICE contribution reach the agent. ICE learned from matching pairs with orange diamonds, so its dictionary lacks mixed pairs and purple diamonds.":
+ const {samples,counts}=data.pairs.fit;
+ details.append(node("p",reduced?
+   "Only the k = 3 contributions reach the agent. The k = 5 column shows what the smaller dictionary omits.":
    "Share is the absolute contribution divided by the sum of all absolute contributions. It measures the size of the effect in either direction."));
+ if(grouped)details.append(node("p","This view adds the red-pair and blue-pair contributions before naming the combined concept. The fitted dictionary still has five concepts."));
+ details.append(node("p",`Both ICE fits use the same ${samples} training images. Each image activates one triangle pair and one diamond. With these features, keeping the k most frequent types minimizes reconstruction error.`),
+   evidenceTable(["Feature","Images","k = 5","k = 3"],["Red pair","Blue pair","Mixed pair","Orange diamond","Purple diamond"].map((label,i)=>
+     [label,counts[i],...[5,3].map(k=>data.pairs.fit.axes[k].includes(i)?"Kept":"Omitted")])));
  panel.append(details);
 }
 function namingEvidence(c){

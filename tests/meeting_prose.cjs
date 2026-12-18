@@ -21,9 +21,9 @@ for (const [key, trace] of Object.entries(traces)) {
 }
 
 const prose = key => writerParagraph(traces[key].writer);
-const correct = prose("pairs/balanced/cbm/split-orange");
+const correct = prose("pairs/balanced/ice5/split-orange");
 assert.match(correct, /top right and bottom right contributes -2\.520, while the orange diamond at the top left contributes \+0\.332/);
-const error = prose("pairs/balanced/cbm/mixed-orange");
+const error = prose("pairs/balanced/ice5/mixed-orange");
 assert.equal(error.match(/\+0\.332/g).length, 2);
 assert.match(error, /Yes logit is -2\.188/);
 assert.match(prose("vehicles/parts/dcr/x1"), /rule value of/);

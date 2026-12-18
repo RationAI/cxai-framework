@@ -2,13 +2,14 @@
 
 import torch
 
+from cxai.catalogue.spatial import GAP
+from cxai.methods import ICE
 from cxai.verbalization import additive_reference
 from cxai_demos.kandinsky_pairs import (
     PALETTE,
     TILE,
     fit,
     localizations,
-    methods,
     predict_parts,
     scenes,
 )
@@ -66,11 +67,47 @@ def inputs():
         torch.set_num_threads(threads)
 
 
+def ice_reference(train):
+    """Use 256 matching and 64 mixed training scenes, 75% orange in each group."""
+    groups = []
+    for matches, count in ((True, 256), (False, 64)):
+        # Select different layouts for every scene. Paired renders differ only
+        # in diamond color, so take the purple render of every fourth layout.
+        layouts = (train.matches[::2] == matches).nonzero().flatten()[:count]
+        purple = torch.arange(count) % 4 == 3
+        groups.append(2 * layouts + purple.long())
+    return train.images[torch.cat(groups)]
+
+
+def ice_dictionaries(features):
+    """Solve both NMF fits on the same one-hot feature rows.
+
+    The Gram matrix is diagonal with the counts on the diagonal. Keeping the
+    k most frequent axes attains the best rank-k squared error with nonnegative
+    factors. Return axes in channel order for consistent masks and names.
+    """
+    counts = features.sum((0, 1))
+    order = counts.argsort(descending=True, stable=True)
+    return {k: order[:k].sort().values for k in (5, 3)}
+
+
 @torch.no_grad()
 def assemble(net, heads, train):
     test = scenes(256, 20)
-    reference = train.images[train.matches & ~train.purple]
-    models = {k: methods(net, w, reference) for k, w in heads.items()}
+    features = predict_parts(net, ice_reference(train))
+    dictionaries = ice_dictionaries(features)
+
+    def cells(x):
+        return predict_parts(net, x[None]).reshape(1, 2, 5)
+
+    # The classifier sums the pair and diamond features. GAP averages two cells.
+    models = {
+        model: {
+            k: ICE(cells, GAP(2 * weight, 0.0), dictionary=torch.eye(5)[axes])
+            for k, axes in dictionaries.items()
+        }
+        for model, weight in heads.items()
+    }
     support = localizations(net, train.images)
     refs = {
         str(i): dict(references(train.images, support[:, i]), question=NAME)
@@ -94,7 +131,8 @@ def assemble(net, heads, train):
             labels[key] = f"{label}, {color} diamond"
             swaps[key] = prefix + COLORS[1 - offset]
             for model, explainers in models.items():
-                for method, (obj, axes) in explainers.items():
+                for k, obj in explainers.items():
+                    axes = dictionaries[k]
                     case = spatial_evidence(
                         axes.tolist(),
                         obj.attributions(image),
@@ -104,20 +142,26 @@ def assemble(net, heads, train):
                     case.update(
                         score=original["scores"][model], matches=original["matches"]
                     )
-                    cases[f"{model}-{method}-{key}"] = case
-                bottleneck = explainers["cbm"][0]
-                terms = bottleneck.attributions(image)
+                    cases[f"{model}-ice{k}-{key}"] = case
+                # A naming intervention on the full fit, not a rank-four fit.
+                full = explainers[5]
+                terms = full.attributions(image)
                 grouped = spatial_evidence(
                     [5, 2, 3, 4],
                     torch.cat((terms[:2].sum(0, keepdim=True), terms[2:])),
                     torch.cat((masks[:2].sum(0, keepdim=True), masks[2:])),
-                    additive_reference(bottleneck),
+                    additive_reference(full),
                 )
                 grouped.update(
                     score=original["scores"][model], matches=original["matches"]
                 )
-                cases[f"{model}-grouped-{key}"] = grouped
+                cases[f"{model}-ice5grouped-{key}"] = grouped
     return dict(
+        fit=dict(
+            samples=len(features),
+            counts=features.sum((0, 1)).int().tolist(),
+            axes={str(k): axes.tolist() for k, axes in dictionaries.items()},
+        ),
         refs=refs,
         cases=cases,
         checks=checks,

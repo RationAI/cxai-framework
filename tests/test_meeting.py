@@ -36,9 +36,9 @@ def test_meeting_offline_replays(monkeypatch):
 def test_bookmarked_contrasts():
     data = payload((ROOT / "docs/demo.html").read_text(), "data")
     pairs = data["pairs"]["cases"]
-    assert pairs["biased-cbm-red-orange"]["score"] > 0
-    purple = pairs["biased-cbm-red-purple"]
-    ice = pairs["biased-ice-red-purple"]
+    assert pairs["biased-ice5-red-orange"]["score"] > 0
+    purple = pairs["biased-ice5-red-purple"]
+    ice = pairs["biased-ice3-red-purple"]
     assert ice["score"] == purple["score"] < 0 < ice["trace"]["totals"][0]
     assert purple["trace"]["totals"][0] == pytest.approx(purple["score"])
     a, b = (data["words"][key] for key in ["into", "from"])
@@ -46,7 +46,7 @@ def test_bookmarked_contrasts():
     assert a["axbench"]["trace"] == b["axbench"]["trace"]
     assert "pilot" not in a["axbench"] and "pilot" not in data["pairs"]
     for key, case in pairs.items():
-        if key.endswith(("ice-mixed-purple", "ice-split-purple")):
+        if key.endswith(("ice3-mixed-purple", "ice3-split-purple")):
             assert case["terms"] == [] and "trace" not in case
             continue
         trace = case["trace"]
@@ -107,7 +107,34 @@ def test_same_protocol_for_every_selection(monkeypatch):
         )
         assert next(replies, None) is None
     with pytest.raises(ValueError):
-        meeting_run(data, ["pairs", "balanced", "cbm", "purple", "prompt-b"], replay)
+        meeting_run(data, ["pairs", "balanced", "ice5", "purple", "prompt-b"], replay)
+
+
+def test_ice_ranks_share_a_fit_sample_and_keep_the_most_frequent_axes():
+    data = payload((ROOT / "docs/demo.html").read_text(), "data")["pairs"]
+    fit = data["fit"]
+    assert fit["samples"] == 320
+    assert sum(fit["counts"]) == 2 * fit["samples"]
+    assert all(n > 0 for n in fit["counts"])
+    for k in (3, 5):
+        axes = fit["axes"][str(k)]
+        assert len(set(axes)) == k
+        assert sorted(fit["counts"][i] for i in axes) == sorted(fit["counts"])[-k:]
+        for model in ("balanced", "biased"):
+            for key in data["images"]:
+                case = data["cases"][f"{model}-ice{k}-{key}"]
+                full = data["cases"][f"{model}-ice5-{key}"]
+                assert case["size"] == k
+                assert case["score"] == full["score"]
+                retained = {
+                    t["key"]: t["value"] for t in full["terms"] if int(t["key"]) in axes
+                }
+                assert {t["key"]: t["value"] for t in case["terms"]} == retained
+                assert ("trace" in case) == bool(retained)
+                if retained:
+                    assert case["trace"]["totals"][0] == pytest.approx(
+                        sum(retained.values())
+                    )
 
 
 def test_grouping_keeps_the_scores_but_loses_the_distinction_in_the_name():
@@ -115,8 +142,8 @@ def test_grouping_keeps_the_scores_but_loses_the_distinction_in_the_name():
     assert data["pairNames"]["5"] == data["pairNames"]["2"] == "Red-blue triangle pair"
     for model in ("balanced", "biased"):
         for key in data["images"]:
-            base = data["cases"][f"{model}-cbm-{key}"]
-            grouped = data["cases"][f"{model}-grouped-{key}"]
+            base = data["cases"][f"{model}-ice5-{key}"]
+            grouped = data["cases"][f"{model}-ice5grouped-{key}"]
             assert grouped["score"] == base["score"]
             assert grouped["trace"]["totals"] == base["trace"]["totals"]
             assert grouped["size"] == 4
@@ -126,7 +153,7 @@ def test_grouping_keeps_the_scores_but_loses_the_distinction_in_the_name():
             axis = "5" if base["matches"] else "2"
             i = next(i for i, t in enumerate(grouped["terms"]) if t["key"] == axis)
             assert grouped["trace"]["readers"][i]["name"] == data["pairNames"][axis]
-    case = data["cases"]["balanced-grouped-purple"]
+    case = data["cases"]["balanced-ice5grouped-purple"]
     assert case["matches"] and data["checks"]["purple"][0]["pair"] == "Blue pair"
     reply = case["trace"]["writer"]["raw"]
     assert data["pairNames"]["5"] in reply
@@ -137,7 +164,8 @@ def test_last_stop_writer_misstates_a_contribution_but_preserves_the_total():
     data = payload((ROOT / "docs/demo.html").read_text(), "data")["pairs"]
     assert data["images"]["split-orange"] != data["images"]["mixed-orange"]
     a, b = (
-        data["cases"]["balanced-cbm-" + key] for key in ["split-orange", "mixed-orange"]
+        data["cases"]["balanced-ice5-" + key]
+        for key in ["split-orange", "mixed-orange"]
     )
     assert not a["matches"] and not b["matches"]
     assert a["score"] == b["score"] < 0
@@ -163,8 +191,8 @@ def test_writer_keeps_the_method_score_separate_from_the_model(monkeypatch):
     from serve_explorer import demo_examples
 
     data = demo_examples()
-    choice = ("pairs", "biased", "ice", "red-purple")
-    case = data["pairs"]["cases"]["biased-ice-red-purple"]
+    choice = ("pairs", "biased", "ice3", "red-purple")
+    case = data["pairs"]["cases"]["biased-ice3-red-purple"]
 
     def collect(prompt, inputs):
         return " ".join(inputs)
@@ -210,10 +238,10 @@ def test_pattern_masks_match_the_displayed_tiles():
         pair = {(0, 0): "0", (1, 1): "1", (0, 1): "2"}[tuple(triangles)]
         diamond = "3" if key.endswith("orange") else "4"
         for model in ("balanced", "biased"):
-            for method in ("cbm", "ice"):
+            for method in ("ice5", "ice3"):
                 case = pairs["cases"][f"{model}-{method}-{key}"]
                 expected = {pair, diamond}
-                if method == "ice":
+                if method == "ice3":
                     expected -= {"2", "4"}
                 assert {term["key"] for term in case["terms"]} == expected
                 for term in case["terms"]:
@@ -237,15 +265,15 @@ def test_correct_answer_can_hide_a_diamond_shortcut():
                 assert yes == (
                     case["matches"] if key == "balanced" else scene.endswith("orange")
                 )
-            row = pairs["cases"][f"{key}-cbm-{scene}"]
+            row = pairs["cases"][f"{key}-ice5-{scene}"]
             assert row["score"] == pytest.approx(row["trace"]["totals"][0])
 
 
 def test_ice_omits_the_diamond_but_preserves_the_decision():
     cases = payload((ROOT / "docs/demo.html").read_text(), "data")["pairs"]["cases"]
-    cbm, ice = cases["balanced-cbm-purple"], cases["balanced-ice-purple"]
-    assert cbm["score"] == ice["score"] > ice["trace"]["totals"][0] > 0
-    pair, diamond = cbm["terms"]
+    full, ice = cases["balanced-ice5-purple"], cases["balanced-ice3-purple"]
+    assert full["score"] == ice["score"] > ice["trace"]["totals"][0] > 0
+    pair, diamond = full["terms"]
     assert ice["terms"][0]["key"] == pair["key"] and len(ice["terms"]) == 1
     assert ice["trace"]["totals"][0] == pytest.approx(pair["value"])
     assert ice["score"] - ice["trace"]["totals"][0] == pytest.approx(diamond["value"])

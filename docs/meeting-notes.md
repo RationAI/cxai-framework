@@ -1,6 +1,6 @@
 # Meeting with Andreas Holzinger
 
-[Start the presentation](meeting.html) · [Go to the demonstration](meeting.html#demo/pairs/balanced/cbm/purple) · [Conclusion and future work](meeting.html#10) · [PDF slides](meeting.pdf)
+[Start the presentation](meeting.html) · [Go to the demonstration](meeting.html#demo/pairs/balanced/ice5/purple) · [Conclusion and future work](meeting.html#10) · [PDF slides](meeting.pdf)
 
 Open the downloaded meeting HTML in a browser and press F11. It contains the slides, demo, images and recorded replies in one file. No server is needed. If presenting the PDF, keep the [standalone demo](demo.html) open in another tab. The button on slide 9 of the PDF opens the public demo and requires an internet connection.
 
@@ -38,18 +38,18 @@ The audience sees the classifier’s prediction alongside the explanation. The a
 
 “Each image has two triangles, a diamond and a green circle. They can appear in any order on the grid. If both triangles are red or both are blue, the answer is Yes. If one is red and one is blue, the answer is No.” The classifier outputs one logit for Yes. A positive logit gives Yes, and zero or a negative logit gives No. The contributions are in logit units.
 
-All eight stops use Kandinsky patterns. “Good” and “Bad” refer to accuracy across the test set. Even the bad model can give a correct answer. Ask the audience to predict what each change will do before opening **Show evidence** with **E**. Start on **Concepts** to see the highlighted regions and contributions. **Agent steps** shows how the agents named, read and summarized the evidence. Use **Model tests** next to the prediction to see what happens when you change one shape’s color. These checks are independent of the explanation and never reach the agent.
+All eight stops use ICE on Kandinsky patterns. The number of concepts in the dictionary is k. Each image activates at most two of them, a triangle pair and a diamond. “Good” and “Bad” refer to accuracy across the test set. Even the bad model can give a correct answer. Ask the audience to predict what each change will do before opening **Show evidence** with **E**. Start on **Concepts** to see the highlighted regions and contributions. **Agent steps** shows how the agents named, read and summarized the evidence. Use **Model tests** next to the prediction to see what happens when you change one shape’s color. These checks are independent of the explanation and never reach the agent.
 
 | Key | Change | What to notice |
 |---|---|---|
-| [1](meeting.html#demo/pairs/balanced/cbm/purple) | Good model, matching blue triangles. | A correct Yes. The concepts recover +1.924 and the writer reports both contributions accurately. The two diamond colors both contribute +0.332, so swapping them has no effect. |
-| [2](meeting.html#demo/pairs/balanced/cbm/split-orange) | Good model, one red and one blue triangle. | A correct No. The pair lowers the Yes score by 2.520 and the diamond adds 0.332. The writer correctly reports the total of −2.188. |
-| [3](meeting.html#demo/pairs/balanced/grouped/purple) | Back to the two blue triangles in **1**. Group the two matching-pair detectors. | The score is still +1.924. Why does the explanation call two blue triangles a “red-blue triangle pair”? Open **Concepts** and compare the two sets of examples. |
-| [4](meeting.html#demo/pairs/biased/cbm/red-orange) | Bad model, matching red triangles and an orange diamond. | A correct Yes. The concepts recover +2.598 and the agent reports them accurately. The orange diamond contributes twice as much as the pair. Ask what will happen if it turns purple. |
-| [5](meeting.html#demo/pairs/biased/cbm/red-purple) | Change only the diamond. | An incorrect No. The score is −0.543 although the triangles still match. The method and agent faithfully explain a wrong prediction. Open **Model tests** to see the shortcut. |
-| [6](meeting.html#demo/pairs/biased/ice/red-purple) | Keep the bad model and the same drawing. Switch to ICE. | The agent sees only the red triangle pair (+0.866). Its evidence favors Yes. The missing purple diamond (−1.409) explains why the model actually says No. |
-| [7](meeting.html#demo/pairs/balanced/ice/purple) | Return to the image and good model from **1**. Change only the explanation method to ICE. | ICE still favors Yes, but only recovers +1.592 of +1.924. A correct answer can hide missing evidence. |
-| [8](meeting.html#demo/pairs/balanced/cbm/mixed-orange) | Good model and complete concept evidence, as in **2**. The triangles have moved. | Read it aloud before opening the evidence. The decision and total look right. Can the two positive contributions explain a negative score? |
+| [1](meeting.html#demo/pairs/balanced/ice5/purple) | Good model, ICE with k = 5, matching blue triangles. | A correct Yes. The concepts recover +1.924 and the writer reports both contributions accurately. The two diamond colors both contribute +0.332, so swapping them has no effect. |
+| [2](meeting.html#demo/pairs/balanced/ice5/split-orange) | Good model, one red and one blue triangle. | A correct No. The pair lowers the Yes score by 2.520 and the diamond adds 0.332. The writer correctly reports the total of −2.188. |
+| [3](meeting.html#demo/pairs/balanced/ice5grouped/purple) | Back to the two blue triangles in **1**. Group the two matching-pair concepts after fitting ICE with k = 5. | The score is still +1.924. Why does the explanation call two blue triangles a “red-blue triangle pair”? Open **Concepts** and compare the two sets of examples. |
+| [4](meeting.html#demo/pairs/biased/ice5/red-orange) | Bad model, ICE with k = 5, matching red triangles and an orange diamond. | A correct Yes. The concepts recover +2.598 and the agent reports them accurately. The orange diamond contributes twice as much as the pair. Ask what will happen if it turns purple. |
+| [5](meeting.html#demo/pairs/biased/ice5/red-purple) | Change only the diamond. | An incorrect No. The score is −0.543 although the triangles still match. The method and agent faithfully explain a wrong prediction. Open **Model tests** to see the shortcut. |
+| [6](meeting.html#demo/pairs/biased/ice3/red-purple) | Keep the bad model and the same drawing. Reduce k from 5 to 3. | The agent sees only the red triangle pair (+0.866). Its evidence favors Yes. The missing purple diamond (−1.409) explains why the model actually says No. |
+| [7](meeting.html#demo/pairs/balanced/ice3/purple) | Return to the image and good model from **1**. Keep k = 3 and compare with k = 5 in **1**. | ICE still favors Yes, but only recovers +1.592 of +1.924. A correct answer can hide missing evidence. |
+| [8](meeting.html#demo/pairs/balanced/ice5/mixed-orange) | Good model, back to k = 5 as in **2**. The triangles have moved. | Read it aloud before opening the evidence. The decision and total look right. Can the two positive contributions explain a negative score? |
 
 The paragraphs on screen are formatted from the writer’s notes. **Show evidence → Agent steps → Writer summary** shows the original wording, including mistakes.
 
@@ -61,11 +61,11 @@ The paragraphs on screen are formatted from the writer’s notes. **Show evidenc
 
 We selected this held-out layout after searching for errors with the same model, method and instructions. The first search run omitted a triangle location. A fresh run on the same input produced the numerical error shown here. Live replies can vary. This demonstration gives no estimate of the error rate.
 
-**Optional comparison.** Switch to ICE with the mixed pair. Only the orange diamond contributes, so the explanation now favors Yes. With a purple diamond, ICE recognizes neither concept and the agent gets no evidence.
+**Optional comparison.** Choose ICE with k = 3 on the mixed pair. Only the orange diamond contributes, so the explanation now favors Yes. With a purple diamond, ICE recognizes neither concept and the agent gets no evidence.
 
 The good model trained on balanced data. The bad model saw only orange diamonds with matching triangles and purple diamonds with mismatches. The paired test establishes whether the decision depends on diamond color. It cannot establish the model’s full reasoning on arbitrary inputs.
 
-If asked, the Kandinsky-style classifier has a trained tile detector. We split each concept’s relative importance evenly over its detected tiles, an illustrative extension. Each pair counts once. ICE was fitted on matching scenes with orange diamonds. This limitation belongs to this fit. Changing the diamond flipped 256 of 256 held-out decisions of the biased classifier and none of the balanced classifier’s decisions. Model accuracy was 256/512 and 512/512 respectively. These are controlled interventions. The prompts were developed on these examples. The selected cases give no estimate of error frequency.
+If asked, the Kandinsky-style classifier has a trained tile detector. We split each concept’s relative importance evenly over its detected tiles, an illustrative extension. Each pair counts once. Both ICE fits use the same 320 training scenes. Because each feature row is one-hot, the optimal rank-three dictionary keeps the three most frequent features. The mixed pair and purple diamond occur less often in this sample. Open **How to read the scores** for the counts. Which features disappear depends on the reference distribution. Changing the diamond flipped 256 of 256 held-out decisions of the biased classifier and none of the balanced classifier’s decisions. Model accuracy was 256/512 and 512/512 respectively. These are controlled interventions. The prompts were developed on these examples. The selected cases give no estimate of error frequency.
 
 ## Slide 10, conclusion and future work
 

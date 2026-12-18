@@ -285,7 +285,7 @@
     }
   },
   "traces": {
-    "pairs/biased/cbm/orange": {
+    "pairs/biased/ice5/orange": {
       "readers": [
         {
           "name": "Orange diamond",
@@ -322,7 +322,7 @@
         2.59787255525589
       ]
     },
-    "pairs/biased/ice/orange": {
+    "pairs/biased/ice3/orange": {
       "readers": [
         {
           "name": "Orange diamond",
@@ -359,7 +359,7 @@
         2.59787255525589
       ]
     },
-    "pairs/balanced/cbm/orange": {
+    "pairs/balanced/ice5/orange": {
       "readers": [
         {
           "name": "Blue triangle pair",
@@ -396,7 +396,7 @@
         1.9243307709693909
       ]
     },
-    "pairs/balanced/ice/orange": {
+    "pairs/balanced/ice3/orange": {
       "readers": [
         {
           "name": "Blue triangle pair",
@@ -433,7 +433,7 @@
         1.9243307709693909
       ]
     },
-    "pairs/biased/cbm/purple": {
+    "pairs/biased/ice5/purple": {
       "readers": [
         {
           "name": "Purple diamond",
@@ -470,7 +470,7 @@
         -0.5430311560630798
       ]
     },
-    "pairs/biased/ice/purple": {
+    "pairs/biased/ice3/purple": {
       "readers": [
         {
           "name": "Blue triangle pair",
@@ -496,7 +496,7 @@
         0.8659574389457703
       ]
     },
-    "pairs/balanced/cbm/purple": {
+    "pairs/balanced/ice5/purple": {
       "readers": [
         {
           "name": "Blue triangle pair",
@@ -533,7 +533,7 @@
         1.9243307709693909
       ]
     },
-    "pairs/balanced/ice/purple": {
+    "pairs/balanced/ice3/purple": {
       "readers": [
         {
           "name": "Blue triangle pair",
@@ -559,7 +559,7 @@
         1.5922472476959229
       ]
     },
-    "pairs/biased/cbm/red-orange": {
+    "pairs/biased/ice5/red-orange": {
       "readers": [
         {
           "name": "Orange diamond",
@@ -596,7 +596,7 @@
         2.59787255525589
       ]
     },
-    "pairs/biased/ice/red-orange": {
+    "pairs/biased/ice3/red-orange": {
       "readers": [
         {
           "name": "Orange diamond",
@@ -633,7 +633,7 @@
         2.59787255525589
       ]
     },
-    "pairs/balanced/cbm/red-orange": {
+    "pairs/balanced/ice5/red-orange": {
       "readers": [
         {
           "name": "Red triangle pair",
@@ -670,7 +670,7 @@
         1.9243307709693909
       ]
     },
-    "pairs/balanced/ice/red-orange": {
+    "pairs/balanced/ice3/red-orange": {
       "readers": [
         {
           "name": "Red triangle pair",
@@ -707,7 +707,7 @@
         1.9243307709693909
       ]
     },
-    "pairs/biased/cbm/red-purple": {
+    "pairs/biased/ice5/red-purple": {
       "readers": [
         {
           "name": "Purple diamond",
@@ -744,7 +744,7 @@
         -0.5430311560630798
       ]
     },
-    "pairs/biased/ice/red-purple": {
+    "pairs/biased/ice3/red-purple": {
       "readers": [
         {
           "name": "Red triangle pair",
@@ -770,7 +770,7 @@
         0.8659574389457703
       ]
     },
-    "pairs/balanced/cbm/red-purple": {
+    "pairs/balanced/ice5/red-purple": {
       "readers": [
         {
           "name": "Red triangle pair",
@@ -807,7 +807,7 @@
         1.9243307709693909
       ]
     },
-    "pairs/balanced/ice/red-purple": {
+    "pairs/balanced/ice3/red-purple": {
       "readers": [
         {
           "name": "Red triangle pair",
@@ -833,7 +833,7 @@
         1.5922472476959229
       ]
     },
-    "pairs/biased/cbm/split-orange": {
+    "pairs/biased/ice5/split-orange": {
       "readers": [
         {
           "name": "Orange diamond",
@@ -870,7 +870,7 @@
         0.32292652130126953
       ]
     },
-    "pairs/biased/ice/split-orange": {
+    "pairs/biased/ice3/split-orange": {
       "readers": [
         {
           "name": "Orange diamond",
@@ -896,7 +896,7 @@
         1.7319151163101196
       ]
     },
-    "pairs/balanced/cbm/split-orange": {
+    "pairs/balanced/ice5/split-orange": {
       "readers": [
         {
           "name": "Red-blue triangle pair",
@@ -933,7 +933,7 @@
         -2.188247859477997
       ]
     },
-    "pairs/balanced/ice/split-orange": {
+    "pairs/balanced/ice3/split-orange": {
       "readers": [
         {
           "name": "Orange diamond",
@@ -959,7 +959,7 @@
         0.332083523273468
       ]
     },
-    "pairs/biased/cbm/split-purple": {
+    "pairs/biased/ice5/split-purple": {
       "readers": [
         {
           "name": "Red-blue triangle pair",
@@ -996,8 +996,8 @@
         -2.8179771900177
       ]
     },
-    "pairs/biased/ice/split-purple": null,
-    "pairs/balanced/cbm/split-purple": {
+    "pairs/biased/ice3/split-purple": null,
+    "pairs/balanced/ice5/split-purple": {
       "readers": [
         {
           "name": "Red-blue triangle pair",
@@ -1034,8 +1034,8 @@
         -2.188247859477997
       ]
     },
-    "pairs/balanced/ice/split-purple": null,
-    "pairs/biased/cbm/mixed-orange": {
+    "pairs/balanced/ice3/split-purple": null,
+    "pairs/biased/ice5/mixed-orange": {
       "readers": [
         {
           "name": "Orange diamond",
@@ -1072,7 +1072,7 @@
         0.32292652130126953
       ]
     },
-    "pairs/biased/ice/mixed-orange": {
+    "pairs/biased/ice3/mixed-orange": {
       "readers": [
         {
           "name": "Orange diamond",
@@ -1098,7 +1098,7 @@
         1.7319151163101196
       ]
     },
-    "pairs/balanced/cbm/mixed-orange": {
+    "pairs/balanced/ice5/mixed-orange": {
       "readers": [
         {
           "name": "Red-blue triangle pair",
@@ -1135,7 +1135,7 @@
         -2.188247859477997
       ]
     },
-    "pairs/balanced/ice/mixed-orange": {
+    "pairs/balanced/ice3/mixed-orange": {
       "readers": [
         {
           "name": "Orange diamond",
@@ -1161,7 +1161,7 @@
         0.332083523273468
       ]
     },
-    "pairs/biased/cbm/mixed-purple": {
+    "pairs/biased/ice5/mixed-purple": {
       "readers": [
         {
           "name": "Red-blue triangle pair",
@@ -1198,8 +1198,8 @@
         -2.8179771900177
       ]
     },
-    "pairs/biased/ice/mixed-purple": null,
-    "pairs/balanced/cbm/mixed-purple": {
+    "pairs/biased/ice3/mixed-purple": null,
+    "pairs/balanced/ice5/mixed-purple": {
       "readers": [
         {
           "name": "Red-blue triangle pair",
@@ -1236,7 +1236,7 @@
         -2.188247859477997
       ]
     },
-    "pairs/balanced/ice/mixed-purple": null,
+    "pairs/balanced/ice3/mixed-purple": null,
     "words/toy/axbench/into": {
       "readers": [
         {
@@ -7392,7 +7392,7 @@
         0.31172839506172834
       ]
     },
-    "pairs/biased/grouped/orange": {
+    "pairs/biased/ice5grouped/orange": {
       "readers": [
         {
           "name": "Orange diamond",
@@ -7429,7 +7429,7 @@
         2.59787255525589
       ]
     },
-    "pairs/balanced/grouped/orange": {
+    "pairs/balanced/ice5grouped/orange": {
       "readers": [
         {
           "name": "Red-blue triangle pair",
@@ -7466,7 +7466,7 @@
         1.9243307709693909
       ]
     },
-    "pairs/biased/grouped/purple": {
+    "pairs/biased/ice5grouped/purple": {
       "readers": [
         {
           "name": "Purple diamond",
@@ -7503,7 +7503,7 @@
         -0.5430311560630798
       ]
     },
-    "pairs/balanced/grouped/purple": {
+    "pairs/balanced/ice5grouped/purple": {
       "readers": [
         {
           "name": "Red-blue triangle pair",
@@ -7540,7 +7540,7 @@
         1.9243307709693909
       ]
     },
-    "pairs/biased/grouped/red-orange": {
+    "pairs/biased/ice5grouped/red-orange": {
       "readers": [
         {
           "name": "Orange diamond",
@@ -7577,7 +7577,7 @@
         2.59787255525589
       ]
     },
-    "pairs/balanced/grouped/red-orange": {
+    "pairs/balanced/ice5grouped/red-orange": {
       "readers": [
         {
           "name": "Red-blue triangle pair",
@@ -7614,7 +7614,7 @@
         1.9243307709693909
       ]
     },
-    "pairs/biased/grouped/red-purple": {
+    "pairs/biased/ice5grouped/red-purple": {
       "readers": [
         {
           "name": "Purple diamond",
@@ -7651,7 +7651,7 @@
         -0.5430311560630798
       ]
     },
-    "pairs/balanced/grouped/red-purple": {
+    "pairs/balanced/ice5grouped/red-purple": {
       "readers": [
         {
           "name": "Red-blue triangle pair",
@@ -7688,7 +7688,7 @@
         1.9243307709693909
       ]
     },
-    "pairs/biased/grouped/split-orange": {
+    "pairs/biased/ice5grouped/split-orange": {
       "readers": [
         {
           "name": "Orange diamond",
@@ -7725,7 +7725,7 @@
         0.32292652130126953
       ]
     },
-    "pairs/balanced/grouped/split-orange": {
+    "pairs/balanced/ice5grouped/split-orange": {
       "readers": [
         {
           "name": "Red-blue triangle pair",
@@ -7762,7 +7762,7 @@
         -2.188247859477997
       ]
     },
-    "pairs/biased/grouped/split-purple": {
+    "pairs/biased/ice5grouped/split-purple": {
       "readers": [
         {
           "name": "Red-blue triangle pair",
@@ -7799,7 +7799,7 @@
         -2.8179771900177
       ]
     },
-    "pairs/balanced/grouped/split-purple": {
+    "pairs/balanced/ice5grouped/split-purple": {
       "readers": [
         {
           "name": "Red-blue triangle pair",
@@ -7836,7 +7836,7 @@
         -2.188247859477997
       ]
     },
-    "pairs/biased/grouped/mixed-orange": {
+    "pairs/biased/ice5grouped/mixed-orange": {
       "readers": [
         {
           "name": "Orange diamond",
@@ -7873,7 +7873,7 @@
         0.32292652130126953
       ]
     },
-    "pairs/balanced/grouped/mixed-orange": {
+    "pairs/balanced/ice5grouped/mixed-orange": {
       "readers": [
         {
           "name": "Red-blue triangle pair",
@@ -7910,7 +7910,7 @@
         -2.188247859477997
       ]
     },
-    "pairs/biased/grouped/mixed-purple": {
+    "pairs/biased/ice5grouped/mixed-purple": {
       "readers": [
         {
           "name": "Red-blue triangle pair",
@@ -7947,7 +7947,7 @@
         -2.8179771900177
       ]
     },
-    "pairs/balanced/grouped/mixed-purple": {
+    "pairs/balanced/ice5grouped/mixed-purple": {
       "readers": [
         {
           "name": "Red-blue triangle pair",
