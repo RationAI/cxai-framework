@@ -22,7 +22,7 @@ Allow about three minutes for slides 1–9 and four minutes for the demo. Leave 
 
 **7.** A representation might be a vector of activations. A presence score summarizes whether the concept appears. Relevance asks how much it matters here. An attribution can point in either direction. A method can supply some of these components and leave others open.
 
-**8.** “Since September, we’ve expanded the mathematical framework. Across 39 methods from 36 papers, we looked at what they have in common and where they differ. What does each method represent? How does that relate to the prediction? How much does the user actually see? We found a rule that eight methods already use. We applied it to six more and proved that for those six, the attributions and starting score recover the model’s score exactly. We’re preparing the paper for resubmission.”
+**8.** “Since September, we’ve expanded the mathematical framework. Across 39 methods from 36 papers, we looked at what they have in common and where they differ. What does each method represent? How does that relate to the prediction? How much does the user actually see? We proved new results about how closely explanations reflect model predictions. Once we know which assumptions a guarantee depends on, we can see which other methods it covers. We’re preparing the paper for resubmission.”
 
 ## Slide 9, demo with Kandinsky patterns
 
