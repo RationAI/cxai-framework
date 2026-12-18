@@ -20,7 +20,7 @@ const datasets={
 const route=[
  ["pairs/balanced/cbm/purple","What supports Yes?"],
  ["pairs/balanced/cbm/split-orange","What supports No?"],
- ["pairs/balanced/cbm/mixed-orange","The positions changed. Did the explanation follow?"],
+ ["pairs/balanced/cbm/mixed-orange","Do the writer’s numbers add up?"],
  ["pairs/biased/cbm/red-orange","Right answer. What did the model rely on?"],
  ["pairs/biased/cbm/red-purple","Why did changing the diamond flip the answer?"],
  ["pairs/biased/ice/red-purple","Does ICE explain the model’s No?"],

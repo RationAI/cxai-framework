@@ -21,7 +21,7 @@ NAME = (
     "Name the repeated shape. Answer with only the color names followed by the singular "
     "shape name. For example, green square or pink and green square. Omit counts."
 )
-LAYOUTS = {"": 2, "red-": 32, "split-": 4, "mixed-": 6}
+LAYOUTS = {"": 2, "red-": 32, "split-": 4, "mixed-": 86}
 COLORS = ("orange", "purple")
 
 

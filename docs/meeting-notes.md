@@ -44,13 +44,15 @@ All seven stops use Kandinsky patterns. “Good” and “Bad” refer to accura
 |---|---|---|
 | [1](meeting.html#demo/pairs/balanced/cbm/purple) | Good model, matching blue triangles. | A correct Yes. The concepts recover +1.924 and the writer reports both contributions accurately. The two diamond colors both contribute +0.332, so swapping them has no effect. |
 | [2](meeting.html#demo/pairs/balanced/cbm/split-orange) | Good model, one red and one blue triangle. | A correct No. The pair lowers the Yes score by 2.520 and the diamond adds 0.332. The writer correctly reports the total of −2.188. |
-| [3](meeting.html#demo/pairs/balanced/cbm/mixed-orange) | A new image with the same colors in different positions. | The score stays at −2.188. The explanation should change. Check that the pair moves to the diagonal and the diamond to the bottom left. |
+| [3](meeting.html#demo/pairs/balanced/cbm/mixed-orange) | Same model and method. The triangles are now on the left. | **Agent failure.** The writer gives +0.332 twice and a total of −2.188. Two positive contributions cannot explain this negative logit with a zero starting value. |
 | [4](meeting.html#demo/pairs/biased/cbm/red-orange) | Bad model, matching red triangles and an orange diamond. | A correct Yes. The concepts recover +2.598 and the agent reports them accurately. The orange diamond contributes twice as much as the pair. Ask what will happen if it turns purple. |
 | [5](meeting.html#demo/pairs/biased/cbm/red-purple) | Change only the diamond. | An incorrect No. The score is −0.543 although the triangles still match. The method and agent faithfully explain a wrong prediction. Open **Model tests** to see the shortcut. |
 | [6](meeting.html#demo/pairs/biased/ice/red-purple) | Keep the bad model and the same drawing. Switch to ICE. | The agent sees only the red triangle pair (+0.866). Its evidence favors Yes. The missing purple diamond (−1.409) explains why the model actually says No. |
 | [7](meeting.html#demo/pairs/balanced/ice/purple) | Return to the image and good model from **1**. Change only the explanation method to ICE. | ICE still favors Yes, but only recovers +1.592 of +1.924. A correct answer can hide missing evidence. |
 
-**What to check in 2 and 3.** All instructions stay fixed. Both summaries track the locations correctly. This is a check on what the agent communicated, even though neither the answer nor the contributions changed. An optional text example below shows an actual error under the same instructions.
+**What to check in 2 and 3.** Ask “Do the numbers add up?” Open **Show evidence → Concepts**. The triangles contribute −2.520 and the diamond adds +0.332 in both cases. In **Agent steps**, both readers give the right numbers. In example 3 the writer assigns the diamond’s value to the triangles too. It can still quote the correct total because the pipeline supplies that total separately.
+
+We selected this held-out layout after searching for errors with the same model, method and instructions. The first search run omitted a triangle location. A fresh run on the same input produced the numerical error shown here. Live replies can vary. This demonstration gives no estimate of the error rate.
 
 **Optional comparison.** Switch to ICE with the mixed pair. Only the orange diamond contributes, so the explanation now favors Yes. With a purple diamond, ICE recognizes neither concept and the agent gets no evidence.
 

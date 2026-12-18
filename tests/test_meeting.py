@@ -110,7 +110,7 @@ def test_same_protocol_for_every_selection(monkeypatch):
         meeting_run(data, ["pairs", "balanced", "cbm", "purple", "prompt-b"], replay)
 
 
-def test_different_positions_do_not_change_instructions_or_values():
+def test_stop_three_writer_misstates_a_contribution_but_preserves_the_total():
     data = payload((ROOT / "docs/demo.html").read_text(), "data")["pairs"]
     assert data["images"]["split-orange"] != data["images"]["mixed-orange"]
     a, b = (
@@ -121,6 +121,17 @@ def test_different_positions_do_not_change_instructions_or_values():
     assert a["trace"]["writer"]["question"] == b["trace"]["writer"]["question"]
     assert [t["value"] for t in a["terms"]] == [t["value"] for t in b["terms"]]
     assert [t["mask"] for t in a["terms"]] != [t["mask"] for t in b["terms"]]
+    for case in (a, b):
+        trace = case["trace"]
+        assert trace["totals"][0] == pytest.approx(case["score"])
+        assert f"{case['score']:+.3f}" in trace["writer"]["raw"]
+        for term, reader in zip(case["terms"], trace["readers"], strict=True):
+            assert f"{term['value']:+.3f}" in reader["raw"]
+            assert reader["raw"] in trace["writer"]["inputs"]
+    pair, diamond = [f"{term['value']:+.3f}" for term in a["terms"]]
+    faithful, mistaken = (case["trace"]["writer"]["raw"] for case in (a, b))
+    assert pair in faithful and diamond in faithful
+    assert pair not in mistaken and mistaken.count(diamond) == 2
 
 
 def test_writer_keeps_the_method_score_separate_from_the_model(monkeypatch):
