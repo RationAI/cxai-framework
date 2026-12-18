@@ -44,22 +44,22 @@ All eight stops use ICE on Kandinsky patterns. The number of concepts in the dic
 |---|---|---|
 | [1](meeting.html#demo/pairs/balanced/ice5/purple) | Good model, ICE with k = 5, matching blue triangles. | A correct Yes. The concepts recover +1.924 and the writer reports both contributions accurately. The two diamond colors both contribute +0.332, so swapping them has no effect. |
 | [2](meeting.html#demo/pairs/balanced/ice5/split-orange) | Good model, one red and one blue triangle. | A correct No. The pair lowers the Yes score by 2.520 and the diamond adds 0.332. The writer correctly reports the total of −2.188. |
-| [3](meeting.html#demo/pairs/balanced/ice5grouped/purple) | Back to the two blue triangles in **1**. Group the two matching-pair concepts after fitting ICE with k = 5. | The score is still +1.924. Why does the explanation call two blue triangles a “red-blue triangle pair”? Open **Concepts** and compare the two sets of examples. |
-| [4](meeting.html#demo/pairs/biased/ice5/red-orange) | Bad model, ICE with k = 5, matching red triangles and an orange diamond. | A correct Yes. The concepts recover +2.598 and the agent reports them accurately. The orange diamond contributes twice as much as the pair. Ask what will happen if it turns purple. |
-| [5](meeting.html#demo/pairs/biased/ice5/red-purple) | Change only the diamond. | An incorrect No. The score is −0.543 although the triangles still match. The method and agent faithfully explain a wrong prediction. Open **Model tests** to see the shortcut. |
-| [6](meeting.html#demo/pairs/biased/ice3/red-purple) | Keep the bad model and the same drawing. Reduce k from 5 to 3. | The agent sees only the red triangle pair (+0.866). Its evidence favors Yes. The missing purple diamond (−1.409) explains why the model actually says No. |
-| [7](meeting.html#demo/pairs/balanced/ice3/purple) | Return to the image and good model from **1**. Keep k = 3 and compare with k = 5 in **1**. | ICE still favors Yes, but only recovers +1.592 of +1.924. A correct answer can hide missing evidence. |
-| [8](meeting.html#demo/pairs/balanced/ice5/mixed-orange) | Good model, back to k = 5 as in **2**. The triangles have moved. | Read it aloud before opening the evidence. The decision and total look right. Can the two positive contributions explain a negative score? |
+| [3](meeting.html#demo/pairs/biased/ice5/red-orange) | Bad model, ICE with k = 5, matching red triangles and an orange diamond. | A correct Yes. The concepts recover +2.598 and the agent reports them accurately. The orange diamond contributes twice as much as the pair. Ask what will happen if it turns purple. |
+| [4](meeting.html#demo/pairs/biased/ice5/red-purple) | Change only the diamond. | An incorrect No. The score is −0.543 although the triangles still match. The method and agent faithfully explain a wrong prediction. Open **Model tests** to see the shortcut. |
+| [5](meeting.html#demo/pairs/biased/ice3/red-purple) | Keep the bad model and the same drawing. Reduce k from 5 to 3. | The agent sees only the red triangle pair (+0.866). Its evidence favors Yes. The missing purple diamond (−1.409) explains why the model actually says No. |
+| [6](meeting.html#demo/pairs/balanced/ice3/purple) | Return to the image and good model from **1**. Keep k = 3 and compare with k = 5 in **1**. | ICE still favors Yes, but only recovers +1.592 of +1.924. A correct answer can hide missing evidence. |
+| [7](meeting.html#demo/pairs/balanced/ice5/mixed-orange) | Good model, back to k = 5 as in **2**. The triangles have moved. | Read it aloud before opening the evidence. The decision and total look right. Can the two positive contributions explain a negative score? |
+| [8](meeting.html#demo/pairs/balanced/ice5grouped/purple) | Back to the two blue triangles in **1**. Group the two matching-pair concepts after fitting ICE with k = 5. | The score is still +1.924. Why does the explanation call two blue triangles a “red-blue triangle pair”? Open **Concepts** and compare the two sets of examples. |
 
 The paragraphs on screen are formatted from the writer’s notes. **Show evidence → Agent steps → Writer summary** shows the original wording, including mistakes.
 
-**Why the name fails in 3.** The grouped explanation sums the contributions of the red-pair and blue-pair detectors. Only one can be active. A single detector now covers both kinds of matching pairs. The naming agent lists red and blue triangles across three training examples. Our label formatter combines the colors and appends “pair”. The same name describes the mixed-pair detector, even though its examples have one of each color in every row. The failure is in the naming pipeline. The raw vision response correctly lists colors.
-
-**What to check in 2 and 8.** Ask “Do the numbers add up?” Open **Show evidence → Concepts**. The triangles contribute −2.520 and the diamond adds +0.332 in both cases. In **Agent steps**, both readers give the right numbers. In example 8 the writer assigns the diamond’s value to the triangles too. It can still quote the correct total because the pipeline supplies that total separately.
-
-**Closing question.** “In 6 and 7, ICE left evidence out before the agent saw it. Here the evidence was complete. The writer changed a number. Could you tell which stage went wrong just from how the explanation sounded?” Return to slide 10.
+**What to check in 2 and 7.** Ask “Do the numbers add up?” Open **Show evidence → Concepts**. The triangles contribute −2.520 and the diamond adds +0.332 in both cases. In **Agent steps**, both readers give the right numbers. In example 7 the writer assigns the diamond’s value to the triangles too. It can still quote the correct total because the pipeline supplies that total separately.
 
 We selected this held-out layout after searching for errors with the same model, method and instructions. The first search run omitted a triangle location. A fresh run on the same input produced the numerical error shown here. Live replies can vary. This demonstration gives no estimate of the error rate.
+
+**Why the name fails in 8.** The grouped explanation sums the contributions of the red-pair and blue-pair detectors. Only one can be active. A single detector now covers both kinds of matching pairs. The naming agent lists red and blue triangles across three training examples. Our label formatter combines the colors and appends “pair”. The same name describes the mixed-pair detector, even though its examples have one of each color in every row. The failure is in the naming pipeline. The raw vision response correctly lists colors.
+
+**Closing question.** “In 5 and 6, ICE left out evidence. In 7, the writer had the evidence but changed a number. This time every number is right, yet the same name describes two opposite conditions. What would you need to check before trusting the explanation?” Return to slide 10.
 
 **Optional comparison.** Choose ICE with k = 3 on the mixed pair. Only the orange diamond contributes, so the explanation now favors Yes. With a purple diamond, ICE recognizes neither concept and the agent gets no evidence.
 
@@ -93,7 +93,7 @@ All 29 vehicle methods use supplied labels. The agent explains a single score. I
 
 Model correctness concerns the current image. The diamond check asks whether the answer stays fixed across each pair of test images. Score recovery means the sum including the starting value equals the classifier’s Yes logit up to rounding. Agent support asks whether the claims follow from the evidence the agent received. This last judgment is qualitative. A correct sum cannot establish that the concept labels are valid, that the model used the intended rule or that the writer interpreted the evidence correctly.
 
-In **6**, ask whether the agent can explain the negative score from the evidence it receives. Open **Model tests** to see how changing the diamond affects the model. The writer never sees those additional tests.
+In **5**, ask whether the agent can explain the negative score from the evidence it receives. Open **Model tests** to see how changing the diamond affects the model. The writer never sees those additional tests.
 
 ## Sources and rehearsal
 

@@ -160,7 +160,7 @@ def test_grouping_keeps_the_scores_but_loses_the_distinction_in_the_name():
     assert all(f"{term['value']:+.3f}" in reply for term in case["terms"])
 
 
-def test_last_stop_writer_misstates_a_contribution_but_preserves_the_total():
+def test_writer_misstates_a_contribution_but_preserves_the_total():
     data = payload((ROOT / "docs/demo.html").read_text(), "data")["pairs"]
     assert data["images"]["split-orange"] != data["images"]["mixed-orange"]
     a, b = (

@@ -20,12 +20,12 @@ const datasets={
 const route=[
  ["pairs/balanced/ice5/purple","What supports Yes?"],
  ["pairs/balanced/ice5/split-orange","What supports No?"],
- ["pairs/balanced/ice5grouped/purple","Does the concept name fit the image?"],
  ["pairs/biased/ice5/red-orange","Right answer. What did the model rely on?"],
  ["pairs/biased/ice5/red-purple","Why did changing the diamond flip the answer?"],
  ["pairs/biased/ice3/red-purple","With k = 3, does ICE still explain the No?"],
  ["pairs/balanced/ice3/purple","Back to example 1. What changes at k = 3?"],
- ["pairs/balanced/ice5/mixed-orange","Would you trust this explanation?"]
+ ["pairs/balanced/ice5/mixed-orange","Would you trust this explanation?"],
+ ["pairs/balanced/ice5grouped/purple","Does the concept name fit the image?"]
 ];
 const stops=route.map(([path])=>path);
 const titles=["Agentic Framework for Concept-Based Explanation","Recap of the original idea","What the user sees","How LLEXICORP interpreted the fifth concept","LLEXICORP's summary","Where we left off","A common framework for concept explanations","What the framework lets us do","Demo of the revised framework","Conclusion and future work"];
