@@ -28,7 +28,7 @@ const route=[
  ["pairs/balanced/ice5grouped/purple","Does the concept name fit the image?"]
 ];
 const stops=route.map(([path])=>path);
-const titles=["Agentic Framework for Concept-Based Explanation","Recap of the original idea","What the user sees","How LLEXICORP interpreted the fifth concept","LLEXICORP's summary","Where we left off","A common framework for concept explanations","What the framework lets us do","Demo of the revised framework","Conclusion and future work"];
+const titles=["Agentic Framework for Concept-Based Explanation","Recap of the original idea","What the user sees","How LLEXICORP interpreted the fifth concept","LLEXICORP's summary","Where we left off","A common framework for concept explanations","What the framework lets us do","Demo","Conclusion and future work"];
 const lastSlide=titles.length, demoSlide=9, conclusionSlide=demoSlide+1;
 let current, page;
 function node(tag,text="",cls=""){

@@ -24,7 +24,7 @@ Allow about three minutes for slides 1–9 and five minutes for the demo. Leave 
 
 **8.** “Since September, we’ve expanded the mathematical framework. Across 39 methods from 36 papers, we looked at what they have in common and where they differ. What does each method represent? How does that relate to the prediction? How much does the user actually see? We proved new results about how closely explanations reflect model predictions. Once we know which assumptions a guarantee depends on, we can see which other methods it covers. We’re preparing the paper for resubmission.”
 
-## Slide 9, demo of the revised framework
+## Slide 9, demo
 
 “We started with one method on images. The same reader and writer instructions now work with evidence from different explanation methods on both images and text. We can inspect what each agent received and what it passed on.”
 
