@@ -21,6 +21,7 @@
     <label>Dataset<select id="dataset"></select></label>
     <label>Model<select id="model"></select></label>
     <label>Explanation method<select id="method"></select></label>
+    <label>Input<select id="inputs"></select></label>
   </div>
   <h1 id="question"></h1>
   <p id="pattern" hidden>Each image shows two triangles, an orange or purple diamond and a green circle in random positions on a 2 × 2 grid.<br>The correct answer is <b>Yes</b> if both triangles are red or both are blue, and <b>No</b> if one is red and the other blue.</p>
@@ -29,10 +30,7 @@
   <div class="stage">
     <div>
       <div id="stimulus"></div>
-      <div class="input-line">
-        <select id="inputs" aria-label="Input example"></select>
-        <span id="truth"></span>
-      </div>
+      <p id="truth"></p>
     </div>
     <div id="report" aria-live="polite">
       <div class="eyebrow">Model prediction</div>
