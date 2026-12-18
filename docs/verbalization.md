@@ -73,6 +73,8 @@ The [meeting demo](demo.html) has one [reader and writer](../src/cxai/agent.py) 
 
 The [recordings](../examples/web/meeting/agents.json) use Qwen3-VL 2B with greedy decoding. Each unnamed visual concept gets the same naming instruction with three reference examples. Duplicate crop labels are combined. Two active tiles add the word “pair”. Other datasets provide concept names. The reader runs independently for each reported term. The writer always receives the same instruction, including when there is only one reader. Its inputs are the recovery rule, the raw reader replies and the score calculated from the method’s values before rounding. Minimum recovery includes every rule value. Where ICE recovers no terms, there is no language call. Identical calls share a recording.
 
+The meeting page [formats the writer’s notes](../examples/web/meeting/prose.js) as sentences. It uses only the reply and the scoring rule. It groups contributions and condenses repeated results without recomputing the total or checking the reader reports. Unrecognized clauses remain visible. Inspect **Show evidence → Agent steps → Writer summary** for the unedited reply.
+
 These are selected examples used during prompt development. To inspect an actual error under the shared instructions, compare the [tea example](demo.html#demo/words/toy/direction/into) with its reader reports. The writer gives the correct totals but omits Pouring, which adds one point to both scores. The guided tour and explorer documented separately on this page are earlier experiments with their original protocols.
 
 Rebuild the meeting with saved replies, or regenerate all visual and language calls locally with the same model and projector.

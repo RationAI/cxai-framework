@@ -50,6 +50,8 @@ All seven stops use Kandinsky patterns. “Good” and “Bad” refer to accura
 | [6](meeting.html#demo/pairs/biased/ice/red-purple) | Keep the bad model and the same drawing. Switch to ICE. | The agent sees only the red triangle pair (+0.866). Its evidence favors Yes. The missing purple diamond (−1.409) explains why the model actually says No. |
 | [7](meeting.html#demo/pairs/balanced/ice/purple) | Return to the image and good model from **1**. Change only the explanation method to ICE. | ICE still favors Yes, but only recovers +1.592 of +1.924. A correct answer can hide missing evidence. |
 
+The paragraphs on screen are formatted from the writer’s notes. **Show evidence → Agent steps → Writer summary** shows the original wording, including mistakes.
+
 **What to check in 2 and 3.** Ask “Do the numbers add up?” Open **Show evidence → Concepts**. The triangles contribute −2.520 and the diamond adds +0.332 in both cases. In **Agent steps**, both readers give the right numbers. In example 3 the writer assigns the diamond’s value to the triangles too. It can still quote the correct total because the pipeline supplies that total separately.
 
 We selected this held-out layout after searching for errors with the same model, method and instructions. The first search run omitted a triangle location. A fresh run on the same input produced the numerical error shown here. Live replies can vary. This demonstration gives no estimate of the error rate.

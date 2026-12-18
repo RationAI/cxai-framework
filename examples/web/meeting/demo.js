@@ -107,14 +107,9 @@ function getCase(state){
    bias:item.reference||0,trace:item.trace,labels:["Sum"],
    rule:"Each digit contributes its value. A missing term means the method did not supply that digit to the reader."};
 }
-function reportTitle(c){
- return c.trace?"Agent explanation":"No agent explanation";
-}
-function displayResponse(text){
- const quote=$("response");
- quote.textContent=text;
- quote.classList.remove("compact");
- quote.classList.toggle("compact",quote.scrollHeight>window.innerHeight*.23);
+function displayResponse(c){
+ $("response").textContent=c.trace?writerParagraph(c.trace.writer):c.summary;
+ $("report").querySelectorAll(".eyebrow")[1].textContent=c.trace?"Agent explanation · formatted":"No agent explanation";
 }
 function showCase(path){
  if(document.activeElement.tagName==="SELECT")document.activeElement.blur();
@@ -144,8 +139,7 @@ function showCase(path){
  options("inputs",Object.fromEntries(d.inputs.map(k=>[k,inputLabel(set,k)])),input);
  $("inputs").onchange=()=>go([set,model,method,$("inputs").value].join("/"));
  for(const id of ["answer","score","truth"])$(id).textContent=c[id];
- displayResponse(c.summary??c.trace.writer.raw);
- $("report").querySelectorAll(".eyebrow")[1].textContent=reportTitle(c);
+ displayResponse(c);
  const i=stops.indexOf(current.path);
  $("before").disabled=i===0;
  $("counter").textContent=i<0?"":route[i][1]+"  ·  "+(i+1)+" / "+stops.length;
@@ -351,7 +345,7 @@ function agentEvidence(panel,c){
    panel.append(mask?traceRow(maskPanel(mask,current.input),text):text);
  }
  const w=c.trace.writer;
- if(w.question)panel.append(node("h3","Writer summary"),node("blockquote",w.raw),fold("Writer input and prompt",[...w.inputs,w.question].join("\n")));
+ if(w.question)panel.append(node("h3","Writer summary"),node("p","Original reply. The main view formats the writer’s notes as sentences without recalculating the numbers.","supplement"),node("blockquote",w.raw),fold("Writer input and prompt",[...w.inputs,w.question].join("\n")));
 }
 function addEvidence(body,c,selected){
  const {model,method,d,set}=current;
@@ -409,8 +403,7 @@ function inspectEvidence(selected=0){
        await rerun(state,full);
        if(state.path!==current.path)return;
        const next=getCase(current);
-       displayResponse(next.trace.writer.raw);
-       $("report").querySelectorAll(".eyebrow")[1].textContent=reportTitle(next);
+       displayResponse(next);
        if(b.isConnected&&$("detail").open){
          $("detail").close();
          inspectEvidence(1);

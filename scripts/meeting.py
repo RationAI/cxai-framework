@@ -173,7 +173,7 @@ def slides():
 def build():
     data = demo_data()
     html = (HERE / "demo.html").read_text()
-    for name in ("demo.css", "demo.js"):
+    for name in ("demo.css", "prose.js", "demo.js"):
         html = html.replace("{{" + name + "}}", (HERE / name).read_text())
     html = html.replace("{{data}}", embedded(data))
     (ROOT / "docs/demo.html").write_text(html.replace("{{slides}}", "[]"))
