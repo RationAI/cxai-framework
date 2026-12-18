@@ -4,7 +4,7 @@ Fit a concept-based explanation to a PyTorch model, inspect the components it su
 
 **[Start the meeting presentation](docs/meeting.html)** · [Presenter guide](docs/meeting-notes.md) · [PDF slides](docs/meeting.pdf). Open the downloaded HTML in a browser. Advance from slide 9 to start the eight Kandinsky examples. Press Escape to return to the conclusion.
 
-**[Open the demo separately](docs/demo.html)** to compare image and text explanations. Choose a dataset, model, method and input. **Show evidence** reveals what the readers and writer received. All examples work offline. The [same reader and writer instructions](src/cxai/agent.py) apply across datasets, models and methods.
+**[Open the demo separately](docs/demo.html)** to compare image and text explanations. Choose a dataset, model, method and input. **Show evidence** separates the selected method’s numerical output from the inputs and replies of individual agent calls. All examples work offline. The [same reader and writer instructions](src/cxai/agent.py) apply across datasets, models and methods.
 
 For longer walkthroughs, see the [color intervention](docs/talk.html) and the [14-example tour](docs/presentation.html).
 

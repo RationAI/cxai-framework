@@ -4,7 +4,7 @@
 
 Open the downloaded meeting HTML in a browser and press F11. It contains the slides, demo, images and recorded replies in one file. No server is needed. If presenting the PDF, keep the [standalone demo](demo.html) open in another tab. The button on slide 9 of the PDF opens the public demo and requires an internet connection.
 
-Allow about three minutes for slides 1–9 and five minutes for the demo. Leave the rest for discussion. Advance from slide 9 to enter the demo. Keys **1–8** select examples and **E** opens the explanation evidence. **M** opens the model tests for Kandinsky patterns. **Escape** closes the evidence. Press **Escape** again or click **Conclusion** to go straight to slide 10.
+Allow about three minutes for slides 1–9 and five minutes for the demo. Leave the rest for discussion. Advance from slide 9 to enter the demo. Keys **1–8** select examples and **E** opens the explanation evidence. **Escape** closes the evidence. Press **Escape** again or click **Conclusion** to go straight to slide 10.
 
 ## Opening and recap
 
@@ -34,26 +34,26 @@ Select **Open demo**.
 
 “Both triangles are blue, so the correct answer is Yes. We’ll compare two classifiers. Can we tell from the agent’s explanation whether they learned the same rule?”
 
-The audience sees the classifier’s prediction alongside the explanation. The agent only sees what the explanation method provides.
+The audience sees the classifier’s prediction alongside the explanation. The naming agent sees reference crops. Readers see concept names, locations and contributions. The writer sees their replies, the scoring rule and the recovered result. None sees the classifier’s original prediction.
 
 “Each image has two triangles, a diamond and a green circle. They can appear in any order on the grid. If both triangles are red or both are blue, the answer is Yes. If one is red and one is blue, the answer is No.” The classifier outputs one logit for Yes. A positive logit gives Yes, and zero or a negative logit gives No. The contributions are in logit units.
 
-All eight stops use ICE on Kandinsky patterns. The number of concepts in the dictionary is k. Each image activates at most two of them, a triangle pair and a diamond. “Good” and “Bad” refer to accuracy across the test set. Even the bad model can give a correct answer. Ask the audience to predict what each change will do before opening **Show evidence** with **E**. Start on **Concepts** to see every concept in the selected method, including those with zero attribution. **Localizations** shows the detected tiles, signed attributions and relevance shares. **Agent steps** shows how the agents named, read and summarized the evidence. Use **Model tests** next to the prediction to see what happens when you change one shape’s color. These checks are independent of the explanation and never reach the agent.
+All eight stops use ICE on Kandinsky patterns. The number of concepts in the dictionary is k. Each image activates at most two of them, a triangle pair and a diamond. “Good” and “Bad” refer to accuracy across the test set. Even the bad model can give a correct answer. Ask the audience to predict what each change will do before opening **Show evidence** with **E**. Open **CXAI output** for the selected method’s numbered concepts, scores and localizations. **Agent calls** shows the name assigned to each concept and the individual prompts, inputs and replies. The IDs match across both tabs. Under **Full numerical output**, you can inspect or save the numbers without any agent text.
 
 | Key | Change | What to notice |
 |---|---|---|
 | [1](meeting.html#demo/pairs/balanced/ice5/purple) | Good model, ICE with k = 5, matching blue triangles. | A correct Yes. The concepts recover +1.924 and the writer reports both contributions accurately. The two diamond colors both contribute +0.332, so swapping them has no effect. |
 | [2](meeting.html#demo/pairs/balanced/ice5/split-orange) | Good model, one red and one blue triangle. | A correct No. The pair lowers the Yes score by 2.520 and the diamond adds 0.332. The writer correctly reports the total of −2.188. |
 | [3](meeting.html#demo/pairs/biased/ice5/red-orange) | Bad model, ICE with k = 5, matching red triangles and an orange diamond. | A correct Yes. The concepts recover +2.598 and the agent reports them accurately. The orange diamond contributes twice as much as the pair. Ask what will happen if it turns purple. |
-| [4](meeting.html#demo/pairs/biased/ice5/red-purple) | Change only the diamond. | An incorrect No. The score is −0.543 although the triangles still match. The method and agent faithfully explain a wrong prediction. Open **Model tests** to see the shortcut. |
+| [4](meeting.html#demo/pairs/biased/ice5/red-purple) | Change only the diamond. | An incorrect No. The score is −0.543 although the triangles still match. The method and agent faithfully explain a wrong prediction. Compare the location and sign of the diamond attribution with example 3. |
 | [5](meeting.html#demo/pairs/biased/ice3/red-purple) | Keep the bad model and the same drawing. Reduce k from 5 to 3. | The agent sees only the red triangle pair (+0.866). Its evidence favors Yes. The missing purple diamond (−1.409) explains why the model actually says No. |
 | [6](meeting.html#demo/pairs/balanced/ice3/purple) | Return to the image and good model from **1**. Keep k = 3 and compare with k = 5 in **1**. | ICE still favors Yes, but only recovers +1.592 of +1.924. A correct answer can hide missing evidence. |
 | [7](meeting.html#demo/pairs/balanced/ice5/mixed-orange) | Good model, back to k = 5 as in **2**. The triangles have moved. | Read it aloud before opening the evidence. The decision and total look right. Can the two positive contributions explain a negative score? |
-| [8](meeting.html#demo/pairs/balanced/ice5grouped/purple) | Back to the two blue triangles in **1**. Group the two matching-pair concepts after fitting ICE with k = 5. | The score is still +1.924. Why does the explanation call two blue triangles a “red-blue triangle pair”? Open **Concepts** and compare the two sets of examples. |
+| [8](meeting.html#demo/pairs/balanced/ice5grouped/purple) | Back to the two blue triangles in **1**. Group the two matching-pair concepts after fitting ICE with k = 5. | The score is still +1.924. Why does the explanation call two blue triangles a “red-blue triangle pair”? Open **Agent calls** and compare the naming inputs for C1 and C2. |
 
-The paragraphs on screen are formatted from the writer’s notes. **Show evidence → Agent steps → Writer summary** shows the original wording, including mistakes.
+The paragraphs on screen are formatted from the writer’s notes. **Show evidence → Agent calls → Writer call** shows the original wording, including mistakes.
 
-**What to check in 2 and 7.** Ask “Do the numbers add up?” Open **Show evidence → Concepts**. The triangles contribute −2.520 and the diamond adds +0.332 in both cases. In **Agent steps**, both readers give the right numbers. In example 7 the writer assigns the diamond’s value to the triangles too. It can still quote the correct total because the pipeline supplies that total separately.
+**What to check in 2 and 7.** Ask “Do the numbers add up?” Open **Show evidence → CXAI output**. The triangles contribute −2.520 and the diamond adds +0.332 in both cases. In **Agent calls**, both readers give the right numbers. In example 7 the writer assigns the diamond’s value to the triangles too. It can still quote the correct total because the pipeline supplies that total separately.
 
 We selected this held-out layout after searching for errors with the same model, method and instructions. The first search run omitted a triangle location. A fresh run on the same input produced the numerical error shown here. Live replies can vary. This demonstration gives no estimate of the error rate.
 
@@ -65,7 +65,7 @@ We selected this held-out layout after searching for errors with the same model,
 
 The good model trained on balanced data. The bad model saw only orange diamonds with matching triangles and purple diamonds with mismatches. The paired test establishes whether the decision depends on diamond color. It cannot establish the model’s full reasoning on arbitrary inputs.
 
-If asked, the Kandinsky-style classifier has a trained tile detector. We split each concept’s attribution and relative importance evenly over its detected tiles, an illustrative extension. Each pair counts once. Both ICE fits use the same 320 training scenes. Because each feature row is one-hot, the optimal rank-three dictionary keeps the three most frequent features. The mixed pair and purple diamond occur less often in this sample. Open **How to read the scores** for the counts of the selected concepts. Switch methods in the main view to compare dictionaries. Which features disappear depends on the reference distribution. Changing the diamond flipped 256 of 256 held-out decisions of the biased classifier and none of the balanced classifier’s decisions. Model accuracy was 256/512 and 512/512 respectively. These are controlled interventions. The prompts were developed on these examples. The selected cases give no estimate of error frequency.
+If asked, the Kandinsky-style classifier has a trained tile detector. We split each concept’s attribution and relative importance evenly over its detected tiles, an illustrative extension. Each pair counts once. Both ICE fits use the same 320 training scenes. Because each feature row is one-hot, the optimal rank-three dictionary keeps the three most frequent features. The mixed pair and purple diamond occur less often in this sample. Open **Dictionary and fit** for the counts of the selected concepts. Switch methods in the main view to compare dictionaries. Which features disappear depends on the reference distribution. Changing the diamond flipped 256 of 256 held-out decisions of the biased classifier and none of the balanced classifier’s decisions. Model accuracy was 256/512 and 512/512 respectively. These are controlled interventions. The prompts were developed on these examples. The selected cases give no estimate of error frequency.
 
 ## Slide 10, conclusion and future work
 
@@ -79,11 +79,11 @@ If asked, the Kandinsky-style classifier has a trained tile detector. We split e
 
 **Vehicle drawings.** For an optional comparison, open [the basket example](meeting.html#demo/vehicles/parts/ice/x3) and switch between ICE, MCD, TCAV, CRP and CBM logits. All five use the same vehicle classifier. Its bicycle logit is 5. ICE and the extended TCAV example recover 3, while MCD, CRP and the extended CBM recover 5. Open **Show evidence** to see where the extra two points come from. The remaining 24 illustrative methods use other classifier configurations. Their scores need not be comparable.
 
-All 29 vehicle methods use supplied labels. The agent explains a single score. Its inputs omit the winning class and the original classifier scores. To rerun locally, choose **Show evidence** and **Rerun language calls**.
+All 29 vehicle methods use supplied labels. The agent explains a single score. Its inputs omit the winning class and the original classifier scores. To rerun locally, choose **Show evidence → Agent calls → Rerun language calls**.
 
-**A correct result with a wrong value.** Open [Vehicle 1 with DCR](meeting.html#demo/vehicles/parts/dcr/x1). The rule takes the minimum. Only Helmet reaches 0.500. The reader reports 0.555 for Wheels, but the writer changes that to 0.500. Now it appears that two concepts attain the minimum. Compare the wheel value under **Concepts** with the reader and writer under **Agent steps**. The error leaves the final result unchanged.
+**A correct result with a wrong value.** Open [Vehicle 1 with DCR](meeting.html#demo/vehicles/parts/dcr/x1). The rule takes the minimum. Only Helmet reaches 0.500. The reader reports 0.555 for Wheels, but the writer changes that to 0.500. Now it appears that two concepts attain the minimum. Compare C1 under **CXAI output** with the reader and writer under **Agent calls**. The error leaves the final result unchanged.
 
-**A missing concept in text.** Open [Tea into, AxBench with direction](meeting.html#demo/words/toy/direction/into). The method recovers both scores exactly, Cup 4 and Pot 2. The writer gets both numbers right but omits Pouring. Its contribution of +1 to each score does not change the winner. Open **Show evidence → Agent steps** and compare the three reader reports with the two concepts the writer names. This is a useful check on whether a score alone measures fidelity.
+**A missing concept in text.** Open [Tea into, AxBench with direction](meeting.html#demo/words/toy/direction/into). The method recovers both scores exactly, Cup 4 and Pot 2. The writer gets both numbers right but omits Pouring. Its contribution of +1 to each score does not change the winner. Open **Show evidence → Agent calls** and compare the three reader reports with the two concepts the writer names. This is a useful check on whether a score alone measures fidelity.
 
 **Generality.** Each adapter provides named concepts, locations when available, values for each target and a score recovery rule. The same reader and writer instructions apply to every example. The text task uses a controlled predictor. Generalization to arbitrary language models remains open.
 
@@ -93,7 +93,7 @@ All 29 vehicle methods use supplied labels. The agent explains a single score. I
 
 Model correctness concerns the current image. The diamond check asks whether the answer stays fixed across each pair of test images. Score recovery means the sum including the starting value equals the classifier’s Yes logit up to rounding. Agent support asks whether the claims follow from the evidence the agent received. This last judgment is qualitative. A correct sum cannot establish that the concept labels are valid, that the model used the intended rule or that the writer interpreted the evidence correctly.
 
-In **5**, ask whether the agent can explain the negative score from the evidence it receives. Open **Model tests** to see how changing the diamond affects the model. The writer never sees those additional tests.
+In **5**, ask whether the agent can explain the negative score from the evidence it receives. Return to **4** to see the omitted attribution for the same input.
 
 ## Sources and rehearsal
 

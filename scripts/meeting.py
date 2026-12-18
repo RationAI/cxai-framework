@@ -39,6 +39,12 @@ def text_samples():
                     {
                         key: row[key].tolist()
                         for key in (
+                            "C",
+                            "reconstructed",
+                            "f_A",
+                            "recovered",
+                            "phi",
+                            "native_relevance",
                             "native_scores",
                             "c",
                             "r",
@@ -56,6 +62,61 @@ def text_samples():
     return cases
 
 
+def digit_samples():
+    """Reconstruct all the concept columns, including zero terms omitted by readers."""
+    import torch
+    from cxai import explain
+    from cxai_demos.digit_sums import fit, methods
+
+    digits = read("sums")
+    threads = torch.get_num_threads()
+    try:
+        torch.set_num_threads(2)
+        x, _, train, _, nets = fit()
+        with torch.no_grad():
+            for model, net in nets.items():
+                spec = digits["models"][model]
+                cbm, ice, axes = methods(net, x[train])
+                if axes.tolist() != spec["axes"]:
+                    raise ValueError("Digit dictionary changed")
+                for key, sample in spec["samples"].items():
+                    pair = x[[int(i) for i in key.split("-")]]
+                    for name, method in (("cbm", cbm), ("ice", ice)):
+                        item = sample[name]
+                        item.pop("trace", None)
+                        out = explain(method, pair)
+                        if (
+                            float(out["f"]) != sample["answer"]
+                            or float(out["recovered"]) != item["recovered"]
+                        ):
+                            raise ValueError("Digit prediction changed")
+                        if name == "ice":
+                            by_side = out["C"][0] * axes
+                            indices = axes.tolist()
+                        else:
+                            by_side = torch.zeros(2, 20)
+                            by_side[0, :10] = out["phi"][:10]
+                            by_side[1, 10:] = out["phi"][10:]
+                            indices = list(range(10)) * 2
+                        torch.testing.assert_close(by_side.sum(0), out["phi"])
+                        ids = by_side.nonzero().tolist()
+                        for (side, i), term in zip(ids, item["terms"], strict=True):
+                            label = ("Left", "Right")[side]
+                            if term != dict(
+                                name=f"{label} digit {indices[i]}",
+                                value=int(by_side[side, i]),
+                            ):
+                                raise ValueError("Digit attribution changed")
+                        item["reader_ids"] = [i for _, i in ids]
+                        item["output"] = {
+                            k: v.tolist() for k, v in out.items() if k not in ("z", "f")
+                        }
+                        item["output"]["by_side"] = by_side.tolist()
+    finally:
+        torch.set_num_threads(threads)
+    return digits
+
+
 def examples():
     from meeting_pairs import inputs
     from vehicle_demo import build_vehicles, vehicle_methods
@@ -65,11 +126,10 @@ def examples():
         key: dict(model["stats"], layouts=model["stats"]["total"] // 2)
         for key, model in read("pairs")["models"].items()
     }
-    digits = read("sums")
-    for model in digits["models"].values():
-        for sample in model["samples"].values():
-            for method in ("cbm", "ice"):
-                sample[method].pop("trace", None)
+    # Counterfactual checks belong to the offline evaluation, not the demo.
+    pairs.pop("checks")
+    pairs.pop("swaps")
+    digits = digit_samples()
     return dict(
         pairs=pairs,
         words=text_samples(),

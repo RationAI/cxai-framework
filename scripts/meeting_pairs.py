@@ -91,9 +91,11 @@ def ice_dictionaries(features):
     return {k: order[:k].sort().values for k in (5, 3)}
 
 
-def explanation(axes, values, support, activation, bias):
+def explanation(axes, values, support, representations, bias):
     """Keep the full selected dictionary separate from the nonzero reader inputs."""
     case = spatial_evidence(axes, values, support, bias)
+    activation = representations.mean((0, 1))
+    relevance = {t["key"]: t["mask"] for t in case["terms"]}
     # This demo distributes each contribution over its detected tiles, just
     # like the relevance shares in spatial_evidence. A pair counts once.
     count = support.sum((1, 2), keepdim=True).clamp_min(1)
@@ -101,7 +103,10 @@ def explanation(axes, values, support, activation, bias):
     case["concepts"] = [
         dict(
             key=str(axis),
+            representation=representations[0, :, i].tolist(),
             activation=float(activation[i]),
+            value=float(values[i]),
+            relevance=relevance.get(str(axis), [[0.0, 0.0], [0.0, 0.0]]),
             support=support[i].tolist(),
             attribution=signed[i].tolist(),
         )
@@ -156,25 +161,36 @@ def assemble(net, heads, train):
                         axes.tolist(),
                         obj.attributions(image),
                         masks[axes],
-                        obj.native_scores(image),
+                        obj.representations(image),
                         additive_reference(obj),
                     )
                     case.update(
+                        reconstructed=obj.reconstruct(image).tolist(),
+                        f_A=float(obj.induced_predict(image)),
                         score=original["scores"][model], matches=original["matches"]
                     )
                     cases[f"{model}-ice{k}-{key}"] = case
                 # A naming intervention on the full fit, not a rank-four fit.
                 full = explainers[5]
                 terms = full.attributions(image)
-                activation = full.native_scores(image)
+                coefficients = full.representations(image)
                 grouped = explanation(
                     [5, 2, 3, 4],
                     torch.cat((terms[:2].sum(0, keepdim=True), terms[2:])),
                     torch.cat((masks[:2].sum(0, keepdim=True), masks[2:])),
-                    torch.cat((activation[:2].sum(0, keepdim=True), activation[2:])),
+                    torch.cat(
+                        (
+                            coefficients[..., :2].sum(-1, keepdim=True),
+                            coefficients[..., 2:],
+                        ),
+                        dim=-1,
+                    ),
                     additive_reference(full),
                 )
                 grouped.update(
+                    # Grouping changes the report after reconstruction.
+                    reconstructed=full.reconstruct(image).tolist(),
+                    f_A=float(full.induced_predict(image)),
                     score=original["scores"][model], matches=original["matches"]
                 )
                 cases[f"{model}-ice5grouped-{key}"] = grouped

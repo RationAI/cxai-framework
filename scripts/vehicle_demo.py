@@ -6,7 +6,7 @@ import torch
 
 from cxai.verbalization import evidence
 
-from build_explorer import sample_data, image_data
+from build_explorer import sample_data, image_data, pack
 from cxai_demos.datasets import vehicles
 from cxai_demos.index import VARIANTS
 from cxai_demos.review import score_name
@@ -89,6 +89,10 @@ def vehicle_case(case, image):
             if key in row
         },
         undefined=row["undefined"],
+        # Keep the numerical output separate from the display heatmaps and agent labels.
+        numeric=pack(
+            {key: value for key, value in row.items() if key not in ("f", "z")}
+        ),
         added="phi" not in original or "recovered" not in original,
     )
 

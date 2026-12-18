@@ -154,7 +154,7 @@ def test_grouping_keeps_the_scores_but_loses_the_distinction_in_the_name():
             i = next(i for i, t in enumerate(grouped["terms"]) if t["key"] == axis)
             assert grouped["trace"]["readers"][i]["name"] == data["pairNames"][axis]
     case = data["cases"]["balanced-ice5grouped-purple"]
-    assert case["matches"] and data["checks"]["purple"][0]["pair"] == "Blue pair"
+    assert case["matches"] and data["labels"]["purple"].startswith("Blue pair")
     reply = case["trace"]["writer"]["raw"]
     assert data["pairNames"]["5"] in reply
     assert all(f"{term['value']:+.3f}" in reply for term in case["terms"])
@@ -205,8 +205,17 @@ def test_writer_keeps_the_method_score_separate_from_the_model(monkeypatch):
         assert meeting_run(data, choice, collect) == before
 
 
-def test_pair_detector_is_sensitive_to_each_triangle():
-    pairs = payload((ROOT / "docs/demo.html").read_text(), "data")["pairs"]
+@pytest.fixture(scope="module")
+def evaluated_pairs():
+    with pytest.MonkeyPatch.context() as patch:
+        patch.syspath_prepend(str(ROOT / "scripts"))
+        from meeting_pairs import inputs
+
+        return inputs()
+
+
+def test_pair_detector_is_sensitive_to_each_triangle(evaluated_pairs):
+    pairs = evaluated_pairs
     assert len(set(pairs["images"].values())) == 8
     for key, original in pairs["images"].items():
         checks = pairs["checks"][key]
@@ -252,9 +261,9 @@ def test_pattern_masks_match_the_displayed_tiles():
     assert len(positions) == 4
 
 
-def test_correct_answer_can_hide_a_diamond_shortcut():
+def test_correct_answer_can_hide_a_diamond_shortcut(evaluated_pairs):
     pairs = payload((ROOT / "docs/demo.html").read_text(), "data")["pairs"]
-    checks = pairs["checks"]
+    checks = evaluated_pairs["checks"]
     for key, flips in [("balanced", 0), ("biased", 256)]:
         stats = pairs["stats"][key]
         assert stats["layouts"] == 256 and stats["flips"] == flips
@@ -309,13 +318,24 @@ def test_selected_ice_fields_preserve_support_attribution_and_relevance():
     for key, case in pairs["cases"].items():
         method = key.split("-")[1]
         assert [c["key"] for c in case["concepts"]] == list(axes[method])
+        assert case["f_A"] == pytest.approx(
+            case["bias"] + sum(c["value"] for c in case["concepts"])
+        )
         active = {t["key"]: t for t in case["terms"]}
         mass = sum(abs(t["value"]) for t in active.values())
         for field in case["concepts"]:
+            assert "name" not in field
+            assert np.mean(field["representation"]) == pytest.approx(
+                field["activation"]
+            )
             term = active.get(field["key"])
             support = np.array(field["support"])
             attribution = np.array(field["attribution"])
             assert support.shape == attribution.shape == (2, 2)
+            assert attribution.sum() == pytest.approx(field["value"])
+            np.testing.assert_allclose(
+                field["relevance"], term["mask"] if term else np.zeros((2, 2))
+            )
             assert field["activation"] == (0.5 if term else 0)
             np.testing.assert_array_equal(support, attribution != 0)
             if term:
@@ -346,3 +366,28 @@ def test_meeting_localizations_cover_every_concept():
                     assert sum(m[j] for m in out["attribution_maps"]) == pytest.approx(
                         t["values"][i]
                     )
+
+
+def test_full_numeric_output_is_independent_of_calls(monkeypatch):
+    monkeypatch.syspath_prepend(str(ROOT / "scripts"))
+    from build_explorer import unpack
+
+    demo = (ROOT / "docs/demo.html").read_text()
+    data = payload(demo, "data")
+    assert "model-tests" not in demo
+    assert "checks" not in data["pairs"] and "swaps" not in data["pairs"]
+    for drawing in data["vehicles"].values():
+        for key in data["vehicleMethods"]:
+            entry = drawing[key]
+            values = unpack(entry["numeric"])
+            assert not {"name", "trace", "f", "z"} & values.keys()
+            assert values["phi"] == pytest.approx([t["value"] for t in entry["terms"]])
+            assert values["recovered"] == pytest.approx(entry["recovered"])
+    for model in data["digits"]["models"].values():
+        for sample in model["samples"].values():
+            for method, size in (("ice", 6), ("cbm", 20)):
+                entry = sample[method]
+                values = entry["output"]
+                assert len(values["phi"]) == size
+                assert sum(values["phi"]) == entry["recovered"]
+                assert len(entry["reader_ids"]) == len(entry["trace"]["readers"])
