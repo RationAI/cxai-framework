@@ -6,7 +6,7 @@ $("data").remove();$("slides").remove();
 const datasets={
  pairs:{name:"Kandinsky patterns",question:"Triangle color matching",
    models:{balanced:"CNN A",biased:"CNN B"},
-   methods:{cbm:"Concept bottleneck",ice:"ICE"},inputs:["orange","purple"]},
+   methods:{cbm:"Concept bottleneck",ice:"ICE"},inputs:Object.keys(data.pairs.images)},
  words:{name:"Sentence prefixes",question:"Which word comes next, cup or pot?",
    models:{toy:"Toy next-word model"},
    methods:{axbench:"AxBench, two concepts",direction:"AxBench with direction","cbllm-gen":"CB-LLM, two concepts"},
@@ -19,9 +19,9 @@ const datasets={
 };
 const route=[
  ["pairs/balanced/cbm/purple","What should make the answer change?"],
- ["pairs/biased/cbm/orange","Same answer. Same rule?"],
- ["pairs/biased/cbm/purple","Why did changing the diamond flip the answer?"],
- ["pairs/biased/ice/purple","Does ICE explain why CNN B said No?"],
+ ["pairs/biased/cbm/red-orange","New layout, new classifier. Same rule?"],
+ ["pairs/biased/cbm/red-purple","Why did changing the diamond flip the answer?"],
+ ["pairs/biased/ice/red-purple","Does ICE explain why CNN B said No?"],
  ["pairs/balanced/ice/purple","Back to example 1. What did ICE leave out?"]
 ];
 const stops=route.map(([path])=>path);
@@ -73,7 +73,7 @@ function imageFor(set,input){
  return set==="pairs"?src:src.image;
 }
 function inputLabel(set,key){
- if(set==="pairs")return key[0].toUpperCase()+key.slice(1)+" diamond";
+ if(set==="pairs")return data.pairs.labels[key];
  if(set==="words")return {into:"Tea into",from:"Tea from",water:"Water into"}[key];
  return "Example "+(datasets[set].inputs.indexOf(key)+1);
 }
@@ -99,7 +99,8 @@ function getCase(state){
  if(set==="pairs"){
    const c=data.pairs.cases[[model,method,input].join("-")];
    const trace=c.full;
-   return {answer:c.score>0?"Yes":"No",score:"Yes logit "+number(c.score,true),truth:"Correct answer: "+(c.matches?"Yes":"No"),trace,
+   const summary=trace?undefined:"ICE found no contributing concepts in this image. The agent received no evidence, so it did not generate an explanation.";
+   return {answer:c.score>0?"Yes":"No",score:"Yes logit "+number(c.score,true),truth:"Correct answer: "+(c.matches?"Yes":"No"),trace,summary,
     original:[c.score],terms:c.terms.map((t,i)=>({name:trace.readers[i].name,values:[t.value],mask:t.mask,key:t.key})),
     bias:c.bias,labels:["Yes logit"],rule:"Positive contributions favor Yes. Negative contributions favor No. Add them to the starting logit to recover the method’s Yes logit. The triangle pair contributes once."};
  }
@@ -151,7 +152,7 @@ function showCase(path){
  $("inputs").onchange=()=>go([set,model,method,$("inputs").value].join("/"));
  for(const id of ["answer","score","truth"])$(id).textContent=c[id];
  $("response").textContent=c.summary??c.trace.writer.raw;
- $("report").querySelectorAll(".eyebrow")[1].textContent=c.trace?"Agent explanation":"Computed concept summary";
+ $("report").querySelectorAll(".eyebrow")[1].textContent=c.trace?"Agent explanation":set==="pairs"?"No agent explanation":"Computed concept summary";
  const i=stops.indexOf(current.path);
  $("before").disabled=i===0;
  $("counter").textContent=i<0?"":route[i][1]+"  ·  "+(i+1)+" / "+stops.length;
@@ -252,13 +253,13 @@ function evidenceTable(headings,rows){
 function modelChecks(){
  const {model,input,d}=current;
  const checks=data.pairs.checks,stats=data.pairs.stats[model];
- const other=input==="orange"?"purple":"orange";
+ const other=data.pairs.swaps[input];
  const cases=[...checks[input],checks[other][0]];
- const edits=["Original","Top right triangle red","Bottom left triangle red","Diamond turns "+other];
+ const edits=[...checks[input].map(test=>test.edit),"Diamond turns "+other.split("-").at(-1)];
  const panel=fold("What changes the decision?","Only a change in triangle color should flip the answer. These model tests were hidden from the agents.");
- const table=evidenceTable(["Image edit","Blue pair","Rule",d.models[model],"Yes logit"],cases.map((test,i)=>{
+ const table=evidenceTable(["Image edit","Detected pair","Rule",d.models[model],"Yes logit"],cases.map((test,i)=>{
    const score=test.scores[model];
-   return [edits[i],test.active?"On":"Off",test.matches?"Yes":"No",score>0?"Yes":"No",number(score,true)];
+   return [edits[i],test.pair,test.matches?"Yes":"No",score>0?"Yes":"No",number(score,true)];
  }));
  table.className="checks";
  cases.forEach((test,i)=>{
@@ -269,7 +270,7 @@ function modelChecks(){
 }
 function pairEvidence(body,c){
  const {model,method,input,d}=current;
- const total=c.trace.total,score=c.original[0],gap=score-total;
+ const total=c.trace?.total??c.bias,score=c.original[0],gap=score-total;
  if(method==="ice"){
    const baseline=data.pairs.cases[model+"-cbm-"+input];
    const rows=baseline.terms.map((t,i)=>{
@@ -279,7 +280,7 @@ function pairEvidence(body,c){
    rows.push(["Starting logit",number(baseline.bias),number(c.bias)],
              ["Recovered Yes logit",number(baseline.full.total,true),number(total,true)]);
    body.append(evidenceTable(["Concept","Bottleneck","ICE"],rows),
-     node("p","Same image and model. The writer received only the ICE evidence. We fitted ICE on matching pairs with orange diamonds, so its dictionary has no purple diamond.","supplement"));
+     node("p","Both methods explain the same image and model. ICE learned from matching pairs with orange diamonds. It has no concept for a mixed pair or a purple diamond.","supplement"));
  }else{
    const rows=c.terms.map(t=>{
      const v=t.values[0],share=t.mask.flat().reduce((s,x)=>s+x,0);
@@ -293,10 +294,12 @@ function pairEvidence(body,c){
  }
  const comparison=node("p","","balance");
  comparison.append(node("b",d.models[model]+" Yes logit "+number(score,true)),document.createElement("br"),
+   !c.trace?"Both concepts are missing. Only the starting logit remains. No reader or writer ran.":
    Math.abs(gap)<1e-6?"The contributions and starting logit match the model score.":
     "ICE leaves out "+number(gap,true)+". "+((total>0)===(score>0)?"Both scores favor the same answer.":"ICE favors "+(total>0?"Yes":"No")+" while the model predicts "+c.answer+"."));
  body.append(comparison,modelChecks());
- const naming=fold("How were the concepts named?","The naming agent saw three reference examples per concept, cropped to the most active tiles. It named the shape and color. The number of active tiles determines whether the label describes a pair.");
+ if(!c.trace)return;
+ const naming=fold("How were the concepts named?","The naming agent saw three reference examples per concept, cropped to the most active tiles. It named the shape and colors. The number of active tiles determines whether the label describes a pair.");
  for(const t of c.terms){
    const ref=data.pairs.refs[t.key],text=node("div");
    text.append(node("b",t.name),node("p",c.trace.names?.[t.key]??ref.raw),fold("Naming prompt and masks",ref.question+"\n"+ref.masks.map((m,i)=>"Image "+ref.indices[i]+"   "+JSON.stringify(m)).join("\n")));
@@ -320,7 +323,10 @@ function vehicleEvidence(body,c){
  body.append(node("p",notes.join(" "),"supplement"));
 }
 function addEvidence(body,c){
- if(current.set==="pairs")pairEvidence(body,c);
+ if(current.set==="pairs"){
+   pairEvidence(body,c);
+   if(!c.trace)return;
+ }
  else if(current.set==="vehicles"){
    vehicleEvidence(body,c);
    if(!c.trace)return;
@@ -372,7 +378,7 @@ async function rerun(state,full){
 function inspectEvidence(){
  const body=open("Evidence behind the explanation");
  addEvidence(body,getCase(current));
- if(!document.body.dataset.live)return;
+ if(!document.body.dataset.live||(current.set==="pairs"&&!getCase(current).trace))return;
  const result=node("div"),buttons=node("div");
  function addButton(label,full){
    const b=node("button",label);buttons.append(b);

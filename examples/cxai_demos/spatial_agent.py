@@ -27,7 +27,14 @@ SINGLE = (
 
 def description(raw, count):
     label = raw.strip(" .\n").replace(",", "").lower()
-    return (label.capitalize() + " pair") if count == 2 else label.capitalize()
+    if count == 2:
+        # The visual model sometimes puts the shape before the two colors.
+        words = label.split()
+        if len(words) == 3 and words[0] == "triangle":
+            shape, first, second = words
+            label = f"{first}-{second} {shape}"
+        return label.capitalize() + " pair"
+    return label.capitalize()
 
 
 def spatial_evidence(axes, values, support, bias):

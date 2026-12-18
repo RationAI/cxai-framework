@@ -116,7 +116,7 @@ def talk_run(data, key, mode, agent, vision=None):
 
 
 @lru_cache(maxsize=1)
-def vehicle_examples():
+def demo_examples():
     demo = (ROOT / "docs/demo.html").read_text(encoding="utf-8")
     payload = demo.split('<script id="data" type="application/json">', 1)[1]
     return json.loads(payload.split("</script>", 1)[0])
@@ -190,7 +190,7 @@ def handler(page, agent, vision=None):
                     raise ValueError
                 args = json.loads(self.rfile.read(length))
                 if self.path == "/vehicle-agent":
-                    demo = vehicle_examples()
+                    demo = demo_examples()
                     if args["method"] not in demo["vehicleMethods"]:
                         raise ValueError
                     entry = demo["vehicles"][args["input"]][args["method"]]
@@ -202,9 +202,7 @@ def handler(page, agent, vision=None):
                     self.reply(json.dumps(dict(trace=trace)), "application/json")
                     return
                 if self.path == "/talk-agent":
-                    data = json.loads(
-                        (ROOT / "examples/web/talk/agents.json").read_text()
-                    )
+                    data = demo_examples()["pairs"]
                     if args.get("fresh") and not vision:
                         raise ValueError
                     result = talk_run(

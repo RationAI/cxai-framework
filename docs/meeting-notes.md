@@ -36,15 +36,19 @@ All five stops use Kandinsky patterns. We call the classifiers A and B to avoid 
 
 | Key | Change | What to notice |
 |---|---|---|
-| [1](meeting.html#demo/pairs/balanced/cbm/purple) | Start with A and a purple diamond. Ask which edit should flip the decision. | A answers Yes correctly. **What changes the decision?** shows that changing one triangle flips the answer and changing the diamond leaves it unchanged. Both diamond colors contribute the same +0.332, so a nonzero term alone does not demonstrate a color bias. |
-| [2](meeting.html#demo/pairs/biased/cbm/orange) | Show B with an orange diamond. | The answer is still correct, the contributions sum to +2.598 and the agent reports them accurately. The orange diamond contributes twice as much as the pair. Ask what will happen if it turns purple. |
-| [3](meeting.html#demo/pairs/biased/cbm/purple) | Change only the diamond. | B now says No although the triangles still match. The score is −0.543. Expand **What changes the decision?** to compare the two edits. This is the shortcut in action. |
-| [4](meeting.html#demo/pairs/biased/ice/purple) | Keep B and the same drawing. Switch to ICE. | The agent sees only the blue triangle pair (+0.866). Its evidence favors Yes. The missing purple diamond (−1.409) explains why B actually says No. |
+| [1](meeting.html#demo/pairs/balanced/cbm/purple) | Start with A, two blue triangles on a diagonal and a purple diamond. Ask which edit should flip the decision. | A answers Yes correctly. **What changes the decision?** shows that changing one triangle flips the answer and changing the diamond leaves it unchanged. Both diamond colors contribute the same +0.332, so a nonzero term alone does not demonstrate a color bias. |
+| [2](meeting.html#demo/pairs/biased/cbm/red-orange) | Switch to B. Both triangles are now red and on the bottom row. The orange diamond is at the top left. | The answer is still correct, the contributions sum to +2.598 and the agent reports them accurately. The orange diamond contributes twice as much as the pair. Ask what will happen if it turns purple. |
+| [3](meeting.html#demo/pairs/biased/cbm/red-purple) | Change only the diamond. | B now says No although the triangles still match. The score is −0.543. Expand **What changes the decision?** to compare the two edits. This is the shortcut in action. |
+| [4](meeting.html#demo/pairs/biased/ice/red-purple) | Keep B and the same drawing. Switch to ICE. | The agent sees only the red triangle pair (+0.866). Its evidence favors Yes. The missing purple diamond (−1.409) explains why B actually says No. |
 | [5](meeting.html#demo/pairs/balanced/ice/purple) | Return to the exact image and classifier from **1**. Change only the explanation method to ICE. | Ask what the writer could have known. Press **E** to compare the two explanations side by side. The blue pair still contributes +1.592. ICE has no purple feature, so +0.332 never reaches the writer. Both sums favor Yes. |
+
+**Optional writer error.** Select [the mixed pair with an orange diamond](meeting.html#demo/pairs/balanced/cbm/mixed-orange). CNN A correctly predicts No. Under **Show evidence**, the readers give −2.520 for the pair and +0.332 for the diamond. The writer repeats +0.332 for both and says both favor No. The final answer sounds right even though the writer misreports the evidence. The same error occurs with the purple diamond.
+
+Switch to ICE with the mixed pair. Only the orange diamond contributes, so the explanation now favors Yes. With a purple diamond, ICE recognizes neither concept and the agent gets no evidence.
 
 A trained on balanced data. B saw only orange diamonds with matching triangles and purple diamonds with mismatches. The training condition changes which cue works. The paired test establishes whether the decision depends on diamond color. It cannot establish the model’s full reasoning on arbitrary inputs.
 
-If asked, the Kandinsky-style classifier has a trained tile detector. We split each concept’s relative importance evenly over its detected tiles, an illustrative extension. The blue pair counts once. ICE was fitted on matching scenes with orange diamonds. This limitation belongs to this fit. Changing the diamond flipped 256 of 256 held-out decisions of the biased classifier and none of the balanced classifier’s decisions. Model accuracy was 256/512 and 512/512 respectively. These are controlled interventions. The hand-picked agent replies give no estimate of error frequency.
+If asked, the Kandinsky-style classifier has a trained tile detector. We split each concept’s relative importance evenly over its detected tiles, an illustrative extension. Each pair counts once. ICE was fitted on matching scenes with orange diamonds. This limitation belongs to this fit. Changing the diamond flipped 256 of 256 held-out decisions of the biased classifier and none of the balanced classifier’s decisions. Model accuracy was 256/512 and 512/512 respectively. These are controlled interventions. The hand-picked agent replies give no estimate of error frequency.
 
 ## Slide 10, conclusion and future work
 
@@ -72,6 +76,6 @@ In **4**, ask whether the agent can explain the negative score from the evidence
 
 ## Sources and rehearsal
 
-The recap follows the original RationAI Beamer talk in explain-alphailp, slides 1–8. The [Beamer source](../examples/web/meeting/meeting.tex) and [demo builder](../scripts/meeting.py) are editable. Inspect the [color intervention](../examples/web/pairs.json), [agent calls](../examples/web/talk/agents.json), [word comparisons](../examples/web/recordings-words.json) and [digits](../examples/web/sums.json).
+The recap follows the original RationAI Beamer talk in explain-alphailp, slides 1–8. The [Beamer source](../examples/web/meeting/meeting.tex) and [demo builder](../scripts/meeting.py) are editable. Inspect the [color intervention](../examples/web/pairs.json), [blue pair calls](../examples/web/talk/agents.json), [red and mixed pair calls](../examples/web/meeting/patterns.json), [word comparisons](../examples/web/recordings-words.json) and [digits](../examples/web/sums.json).
 
 Rebuild from the repository root with `OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 uv run python scripts/meeting.py` using pdfLaTeX and Poppler. The two threads match the setting used to record the classifier scores. For optional [live calls](verbalization.md), start the local server and open [the meeting](http://127.0.0.1:8765/meeting.html). Use recorded replies during the presentation. They preserve the comparison and avoid inference delays.

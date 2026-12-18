@@ -67,6 +67,13 @@ PYTHONPATH=examples uv run --with llama-cpp-python==0.3.38 --extra-index-url htt
 uv run python scripts/presentation.py
 ```
 
+The meeting demo reuses the blue pair recordings and adds [red and mixed triangle pairs](../examples/web/meeting/patterns.json). To regenerate those additional calls and rebuild the demo, run
+
+```bash
+PYTHONPATH=examples uv run --with llama-cpp-python==0.3.38 --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu scripts/meeting_pairs.py /tmp/cx-v2.gguf /tmp/cx-v2-proj.gguf
+OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 uv run python scripts/meeting.py
+```
+
 ### Handwritten addition
 
 The digit classifiers train on 1,437 handwritten images from scikit-learn and predict a digit for each side. A fixed rule adds those predictions. The CNN got 62,130 and the linear classifier 60,383 of 64,620 sums correct. These are all unordered pairs of different images from a single 360-image test split. Pairs reuse images. The five illustrated pairs were selected to show particular successes and failures.

@@ -36,16 +36,19 @@ def test_meeting_offline_replays(monkeypatch):
 def test_bookmarked_contrasts():
     data = payload((ROOT / "docs/demo.html").read_text(), "data")
     pairs = data["pairs"]["cases"]
-    assert pairs["biased-cbm-orange"]["score"] > 0
-    purple = pairs["biased-cbm-purple"]
-    ice = pairs["biased-ice-purple"]
+    assert pairs["biased-cbm-red-orange"]["score"] > 0
+    purple = pairs["biased-cbm-red-purple"]
+    ice = pairs["biased-ice-red-purple"]
     assert ice["score"] == purple["score"] < 0 < ice["full"]["total"]
     assert purple["full"]["total"] == pytest.approx(purple["score"])
     a, b = (data["words"][key] for key in ["into", "from"])
     assert a["scores"] == [4, 2] and b["scores"] == [2, 4]
     assert a["axbench"]["trace"] == b["axbench"]["trace"]
     assert "pilot" not in a["axbench"] and "pilot" not in data["pairs"]
-    for case in pairs.values():
+    for key, case in pairs.items():
+        if key.endswith("ice-mixed-purple"):
+            assert case["terms"] == [] and "full" not in case
+            continue
         trace = case["full"]
         text = trace["writer"]["raw"].lower()
         assert "named concept" not in text
@@ -79,11 +82,49 @@ def test_writer_keeps_the_method_score_separate_from_the_model():
 
 def test_pair_detector_is_sensitive_to_each_triangle():
     pairs = payload((ROOT / "docs/demo.html").read_text(), "data")["pairs"]
-    for color, original in pairs["images"].items():
-        checks = pairs["checks"][color]
+    assert len(set(pairs["images"].values())) == 6
+    for key, original in pairs["images"].items():
+        checks = pairs["checks"][key]
         assert checks[0]["image"] == original
         assert len({c["image"] for c in checks}) == 3
-        assert [c["active"] for c in checks] == [True, False, False]
+        assert all(c["matches"] != checks[0]["matches"] for c in checks[1:])
+        assert all(c["pair"] != checks[0]["pair"] for c in checks[1:])
+        assert pairs["swaps"][pairs["swaps"][key]] == key
+
+
+def test_pattern_masks_match_the_displayed_tiles():
+    import base64
+    from io import BytesIO
+
+    import numpy as np
+    from PIL import Image
+    from cxai_demos.kandinsky_pairs import PALETTE, TILE
+
+    pairs = payload((ROOT / "docs/demo.html").read_text(), "data")["pairs"]
+    positions = set()
+    for key, url in pairs["images"].items():
+        image = np.array(Image.open(BytesIO(base64.b64decode(url.split(",")[1]))))
+        centers = image[TILE // 2 :: TILE, TILE // 2 :: TILE, :3] / 255
+        tiles = np.linalg.norm(centers[..., None, :] - PALETTE.numpy(), axis=-1).argmin(
+            -1
+        )
+        positions.add(tuple((tiles < 2).flatten()))
+        triangles = sorted(tiles[tiles < 2].tolist())
+        pair = {(0, 0): "0", (1, 1): "1", (0, 1): "2"}[tuple(triangles)]
+        diamond = "3" if key.endswith("orange") else "4"
+        for model in ("balanced", "biased"):
+            for method in ("cbm", "ice"):
+                case = pairs["cases"][f"{model}-{method}-{key}"]
+                expected = {pair, diamond}
+                if method == "ice":
+                    expected -= {"2", "4"}
+                assert {term["key"] for term in case["terms"]} == expected
+                for term in case["terms"]:
+                    mask = (
+                        tiles < 2 if term["key"] == pair else tiles == int(diamond) - 1
+                    )
+                    np.testing.assert_array_equal(np.asarray(term["mask"]) > 0, mask)
+    assert len(positions) == 3
 
 
 def test_correct_answer_can_hide_a_diamond_shortcut():
@@ -93,14 +134,14 @@ def test_correct_answer_can_hide_a_diamond_shortcut():
         stats = pairs["stats"][key]
         assert stats["layouts"] == 256 and stats["flips"] == flips
         assert checks["orange"][0]["scores"][key] > 0
-        for color in ("orange", "purple"):
-            for case in checks[color]:
+        for scene, edits in checks.items():
+            for case in edits:
                 yes = case["scores"][key] > 0
                 assert yes == (
-                    case["matches"] if key == "balanced" else color == "orange"
+                    case["matches"] if key == "balanced" else scene.endswith("orange")
                 )
-        row = pairs["cases"][f"{key}-cbm-orange"]
-        assert row["score"] == pytest.approx(row["full"]["total"])
+            row = pairs["cases"][f"{key}-cbm-{scene}"]
+            assert row["score"] == pytest.approx(row["full"]["total"])
 
 
 def test_ice_omits_the_diamond_but_preserves_the_decision():
@@ -117,9 +158,9 @@ def test_ice_omits_the_diamond_but_preserves_the_decision():
 def test_vehicle_gallery_matches_review_and_scoring_rules(monkeypatch):
     monkeypatch.syspath_prepend(str(ROOT / "scripts"))
     from cxai_demos.index import VARIANTS
-    from serve_explorer import vehicle_examples, vehicle_run
+    from serve_explorer import demo_examples, vehicle_run
 
-    data = vehicle_examples()
+    data = demo_examples()
     methods = data["vehicleMethods"]
     assert set(methods) == {case.id for case in VARIANTS if case.domain == "vehicles"}
     for drawing in data["vehicles"].values():
