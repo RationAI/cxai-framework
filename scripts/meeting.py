@@ -104,7 +104,7 @@ def write_recording(model, refs, traces):
 def demo_data():
     """Recreate each trace from the recorded raw replies, checking every input."""
     from cxai.agent import explain
-    from meeting_agent import select, selections
+    from meeting_agent import description, select, selections
 
     data = examples()
     archive = json.loads(RECORDING.read_text())
@@ -113,6 +113,9 @@ def demo_data():
         if refs[k] != dict(ref, raw=refs[k]["raw"]):
             raise ValueError(f"Stale naming evidence for concept {k}")
     data["pairs"]["refs"] = refs
+    data["pairs"]["pairNames"] = {
+        key: description(refs[key]["raw"], 2) for key in ("5", "2")
+    }
     data["agent"] = archive["model"]
     saved = archive["traces"]
     for choice in selections(data):

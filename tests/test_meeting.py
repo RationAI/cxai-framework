@@ -110,7 +110,30 @@ def test_same_protocol_for_every_selection(monkeypatch):
         meeting_run(data, ["pairs", "balanced", "cbm", "purple", "prompt-b"], replay)
 
 
-def test_stop_three_writer_misstates_a_contribution_but_preserves_the_total():
+def test_grouping_keeps_the_scores_but_loses_the_distinction_in_the_name():
+    data = payload((ROOT / "docs/demo.html").read_text(), "data")["pairs"]
+    assert data["pairNames"]["5"] == data["pairNames"]["2"] == "Red-blue triangle pair"
+    for model in ("balanced", "biased"):
+        for key in data["images"]:
+            base = data["cases"][f"{model}-cbm-{key}"]
+            grouped = data["cases"][f"{model}-grouped-{key}"]
+            assert grouped["score"] == base["score"]
+            assert grouped["trace"]["totals"] == base["trace"]["totals"]
+            assert grouped["size"] == 4
+            for before, after in zip(base["terms"], grouped["terms"], strict=True):
+                axis = "5" if before["key"] in ("0", "1") else before["key"]
+                assert after == dict(before, key=axis)
+            axis = "5" if base["matches"] else "2"
+            i = next(i for i, t in enumerate(grouped["terms"]) if t["key"] == axis)
+            assert grouped["trace"]["readers"][i]["name"] == data["pairNames"][axis]
+    case = data["cases"]["balanced-grouped-purple"]
+    assert case["matches"] and data["checks"]["purple"][0]["pair"] == "Blue pair"
+    reply = case["trace"]["writer"]["raw"]
+    assert data["pairNames"]["5"] in reply
+    assert all(f"{term['value']:+.3f}" in reply for term in case["terms"])
+
+
+def test_last_stop_writer_misstates_a_contribution_but_preserves_the_total():
     data = payload((ROOT / "docs/demo.html").read_text(), "data")["pairs"]
     assert data["images"]["split-orange"] != data["images"]["mixed-orange"]
     a, b = (

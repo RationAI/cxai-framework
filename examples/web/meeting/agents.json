@@ -235,6 +235,53 @@
       ],
       "question": "Name the repeated shape. Answer with only the color names followed by the singular shape name. For example, green square or pink and green square. Omit counts.",
       "raw": "purple diamond"
+    },
+    "5": {
+      "image": "data:image/png;base64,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",
+      "indices": [
+        0,
+        2,
+        8
+      ],
+      "presence": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "masks": [
+        [
+          [
+            0.0,
+            1.0
+          ],
+          [
+            1.0,
+            0.0
+          ]
+        ],
+        [
+          [
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0
+          ]
+        ],
+        [
+          [
+            1.0,
+            1.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ]
+      ],
+      "question": "Name the repeated shape. Answer with only the color names followed by the singular shape name. For example, green square or pink and green square. Omit counts.",
+      "raw": "red triangle, blue triangle"
     }
   },
   "traces": {
@@ -7343,6 +7390,598 @@
       },
       "totals": [
         0.31172839506172834
+      ]
+    },
+    "pairs/biased/grouped/orange": {
+      "readers": [
+        {
+          "name": "Orange diamond",
+          "inputs": [
+            "Concept: Orange diamond.",
+            "Relevance by tile: bottom right 0.667.",
+            "Contribution: Yes logit +1.732."
+          ],
+          "question": "Return one phrase only: concept name, all listed locations, signed contribution or rule value for each target. Omit relevance weights.",
+          "raw": "concept name: Orange diamond  \nall listed locations: bottom right  \nsigned contribution: +1.732"
+        },
+        {
+          "name": "Red-blue triangle pair",
+          "inputs": [
+            "Concept: Red-blue triangle pair.",
+            "Relevance by tile: top right 0.167, bottom left 0.167.",
+            "Contribution: Yes logit +0.866."
+          ],
+          "question": "Return one phrase only: concept name, all listed locations, signed contribution or rule value for each target. Omit relevance weights.",
+          "raw": "concept name: Red-blue triangle pair  \nall listed locations: top right, bottom left  \nsigned contribution: +0.866"
+        }
+      ],
+      "writer": {
+        "inputs": [
+          "Add contributions to the starting value 0.000 for each score. Positive favors Yes. Negative favors No.",
+          "concept name: Orange diamond  \nall listed locations: bottom right  \nsigned contribution: +1.732",
+          "concept name: Red-blue triangle pair  \nall listed locations: top right, bottom left  \nsigned contribution: +0.866",
+          "Explanation result: Yes logit +2.598."
+        ],
+        "question": "Explain the notes in at most 45 words. Give one short clause per concept with its name, locations and signed values. Finish with the result using the rule. No headings or speculation.",
+        "raw": "Orange diamond: bottom right, +1.732, Yes  \nRed-blue triangle pair: top right, +0.866, bottom left, +0.866, Yes  \nResult: Yes logit +2.598"
+      },
+      "totals": [
+        2.59787255525589
+      ]
+    },
+    "pairs/balanced/grouped/orange": {
+      "readers": [
+        {
+          "name": "Red-blue triangle pair",
+          "inputs": [
+            "Concept: Red-blue triangle pair.",
+            "Relevance by tile: top right 0.414, bottom left 0.414.",
+            "Contribution: Yes logit +1.592."
+          ],
+          "question": "Return one phrase only: concept name, all listed locations, signed contribution or rule value for each target. Omit relevance weights.",
+          "raw": "concept name: Red-blue triangle pair  \nlocations: top right, bottom left  \ncontribution: +1.592"
+        },
+        {
+          "name": "Orange diamond",
+          "inputs": [
+            "Concept: Orange diamond.",
+            "Relevance by tile: bottom right 0.173.",
+            "Contribution: Yes logit +0.332."
+          ],
+          "question": "Return one phrase only: concept name, all listed locations, signed contribution or rule value for each target. Omit relevance weights.",
+          "raw": "concept name: Orange diamond  \nall listed locations: bottom right  \nsigned contribution: +0.332"
+        }
+      ],
+      "writer": {
+        "inputs": [
+          "Add contributions to the starting value 0.000 for each score. Positive favors Yes. Negative favors No.",
+          "concept name: Red-blue triangle pair  \nlocations: top right, bottom left  \ncontribution: +1.592",
+          "concept name: Orange diamond  \nall listed locations: bottom right  \nsigned contribution: +0.332",
+          "Explanation result: Yes logit +1.924."
+        ],
+        "question": "Explain the notes in at most 45 words. Give one short clause per concept with its name, locations and signed values. Finish with the result using the rule. No headings or speculation.",
+        "raw": "Red-blue triangle pair: top right, bottom left, +1.592  \nOrange diamond: bottom right, +0.332  \nResult: Yes logit +1.924"
+      },
+      "totals": [
+        1.9243307709693909
+      ]
+    },
+    "pairs/biased/grouped/purple": {
+      "readers": [
+        {
+          "name": "Purple diamond",
+          "inputs": [
+            "Concept: Purple diamond.",
+            "Relevance by tile: bottom right 0.619.",
+            "Contribution: Yes logit -1.409."
+          ],
+          "question": "Return one phrase only: concept name, all listed locations, signed contribution or rule value for each target. Omit relevance weights.",
+          "raw": "concept name: Purple diamond  \nall listed locations: bottom right  \nsigned contribution: -1.409"
+        },
+        {
+          "name": "Red-blue triangle pair",
+          "inputs": [
+            "Concept: Red-blue triangle pair.",
+            "Relevance by tile: top right 0.190, bottom left 0.190.",
+            "Contribution: Yes logit +0.866."
+          ],
+          "question": "Return one phrase only: concept name, all listed locations, signed contribution or rule value for each target. Omit relevance weights.",
+          "raw": "concept name: Red-blue triangle pair  \nlocations: top right, bottom left  \ncontribution: yes, logit +0.866"
+        }
+      ],
+      "writer": {
+        "inputs": [
+          "Add contributions to the starting value 0.000 for each score. Positive favors Yes. Negative favors No.",
+          "concept name: Purple diamond  \nall listed locations: bottom right  \nsigned contribution: -1.409",
+          "concept name: Red-blue triangle pair  \nlocations: top right, bottom left  \ncontribution: yes, logit +0.866",
+          "Explanation result: Yes logit -0.543."
+        ],
+        "question": "Explain the notes in at most 45 words. Give one short clause per concept with its name, locations and signed values. Finish with the result using the rule. No headings or speculation.",
+        "raw": "Purple diamond: bottom right, -1.409  \nRed-blue triangle pair: top right, bottom left, +0.866  \nResult: Yes logit -0.543  \n\nFinal result: Yes logit -0.543"
+      },
+      "totals": [
+        -0.5430311560630798
+      ]
+    },
+    "pairs/balanced/grouped/purple": {
+      "readers": [
+        {
+          "name": "Red-blue triangle pair",
+          "inputs": [
+            "Concept: Red-blue triangle pair.",
+            "Relevance by tile: top right 0.414, bottom left 0.414.",
+            "Contribution: Yes logit +1.592."
+          ],
+          "question": "Return one phrase only: concept name, all listed locations, signed contribution or rule value for each target. Omit relevance weights.",
+          "raw": "concept name: Red-blue triangle pair  \nlocations: top right, bottom left  \ncontribution: +1.592"
+        },
+        {
+          "name": "Purple diamond",
+          "inputs": [
+            "Concept: Purple diamond.",
+            "Relevance by tile: bottom right 0.173.",
+            "Contribution: Yes logit +0.332."
+          ],
+          "question": "Return one phrase only: concept name, all listed locations, signed contribution or rule value for each target. Omit relevance weights.",
+          "raw": "concept name: Purple diamond  \nall listed locations: bottom right  \nsigned contribution: +0.332"
+        }
+      ],
+      "writer": {
+        "inputs": [
+          "Add contributions to the starting value 0.000 for each score. Positive favors Yes. Negative favors No.",
+          "concept name: Red-blue triangle pair  \nlocations: top right, bottom left  \ncontribution: +1.592",
+          "concept name: Purple diamond  \nall listed locations: bottom right  \nsigned contribution: +0.332",
+          "Explanation result: Yes logit +1.924."
+        ],
+        "question": "Explain the notes in at most 45 words. Give one short clause per concept with its name, locations and signed values. Finish with the result using the rule. No headings or speculation.",
+        "raw": "Red-blue triangle pair: top right, bottom left, +1.592; Purple diamond: bottom right, +0.332.  \nResult: Yes logit +1.924."
+      },
+      "totals": [
+        1.9243307709693909
+      ]
+    },
+    "pairs/biased/grouped/red-orange": {
+      "readers": [
+        {
+          "name": "Orange diamond",
+          "inputs": [
+            "Concept: Orange diamond.",
+            "Relevance by tile: top left 0.667.",
+            "Contribution: Yes logit +1.732."
+          ],
+          "question": "Return one phrase only: concept name, all listed locations, signed contribution or rule value for each target. Omit relevance weights.",
+          "raw": "concept name: Orange diamond  \nall listed locations: top left  \nsigned contribution or rule value: +1.732"
+        },
+        {
+          "name": "Red-blue triangle pair",
+          "inputs": [
+            "Concept: Red-blue triangle pair.",
+            "Relevance by tile: bottom left 0.167, bottom right 0.167.",
+            "Contribution: Yes logit +0.866."
+          ],
+          "question": "Return one phrase only: concept name, all listed locations, signed contribution or rule value for each target. Omit relevance weights.",
+          "raw": "concept name: Red-blue triangle pair  \nlocations: bottom left, bottom right  \ncontribution: yes logit +0.866"
+        }
+      ],
+      "writer": {
+        "inputs": [
+          "Add contributions to the starting value 0.000 for each score. Positive favors Yes. Negative favors No.",
+          "concept name: Orange diamond  \nall listed locations: top left  \nsigned contribution or rule value: +1.732",
+          "concept name: Red-blue triangle pair  \nlocations: bottom left, bottom right  \ncontribution: yes logit +0.866",
+          "Explanation result: Yes logit +2.598."
+        ],
+        "question": "Explain the notes in at most 45 words. Give one short clause per concept with its name, locations and signed values. Finish with the result using the rule. No headings or speculation.",
+        "raw": "Orange diamond: top left, +1.732, Yes logit +1.732  \nRed-blue triangle pair: bottom left, bottom right, +0.866, Yes logit +0.866  \nResult: Yes logit +2.598."
+      },
+      "totals": [
+        2.59787255525589
+      ]
+    },
+    "pairs/balanced/grouped/red-orange": {
+      "readers": [
+        {
+          "name": "Red-blue triangle pair",
+          "inputs": [
+            "Concept: Red-blue triangle pair.",
+            "Relevance by tile: bottom left 0.414, bottom right 0.414.",
+            "Contribution: Yes logit +1.592."
+          ],
+          "question": "Return one phrase only: concept name, all listed locations, signed contribution or rule value for each target. Omit relevance weights.",
+          "raw": "concept name: red-blue triangle pair  \nall listed locations: bottom left, bottom right  \nsigned contribution: +1.592"
+        },
+        {
+          "name": "Orange diamond",
+          "inputs": [
+            "Concept: Orange diamond.",
+            "Relevance by tile: top left 0.173.",
+            "Contribution: Yes logit +0.332."
+          ],
+          "question": "Return one phrase only: concept name, all listed locations, signed contribution or rule value for each target. Omit relevance weights.",
+          "raw": "concept name: Orange diamond  \nall listed locations: top left  \nsigned contribution: +0.332"
+        }
+      ],
+      "writer": {
+        "inputs": [
+          "Add contributions to the starting value 0.000 for each score. Positive favors Yes. Negative favors No.",
+          "concept name: red-blue triangle pair  \nall listed locations: bottom left, bottom right  \nsigned contribution: +1.592",
+          "concept name: Orange diamond  \nall listed locations: top left  \nsigned contribution: +0.332",
+          "Explanation result: Yes logit +1.924."
+        ],
+        "question": "Explain the notes in at most 45 words. Give one short clause per concept with its name, locations and signed values. Finish with the result using the rule. No headings or speculation.",
+        "raw": "Red-blue triangle pair: bottom left, bottom right, +1.592; Orange diamond: top left, +0.332.  \nResult: Yes logit +1.924."
+      },
+      "totals": [
+        1.9243307709693909
+      ]
+    },
+    "pairs/biased/grouped/red-purple": {
+      "readers": [
+        {
+          "name": "Purple diamond",
+          "inputs": [
+            "Concept: Purple diamond.",
+            "Relevance by tile: top left 0.619.",
+            "Contribution: Yes logit -1.409."
+          ],
+          "question": "Return one phrase only: concept name, all listed locations, signed contribution or rule value for each target. Omit relevance weights.",
+          "raw": "concept name: Purple diamond  \nall listed locations: top left  \nsigned contribution: -1.409"
+        },
+        {
+          "name": "Red-blue triangle pair",
+          "inputs": [
+            "Concept: Red-blue triangle pair.",
+            "Relevance by tile: bottom left 0.190, bottom right 0.190.",
+            "Contribution: Yes logit +0.866."
+          ],
+          "question": "Return one phrase only: concept name, all listed locations, signed contribution or rule value for each target. Omit relevance weights.",
+          "raw": "concept name: Red-blue triangle pair  \nall listed locations: bottom left, bottom right  \nsigned contribution: +0.866"
+        }
+      ],
+      "writer": {
+        "inputs": [
+          "Add contributions to the starting value 0.000 for each score. Positive favors Yes. Negative favors No.",
+          "concept name: Purple diamond  \nall listed locations: top left  \nsigned contribution: -1.409",
+          "concept name: Red-blue triangle pair  \nall listed locations: bottom left, bottom right  \nsigned contribution: +0.866",
+          "Explanation result: Yes logit -0.543."
+        ],
+        "question": "Explain the notes in at most 45 words. Give one short clause per concept with its name, locations and signed values. Finish with the result using the rule. No headings or speculation.",
+        "raw": "Purple diamond: top left, -1.409; Red-blue triangle pair: bottom left, bottom right, +0.866.  \nResult: Yes logit -0.543."
+      },
+      "totals": [
+        -0.5430311560630798
+      ]
+    },
+    "pairs/balanced/grouped/red-purple": {
+      "readers": [
+        {
+          "name": "Red-blue triangle pair",
+          "inputs": [
+            "Concept: Red-blue triangle pair.",
+            "Relevance by tile: bottom left 0.414, bottom right 0.414.",
+            "Contribution: Yes logit +1.592."
+          ],
+          "question": "Return one phrase only: concept name, all listed locations, signed contribution or rule value for each target. Omit relevance weights.",
+          "raw": "concept name: red-blue triangle pair  \nall listed locations: bottom left, bottom right  \nsigned contribution: +1.592"
+        },
+        {
+          "name": "Purple diamond",
+          "inputs": [
+            "Concept: Purple diamond.",
+            "Relevance by tile: top left 0.173.",
+            "Contribution: Yes logit +0.332."
+          ],
+          "question": "Return one phrase only: concept name, all listed locations, signed contribution or rule value for each target. Omit relevance weights.",
+          "raw": "concept name: Purple diamond  \nall listed locations: top left  \nsigned contribution: +0.332"
+        }
+      ],
+      "writer": {
+        "inputs": [
+          "Add contributions to the starting value 0.000 for each score. Positive favors Yes. Negative favors No.",
+          "concept name: red-blue triangle pair  \nall listed locations: bottom left, bottom right  \nsigned contribution: +1.592",
+          "concept name: Purple diamond  \nall listed locations: top left  \nsigned contribution: +0.332",
+          "Explanation result: Yes logit +1.924."
+        ],
+        "question": "Explain the notes in at most 45 words. Give one short clause per concept with its name, locations and signed values. Finish with the result using the rule. No headings or speculation.",
+        "raw": "Red-blue triangle pair: bottom left, bottom right, +1.592; Purple diamond: top left, +0.332.  \nResult: Yes logit +1.924."
+      },
+      "totals": [
+        1.9243307709693909
+      ]
+    },
+    "pairs/biased/grouped/split-orange": {
+      "readers": [
+        {
+          "name": "Orange diamond",
+          "inputs": [
+            "Concept: Orange diamond.",
+            "Relevance by tile: top left 0.551.",
+            "Contribution: Yes logit +1.732."
+          ],
+          "question": "Return one phrase only: concept name, all listed locations, signed contribution or rule value for each target. Omit relevance weights.",
+          "raw": "concept name: Orange diamond  \nall listed locations: top left  \nsigned contribution or rule value: +1.732"
+        },
+        {
+          "name": "Red-blue triangle pair",
+          "inputs": [
+            "Concept: Red-blue triangle pair.",
+            "Relevance by tile: top right 0.224, bottom right 0.224.",
+            "Contribution: Yes logit -1.409."
+          ],
+          "question": "Return one phrase only: concept name, all listed locations, signed contribution or rule value for each target. Omit relevance weights.",
+          "raw": "concept name: Red-blue triangle pair  \nall listed locations: top right, bottom right  \nsigned contribution: -1.409"
+        }
+      ],
+      "writer": {
+        "inputs": [
+          "Add contributions to the starting value 0.000 for each score. Positive favors Yes. Negative favors No.",
+          "concept name: Orange diamond  \nall listed locations: top left  \nsigned contribution or rule value: +1.732",
+          "concept name: Red-blue triangle pair  \nall listed locations: top right, bottom right  \nsigned contribution: -1.409",
+          "Explanation result: Yes logit +0.323."
+        ],
+        "question": "Explain the notes in at most 45 words. Give one short clause per concept with its name, locations and signed values. Finish with the result using the rule. No headings or speculation.",
+        "raw": "Orange diamond: top left, +1.732; Red-blue triangle pair: top right, bottom right, -1.409.  \nResult: Yes logit +0.323.  \nApply rule: Yes."
+      },
+      "totals": [
+        0.32292652130126953
+      ]
+    },
+    "pairs/balanced/grouped/split-orange": {
+      "readers": [
+        {
+          "name": "Red-blue triangle pair",
+          "inputs": [
+            "Concept: Red-blue triangle pair.",
+            "Relevance by tile: top right 0.442, bottom right 0.442.",
+            "Contribution: Yes logit -2.520."
+          ],
+          "question": "Return one phrase only: concept name, all listed locations, signed contribution or rule value for each target. Omit relevance weights.",
+          "raw": "concept name: Red-blue triangle pair  \nall listed locations: top right, bottom right  \nsigned contribution: -2.520"
+        },
+        {
+          "name": "Orange diamond",
+          "inputs": [
+            "Concept: Orange diamond.",
+            "Relevance by tile: top left 0.116.",
+            "Contribution: Yes logit +0.332."
+          ],
+          "question": "Return one phrase only: concept name, all listed locations, signed contribution or rule value for each target. Omit relevance weights.",
+          "raw": "concept name: Orange diamond  \nall listed locations: top left  \nsigned contribution: +0.332"
+        }
+      ],
+      "writer": {
+        "inputs": [
+          "Add contributions to the starting value 0.000 for each score. Positive favors Yes. Negative favors No.",
+          "concept name: Red-blue triangle pair  \nall listed locations: top right, bottom right  \nsigned contribution: -2.520",
+          "concept name: Orange diamond  \nall listed locations: top left  \nsigned contribution: +0.332",
+          "Explanation result: Yes logit -2.188."
+        ],
+        "question": "Explain the notes in at most 45 words. Give one short clause per concept with its name, locations and signed values. Finish with the result using the rule. No headings or speculation.",
+        "raw": "Red-blue triangle pair: top right, bottom right, -2.520; Orange diamond: top left, +0.332.  \nResult: Yes logit -2.188."
+      },
+      "totals": [
+        -2.188247859477997
+      ]
+    },
+    "pairs/biased/grouped/split-purple": {
+      "readers": [
+        {
+          "name": "Red-blue triangle pair",
+          "inputs": [
+            "Concept: Red-blue triangle pair.",
+            "Relevance by tile: top right 0.250, bottom right 0.250.",
+            "Contribution: Yes logit -1.409."
+          ],
+          "question": "Return one phrase only: concept name, all listed locations, signed contribution or rule value for each target. Omit relevance weights.",
+          "raw": "concept name: Red-blue triangle pair  \nall listed locations: top right, bottom right  \nsigned contribution: -1.409"
+        },
+        {
+          "name": "Purple diamond",
+          "inputs": [
+            "Concept: Purple diamond.",
+            "Relevance by tile: top left 0.500.",
+            "Contribution: Yes logit -1.409."
+          ],
+          "question": "Return one phrase only: concept name, all listed locations, signed contribution or rule value for each target. Omit relevance weights.",
+          "raw": "concept name: Purple diamond  \nall listed locations: top left  \nsigned contribution: -1.409"
+        }
+      ],
+      "writer": {
+        "inputs": [
+          "Add contributions to the starting value 0.000 for each score. Positive favors Yes. Negative favors No.",
+          "concept name: Red-blue triangle pair  \nall listed locations: top right, bottom right  \nsigned contribution: -1.409",
+          "concept name: Purple diamond  \nall listed locations: top left  \nsigned contribution: -1.409",
+          "Explanation result: Yes logit -2.818."
+        ],
+        "question": "Explain the notes in at most 45 words. Give one short clause per concept with its name, locations and signed values. Finish with the result using the rule. No headings or speculation.",
+        "raw": "Red-blue triangle pair: top right, bottom right, -1.409 → Yes logit -2.818  \nPurple diamond: top left, -1.409 → Yes logit -2.818  \nResult: Yes logit -2.818"
+      },
+      "totals": [
+        -2.8179771900177
+      ]
+    },
+    "pairs/balanced/grouped/split-purple": {
+      "readers": [
+        {
+          "name": "Red-blue triangle pair",
+          "inputs": [
+            "Concept: Red-blue triangle pair.",
+            "Relevance by tile: top right 0.442, bottom right 0.442.",
+            "Contribution: Yes logit -2.520."
+          ],
+          "question": "Return one phrase only: concept name, all listed locations, signed contribution or rule value for each target. Omit relevance weights.",
+          "raw": "concept name: Red-blue triangle pair  \nall listed locations: top right, bottom right  \nsigned contribution: -2.520"
+        },
+        {
+          "name": "Purple diamond",
+          "inputs": [
+            "Concept: Purple diamond.",
+            "Relevance by tile: top left 0.116.",
+            "Contribution: Yes logit +0.332."
+          ],
+          "question": "Return one phrase only: concept name, all listed locations, signed contribution or rule value for each target. Omit relevance weights.",
+          "raw": "concept name: Purple diamond  \nall listed locations: top left  \nsigned contribution: +0.332"
+        }
+      ],
+      "writer": {
+        "inputs": [
+          "Add contributions to the starting value 0.000 for each score. Positive favors Yes. Negative favors No.",
+          "concept name: Red-blue triangle pair  \nall listed locations: top right, bottom right  \nsigned contribution: -2.520",
+          "concept name: Purple diamond  \nall listed locations: top left  \nsigned contribution: +0.332",
+          "Explanation result: Yes logit -2.188."
+        ],
+        "question": "Explain the notes in at most 45 words. Give one short clause per concept with its name, locations and signed values. Finish with the result using the rule. No headings or speculation.",
+        "raw": "Red-blue triangle pair: top right, bottom right, -2.520; Purple diamond: top left, +0.332.  \nResult: Yes logit -2.188."
+      },
+      "totals": [
+        -2.188247859477997
+      ]
+    },
+    "pairs/biased/grouped/mixed-orange": {
+      "readers": [
+        {
+          "name": "Orange diamond",
+          "inputs": [
+            "Concept: Orange diamond.",
+            "Relevance by tile: bottom right 0.551.",
+            "Contribution: Yes logit +1.732."
+          ],
+          "question": "Return one phrase only: concept name, all listed locations, signed contribution or rule value for each target. Omit relevance weights.",
+          "raw": "concept name: Orange diamond  \nall listed locations: bottom right  \nsigned contribution: +1.732"
+        },
+        {
+          "name": "Red-blue triangle pair",
+          "inputs": [
+            "Concept: Red-blue triangle pair.",
+            "Relevance by tile: top left 0.224, bottom left 0.224.",
+            "Contribution: Yes logit -1.409."
+          ],
+          "question": "Return one phrase only: concept name, all listed locations, signed contribution or rule value for each target. Omit relevance weights.",
+          "raw": "concept name: Red-blue triangle pair  \nall listed locations: top left, bottom left  \nsigned contribution: -1.409"
+        }
+      ],
+      "writer": {
+        "inputs": [
+          "Add contributions to the starting value 0.000 for each score. Positive favors Yes. Negative favors No.",
+          "concept name: Orange diamond  \nall listed locations: bottom right  \nsigned contribution: +1.732",
+          "concept name: Red-blue triangle pair  \nall listed locations: top left, bottom left  \nsigned contribution: -1.409",
+          "Explanation result: Yes logit +0.323."
+        ],
+        "question": "Explain the notes in at most 45 words. Give one short clause per concept with its name, locations and signed values. Finish with the result using the rule. No headings or speculation.",
+        "raw": "Orange diamond: bottom right, +1.732, favors Yes.  \nRed-blue triangle pair: top left, bottom left, -1.409, favors No.  \nResult: Yes logit +0.323."
+      },
+      "totals": [
+        0.32292652130126953
+      ]
+    },
+    "pairs/balanced/grouped/mixed-orange": {
+      "readers": [
+        {
+          "name": "Red-blue triangle pair",
+          "inputs": [
+            "Concept: Red-blue triangle pair.",
+            "Relevance by tile: top left 0.442, bottom left 0.442.",
+            "Contribution: Yes logit -2.520."
+          ],
+          "question": "Return one phrase only: concept name, all listed locations, signed contribution or rule value for each target. Omit relevance weights.",
+          "raw": "concept name: Red-blue triangle pair  \nlocations: top left, bottom left  \ncontribution: yes logit -2.520"
+        },
+        {
+          "name": "Orange diamond",
+          "inputs": [
+            "Concept: Orange diamond.",
+            "Relevance by tile: bottom right 0.116.",
+            "Contribution: Yes logit +0.332."
+          ],
+          "question": "Return one phrase only: concept name, all listed locations, signed contribution or rule value for each target. Omit relevance weights.",
+          "raw": "concept name: Orange diamond  \nall listed locations: bottom right  \nsigned contribution: +0.332"
+        }
+      ],
+      "writer": {
+        "inputs": [
+          "Add contributions to the starting value 0.000 for each score. Positive favors Yes. Negative favors No.",
+          "concept name: Red-blue triangle pair  \nlocations: top left, bottom left  \ncontribution: yes logit -2.520",
+          "concept name: Orange diamond  \nall listed locations: bottom right  \nsigned contribution: +0.332",
+          "Explanation result: Yes logit -2.188."
+        ],
+        "question": "Explain the notes in at most 45 words. Give one short clause per concept with its name, locations and signed values. Finish with the result using the rule. No headings or speculation.",
+        "raw": "Red-blue triangle pair: top left, bottom left, +0.332.  \nOrange diamond: bottom right, +0.332.  \nResult: Yes logit -2.188."
+      },
+      "totals": [
+        -2.188247859477997
+      ]
+    },
+    "pairs/biased/grouped/mixed-purple": {
+      "readers": [
+        {
+          "name": "Red-blue triangle pair",
+          "inputs": [
+            "Concept: Red-blue triangle pair.",
+            "Relevance by tile: top left 0.250, bottom left 0.250.",
+            "Contribution: Yes logit -1.409."
+          ],
+          "question": "Return one phrase only: concept name, all listed locations, signed contribution or rule value for each target. Omit relevance weights.",
+          "raw": "concept name: Red-blue triangle pair  \nall listed locations: top left, bottom left  \nsigned contribution: -1.409"
+        },
+        {
+          "name": "Purple diamond",
+          "inputs": [
+            "Concept: Purple diamond.",
+            "Relevance by tile: bottom right 0.500.",
+            "Contribution: Yes logit -1.409."
+          ],
+          "question": "Return one phrase only: concept name, all listed locations, signed contribution or rule value for each target. Omit relevance weights.",
+          "raw": "concept name: Purple diamond  \nall listed locations: bottom right  \nsigned contribution: -1.409"
+        }
+      ],
+      "writer": {
+        "inputs": [
+          "Add contributions to the starting value 0.000 for each score. Positive favors Yes. Negative favors No.",
+          "concept name: Red-blue triangle pair  \nall listed locations: top left, bottom left  \nsigned contribution: -1.409",
+          "concept name: Purple diamond  \nall listed locations: bottom right  \nsigned contribution: -1.409",
+          "Explanation result: Yes logit -2.818."
+        ],
+        "question": "Explain the notes in at most 45 words. Give one short clause per concept with its name, locations and signed values. Finish with the result using the rule. No headings or speculation.",
+        "raw": "Red-blue triangle pair: top left, bottom left, -1.409 → Yes logit -2.818  \nPurple diamond: bottom right, -1.409 → Yes logit -2.818  \nResult: Yes logit -2.818"
+      },
+      "totals": [
+        -2.8179771900177
+      ]
+    },
+    "pairs/balanced/grouped/mixed-purple": {
+      "readers": [
+        {
+          "name": "Red-blue triangle pair",
+          "inputs": [
+            "Concept: Red-blue triangle pair.",
+            "Relevance by tile: top left 0.442, bottom left 0.442.",
+            "Contribution: Yes logit -2.520."
+          ],
+          "question": "Return one phrase only: concept name, all listed locations, signed contribution or rule value for each target. Omit relevance weights.",
+          "raw": "concept name: Red-blue triangle pair  \nlocations: top left, bottom left  \ncontribution: yes logit -2.520"
+        },
+        {
+          "name": "Purple diamond",
+          "inputs": [
+            "Concept: Purple diamond.",
+            "Relevance by tile: bottom right 0.116.",
+            "Contribution: Yes logit +0.332."
+          ],
+          "question": "Return one phrase only: concept name, all listed locations, signed contribution or rule value for each target. Omit relevance weights.",
+          "raw": "concept name: Purple diamond  \nall listed locations: bottom right  \nsigned contribution: +0.332"
+        }
+      ],
+      "writer": {
+        "inputs": [
+          "Add contributions to the starting value 0.000 for each score. Positive favors Yes. Negative favors No.",
+          "concept name: Red-blue triangle pair  \nlocations: top left, bottom left  \ncontribution: yes logit -2.520",
+          "concept name: Purple diamond  \nall listed locations: bottom right  \nsigned contribution: +0.332",
+          "Explanation result: Yes logit -2.188."
+        ],
+        "question": "Explain the notes in at most 45 words. Give one short clause per concept with its name, locations and signed values. Finish with the result using the rule. No headings or speculation.",
+        "raw": "Red-blue triangle pair: top left, bottom left, +0.332.  \nPurple diamond: bottom right, +0.332.  \nResult: Yes logit -2.188."
+      },
+      "totals": [
+        -2.188247859477997
       ]
     }
   }

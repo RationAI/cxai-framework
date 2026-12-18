@@ -76,6 +76,9 @@ def assemble(net, heads, train):
         str(i): dict(references(train.images, support[:, i]), question=NAME)
         for i in range(5)
     }
+    # The two matching-pair detectors are mutually exclusive. Group their
+    # attributions and their spatial support before selecting naming examples.
+    refs["5"] = dict(references(train.images, support[:, :2].sum(1)), question=NAME)
     cases, checks, labels, swaps = {}, {}, {}, {}
     for prefix, start in LAYOUTS.items():
         for offset, color in enumerate(COLORS):
@@ -102,6 +105,18 @@ def assemble(net, heads, train):
                         score=original["scores"][model], matches=original["matches"]
                     )
                     cases[f"{model}-{method}-{key}"] = case
+                bottleneck = explainers["cbm"][0]
+                terms = bottleneck.attributions(image)
+                grouped = spatial_evidence(
+                    [5, 2, 3, 4],
+                    torch.cat((terms[:2].sum(0, keepdim=True), terms[2:])),
+                    torch.cat((masks[:2].sum(0, keepdim=True), masks[2:])),
+                    additive_reference(bottleneck),
+                )
+                grouped.update(
+                    score=original["scores"][model], matches=original["matches"]
+                )
+                cases[f"{model}-grouped-{key}"] = grouped
     return dict(
         refs=refs,
         cases=cases,

@@ -6,7 +6,7 @@ $("data").remove();$("slides").remove();
 const datasets={
  pairs:{name:"Kandinsky patterns",question:"Triangle color matching",
    models:{balanced:"Good model",biased:"Bad model"},
-   methods:{cbm:"Concept bottleneck",ice:"ICE"},inputs:Object.keys(data.pairs.images)},
+   methods:{cbm:"Concept bottleneck",grouped:"Grouped concepts",ice:"ICE"},inputs:Object.keys(data.pairs.images)},
  words:{name:"Sentence prefixes",question:"Which word comes next, cup or pot?",
    models:{toy:"Toy next-word model"},
    methods:{axbench:"AxBench, two concepts",direction:"AxBench with direction","cbllm-gen":"CB-LLM, two concepts"},
@@ -20,11 +20,12 @@ const datasets={
 const route=[
  ["pairs/balanced/cbm/purple","What supports Yes?"],
  ["pairs/balanced/cbm/split-orange","What supports No?"],
- ["pairs/balanced/cbm/mixed-orange","Do the writer’s numbers add up?"],
+ ["pairs/balanced/grouped/purple","Does the concept name fit the image?"],
  ["pairs/biased/cbm/red-orange","Right answer. What did the model rely on?"],
  ["pairs/biased/cbm/red-purple","Why did changing the diamond flip the answer?"],
  ["pairs/biased/ice/red-purple","Does ICE explain the model’s No?"],
- ["pairs/balanced/ice/purple","Back to example 1. What did ICE leave out?"]
+ ["pairs/balanced/ice/purple","Back to example 1. What did ICE leave out?"],
+ ["pairs/balanced/cbm/mixed-orange","Would you trust this explanation?"]
 ];
 const stops=route.map(([path])=>path);
 const titles=["Agentic Framework for Concept-Based Explanation","Recap of the original idea","What the user sees","How LLEXICORP interpreted the fifth concept","LLEXICORP's summary","Where we left off","A common framework for concept explanations","What the framework lets us do","Demo of the revised framework","Conclusion and future work"];
@@ -191,7 +192,7 @@ const help={
  pairs:[
   "Each image contains two triangles, an orange or purple diamond and a green circle. Each shape can occupy any of the four cells, one shape per cell. Sizes and positions within cells vary slightly. Only the triangle colors determine the answer. Two red or two blue triangles give Yes. One of each gives No.",
   "A convolutional network detects shapes in four tiles. Two classifiers use the same detections. The good model saw both diamond colors equally often for each label. The bad model saw orange only with matching triangles and purple only with mismatches. On 512 held-out images, the good model got 512 right and the bad model got 256 right.",
-  "The concept bottleneck exposes five features. Invertible Concept-based Explanations (ICE) learns three from matching examples with orange diamonds. It has no feature for a purple diamond or a mixed pair."],
+  "The concept bottleneck exposes five features. The grouped method combines the red-pair and blue-pair detectors into one matching-pair detector and adds their contributions. Invertible Concept-based Explanations (ICE) learns three from matching examples with orange diamonds. It has no feature for a purple diamond or a mixed pair."],
  words:[
   "The toy predictor ranks two possible next words. Neither continuation is designated as ground truth.",
   "The model remembers the action, the beverage and the preposition. It assigns opposite effects to “into” and “from”. This is a fixed illustrative model.",
@@ -262,11 +263,27 @@ function modelChecks(panel){
    node("p","The rule depends only on the triangles. The agent never saw these tests.","supplement"),
    table,node("p","Changing only the diamond flipped "+stats.flips+" of "+stats.layouts+" decisions. The "+d.models[model].toLowerCase()+" classified "+stats.correct+" of "+stats.total+" held-out images correctly.","balance"));
 }
+function comparePairNames(panel,c){
+ const comparison=node("div","","pair-names");
+ const names={...data.pairs.pairNames};
+ for(const [key,meaning] of [["5","Same color"],["2","Different colors"]]){
+   const active=c.terms.find(t=>t.key===key);
+   if(active)names[key]=active.name;
+   const group=node("div");
+   group.append(node("strong",meaning),picture(data.pairs.refs[key].image,meaning+" · three training pairs"),
+     node("span",names[key]));
+   comparison.append(group);
+ }
+ panel.append(node("h3","What do the two detectors recognize?"),comparison,
+   node("p",names["5"]===names["2"]?
+     "Each row shows one training pair. Combining color names across examples gives both detectors the same label, even though they recognize opposite conditions.":
+     "Each row is one example. Compare the colors within each pair with the name below it.","supplement"));
+}
 function pairEvidence(panel,c){
  const {model,method,input,d}=current;
  const cnn=d.models[model],ice=method==="ice";
  const total=c.trace?.totals[0]??c.bias,score=c.original[0],gap=score-total;
- const baseline=data.pairs.cases[model+"-cbm-"+input];
+ const baseline=data.pairs.cases[model+(method==="grouped"?"-grouped-":"-cbm-")+input];
  const rows=baseline.terms.map((base,i)=>{
    const t=c.terms.find(term=>term.key===base.key);
    const name=t?.name??baseline.trace.readers[i].name;
@@ -281,13 +298,14 @@ function pairEvidence(panel,c){
  });
  if(c.bias||baseline.bias)rows.push(ice?["Starting logit",number(baseline.bias),number(c.bias)]:["Starting logit","","",number(c.bias)]);
  rows.push(ice?["Yes logit",number(score,true),number(total,true)]:["Total","","",number(total,true)]);
- const table=evidenceTable(ice?["Concept",cnn,"ICE"]:["Concept","Favors","Share","Yes logit"],rows);
+ const table=evidenceTable(ice?["Concept",cnn,"ICE"]:[method==="grouped"?"Assigned name":"Concept","Favors","Share","Yes logit"],rows);
  table.className="contributions";
  const same=Math.abs(gap)<1e-6;
  const outcome=!c.trace?"ICE found neither concept. The agent received no evidence.":
    same?"The concepts recover the model’s score exactly.":
    (total>0)===(score>0)?"ICE leaves out "+number(gap,true)+". Both scores still favor "+c.answer+".":
    "ICE favors "+(total>0?"Yes":"No")+", but the model predicts "+c.answer+".";
+ if(method==="grouped")comparePairNames(panel,c);
  panel.append(table,node("p",outcome,"balance"));
  const details=fold("How to read the scores",c.rule+" The starting logit is "+number(c.bias)+".");
  details.append(node("p",ice?
@@ -296,7 +314,7 @@ function pairEvidence(panel,c){
  panel.append(details);
 }
 function namingEvidence(c){
- const naming=fold("How were the concepts named?","The naming agent saw three reference examples per concept. Repeated color and shape labels are combined. Two active tiles add the word “pair”.");
+ const naming=fold("How were the concepts named?","The naming agent saw three reference examples per concept. We combine repeated shape labels into one name with all the colors it listed. Two active tiles add the word “pair”.");
  for(const t of c.terms){
    const ref=data.pairs.refs[t.key],text=node("div");
    text.append(node("b",t.name),node("p",c.trace.names?.[t.key]??ref.raw),fold("Naming prompt and masks",ref.question+"\n"+ref.masks.map((m,i)=>"Image "+ref.indices[i]+"   "+JSON.stringify(m)).join("\n")));

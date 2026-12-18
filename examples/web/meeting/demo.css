@@ -182,3 +182,11 @@ dialog .context{color:var(--soft);font-size:.65em;font-weight:450;letter-spacing
  .evidence .trace{grid-template-columns:52px minmax(0,1fr)}
  .evidence .trace img{width:52px}
 }
+
+.pair-names{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1em;text-align:center}
+.pair-names div{display:grid;justify-items:center;gap:.22em;font-size:.92em}
+.pair-names img{height:clamp(90px,16vh,142px);max-width:100%;object-fit:contain;image-rendering:pixelated}
+.pair-names span{color:var(--blue)}
+dialog:has(.pair-names){height:min(740px,94dvh)}
+.evidence:has(.pair-names) .contributions td{padding-block:.3em}
+.evidence:has(.pair-names) .balance{margin:.5em 0}
