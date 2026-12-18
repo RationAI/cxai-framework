@@ -32,13 +32,13 @@ The audience sees the classifier’s prediction alongside the explanation. The a
 
 “Each image has two triangles, a diamond and a green circle. They can appear in any order on the grid. If both triangles are red or both are blue, the answer is Yes. If one is red and one is blue, the answer is No.” The classifier outputs one logit for Yes. A positive logit gives Yes, and zero or a negative logit gives No. The contributions are in logit units.
 
-All five stops use Kandinsky patterns. We call the classifiers A and B to avoid giving away the shortcut. Ask the audience to predict what each change will do before opening **Show evidence** with **E**. Expand **What changes the decision?** to see the model tests. Below it you can inspect the concept names, reader reports and writer reply.
+All five stops use Kandinsky patterns. We call the classifiers A and B to avoid giving away the shortcut. Ask the audience to predict what each change will do before opening **Show evidence** with **E**. Start on **Concepts** to see the highlighted regions and contributions. **Agent steps** shows how the agents named, read and summarized the evidence. **Model tests** shows what happens when you change one shape’s color.
 
 | Key | Change | What to notice |
 |---|---|---|
-| [1](meeting.html#demo/pairs/balanced/cbm/purple) | Start with A, two blue triangles on a diagonal and a purple diamond. Ask which edit should flip the decision. | A answers Yes correctly. **What changes the decision?** shows that changing one triangle flips the answer and changing the diamond leaves it unchanged. Both diamond colors contribute the same +0.332, so a nonzero term alone does not demonstrate a color bias. |
+| [1](meeting.html#demo/pairs/balanced/cbm/purple) | Start with A, two blue triangles on a diagonal and a purple diamond. Ask which edit should flip the decision. | A answers Yes correctly. **Model tests** shows that changing one triangle flips the answer and changing the diamond leaves it unchanged. Both diamond colors contribute the same +0.332, so a nonzero term alone does not demonstrate a color bias. |
 | [2](meeting.html#demo/pairs/biased/cbm/red-orange) | Switch to B. Both triangles are now red and on the bottom row. The orange diamond is at the top left. | The answer is still correct, the contributions sum to +2.598 and the agent reports them accurately. The orange diamond contributes twice as much as the pair. Ask what will happen if it turns purple. |
-| [3](meeting.html#demo/pairs/biased/cbm/red-purple) | Change only the diamond. | B now says No although the triangles still match. The score is −0.543. Expand **What changes the decision?** to compare the two edits. This is the shortcut in action. |
+| [3](meeting.html#demo/pairs/biased/cbm/red-purple) | Change only the diamond. | B now says No although the triangles still match. The score is −0.543. Open **Model tests** to compare the two edits. This is the shortcut in action. |
 | [4](meeting.html#demo/pairs/biased/ice/red-purple) | Keep B and the same drawing. Switch to ICE. | The agent sees only the red triangle pair (+0.866). Its evidence favors Yes. The missing purple diamond (−1.409) explains why B actually says No. |
 | [5](meeting.html#demo/pairs/balanced/ice/purple) | Return to the exact image and classifier from **1**. Change only the explanation method to ICE. | Ask what the writer could have known. Press **E** to compare the two explanations side by side. The blue pair still contributes +1.592. ICE has no purple feature, so +0.332 never reaches the writer. Both sums favor Yes. |
 
@@ -72,7 +72,7 @@ The drawings use supplied labels. The five shared-classifier examples replay rec
 
 Model correctness concerns the current image. The diamond check asks whether the answer stays fixed across each pair of test images. Score recovery means the sum including the starting value equals the classifier’s Yes logit up to rounding. Agent support asks whether the claims follow from the evidence the agent received. This last judgment is qualitative. A correct sum cannot establish that the concept labels are valid, that the model used the intended rule or that the writer interpreted the evidence correctly.
 
-In **4**, ask whether the agent can explain the negative score from the evidence it receives. Expand **What changes the decision?** to see how changing the diamond affects the model. The writer never sees those additional tests.
+In **4**, ask whether the agent can explain the negative score from the evidence it receives. Open **Model tests** to see how changing the diamond affects the model. The writer never sees those additional tests.
 
 ## Sources and rehearsal
 

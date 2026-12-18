@@ -96,12 +96,9 @@ dialog button+button{margin-left:.5em}
 .checks tr:last-child{font-weight:normal}
 .checks .mismatch{color:#a83019;font-weight:700}
 .balance{border-left:3px solid var(--blue);padding-left:.8em;font-variant-numeric:tabular-nums}
-#body>details{border-top:1px solid var(--line);padding:.6em 0;margin:0}
-#body>details>summary{font-weight:600}
-th .small{display:none}
+#body .evidence>details{border-top:1px solid var(--line);padding:.6em 0;margin:0}
+#body .evidence>details>summary{font-weight:600}
 @media(max-width:520px){
- th .wide{display:none}
- th .small{display:inline}
  dialog table{overflow-wrap:normal}
  dialog td:not(:first-child){white-space:nowrap}
  dialog{padding:.9em}
@@ -123,3 +120,49 @@ th .small{display:none}
 [data-dataset="vehicles"] .decision{align-items:baseline;flex-wrap:wrap;gap:.3em .8em}
 [data-dataset="vehicles"] #stimulus img{image-rendering:pixelated}
 [data-dataset="vehicles"] #score{white-space:normal}
+
+dialog:has(.tabs){width:min(820px,94vw);height:min(620px,92dvh);max-height:92dvh}
+dialog:has(.context) h2{display:flex;flex-wrap:wrap;align-items:baseline;gap:.2em .65em;margin:0 0 .45em;letter-spacing:-.03em}
+dialog:has(.tabs) #body{display:flex;flex-direction:column;min-height:0;flex:1}
+dialog:has(.tabs)[open]{display:flex;flex-direction:column;overflow:hidden;padding-bottom:.9em}
+dialog:has(.tabs) form{position:absolute;right:1em;top:1.35em}
+dialog:has(.tabs) h2{padding-right:1.4em}
+.tabs~.evidence{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.evidence:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+dialog .context{color:var(--soft);font-size:.65em;font-weight:450;letter-spacing:0}
+.tabs{display:flex;gap:1.55em;border-bottom:1px solid var(--line);margin-bottom:.65em}
+.tabs button{background:none;border:0;border-bottom:3px solid transparent;border-radius:0;color:var(--soft);padding:.45em 0;margin:0 0 -1px}
+.tabs button[aria-pressed=true],.tabs button:hover{color:var(--blue);border-color:currentColor}
+.evidence h3{color:var(--ink);margin:.8em 0 .25em}
+.evidence th{font-weight:600;color:var(--soft);font-size:.91em}
+.evidence td,.evidence th{padding:.52em .45em}
+.evidence .balance{border:none;background:var(--tint);padding:.68em .85em;border-radius:7px;margin:.9em 0;font-weight:600}
+.evidence .concept{display:flex;align-items:center;gap:.9em;font-weight:600}
+.evidence .tiles{flex:none;width:66px;height:66px;grid-template-rows:1fr 1fr}
+.evidence .missing,.evidence .mismatch{color:#a44021;font-weight:600}
+.evidence .contributions td:last-child{font-weight:650}
+.evidence .checks img{width:3.1em;image-rendering:pixelated}
+.evidence .checks td{padding:.3em .45em}
+.evidence .checks .concept{font-weight:400;gap:.7em}
+.evidence .trace p{margin:0}
+.evidence .trace details{margin:.25em 0}
+.evidence blockquote{font-size:1.04em;margin-bottom:.35em}
+.evidence>:first-child{margin-top:.15em}
+.evidence details p{padding:.25em 0}
+.evidence summary{font-size:.91em}
+.evidence .trace{grid-template-columns:66px minmax(0,1fr)}
+.evidence .trace img{width:66px}
+@media(max-width:600px){
+ dialog:has(.tabs) form{right:.65em;top:.7em}
+ dialog .context{width:100%;font-size:.75em}
+ .tabs{gap:0;justify-content:space-between}
+ .tabs button{font-size:.88em}
+ .evidence td,.evidence th,.evidence .checks td{padding:.5em .2em}
+ .evidence .concept{gap:.4em;flex-direction:column;align-items:flex-start}
+ .evidence .tiles{width:48px;height:48px}
+ .evidence .checks img{width:2.5em}
+ .evidence .checks tr>:nth-child(2){display:none}
+ .evidence .checks .concept{flex-direction:row;align-items:center}
+ .evidence .trace{grid-template-columns:52px minmax(0,1fr)}
+ .evidence .trace img{width:52px}
+}
