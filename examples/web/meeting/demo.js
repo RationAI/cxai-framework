@@ -19,8 +19,8 @@ const datasets={
 };
 const route=[
  ["pairs/balanced/cbm/purple","What supports Yes?"],
- ["pairs/balanced/cbm/mixed-orange","What supports No?"],
- ["pairs/balanced/cbm/mixed-orange/prompt-b","Same evidence. Did the writer preserve it?"],
+ ["pairs/balanced/cbm/split-orange","What supports No?"],
+ ["pairs/balanced/cbm/mixed-orange","The positions changed. Did the explanation follow?"],
  ["pairs/biased/cbm/red-orange","Right answer. What did the model rely on?"],
  ["pairs/biased/cbm/red-purple","Why did changing the diamond flip the answer?"],
  ["pairs/biased/ice/red-purple","Does ICE explain the model’s No?"],
@@ -58,10 +58,7 @@ function parse(path){
  const [set,model,method,input]=path.split("/");
  const d=datasets[set];
  if(!Object.hasOwn(datasets,set)||!Object.hasOwn(d.models,model)||!Object.hasOwn(d.methods,method)||!d.inputs.includes(input))return parse(stops[0]);
- const base=[set,model,method,input].join("/");
- const compare=set==="pairs"&&!!data.pairs.cases[[model,method,input].join("-")].numbers;
- const promptB=compare&&path===base+"/prompt-b";
- return {set,model,method,input,d,path:promptB?path:base,compare,mode:compare&&!promptB?"numbers":"full"};
+ return {set,model,method,input,d,path:[set,model,method,input].join("/")};
 }
 function go(path){location.hash="demo/"+path}
 function datasetChange(){
@@ -82,45 +79,27 @@ function inputLabel(set,key){
  if(set==="words")return {into:"Tea into",from:"Tea from",water:"Water into"}[key];
  return "Example "+(datasets[set].inputs.indexOf(key)+1);
 }
-function vehicleSummary(item){
- const list=parts=>new Intl.ListFormat("en").format(parts);
- if(item.reference===null){
-   const lowest=item.terms.filter(t=>Math.abs(t.value-item.recovered)<1e-9);
-   return "The lowest rule value sets the score. "+list(lowest.map(t=>t.name))+
-     (lowest.length>1?" share":" has")+" the minimum of "+number(item.recovered)+".";
- }
- const terms=item.terms.filter(t=>Math.abs(t.value)>1e-8).sort((a,b)=>Math.abs(b.value)-Math.abs(a.value));
- const sentences=[];
- for(const sign of [1,-1]){
-   const group=terms.filter(t=>sign*t.value>0).map(t=>t.name+" ("+number(t.value,true)+")");
-   if(group.length)sentences.push("The score "+(sign===1?"rises":"falls")+" with "+list(group)+".");
- }
- const start=Math.abs(item.reference)>1e-8?"With a starting value of "+number(item.reference)+", the":"The";
- sentences.push(start+" concepts recover "+number(item.recovered)+".");
- return sentences.join(" ");
-}
 function getCase(state){
  const {set,input,model,method}=state;
  if(set==="pairs"){
    const c=data.pairs.cases[[model,method,input].join("-")];
-   const trace=c[state.mode];
+   const trace=c.trace;
    const summary=trace?undefined:"ICE found no contributing concepts in this image. The agent received no evidence, so it did not generate an explanation.";
    return {answer:c.score>0?"Yes":"No",score:"Yes logit "+number(c.score,true),truth:"Correct answer: "+(c.matches?"Yes":"No"),trace,summary,
     original:[c.score],terms:c.terms.map((t,i)=>({name:trace.readers[i].name,values:[t.value],mask:t.mask,key:t.key})),
     bias:c.bias,labels:["Yes logit"],rule:"Positive contributions favor Yes. Negative contributions favor No. Add them to the starting logit to recover the method’s Yes logit. The triangle pair contributes once."};
  }
  if(set==="words"){
-   const row=data.words[input],item=row[method],t=item.trace;
-   const trace={live:t.live,readers:t.stages.map(r=>({...r,question:t.reader})),writer:{inputs:t.stages.map(r=>r.raw),question:t.writer,raw:t.summary}};
+   const row=data.words[input],item=row[method],trace=item.trace;
    return {answer:row.scores[0]>row.scores[1]?"Cup":"Pot",score:"Cup "+row.scores[0]+"   /   Pot "+row.scores[1],
      truth:"First option: cup. Second option: pot.",trace,original:row.scores,terms:item.blocks,bias:0,labels:["Cup","Pot"],
-     rule:"The higher score wins. Each reader sees the peak token and the two contributions. The writer sees only reader replies."};
+     rule:"The higher score wins. Each reader sees the peak token and the two contributions. The writer gets the reader reports, scoring rule and recovered scores."};
  }
  if(set==="vehicles"){
    const row=data.vehicles[input],item=row[method],meta=data.vehicleMethods[method];
    const tie=Math.abs(item.scores.Bicycle-item.scores.Motorcycle)<1e-9;
    return {item,meta,tie,answer:tie?"Tie":item.answer,score:meta.score+" "+number(item.scores[item.answer]),
-      truth:"Correct answer: "+row.label,trace:item.trace,summary:item.trace?.writer.raw??vehicleSummary(item)};
+      truth:"Correct answer: "+row.label,trace:item.trace};
  }
  const row=data.digits.models[model].samples[input],item=row[method];
  return {answer:row.answer,score:"Predicted sum",truth:"Correct answer: "+data.digits.images[input].labels.reduce((a,b)=>a+b),
@@ -129,9 +108,13 @@ function getCase(state){
    rule:"Each digit contributes its value. A missing term means the method did not supply that digit to the reader."};
 }
 function reportTitle(c){
- if(current.compare)return "Agent explanation · Writer prompt "+(current.mode==="numbers"?"A":"B");
- if(c.trace)return "Agent explanation";
- return current.set==="pairs"?"No agent explanation":"Computed concept summary";
+ return c.trace?"Agent explanation":"No agent explanation";
+}
+function displayResponse(text){
+ const quote=$("response");
+ quote.textContent=text;
+ quote.classList.remove("compact");
+ quote.classList.toggle("compact",quote.scrollHeight>window.innerHeight*.23);
 }
 function showCase(path){
  if(document.activeElement.tagName==="SELECT")document.activeElement.blur();
@@ -161,7 +144,7 @@ function showCase(path){
  options("inputs",Object.fromEntries(d.inputs.map(k=>[k,inputLabel(set,k)])),input);
  $("inputs").onchange=()=>go([set,model,method,$("inputs").value].join("/"));
  for(const id of ["answer","score","truth"])$(id).textContent=c[id];
- $("response").textContent=c.summary??c.trace.writer.raw;
+ displayResponse(c.summary??c.trace.writer.raw);
  $("report").querySelectorAll(".eyebrow")[1].textContent=reportTitle(c);
  const i=stops.indexOf(current.path);
  $("before").disabled=i===0;
@@ -222,7 +205,7 @@ const help={
  vehicles:[
   "Classify each drawing as a bicycle or a motorcycle.",
   "The first group uses a shared model that gives bicycles points for wheels and a basket. Other methods use their own illustrative parameters. Compare scores only within the same model.",
-  "All examples use supplied concept names. The five methods in the first group have recorded agent replies. Other methods show summaries computed directly from their extended concept outputs. A pattern can mix several parts."],
+  "Vehicle examples use supplied concept names. A pattern can combine several vehicle parts. Each agent explains a single score without seeing which class won."],
  digits:[
   "Read two handwritten digits and add their values. The test pairs come from the scikit-learn digits dataset.",
   "The convolutional and linear classifiers each predict one digit at a time. Both trained on the same 1,437 digits.",
@@ -237,7 +220,7 @@ function open(title){
 $("context").onclick=()=>{
  const body=open(current.d.name);
  help[current.set].forEach((text,i)=>body.append(node("h3",["Task","Model","Explanation methods"][i]),node("p",text)));
- body.append(node("p","These are selected examples and recorded agent calls. They illustrate possible behavior. They do not measure its frequency.","supplement"));
+ body.append(node("p","All datasets use the same reader and writer instructions. The concept evidence and scoring rule vary. These selected examples illustrate possible behavior, without measuring its frequency.","supplement"));
 };
 function fold(title,content){
  const entry=node("details");entry.append(node("summary",title),node("p",content));return entry;
@@ -288,11 +271,11 @@ function modelChecks(panel){
 function pairEvidence(panel,c){
  const {model,method,input,d}=current;
  const cnn=d.models[model],ice=method==="ice";
- const total=c.trace?.total??c.bias,score=c.original[0],gap=score-total;
+ const total=c.trace?.totals[0]??c.bias,score=c.original[0],gap=score-total;
  const baseline=data.pairs.cases[model+"-cbm-"+input];
  const rows=baseline.terms.map((base,i)=>{
    const t=c.terms.find(term=>term.key===base.key);
-   const name=t?.name??baseline.full.readers[i].name;
+   const name=t?.name??baseline.trace.readers[i].name;
    const concept=node("div","","concept");
    const mask=maskPanel(base.mask,input);
    mask.setAttribute("role","img");
@@ -319,7 +302,7 @@ function pairEvidence(panel,c){
  panel.append(details);
 }
 function namingEvidence(c){
- const naming=fold("How were the concepts named?","The naming agent saw three crops per concept. It supplied the shape and colors. Two active tiles indicate a pair.");
+ const naming=fold("How were the concepts named?","The naming agent saw three reference examples per concept. Repeated color and shape labels are combined. Two active tiles add the word “pair”.");
  for(const t of c.terms){
    const ref=data.pairs.refs[t.key],text=node("div");
    text.append(node("b",t.name),node("p",c.trace.names?.[t.key]??ref.raw),fold("Naming prompt and masks",ref.question+"\n"+ref.masks.map((m,i)=>"Image "+ref.indices[i]+"   "+JSON.stringify(m)).join("\n")));
@@ -336,7 +319,7 @@ function vehicleEvidence(panel,c){
     "Add the signed contributions to the starting score of "+number(item.reference)+". Values are rounded after calculation.");
  const notes=[item.added?"The framework adds attribution or score recovery to this example.":"This example already supplies the scoring rule."];
  if(!meta.shared)notes.push("A pattern can combine several parts of a vehicle.");
- notes.push(c.trace?"The readers received concept names, signed values and any listed locations.":"The summary uses the displayed concept values directly.");
+ notes.push("Readers see the supplied names, contributions or rule values, and any locations. Additive terms of zero are skipped.");
  details.append(node("p",notes.join(" ")));
  panel.append(node("h3",item.answer+" · "+meta.score),
    evidenceTable(["Concept","Presence",logic?"Rule value":"Contribution"],rows),
@@ -356,7 +339,10 @@ function conceptEvidence(panel,c){
  panel.append(evidenceTable(["Concept",...c.labels],rows),node("p",outcome,"balance"),fold("How to read the scores",c.rule+" The starting score is "+number(c.bias)+"."));
 }
 function agentEvidence(panel,c){
- panel.append(node("p",(c.trace.live?"Live calls. ":"Recorded calls. ")+"The agents received concept evidence without the model’s prediction.","supplement"));
+ const origin=c.trace.live?"Live language calls": "Recorded calls · "+data.agent;
+ panel.append(node("p",origin,"supplement"),
+   node("p","One reader per concept. The writer gets their reports, the scoring rule and the result calculated from the explanation. Neither sees the original prediction.","supplement"));
+ if(current.set!=="pairs")panel.append(node("p","This example supplies concept names directly.","supplement"));
  if(current.set==="pairs")panel.append(namingEvidence(c));
  panel.append(node("h3","Reader reports"));
  for(const [i,r] of c.trace.readers.entries()){
@@ -365,7 +351,7 @@ function agentEvidence(panel,c){
    panel.append(mask?traceRow(maskPanel(mask,current.input),text):text);
  }
  const w=c.trace.writer;
- if(w.question)panel.append(node("h3",current.compare?"Writer summary · Prompt "+(current.mode==="numbers"?"A":"B"):"Writer summary"),node("blockquote",w.raw),fold("Writer input and prompt",[...w.inputs,w.question].join("\n")));
+ if(w.question)panel.append(node("h3","Writer summary"),node("blockquote",w.raw),fold("Writer input and prompt",[...w.inputs,w.question].join("\n")));
 }
 function addEvidence(body,c,selected){
  const {model,method,d,set}=current;
@@ -399,28 +385,15 @@ function addEvidence(body,c,selected){
 }
 async function rerun(state,full){
  const {set,input,model,method}=state;
- let endpoint,body;
- if(set==="pairs"){
-   endpoint="/talk-agent";body={case:[model,method,input].join("-"),mode:state.mode,fresh:full};
- }else if(set==="vehicles"){
-   endpoint="/vehicle-agent";body={method,input};
- }else if(set==="words"){
-   endpoint="/verbalize";body={method:method==="direction"?"axbench":method,input,direction:method==="direction",version:1,target:"compare"};
- }else{
-   endpoint="/present";body={choice:["sums",model,method,input,getCase(state).trace.writer.question?"writer":"reader"]};
- }
- const res=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+ const body={choice:[set,model,method,input],fresh:full};
+ const res=await fetch("/meeting-agent",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
  if(!res.ok)throw Error();
- const reply=await res.json();
- const trace=reply.trace;
+ const {trace,names}=await res.json();
  trace.live=true;
- if(set==="vehicles")data.vehicles[input][method].trace=trace;
- else if(set==="words")data.words[input][method].trace=trace;
- else if(set==="digits")data.digits.models[model].samples[input][method].trace=trace;
- else{
-   trace.names=reply.names;
-   data.pairs.cases[[model,method,input].join("-")][state.mode]=trace;
- }
+ trace.names=names;
+ const row=set==="pairs"?data.pairs.cases[[model,method,input].join("-")]:
+   set==="digits"?data.digits.models[model].samples[input][method]:data[set][input][method];
+ row.trace=trace;
 }
 function inspectEvidence(selected=0){
  const body=addEvidence(open("Evidence"),getCase(current),selected);
@@ -436,7 +409,7 @@ function inspectEvidence(selected=0){
        await rerun(state,full);
        if(state.path!==current.path)return;
        const next=getCase(current);
-       $("response").textContent=next.trace.writer.raw;
+       displayResponse(next.trace.writer.raw);
        $("report").querySelectorAll(".eyebrow")[1].textContent=reportTitle(next);
        if(b.isConnected&&$("detail").open){
          $("detail").close();

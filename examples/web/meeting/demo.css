@@ -39,6 +39,8 @@ h1{font-size:clamp(30px,3.35vw,50px);letter-spacing:-.042em;line-height:1.1}
 #answer{font-size:2em;line-height:1.2;letter-spacing:-.04em}
 #score{font-variant-numeric:tabular-nums}
 blockquote{font-size:1.2em;line-height:1.4;letter-spacing:-.016em;margin:.4em 0 1em}
+#response{white-space:pre-line;overflow-wrap:anywhere}
+#response.compact{white-space:normal}
 .actions{flex-wrap:wrap;gap:.6em}
 #inspect{background:var(--tint);border-color:transparent;color:var(--blue)}
 #inspect:hover{background:#e2e4fa}

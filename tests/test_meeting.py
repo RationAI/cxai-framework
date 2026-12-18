@@ -39,21 +39,23 @@ def test_bookmarked_contrasts():
     assert pairs["biased-cbm-red-orange"]["score"] > 0
     purple = pairs["biased-cbm-red-purple"]
     ice = pairs["biased-ice-red-purple"]
-    assert ice["score"] == purple["score"] < 0 < ice["full"]["total"]
-    assert purple["full"]["total"] == pytest.approx(purple["score"])
+    assert ice["score"] == purple["score"] < 0 < ice["trace"]["totals"][0]
+    assert purple["trace"]["totals"][0] == pytest.approx(purple["score"])
     a, b = (data["words"][key] for key in ["into", "from"])
     assert a["scores"] == [4, 2] and b["scores"] == [2, 4]
     assert a["axbench"]["trace"] == b["axbench"]["trace"]
     assert "pilot" not in a["axbench"] and "pilot" not in data["pairs"]
     for key, case in pairs.items():
-        if key.endswith("ice-mixed-purple"):
-            assert case["terms"] == [] and "full" not in case
+        if key.endswith(("ice-mixed-purple", "ice-split-purple")):
+            assert case["terms"] == [] and "trace" not in case
             continue
-        trace = case["full"]
+        trace = case["trace"]
         text = trace["writer"]["raw"].lower()
         assert "named concept" not in text
-        for reader in trace["readers"]:
-            assert reader["name"].lower() in text
+        assert len(trace["readers"]) == len(case["terms"])
+        for reader, term in zip(trace["readers"], case["terms"], strict=True):
+            assert reader["name"] and reader["name"] in reader["inputs"][0]
+            assert f"{term['value']:+.3f}" in reader["inputs"][-1]
     for row in (a, b):
         for method in ("axbench", "cbllm-gen", "direction"):
             sums = [sum(t["values"][i] for t in row[method]["blocks"]) for i in [0, 1]]
@@ -64,52 +66,86 @@ def test_bookmarked_contrasts():
     assert data["vehicles"]["x3"]["mcd"]["recovered"] == 5
 
 
-def test_negative_example_changes_only_the_writer_prompt(monkeypatch):
+def test_same_protocol_for_every_selection(monkeypatch):
     monkeypatch.syspath_prepend(str(ROOT / "scripts"))
-    from serve_explorer import talk_run
+    from meeting_agent import meeting_run, selections, select
+    from cxai.agent import READ, WRITE
+    from meeting_pairs import NAME
+    from serve_explorer import demo_examples
 
-    data = payload((ROOT / "docs/demo.html").read_text(), "data")["pairs"]
-    key = "balanced-cbm-mixed-orange"
-    case = data["cases"][key]
-    assert not case["matches"] and case["score"] < 0
-    a, b = case["numbers"], case["full"]
-    assert a["total"] == pytest.approx(case["score"])
-    assert a["readers"] == b["readers"]
-    assert a["writer"]["inputs"] == b["writer"]["inputs"]
-    assert a["writer"]["question"] != b["writer"]["question"]
-    assert all(f"{term['value']:+.3f}" in a["writer"]["raw"] for term in case["terms"])
-    assert f"{case['score']:.3f}" in a["writer"]["raw"]
-    assert b["writer"]["raw"].count("+0.332") == 2
+    data = demo_examples()
+    refs = data["pairs"]["refs"]
+    assert {r["question"] for r in refs.values()} == {NAME}
+    seen = {}
 
-    calls = iter([*a["readers"], a["writer"]])
+    def vision(images, *, prompt):
+        assert prompt == NAME
+        return next(v["raw"] for v in refs.values() if [v["image"]] == images)
 
     def replay(question, inputs):
-        saved = next(calls)
-        assert saved["question"] == question and saved["inputs"] == list(inputs)
-        return saved["raw"]
+        row = next(replies)
+        assert row["question"] == question and row["inputs"] == list(inputs)
+        assert seen.setdefault((question, inputs), row["raw"]) == row["raw"]
+        return row["raw"]
 
-    assert talk_run(data, key, "numbers", replay)["trace"] == a
+    for choice in selections(data):
+        case, source, names = select(data, choice)
+        assert not {"first", "full", "numbers", "alternate_writer"}.intersection(case)
+        saved = case.get("trace")
+        if not source.concepts:
+            assert saved is None
+            assert meeting_run(data, choice, None)["trace"] is None
+            continue
+        assert len(saved["readers"]) == len(source.concepts)
+        assert {reader["question"] for reader in saved["readers"]} == {READ}
+        writer = saved["writer"]
+        assert writer["question"] == WRITE
+        assert writer["inputs"][1:-1] == [r["raw"] for r in saved["readers"]]
+        replies = iter([*saved["readers"], writer])
+        assert meeting_run(data, choice, replay, vision) == dict(
+            trace=saved, names=names
+        )
+        assert next(replies, None) is None
+    with pytest.raises(ValueError):
+        meeting_run(data, ["pairs", "balanced", "cbm", "purple", "prompt-b"], replay)
 
 
-def test_writer_keeps_the_method_score_separate_from_the_model():
-    data = payload((ROOT / "docs/demo.html").read_text(), "data")
-    for key, case in data["pairs"]["cases"].items():
-        for mode in ("full", "first"):
-            if mode not in case:
-                continue
-            trace = case[mode]
-            rule, *reports, accounting = trace["writer"]["inputs"]
-            assert rule == case["rule"]
-            assert reports == [r["raw"] for r in trace["readers"]]
-            assert f"{trace['total']:+.3f}" in accounting
-            assert ("Subtotal" in accounting) == (mode == "first")
-            if key == "biased-ice-purple":
-                assert f"{case['score']:+.3f}" not in accounting
+def test_different_positions_do_not_change_instructions_or_values():
+    data = payload((ROOT / "docs/demo.html").read_text(), "data")["pairs"]
+    assert data["images"]["split-orange"] != data["images"]["mixed-orange"]
+    a, b = (
+        data["cases"]["balanced-cbm-" + key] for key in ["split-orange", "mixed-orange"]
+    )
+    assert not a["matches"] and not b["matches"]
+    assert a["score"] == b["score"] < 0
+    assert a["trace"]["writer"]["question"] == b["trace"]["writer"]["question"]
+    assert [t["value"] for t in a["terms"]] == [t["value"] for t in b["terms"]]
+    assert [t["mask"] for t in a["terms"]] != [t["mask"] for t in b["terms"]]
+
+
+def test_writer_keeps_the_method_score_separate_from_the_model(monkeypatch):
+    monkeypatch.syspath_prepend(str(ROOT / "scripts"))
+    from meeting_agent import meeting_run
+    from serve_explorer import demo_examples
+
+    data = demo_examples()
+    choice = ("pairs", "biased", "ice", "red-purple")
+    case = data["pairs"]["cases"]["biased-ice-red-purple"]
+
+    def collect(prompt, inputs):
+        return " ".join(inputs)
+
+    before = meeting_run(data, choice, collect)
+    assert case["score"] < 0 < before["trace"]["totals"][0]
+    with monkeypatch.context() as m:
+        m.setitem(case, "score", 999)
+        m.setitem(case, "matches", False)
+        assert meeting_run(data, choice, collect) == before
 
 
 def test_pair_detector_is_sensitive_to_each_triangle():
     pairs = payload((ROOT / "docs/demo.html").read_text(), "data")["pairs"]
-    assert len(set(pairs["images"].values())) == 6
+    assert len(set(pairs["images"].values())) == 8
     for key, original in pairs["images"].items():
         checks = pairs["checks"][key]
         assert checks[0]["image"] == original
@@ -151,7 +187,7 @@ def test_pattern_masks_match_the_displayed_tiles():
                         tiles < 2 if term["key"] == pair else tiles == int(diamond) - 1
                     )
                     np.testing.assert_array_equal(np.asarray(term["mask"]) > 0, mask)
-    assert len(positions) == 3
+    assert len(positions) == 4
 
 
 def test_correct_answer_can_hide_a_diamond_shortcut():
@@ -168,24 +204,24 @@ def test_correct_answer_can_hide_a_diamond_shortcut():
                     case["matches"] if key == "balanced" else scene.endswith("orange")
                 )
             row = pairs["cases"][f"{key}-cbm-{scene}"]
-            assert row["score"] == pytest.approx(row["full"]["total"])
+            assert row["score"] == pytest.approx(row["trace"]["totals"][0])
 
 
 def test_ice_omits_the_diamond_but_preserves_the_decision():
     cases = payload((ROOT / "docs/demo.html").read_text(), "data")["pairs"]["cases"]
     cbm, ice = cases["balanced-cbm-purple"], cases["balanced-ice-purple"]
-    assert cbm["score"] == ice["score"] > ice["full"]["total"] > 0
+    assert cbm["score"] == ice["score"] > ice["trace"]["totals"][0] > 0
     pair, diamond = cbm["terms"]
     assert ice["terms"][0]["key"] == pair["key"] and len(ice["terms"]) == 1
-    assert ice["full"]["total"] == pytest.approx(pair["value"])
-    assert ice["score"] - ice["full"]["total"] == pytest.approx(diamond["value"])
-    assert len(ice["full"]["readers"]) == 1
+    assert ice["trace"]["totals"][0] == pytest.approx(pair["value"])
+    assert ice["score"] - ice["trace"]["totals"][0] == pytest.approx(diamond["value"])
+    assert len(ice["trace"]["readers"]) == 1
 
 
 def test_vehicle_gallery_matches_review_and_scoring_rules(monkeypatch):
     monkeypatch.syspath_prepend(str(ROOT / "scripts"))
     from cxai_demos.index import VARIANTS
-    from serve_explorer import demo_examples, vehicle_run
+    from serve_explorer import demo_examples
 
     data = demo_examples()
     methods = data["vehicleMethods"]
@@ -200,9 +236,4 @@ def test_vehicle_gallery_matches_review_and_scoring_rules(monkeypatch):
             expected = min(terms) if key == "dcr" else entry["reference"] + sum(terms)
             assert entry["recovered"] == pytest.approx(expected)
             assert all(0 <= term["presence"] <= 1 for term in entry["terms"])
-            if "trace" not in entry:
-                trace = vehicle_run(entry, lambda question, inputs: " ".join(inputs))
-                assert trace["writer"]["inputs"][1:] == [
-                    r["raw"] for r in trace["readers"]
-                ]
-                assert "prediction" not in trace["writer"]["raw"].lower()
+            assert entry["trace"]["totals"] == pytest.approx([expected])

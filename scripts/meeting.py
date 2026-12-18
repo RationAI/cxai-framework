@@ -1,11 +1,13 @@
 """Build the meeting slides and interactive demo. All recordings work offline."""
 
+import json
 import subprocess
+from functools import lru_cache
 from base64 import b64encode
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from presentation import ROOT, WEB, embedded, presentation_data, read
+from presentation import ROOT, WEB, embedded, read
 
 HERE = WEB / "meeting"
 
@@ -17,7 +19,6 @@ def text_samples():
     from cxai_demos.models.text import sequence_model
     from cxai_demos.word_choice import direction_sample, paired_evidence
 
-    recordings = read("recordings-words")
     cases = {}
     for key in ("into", "from", "water"):
         tokens = text.dataset()[key]
@@ -32,32 +33,102 @@ def text_samples():
                 if method == "direction"
                 else sample_data(next(c for c in VARIANTS if c.id == method), tokens)
             )
-            blocks = paired_evidence(sample, tokens)
-            record = recordings[f"{method}/{key}"]
-            if blocks != record["blocks"]:
-                raise ValueError(f"Stale text evidence for {key} {method}")
-            case[method] = record
+            case[method] = dict(blocks=paired_evidence(sample, tokens))
         cases[key] = case
     return cases
 
 
-def demo_data():
-    from meeting_pairs import meeting_pairs
+def examples():
+    from meeting_pairs import inputs
     from vehicle_demo import build_vehicles, vehicle_methods
 
-    data = presentation_data()
-    pairs = meeting_pairs()
+    pairs = inputs()
     pairs["stats"] = {
         key: dict(model["stats"], layouts=model["stats"]["total"] // 2)
-        for key, model in data["pairs"]["models"].items()
+        for key, model in read("pairs")["models"].items()
     }
+    digits = read("sums")
+    for model in digits["models"].values():
+        for sample in model["samples"].values():
+            for method in ("cbm", "ice"):
+                sample[method].pop("trace", None)
     return dict(
         pairs=pairs,
         words=text_samples(),
-        digits=data["sums"],
-        vehicles=build_vehicles(data["vehicles"]),
+        digits=digits,
+        vehicles=build_vehicles(),
         vehicleMethods=vehicle_methods(),
     )
+
+
+RECORDING = HERE / "agents.json"
+
+
+def record(model, projector):
+    """Record all cases, sharing only calls with identical prompts and evidence."""
+    from cxai_demos.language_agent import LocalAgent, VisualNamer
+    from cxai.agent import explain
+    from meeting_agent import select, selections
+    from record_talk import visual_calls
+
+    data = examples()
+    refs = data["pairs"]["refs"]
+    vision = VisualNamer(model, projector)
+    try:
+        visual_calls(vision, refs)
+    finally:
+        vision.model.close()
+    agent = LocalAgent(model)
+    traces = {}
+    call = lru_cache(None)(agent)
+    try:
+        for choice in selections(data):
+            _, src, _ = select(data, choice)
+            key = "/".join(choice)
+            traces[key] = explain(src, call)
+            print(key, flush=True)
+    finally:
+        agent.model.close()
+    write_recording(agent.name, refs, traces)
+
+
+def write_recording(model, refs, traces):
+    RECORDING.write_text(
+        json.dumps(
+            dict(model=model, refs=refs, traces=traces), indent=2, ensure_ascii=False
+        )
+        + "\n"
+    )
+
+
+def demo_data():
+    """Recreate each trace from the recorded raw replies, checking every input."""
+    from cxai.agent import explain
+    from meeting_agent import select, selections
+
+    data = examples()
+    archive = json.loads(RECORDING.read_text())
+    refs = archive["refs"]
+    for k, ref in data["pairs"]["refs"].items():
+        if refs[k] != dict(ref, raw=refs[k]["raw"]):
+            raise ValueError(f"Stale naming evidence for concept {k}")
+    data["pairs"]["refs"] = refs
+    data["agent"] = archive["model"]
+    saved = archive["traces"]
+    for choice in selections(data):
+        row, source, _ = select(data, choice)
+        key = "/".join(choice)
+        trace = saved.pop(key)
+        if trace is None and not source.concepts:
+            continue
+        replies = iter([*trace["readers"], trace["writer"]])
+        replay = explain(source, lambda *_: next(replies)["raw"])
+        if replay != trace:
+            raise ValueError(f"Stale agent recording for {key}")
+        row["trace"] = trace
+    if saved:
+        raise ValueError("Unreferenced demo recordings")
+    return data
 
 
 def slides():
@@ -112,4 +183,11 @@ def build():
 
 
 if __name__ == "__main__":
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--record", nargs=2, metavar=("MODEL", "PROJECTOR"))
+    args = parser.parse_args()
+    if args.record:
+        record(*args.record)
     build()

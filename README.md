@@ -2,9 +2,9 @@
 
 Fit a concept-based explanation to a PyTorch model, inspect the components it supplies, and reuse those components in your own method. The library separates the model's original prediction, the prediction induced by a concept representation, and the score recovered from its attributions.
 
-**[Start the meeting presentation](docs/meeting.html)** · [Presenter guide](docs/meeting-notes.md) · [PDF slides](docs/meeting.pdf). Open the downloaded HTML in a browser. Advance from slide 9 to start the five Kandinsky examples. Press Escape to return to the conclusion.
+**[Start the meeting presentation](docs/meeting.html)** · [Presenter guide](docs/meeting-notes.md) · [PDF slides](docs/meeting.pdf). Open the downloaded HTML in a browser. Advance from slide 9 to start the seven Kandinsky examples. Press Escape to return to the conclusion.
 
-**[Open the demo separately](docs/demo.html)** to compare image and text explanations. Choose a dataset, model, method and input. **Show evidence** reveals what the readers and writer received. All examples work offline. The demo labels computed summaries separately from recorded agent replies.
+**[Open the demo separately](docs/demo.html)** to compare image and text explanations. Choose a dataset, model, method and input. **Show evidence** reveals what the readers and writer received. All examples work offline. The [same reader and writer instructions](src/cxai/agent.py) apply across datasets, models and methods.
 
 For longer walkthroughs, see the [color intervention](docs/talk.html) and the [14-example tour](docs/presentation.html).
 

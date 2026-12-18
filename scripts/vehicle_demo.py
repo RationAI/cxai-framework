@@ -1,11 +1,10 @@
 """Vehicle gallery using the review notebook's fitted instances and extensions."""
 
-import json
 from math import isclose
 
 from cxai.verbalization import evidence
 
-from build_explorer import WEB, sample_data
+from build_explorer import sample_data, image_data
 from cxai_demos.datasets import vehicles
 from cxai_demos.index import VARIANTS
 from cxai_demos.review import score_name
@@ -79,85 +78,27 @@ def vehicle_methods():
     }
 
 
-RECORDINGS = WEB / "talk/vehicle-agents.json"
-
-
-def vehicle_run(entry, agent):
-    """Use only the named terms and their recovery rule, without either classifier score."""
-    minimum = entry["reference"] is None
-    rule = (
-        "The minimum gated truth value determines the score."
-        if minimum
-        else "Each value is a signed contribution to the same score."
-    )
-    readers = []
-    for term in entry["terms"]:
-        value = term["value"]
-        if not minimum and abs(value) < 1e-10:
-            continue
-        detail = (
-            f"Gated truth value {value:.4g}"
-            if minimum
-            else f"Signed contribution {value:+.4g}"
-        )
-        inputs = [f"Concept: {term['name']}.", detail]
-        if "location" in term:
-            inputs.append(term["location"])
-        question = "Return only the exact concept name, any listed locations and the number with its sign. Use one short phrase."
-        readers.append(
-            dict(inputs=inputs, question=question, raw=agent(question, tuple(inputs)))
-        )
-    inputs = [rule, *(reader["raw"] for reader in readers)]
-    question = (
-        "List the concepts by name and state which has the lowest truth value."
-        if minimum
-        else "Combine the reports into one natural sentence about the score. Use each part name as the subject and keep all locations and signed numbers. Use the plural for wheels. No lists, arithmetic or commentary."
-    )
-    writer = dict(inputs=inputs, question=question, raw=agent(question, tuple(inputs)))
-    return dict(readers=readers, writer=writer)
-
-
-def build_vehicles(drawings):
+def build_vehicles():
     images = vehicles.dataset()
-    recordings = json.loads(RECORDINGS.read_text())
-    for case in VARIANTS:
-        if case.domain != "vehicles":
-            continue
-        for key, image in images.items():
-            entry = vehicle_case(case, image)
-            drawing = drawings[key]
-            if case.id in SHARED:
-                for name, value in entry["scores"].items():
-                    if not isclose(value, drawing["scores"][name], abs_tol=1e-7):
-                        raise ValueError(f"{case.id} changed the shared classifier")
-                trace = recordings[f"{case.id}/{key}"]
-                replies = iter([*trace["readers"], trace["writer"]])
-                expected = vehicle_run(entry, lambda q, inputs: next(replies)["raw"])
-                if expected != trace:
-                    raise ValueError(f"Stale vehicle recording for {case.id}/{key}")
-                entry["trace"] = trace
-            drawing[case.id] = entry
-    return drawings
-
-
-if __name__ == "__main__":
-    import argparse
-    from functools import lru_cache
-    from cxai_demos.language_agent import LocalAgent
-
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("model")
-    agent = LocalAgent(parser.parse_args().model)
-    call = lru_cache(None)(agent)
-    traces = {}
-    try:
+    drawings = {}
+    for key, image in images.items():
+        drawing = dict(
+            image=image_data(image),
+            label="Motorcycle"
+            if vehicles.DRAWINGS[key].get("motorcycle")
+            else "Bicycle",
+        )
         for case in VARIANTS:
-            if case.id not in SHARED:
+            if case.domain != "vehicles":
                 continue
-            for key, image in vehicles.dataset().items():
-                trace = vehicle_run(vehicle_case(case, image), call)
-                traces[f"{case.id}/{key}"] = trace
-                print(case.id, key, trace["writer"]["raw"], flush=True)
-        RECORDINGS.write_text(json.dumps(traces, indent=2, ensure_ascii=False) + "\n")
-    finally:
-        agent.model.close()
+            entry = vehicle_case(case, image)
+            if case.id in SHARED:
+                shared = drawing.setdefault("scores", entry["scores"])
+                if any(
+                    not isclose(value, shared[name], abs_tol=1e-7)
+                    for name, value in entry["scores"].items()
+                ):
+                    raise ValueError(f"{case.id} changed the shared classifier")
+            drawing[case.id] = entry
+        drawings[key] = drawing
+    return drawings

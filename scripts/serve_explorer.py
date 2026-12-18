@@ -6,7 +6,7 @@ from functools import lru_cache
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 from build_explorer import ROOT, unpack
-from vehicle_demo import vehicle_run
+from meeting_agent import meeting_run
 from cxai_demos.language_agent import LocalAgent, VisualNamer
 from cxai_demos.spatial_agent import compose_spatial
 from cxai_demos.word_choice import compare_words
@@ -101,9 +101,7 @@ def replay_presentation(agent, readers, question):
 
 
 def talk_run(data, key, mode, agent, vision=None):
-    if mode not in ("full", "first", "numbers") or (
-        mode == "numbers" and mode not in data["cases"][key]
-    ):
+    if mode not in ("full", "first"):
         raise ValueError("Invalid selection")
     case = data["cases"][key]
     terms = case["terms"][:1] if mode == "first" else case["terms"]
@@ -113,8 +111,7 @@ def talk_run(data, key, mode, agent, vision=None):
         names[term["key"]] = (
             vision([ref["image"]], prompt=ref["question"]) if vision else ref["raw"]
         )
-    prompt = case["numbers"]["writer"]["question"] if mode == "numbers" else None
-    trace = compose_spatial(case, names, agent, limit=len(terms), writer_prompt=prompt)
+    trace = compose_spatial(case, names, agent, limit=len(terms))
     return dict(names=names, trace=trace)
 
 
@@ -183,7 +180,7 @@ def handler(page, agent, vision=None):
                 return self.send_error(403)
             if (
                 self.path
-                not in ("/verbalize", "/present", "/talk-agent", "/vehicle-agent")
+                not in ("/verbalize", "/present", "/talk-agent", "/meeting-agent")
                 or self.headers.get_content_type() != "application/json"
             ):
                 return self.send_error(400)
@@ -192,20 +189,23 @@ def handler(page, agent, vision=None):
                 if not 0 < length < 1024:
                     raise ValueError
                 args = json.loads(self.rfile.read(length))
-                if self.path == "/vehicle-agent":
-                    demo = demo_examples()
-                    if args["method"] not in demo["vehicleMethods"]:
+                if self.path == "/meeting-agent":
+                    if set(args) - {"choice", "fresh"} or (
+                        args.get("fresh") and not vision
+                    ):
                         raise ValueError
-                    entry = demo["vehicles"][args["input"]][args["method"]]
-                    try:
-                        trace = vehicle_run(entry, agent)
-                    except Exception:
-                        self.send_error(500, "Language model call failed")
-                        raise
-                    self.reply(json.dumps(dict(trace=trace)), "application/json")
+                    result = meeting_run(
+                        demo_examples(),
+                        args["choice"],
+                        agent,
+                        vision if args.get("fresh") else None,
+                    )
+                    self.reply(json.dumps(result), "application/json")
                     return
                 if self.path == "/talk-agent":
-                    data = demo_examples()["pairs"]
+                    data = json.loads(
+                        (ROOT / "examples/web/talk/agents.json").read_text()
+                    )
                     if args.get("fresh") and not vision:
                         raise ValueError
                     result = talk_run(

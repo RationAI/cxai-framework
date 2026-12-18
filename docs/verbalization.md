@@ -67,13 +67,19 @@ PYTHONPATH=examples uv run --with llama-cpp-python==0.3.38 --extra-index-url htt
 uv run python scripts/presentation.py
 ```
 
-The meeting demo reuses the blue pair recordings and adds [red and mixed triangle pairs](../examples/web/meeting/patterns.json). The two mixed-pair stops hold the reader reports and total fixed. Only the writer instruction changes. Prompt A asks for signed changes to the Yes score. Prompt B asks which answer each term supports. We selected this contrast after trying several prompts on the same input. It illustrates a failure mode and does not measure prompt quality.
+### One protocol for the meeting demo
 
-To regenerate those additional calls and rebuild the demo, run
+The [meeting demo](demo.html) has one [reader and writer](../src/cxai/agent.py) for all datasets. The [adapters](../scripts/meeting_agent.py) describe the method outputs as concept names, optional locations, per-target values and a recovery rule. The model identifier, method identifier, input identifier, original score and answer key never enter the language prompts. The vehicle adapter selects the class being explained upstream and omits its label. Other examples use fixed targets.
+
+The [recordings](../examples/web/meeting/agents.json) use Qwen3-VL 2B with greedy decoding. Each unnamed visual concept gets the same naming instruction with three reference examples. Duplicate crop labels are combined. Two active tiles add the word “pair”. Other datasets provide concept names. The reader runs independently for each reported term. The writer always receives the same instruction, including when there is only one reader. Its inputs are the recovery rule, the raw reader replies and the score calculated from the method’s values before rounding. Minimum recovery includes every rule value. Where ICE recovers no terms, there is no language call. Identical calls share a recording.
+
+These are selected examples used during prompt development. To inspect an actual error under the shared instructions, compare the [tea example](demo.html#demo/words/toy/direction/into) with its reader reports. The writer gives the correct totals but omits Pouring, which adds one point to both scores. The guided tour and explorer documented separately on this page are earlier experiments with their original protocols.
+
+Rebuild the meeting with saved replies, or regenerate all visual and language calls locally with the same model and projector.
 
 ```bash
-PYTHONPATH=examples uv run --with llama-cpp-python==0.3.38 --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu scripts/meeting_pairs.py /tmp/cx-v2.gguf /tmp/cx-v2-proj.gguf
 OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 uv run python scripts/meeting.py
+OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 uv run --with llama-cpp-python==0.3.38 --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu scripts/meeting.py --record /tmp/cx-v2.gguf /tmp/cx-v2-proj.gguf
 ```
 
 ### Handwritten addition
