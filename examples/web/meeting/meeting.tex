@@ -116,18 +116,12 @@
   \textit{Resubmission in preparation}
 \end{frame}
 
-\begin{frame}{Demo with Kandinsky patterns}
-  \begin{columns}[c,onlytextwidth]
-    \column{.30\textwidth}\centering
-    \includegraphics[width=\linewidth]{first-pattern.png}
-    \column{.64\textwidth}
-    \topic{Do the two triangles match in color?}{The shapes can appear in any position. Only the colors of the triangles determine the correct answer.}
-    \bigskip
-    \topic{What does the agent see?}{It receives the concept explanation. It cannot query the classifier or see its prediction.}
-  \end{columns}
+\begin{frame}{Demo of the revised framework}
+  \topic{One workflow for images and text}{We can now switch between datasets, models and explanation methods while keeping the same agent workflow.}
   \bigskip\bigskip
-  \key{Can we tell whether the classifier learned the rule?}\hfill
-  \href{http://127.0.0.1:8765/demo.html}{\colorbox{structure.fg}{\color{white}\strut\quad Open the demo\quad\(\rightarrow\)\quad}}
+  \topic{What can we inspect?}{We can compare the model's prediction with the concept evidence and the agent's explanation. The agent sees only the concept evidence.}
+  \bigskip\bigskip
+  \hfill\href{https://raw.githack.com/RationAI/cxai-framework/8b404c9a39ec2510c570f07daaeec6f97399a6bf/docs/demo.html}{\colorbox{structure.fg}{\color{white}\strut\quad Open demo\quad\(\rightarrow\)\quad}}
 \end{frame}
 
 \begin{frame}{Conclusion and future work}

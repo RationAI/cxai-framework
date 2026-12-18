@@ -2,7 +2,7 @@
 
 [Start the presentation](meeting.html) · [Go to the demonstration](meeting.html#demo/pairs/balanced/cbm/purple) · [Conclusion and future work](meeting.html#10) · [PDF slides](meeting.pdf)
 
-Open the downloaded meeting HTML in a browser and press F11. It contains the slides, demo, images and recorded replies in one file. No server is needed. If presenting the PDF, keep the [standalone demo](demo.html) open in another tab. The button on slide 9 of the PDF points to the local server.
+Open the downloaded meeting HTML in a browser and press F11. It contains the slides, demo, images and recorded replies in one file. No server is needed. If presenting the PDF, keep the [standalone demo](demo.html) open in another tab. The button on slide 9 of the PDF opens the public demo and requires an internet connection.
 
 Allow about three minutes for slides 1–9 and five minutes for the demo. Leave the rest for discussion. Advance from slide 9 to enter the demo. Keys **1–7** select examples and **E** opens the evidence. **Escape** closes the evidence. Press **Escape** again or click **Conclusion** to go straight to slide 10.
 
@@ -24,7 +24,13 @@ Allow about three minutes for slides 1–9 and five minutes for the demo. Leave 
 
 **8.** “Since September, we’ve expanded the mathematical framework. Across 39 methods from 36 papers, we looked at what they have in common and where they differ. What does each method represent? How does that relate to the prediction? How much does the user actually see? We proved new results about how closely explanations reflect model predictions. Once we know which assumptions a guarantee depends on, we can see which other methods it covers. We’re preparing the paper for resubmission.”
 
-## Slide 9, demo with Kandinsky patterns
+## Slide 9, demo of the revised framework
+
+“We started with one method on images. The same workflow now handles several methods and both images and text. We can inspect what each agent received and what it passed on.”
+
+Select **Open demo**.
+
+## Kandinsky walkthrough
 
 “Both triangles are blue, so the correct answer is Yes. We’ll compare two classifiers. Can we tell from the agent’s explanation whether they learned the same rule?”
 
