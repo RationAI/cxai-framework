@@ -3,34 +3,100 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>RationAI | Agentic framework for concept-based explanation</title>
+<title>RationAI | Concept-based explanations</title>
 <style>{{demo.css}}</style>
 </head>
 <body>
-<div id="deck" hidden>
-  <img id="slide" alt="">
-  <button id="prev" aria-label="Previous slide"></button>
-  <button id="advance" aria-label="Next slide"></button>
-  <button id="play" aria-label="Open the demo" hidden></button>
-</div>
+<div class="site">
+<header class="topbar">
+  <a class="brand" href="#intro" aria-label="RationAI home"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M1 29 16 3l5 8-10 18z"/><path fill="#349c85" d="m15 29 8-14 8 14z"/></svg>RationAI</a>
+  <span>Concept-based explanations</span>
+  <a id="nav" href="#guide">How it works ↓</a>
+</header>
+<main id="intro">
+  <div class="hero">
+    <div class="pitch">
+      <div class="kicker">Interactive guide</div>
+      <h1>What explains a prediction?</h1>
+      <p>A model can give the right answer for the wrong reason. Our framework lets you trace a prediction through human-understandable patterns, called concepts, and see how an agent explains them in words.</p>
+      <a class="primary" id="start" href="#demo">Open demo <span aria-hidden="true">→</span></a>
+    </div>
+    <section class="preview" aria-labelledby="preview-title">
+      <div class="kicker">Try it here</div>
+      <h2 id="preview-title">Do the triangles match in color?</h2>
+      <p>Change the diamond’s color. Does the answer change?</p>
+      <div class="preview-body">
+        <img id="scene" alt="">
+        <div class="preview-output" aria-live="polite">
+          <div class="eyebrow">Model prediction</div>
+          <strong id="guess"></strong>
+          <div id="preview-score"></div>
+          <div class="truth">Correct answer <b>Yes</b></div>
+        </div>
+      </div>
+      <div class="switch" role="group" aria-label="Diamond color">
+        <button data-color="orange" aria-pressed="true"><i></i>Orange</button>
+        <button data-color="purple" aria-pressed="false"><i></i>Purple</button>
+      </div>
+      <a id="trace-link" href="#extended/pairs/biased/ice5/red-orange">Open extended explanation →</a>
+    </section>
+  </div>
+  <section class="guide" id="guide" aria-labelledby="guide-title">
+    <h2 id="guide-title">From a prediction to an explanation</h2>
+    <div class="roles">
+      <div><h3><span>01</span>Model</h3><p>The model takes an image or text and produces a score. Compare its prediction with the correct answer when one is available.</p></div>
+      <div><h3><span>02</span>Concept method</h3><p>The method represents patterns such as a pair of triangles. It may show where each pattern appears and how much it contributes to the score.</p></div>
+      <div><h3><span>03</span>Explanation agent</h3><p>The agent describes the evidence in words. Check whether the description fits the input and whether the contributions recover the model’s score.</p></div>
+    </div>
+    <details class="guide-details">
+      <summary>How the framework connects the parts</summary>
+      <p>The framework gives different methods a common set of components. <b>Presence</b> says how strongly a concept is detected. <b>Relevance</b> says how much it matters for this prediction. A <b>localization</b> shows where either is concentrated. An <b>attribution</b> describes the concept’s contribution under the method’s scoring rule.</p>
+      <p>The demo starts with <b>Extended</b>, which adds components for the explanation. Choose <b>Original</b> to see what the method supplies on its own. Open <b>Show evidence</b> to inspect the method’s output separately from the agent’s interpretation.</p>
+      <ol>
+        <li>The <b>namer</b> uses supplied concept names or infers them from reference examples.</li>
+        <li>For a single additive score, the <b>selector</b> takes the largest contributions until their absolute values cover the requested share. Ties stay together. The baseline is excluded. At 100%, every nonzero term is included.</li>
+        <li><b>What and where</b> shows where relevance peaks and describes the highlighted content. For text, the observer quotes the marked passage. Open <b>Show evidence</b> and choose a concept to see the observer’s input, exact prompt and reply.</li>
+        <li>The <b>writer</b> orders the descriptions and explains the selected contributions. Only the <b>reporter</b> sees the model’s score. It uses all contributions to check recovery, including any the writer left out.</li>
+      </ol>
+    </details>
+  </section>
+</main>
 <main id="lab" hidden>
-  <header><b>RationAI</b><span>Concept explanations</span>
-    <a id="finish" href="meeting.html#10">Conclusion →</a>
-  </header>
   <div class="filters">
     <label>Dataset<select id="dataset"></select></label>
     <label>Model<select id="model"></select></label>
     <label>Explanation method<select id="method"></select></label>
-    <label>Input<select id="inputs"></select></label>
+    <label><span id="input-kind">Input</span><select id="inputs"></select></label>
   </div>
+  <p id="offline" class="supplement" hidden>Offline examples only. For live models, start <code>scripts/live_demo.sh</code> and <a href="http://127.0.0.1:8765/#demo">open the local demo</a>.</p>
   <h1 id="question"></h1>
   <p id="pattern" hidden>Each image shows two triangles, an orange or purple diamond and a green circle in random positions on a 2 × 2 grid.<br>The correct answer is <b>Yes</b> if both triangles are red or both are blue, and <b>No</b> if one is red and the other blue.</p>
   <p id="digit-task" hidden>Each digit is an 8 × 8 pixel image. The model reads each digit separately and adds its two predictions.</p>
   <p id="vehicle-task" hidden></p>
+  <div class="modes">
+    <div role="group" aria-label="Realization">
+      <span>Method version</span>
+      <button id="original" aria-pressed="false">Original</button>
+      <button id="extended" aria-pressed="true">Extended</button>
+    </div>
+    <div id="coverage-control" hidden>
+      <label for="coverage">Attribution coverage</label>
+      <input id="coverage" type="range" min="1" max="100" step="1" value="90" aria-describedby="coverage-info">
+      <output for="coverage" id="coverage-value">90%</output>
+      <small id="coverage-info"></small>
+    </div>
+  </div>
+
   <div class="stage">
     <div>
       <div id="stimulus"></div>
       <p id="truth"></p>
+      <div id="live-controls" hidden>
+        <input id="upload" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+        <button id="open-upload">Try your own image</button>
+        <button id="run-prefix">Predict next token</button>
+        <button id="reset-input">Reset input</button>
+      </div>
     </div>
     <div id="report" aria-live="polite">
       <div class="eyebrow">Model prediction</div>
@@ -38,10 +104,19 @@
         <div class="decision">
           <strong id="answer"></strong><span id="score"></span>
         </div>
-        <p id="threshold" hidden>The model predicts <b>Yes</b> above zero and <b>No</b> at or below zero.</p>
       </div>
-      <div class="eyebrow">Agent explanation</div>
+      <label id="logit-control" hidden>Explain the logit for
+        <select id="logit"></select>
+      </label>
+      <div class="eyebrow" id="writer-heading">Agent explanation</div>
       <blockquote id="response"></blockquote>
+      <button id="expand-prose" hidden aria-controls="response">Show full explanation</button>
+      <p id="recovery"></p>
+      <div id="availability" hidden>
+        <p id="reason"></p>
+        <button id="use-extension" hidden>Use extended version</button>
+        <button id="get-reading" hidden>Run observer</button>
+      </div>
       <div class="actions">
         <button id="inspect">Show evidence</button>
       </div>
@@ -49,18 +124,29 @@
   </div>
   <footer>
     <button id="context">About this example</button>
+    <button id="tour">Guided tour</button>
     <span id="counter"></span><button id="before" aria-label="Previous example">←</button>
     <button id="after">Next example →</button>
   </footer>
 </main>
+</div>
 <dialog id="detail" aria-labelledby="heading">
   <form method="dialog"><button aria-label="Close">×</button></form>
   <h2 id="heading"></h2>
   <div id="body"></div>
 </dialog>
 <script id="data" type="application/json">{{data}}</script>
-<script id="slides" type="application/json">{{slides}}</script>
+<script id="located-recordings" type="application/json">{{located}}</script>
+<script id="context-recordings" type="application/json">{{context}}</script>
+<script id="blind-recordings" type="application/json">{{blind}}</script>
+<script id="observed" type="application/json">{{observed}}</script>
+<script>
+if(location.protocol==="file:"||location.hostname==="127.0.0.1"||location.hostname==="localhost"){
+ document.write('<script src="local/birds.js"><\/script>');
+}
+</script>
 <script>{{prose.js}}</script>
+<script>{{live.js}}</script>
 <script>{{demo.js}}</script>
 </body>
 </html>

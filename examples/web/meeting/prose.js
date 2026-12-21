@@ -1,94 +1,71 @@
 "use strict";
 
-// Presentation only. Use the writer's words and values, including any errors.
-// The scoring rule distinguishes a contribution from a minimum rule value.
-function writerParagraph({raw, inputs}) {
-  const minimum = inputs[0] === "Take the minimum rule value.";
-  const lower = text => text.replace(/^[A-Z](?=[a-z])/, c => c.toLowerCase());
-  const sentences = [];
-  const conclusions = new Set();
-  const terms = [];
-  const finish = text => sentences.push(/[.!?]$/.test(text) ? text : text + ".");
+// Only display the composed explanation. The raw LM reply belongs in the trace.
+function writerParagraph(writer) {
+  return writer.text;
+}
 
-  function flush() {
-    if (terms.length === 2) {
-      const [a, b] = terms;
-      const link = a.negative === b.negative ? "and" : "while";
-      finish(a.text + ", " + link + " " + lower(b.text));
-    } else {
-      for (const term of terms) finish(term.text);
-    }
-    terms.length = 0;
-  }
+// LF-CBM supplies signed terms even when there is no localized evidence.
+function rankedTerms(terms){
+ return terms.map((_,i)=>i).sort((a,b)=>Math.abs(terms[b])-Math.abs(terms[a]));
+}
+function linearSummary(names,responses,terms,baseline,recovered){
+ const ranked=rankedTerms(terms).filter(i=>terms[i]!==0);
+ const top=ranked.slice(0,3);
+ const sentences=top.map(i=>{
+   const level=responses[i]<0?"below-average":"above-average";
+   const direction=terms[i]<0?"lowers":"raises";
+   return "The "+level+" response to “"+names[i]+"” "+direction+" the score by "+number(Math.abs(terms[i]))+".";
+ });
+ const rest=ranked.slice(top.length).reduce((sum,i)=>sum+terms[i],0);
+ const remainder=ranked.length>top.length?"The other contributions total "+number(rest,true)+". ":"";
+ return {
+   text:sentences.join(" ")||"All concept contributions are zero.",
+   recovery:remainder+"With the baseline of "+number(baseline)+", the recovered score is "+number(recovered)+"."
+ };
+}
 
-  function scalar(name, location, value) {
-    const subject = "The " + lower(name) + (location ? " at " + location : "");
-    const plural = /s$/i.test(name);
-    const verb = minimum ? (plural ? "have a rule value of" : "has a rule value of")
-                         : (plural ? "contribute" : "contributes");
-    terms.push({text: subject + " " + verb + " " + value, negative: value.startsWith("-")});
-  }
+// Coverage is a fraction of absolute attribution, never of the signed logit.
+// A tie at the boundary stays together. At 100% include even sub-precision terms.
+function contributionSelection(effects,percent){
+ const ranked=rankedTerms(effects).filter(i=>effects[i]!==0);
+ const total=ranked.reduce((sum,i)=>sum+Math.abs(effects[i]),0);
+ let count=0,sum=0;
+ while(count<ranked.length){
+   const value=Math.abs(effects[ranked[count]]);
+   if(percent<100 && sum>=total*(percent/100) && value!==Math.abs(effects[ranked[count-1]]))break;
+   sum+=value;
+   count++;
+ }
+ const omitted=ranked.slice(count);
+ return {ids:ranked.slice(0,count),total:ranked.length,percent,
+   covered:total?sum/total:0,rest:omitted.reduce((s,i)=>s+effects[i],0)};
+}
 
-  // Combine labelled fields without filling in missing facts from the readers.
-  const lines = raw.trim()
-    .replace(/^concept name: (.+?)\s+locations?: (token “[^”]+”)\s+contribution: /gim, "$1: $2 → ")
-    .replace(/^([^:,\n]+?)(?:: |\s*\n)(?:concept name: \1[,\s]+)?location:? (left|right)[,\s]+contribution:? ([+-]\d+\.\d+)\s*$/gim,
-      (_, name, side, value) => name + ": " + value + (lower(name).startsWith(side + " ") ? "" : " at the " + side))
-    .split(/\s*[;\n]+\s*/).filter(Boolean);
-  const results = new Set(lines.filter(s => /^(?:explanation )?result: /i.test(s))
-    .map(s => s.slice(s.indexOf(": ") + 2).replace(/\.$/, "")));
-  const multiTarget = new Set();
-  for (const line of lines) {
-    // Localized terms, with either a list of positions or a trailing location.
-    let m = line.match(/^([^:,]+): (?:concept name, )?((?:(?:top|middle|bottom) (?:left|right|center), )+)(?:contribution )?([+-]\d+\.\d+)(?:(?:, | → )(.+?))?\.?$/i);
-    if (m) {
-      const positions = m[2].slice(0, -2).split(", ");
-      scalar(m[1], "the " + positions.join(" and "), m[3]);
-      // Some clauses repeat the final result after the signed term.
-      if (m[4] && !results.has(m[4])) {
-        const extra = m[4].replace(/^favors /, "favoring ");
-        terms.at(-1).text += " (" + extra + ")";
-      }
-      continue;
-    }
-    m = line.match(/^([^:,]+): ([+-]\d+\.\d+) at ([^.]+)\.?$/);
-    if (m) { scalar(m[1], m[3], m[2]); continue; }
-    m = line.match(/^([^:,]+), ((?:top|middle|bottom) (?:left|right|center))[:,] (?:score )?([+-]\d+\.\d+)\.?$/i);
-    if (m) { scalar(m[1], "the " + m[2], m[3]); continue; }
-
-    // Only collapse repeated values if the writer actually gave the same number.
-    m = line.match(/^([^:,]+): (?:score |(?:locations?:? not supplied, )?contribution:? )?([+-]\d+\.\d+)(?:, (?:locations?:? not supplied, )?(?:contribution|rule value): (?:score )?\2)?\.?$/i);
-    if (m && !/^(?:result|total|final score|sum|contribution)$/i.test(m[1])) {
-      scalar(m[1], "", m[2]);
-      continue;
-    }
-    flush();
-    if (results.has(line.replace(/\.$/, ""))) continue;
-    m = line.match(/^([^:,]+)(?:: token (“[^”]+”)(?: → |, contribution: )|, )([^,]+) ([+-]\d+\.\d+), ([^,]+) ([+-]\d+\.\d+)\.?$/);
-    if (m) {
-      const prefix = m[2] ? "At " + m[2] + ", the " : "The ";
-      const phrase = prefix + lower(m[1]) + " concept contributes " + m[4] + " to " + m[3] + " and " + m[6] + " to " + m[5];
-      if (!multiTarget.has(phrase)) finish(phrase);
-      multiTarget.add(phrase);
-      continue;
-    }
-    m = line.match(/^(?:Explanation result|Result|Sum|Final score|Total): (.+?)\.?$/i);
-    if (m) {
-      const result = m[1];
-
-      const scored = result.match(/^([^,=]+) ([+-]\d+\.\d+)$/);
-      if (scored) {
-        const label = /^(score|sum)$/i.test(scored[1]) ? lower(scored[1]) : scored[1];
-        conclusions.add("The reported " + label + " is " + scored[2]);
-      } else {
-        conclusions.add((line.startsWith("Sum:") ? "The sum is " : "The reported result is ") + result);
-      }
-      continue;
-    }
-    // Preserve unrecognized text, including ambiguous or conflicting claims.
-    finish(line);
-  }
-  flush();
-  conclusions.forEach(finish);
-  return sentences.join(" ");
+function coveredTrace(trace,data,percent){
+ if(!data||!trace)return trace;
+ const {effects,extra,target,fullReport}=data;
+ const selection=contributionSelection(effects,percent);
+ const selected=[...selection.ids].sort((a,b)=>a-b);
+ if(selected.length===trace.selected.length&&selected.every((i,j)=>trace.selected[j]===i))
+   return {...trace,selection};
+ const recorded=new Map(trace.readers.map(r=>[r.index,r]));
+ const readers=selected.map(i=>recorded.get(i)??extra[i]);
+ const byId=new Map(readers.map(r=>[r.index,r]));
+ const rows=readers.map(r=>({description:r.description,value:target+" "+number(effects[r.index],true)}));
+ const label=target==="Score"?"the score":target==="Sum"?"the sum":"the "+target.replace(/ logit$/,"")+" score";
+ const first=Math.sign(effects[selection.ids[0]]);
+ const groups=[first,-first].flatMap(sign=>selection.ids.filter(i=>Math.sign(effects[i])===sign));
+ const sentence=i=>{
+   const term=effects[i];
+   const description=byId.get(i).description;
+   return description+(description.endsWith(".")?" It ":" ")+(term<0?"lowers ":"raises ")+label+" by "+number(Math.abs(term))+".";
+ };
+ const text=groups.map(sentence).join(" ");
+ // Preview the strongest effects of either sign before grouping the full text.
+ const preview=groups.length>7?selection.ids.slice(0,3).map(sentence).join(" "):null;
+ const others=preview?"Concepts outside the selection":"The other concepts";
+ const rest=selected.length===selection.total?"":others+" contribute "+number(selection.rest,true)+" in total. ";
+ return {...trace,readers,selected,selection,writer:{text,rows,preview},
+   reporter:{...fullReport,text:rest+fullReport.text}};
 }

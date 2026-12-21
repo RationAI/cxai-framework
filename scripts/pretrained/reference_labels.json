@@ -1,0 +1,722 @@
+{
+  "resnet50-0676ba61-layer4-v2/12/ice/0": {
+    "key": "6cbbab1471aae29d2bd1598d57c00e4160b441c399f2e960f6dddce2f8ca93f1",
+    "reply": "bird pattern",
+    "label": "Red face and breast"
+  },
+  "resnet50-0676ba61-layer4-v2/12/ice/1": {
+    "key": "64725c6f246533c7cf0d7a11e772b6b29710ee22154a636dd179968fb9ce72c2",
+    "reply": "leaf pattern",
+    "label": "Leaves on thin stems"
+  },
+  "resnet50-0676ba61-layer4-v2/12/ice/2": {
+    "key": "757ccd5cb6ba006ce726f204fefa472e464aea36c30ed56b0dc199612d2bee88",
+    "reply": "bird pattern",
+    "label": "Perched brown birds"
+  },
+  "resnet50-0676ba61-layer4-v2/12/ice/3": {
+    "key": "dec075386106ae6681f95e69bd39e0843bff1d07559b22c5ac556315dee11eb0",
+    "reply": "bird feathers",
+    "label": "Bird heads against foliage"
+  },
+  "resnet50-0676ba61-layer4-v2/12/ice/4": {
+    "key": "a72c50b9e6f23c3df5e47946cbe77634c28092804a5b1e6828b27ed991e27b72",
+    "reply": "feather pattern",
+    "label": "Brown feather streaks"
+  },
+  "resnet50-0676ba61-layer4-v2/12/ice/5": {
+    "key": "56480aef993832cd5acf41fd393c9ff150949d8b6f04dfcc236f2f9def8a62f0",
+    "reply": "bird pattern",
+    "label": "Pointed tail feathers"
+  },
+  "resnet50-0676ba61-layer4-v2/12/mcd/0": {
+    "key": "23658ee127b7ca27d6f68c269ae8beff72a0254419e32ed9d729bc19289114b4",
+    "reply": "bird feathers pattern",
+    "label": "Gray and brown plumage"
+  },
+  "resnet50-0676ba61-layer4-v2/12/mcd/1": {
+    "key": "298b12eeaadc714587272de678b06f0c13fa789ccc301f73d68e6ba96e59d911",
+    "reply": "feather pattern",
+    "label": "Feathers among flowers"
+  },
+  "resnet50-0676ba61-layer4-v2/12/mcd/2": {
+    "key": "c8a826d8287f9053639729aad63243a1b32f15ab982aab01856bb80735327502",
+    "reply": "bird feathers",
+    "label": "Light breast feathers"
+  },
+  "resnet50-0676ba61-layer4-v2/12/mcd/3": {
+    "key": "08d9f98c44ccf8c06841df9bb72754fff8f2d7903f595d6a954f1522f1e5782b",
+    "reply": "bird pattern",
+    "label": "Red face and breast"
+  },
+  "resnet50-0676ba61-layer4-v2/12/mcd/4": {
+    "key": "3435a64a50d622b59a3259c81ab960cb065f1efbd5a39b3a5816a447c7dcf9aa",
+    "reply": "bird pattern",
+    "label": "Dark stripes on wings"
+  },
+  "resnet50-0676ba61-layer4-v2/12/mcd/5": {
+    "key": "7d9e2c341822565953345e8e248675ddc376b354572e4812ce640a60c7887470",
+    "reply": "feather pattern",
+    "label": "Short pointed beaks"
+  },
+  "resnet50-0676ba61-layer4-v2/12/craft/0": {
+    "key": "45a702d4802fc41d9084243970814587cabcb5fdde8f159e144b44ab67d4e9b2",
+    "reply": "bird pattern",
+    "label": "Streaked wing feathers"
+  },
+  "resnet50-0676ba61-layer4-v2/12/craft/1": {
+    "key": "b7db2692729fb475509c00519f77c1e8b1298948038e28fdaf02ab6b73948241",
+    "reply": "bird feathers",
+    "label": "Red face and breast"
+  },
+  "resnet50-0676ba61-layer4-v2/12/craft/2": {
+    "key": "599813dd74d97fc8ae96167bc89343305ed5686efb1a75fb2c4922718f3118b6",
+    "reply": "bird pattern",
+    "label": "Small bird in profile"
+  },
+  "resnet50-0676ba61-layer4-v2/12/craft/3": {
+    "key": "40bf79539c28cd8aa1f815d72c828d30f5035c924818f3917d7a8c20a8efe9e1",
+    "reply": "bird feathers",
+    "label": "Branches and leaves"
+  },
+  "resnet50-0676ba61-layer4-v2/12/craft/4": {
+    "key": "28b1433c0eca59fe117e79962cdbc832fda32c9f86704b93ad8fdafde41b7de9",
+    "reply": "bird pattern",
+    "label": "Tail feathers near a perch"
+  },
+  "resnet50-0676ba61-layer4-v2/12/craft/5": {
+    "key": "782a19dafa457787f3b9f01256971aff02975a79621a370e0857a3fc868b67a9",
+    "reply": "branch pattern",
+    "label": "Bare twigs and branches"
+  },
+  "resnet50-0676ba61-layer4-v2/281/ice/0": {
+    "key": "8b38e84c5de7ca00d5259d6402014489ddd9dfbe0e3ca8692ba8d3ea9a69f0b2",
+    "reply": "striped pattern",
+    "label": "Striped forehead and eyes"
+  },
+  "resnet50-0676ba61-layer4-v2/281/ice/1": {
+    "key": "d56beec19a933a962f52d1dea2a19aedf0301dbe64d23980c804d58fed4f8d1a",
+    "reply": "cat on keyboard",
+    "label": "Striped forelegs"
+  },
+  "resnet50-0676ba61-layer4-v2/281/ice/2": {
+    "key": "960c633bcea5abe028e13b355ba0b064c05ab2f128fbb81a39bcc738db01d868",
+    "reply": "cat eye pattern",
+    "label": "Close-up of a cat’s eye"
+  },
+  "resnet50-0676ba61-layer4-v2/281/ice/3": {
+    "key": "53f765b933712e95d1425a108945f9df49a7dc31cdd2fb63c8ede15516b8cb1b",
+    "reply": "cat tail pattern",
+    "label": "Paws beside a keyboard"
+  },
+  "resnet50-0676ba61-layer4-v2/281/ice/4": {
+    "key": "e020660ff5f3d95d65108be9230d5b190d8b77b397e63481d88f444310c8a4ff",
+    "reply": "cat ear pattern",
+    "label": "Pointed ears"
+  },
+  "resnet50-0676ba61-layer4-v2/281/ice/5": {
+    "key": "faf6726fff578d63d0188b9cc670a4558dcb4968c39fad5caeabef98795bdbd5",
+    "reply": "cat star",
+    "label": "White chin and whiskers"
+  },
+  "resnet50-0676ba61-layer4-v2/281/mcd/0": {
+    "key": "e7de76eebb5da56774f10f76206a42b67cd7fda378a16042d59d3bd750f6fe2b",
+    "reply": "eye pattern",
+    "label": "Slit pupils"
+  },
+  "resnet50-0676ba61-layer4-v2/281/mcd/1": {
+    "key": "9e911eae457fa92d2d64856865781b58a587d51103c479ac8e8b5e1637c97690",
+    "reply": "cat pattern",
+    "label": "Whiskers on pale fur"
+  },
+  "resnet50-0676ba61-layer4-v2/281/mcd/2": {
+    "key": "e8215c43e83198cb218f4d734dd42671e4c903642335cf954816cec426377443",
+    "reply": "striped pattern",
+    "label": "White forepaws"
+  },
+  "resnet50-0676ba61-layer4-v2/281/mcd/3": {
+    "key": "e020660ff5f3d95d65108be9230d5b190d8b77b397e63481d88f444310c8a4ff",
+    "reply": "cat ear pattern",
+    "label": "Pointed ears"
+  },
+  "resnet50-0676ba61-layer4-v2/281/mcd/4": {
+    "key": "92f19bba53f234de354464f8473ed1ed4a27f751bf6ab7dbd1c8f42ee0a06c6a",
+    "reply": "cat collar",
+    "label": "White fur under the chin"
+  },
+  "resnet50-0676ba61-layer4-v2/281/mcd/5": {
+    "key": "a8c5cc686e1622547dbae976d7b2d93fc32da3fcf28a68a339507a81edc8ac39",
+    "reply": "cat pattern",
+    "label": "White chest fur"
+  },
+  "resnet50-0676ba61-layer4-v2/281/craft/0": {
+    "key": "6f41db0470c8dbe509d8d4b50dea0511f1cf5bfb1afd3ccac833675ab44010e1",
+    "reply": "striped cat",
+    "label": "Dark bands on gray fur"
+  },
+  "resnet50-0676ba61-layer4-v2/281/craft/1": {
+    "key": "34a5b4a5cfbd5fe5913f10e98db1977fcc75611685c49e7f9983de62e4f53972",
+    "reply": "cat ear pattern",
+    "label": "Triangular ears"
+  },
+  "resnet50-0676ba61-layer4-v2/281/craft/2": {
+    "key": "2b11b9b81832d4a44a65e74263dc0805cfa6d6669b4e3f840e23742e1d89d343",
+    "reply": "cat paw on keyboard",
+    "label": "White paws"
+  },
+  "resnet50-0676ba61-layer4-v2/281/craft/3": {
+    "key": "6323f0bbd408c8322b9afcca50ae2e0754880776aa38c24c47713c50bfe409c8",
+    "reply": "cat eye keyboard",
+    "label": null
+  },
+  "resnet50-0676ba61-layer4-v2/281/craft/4": {
+    "key": "1bd49f1b7c074c6063d06bdb01d8a95f499d2e00baf9bc3e49cd95422b9522fd",
+    "reply": "cat with bell",
+    "label": "Whiskers around the muzzle"
+  },
+  "resnet50-0676ba61-layer4-v2/281/craft/5": {
+    "key": "44a99c782ca0f114e6b63abd1a6dd83cfc7875bc3ce2d3fc1ebd1bbe3d250414",
+    "reply": "striped pattern",
+    "label": "Ringed forelegs"
+  },
+  "resnet50-0676ba61-layer4-v2/340/ice/0": {
+    "key": "49c60b5bb467af5d2af1e20f548597c1267b5aa8c83493eae139adc3ae011e3f",
+    "reply": "striped pattern",
+    "label": "Long vertical stripes"
+  },
+  "resnet50-0676ba61-layer4-v2/340/ice/1": {
+    "key": "4b2a8b307298eedd62a87d6e6e95d5afdb712c63e4867516ec7c9188baee4dfd",
+    "reply": "striped pattern",
+    "label": "Narrow converging stripes"
+  },
+  "resnet50-0676ba61-layer4-v2/340/ice/2": {
+    "key": "ad0d12410e8d6f517efda0533b80cfa0443955a01df74df56d8c9bb38c9ba3ba",
+    "reply": "striped pattern",
+    "label": "Ears against striped fur"
+  },
+  "resnet50-0676ba61-layer4-v2/340/ice/3": {
+    "key": "12a2b17195521537cc85a1f480c5a806d8292ab090ddd5ad7d2c0d016ecce4e0",
+    "reply": "striped pattern",
+    "label": "Curved bands on the rump"
+  },
+  "resnet50-0676ba61-layer4-v2/340/ice/4": {
+    "key": "ddd4c56d7b90490f0b25a7b3c29879a2a2468f34beb802bea527a8e0392666a2",
+    "reply": "zebra stripe pattern",
+    "label": "Narrow stripes on the face"
+  },
+  "resnet50-0676ba61-layer4-v2/340/ice/5": {
+    "key": "d3a8aa2758dd12c199390208bfb04668506d50bff336e96aa7aa66e6e636b415",
+    "reply": "zebra stripes",
+    "label": "Curving bands on pale fur"
+  },
+  "resnet50-0676ba61-layer4-v2/340/mcd/0": {
+    "key": "17433f03b9b808243fb5a839095b14306af0f80652ad518ced121666624d4d08",
+    "reply": "zebra stripes",
+    "label": "Striped body in profile"
+  },
+  "resnet50-0676ba61-layer4-v2/340/mcd/1": {
+    "key": "756e918bebc875ea9c952a96a7eb91a0eb7c2efedc725752a6c92c4e17c61368",
+    "reply": "striped pattern",
+    "label": "Curving stripes"
+  },
+  "resnet50-0676ba61-layer4-v2/340/mcd/2": {
+    "key": "a745059e4ab7e79feb58bc0e4174f9d5ce0ae9796cd73222a8097df1f0f1cad5",
+    "reply": "zebra stripes",
+    "label": "Banded legs"
+  },
+  "resnet50-0676ba61-layer4-v2/340/mcd/3": {
+    "key": "9d4a9000a91884b565c6d4e723223203d270663b397579241ba36bbc577f8496",
+    "reply": "zebra stripes",
+    "label": "Stripes framing a light gap"
+  },
+  "resnet50-0676ba61-layer4-v2/340/mcd/4": {
+    "key": "498e0f5df717f23a567212c9236b7f63b28ac9fe562369821874770b045ba133",
+    "reply": "zebra stripes",
+    "label": "Striped head in profile"
+  },
+  "resnet50-0676ba61-layer4-v2/340/mcd/5": {
+    "key": "802e2de38ff12880c9291ab42b66c4a8bbab1a4f7b1ebbf97c29651854139f5f",
+    "reply": "striped pattern",
+    "label": "Striped head and neck"
+  },
+  "resnet50-0676ba61-layer4-v2/340/craft/0": {
+    "key": "5862df73161933377f41e0dbc812c82b1049ac0d4776e2398c40df6fc020dff6",
+    "reply": "striped pattern",
+    "label": "Narrow vertical stripes"
+  },
+  "resnet50-0676ba61-layer4-v2/340/craft/1": {
+    "key": "844ee7acf65bd1d3b957baeb00b8ef1208c9c4d6a8649b44d1ea5f884887214e",
+    "reply": "zebra stripes",
+    "label": "Banded legs"
+  },
+  "resnet50-0676ba61-layer4-v2/340/craft/2": {
+    "key": "5bfce3de5aafcd6055eb3ae730c774015c5433b2f85142f18f33b3ac5a3af31e",
+    "reply": "Zebra pattern",
+    "label": "Striped figurine"
+  },
+  "resnet50-0676ba61-layer4-v2/340/craft/3": {
+    "key": "14be228c053f9dac0828586a7982519de7403909bf574bd98b5a34aae7bbaca3",
+    "reply": "zebra stripes",
+    "label": "Striped face and ear"
+  },
+  "resnet50-0676ba61-layer4-v2/340/craft/4": {
+    "key": "f8a84ebaa7fb83c0ad8309580a3b91d15221754e3a7d996b373e42bffbf8f57f",
+    "reply": "zebra stripes",
+    "label": "Stripes near the shoulder"
+  },
+  "resnet50-0676ba61-layer4-v2/340/craft/5": {
+    "key": "2dc588186ee1197c4b3336b53b05495cb58d6c360b2d572558c367f98dcfdc70",
+    "reply": "Zebra stripes",
+    "label": "Dark bands on light fur"
+  },
+  "resnet50-0676ba61-layer4-v2/385/ice/0": {
+    "key": "6a59f804cdd85355964f83a769bbb7bf0842b14a518807fe020a2186cec911d8",
+    "reply": "colorful cloth",
+    "label": "White tusks"
+  },
+  "resnet50-0676ba61-layer4-v2/385/ice/1": {
+    "key": "5432b33be85f88f82da0559e7e8be8d4af3a0c8a8a7bbacca72c9947a6dd1470",
+    "reply": "green patterned legs",
+    "label": "Thick legs and feet"
+  },
+  "resnet50-0676ba61-layer4-v2/385/ice/2": {
+    "key": "5277610b895fa8c54aaddfd97b6f6a8434754451d47d9b0fc756787435fa8800",
+    "reply": "elephant ear pattern",
+    "label": "Large folded ears"
+  },
+  "resnet50-0676ba61-layer4-v2/385/ice/3": {
+    "key": "355723202ab53b2845222ba3190fc4c34c9970637fba031ee9627710cadd5f42",
+    "reply": "elephant trunk pattern",
+    "label": "Curled trunk"
+  },
+  "resnet50-0676ba61-layer4-v2/385/ice/4": {
+    "key": "c589810a5298d28f6f3b8cf4f29e624199d9b9231b76d6931683b679d727e543",
+    "reply": "colorful head饰",
+    "label": "Red head decorations"
+  },
+  "resnet50-0676ba61-layer4-v2/385/ice/5": {
+    "key": "eb7a3a6454e5b51e47f3bbcfd1e751c5ef720f2f35ce54634b691b6bc28f7d26",
+    "reply": "elephant trunk pattern",
+    "label": "Legs with rough skin"
+  },
+  "resnet50-0676ba61-layer4-v2/385/mcd/0": {
+    "key": "750f2362e629f4d5c88868a22df4aba1fe0be208d136797559c3c01d0e136fbe",
+    "reply": "elephant skin pattern",
+    "label": "Rounded elephant head"
+  },
+  "resnet50-0676ba61-layer4-v2/385/mcd/1": {
+    "key": "129b5ab2c33acc7849570d731db789cca6f339babc88fd89521d5dc7bf991451",
+    "reply": "elephant feet",
+    "label": "Raised trunk"
+  },
+  "resnet50-0676ba61-layer4-v2/385/mcd/2": {
+    "key": "f52616a4008ca5343b4d28bfee58b502b4a13bc5229ddfa5d5d4025c63a9d4f4",
+    "reply": "elephant skin pattern",
+    "label": "Large folded ears"
+  },
+  "resnet50-0676ba61-layer4-v2/385/mcd/3": {
+    "key": "ff50c9a4fd49795ee230edd4e5480dbef37fb9e2dc167466127ab401d3658358",
+    "reply": "colorful scarf",
+    "label": "Bright tusks against dark skin"
+  },
+  "resnet50-0676ba61-layer4-v2/385/mcd/4": {
+    "key": "5535e6f5de2690f3cc382d0f2db82da4b4795e15f58cb1375b98ed4f744a3b65",
+    "reply": "tusk pattern",
+    "label": "Trunk near grass"
+  },
+  "resnet50-0676ba61-layer4-v2/385/mcd/5": {
+    "key": "6eeec1695b699b8124c56d5fc27a8eea931eaa882b99211de7e8b21fec6998b3",
+    "reply": "green patterned foot",
+    "label": "Feet on paving"
+  },
+  "resnet50-0676ba61-layer4-v2/385/craft/0": {
+    "key": "18cfff9644d5e3c68dedd4c4d381bde2b69e3f80451c606935711067db04af35",
+    "reply": "horse legs and fence",
+    "label": "Thick legs on bare ground"
+  },
+  "resnet50-0676ba61-layer4-v2/385/craft/1": {
+    "key": "e35cbb64be78ad876a0603c38d7365266d0932578350e3338aa472751f7a3236",
+    "reply": "colorful cloth",
+    "label": "Tusks beside a trunk"
+  },
+  "resnet50-0676ba61-layer4-v2/385/craft/2": {
+    "key": "f5db819026ab21cb0694f07a0166f56d1202b5fce4b094d5c3d4c54f5091404b",
+    "reply": "elephant ear pattern",
+    "label": "Ears against greenery"
+  },
+  "resnet50-0676ba61-layer4-v2/385/craft/3": {
+    "key": "2453aab71d307aef0f4aad9e1e5874a99907fef87d49e7ac977e054a06833c15",
+    "reply": "elephant trunk pattern",
+    "label": "Rounded back"
+  },
+  "resnet50-0676ba61-layer4-v2/385/craft/4": {
+    "key": "bf3b92a917526e3b4601404fa479834cb53afa39a1edac6533161d8d57864b34",
+    "reply": "green patterned legs",
+    "label": "Skin against foliage"
+  },
+  "resnet50-0676ba61-layer4-v2/385/craft/5": {
+    "key": "291132de58d08cbec38cdf1d291e6a4ae785e444feb6752d7a8c7f85b5799474",
+    "reply": "elephant skin pattern",
+    "label": "Speckled skin around the eye"
+  },
+  "resnet50-0676ba61-layer4-v2/436/ice/0": {
+    "key": "cbf44d89676b6e3147538ca2ed52168c48e630cf673fbac579d1ad53f77a9957",
+    "reply": "striped pattern",
+    "label": "Roof rails and side windows"
+  },
+  "resnet50-0676ba61-layer4-v2/436/ice/1": {
+    "key": "9dc9f527bdcd3754e8e31709c9c74f7d230768d2025cec1a1689cb1a9d7c729b",
+    "reply": "red circle",
+    "label": "Glossy car roofs and hoods"
+  },
+  "resnet50-0676ba61-layer4-v2/436/ice/2": {
+    "key": "8fe656824a4233e99210d10659e5601de08dc237376b1f82245dc20fe6da1234",
+    "reply": "police vehicle pattern",
+    "label": "Bright vehicle markings"
+  },
+  "resnet50-0676ba61-layer4-v2/436/ice/3": {
+    "key": "f78e6299528bcdcec3b814e3f91a1972ef9f74b4c434d384a0e9619ae72f0e08",
+    "reply": "police stripe",
+    "label": "Wheels and fenders"
+  },
+  "resnet50-0676ba61-layer4-v2/436/ice/4": {
+    "key": "f515ebaa1fa54d42cd49b3199020c3a3fca00ecba9d5c77a44ee921d7a621c63",
+    "reply": "white circle",
+    "label": "Raised roof fittings"
+  },
+  "resnet50-0676ba61-layer4-v2/436/ice/5": {
+    "key": "9c5a1e3408565daaede5c6a22e758f733aca43041a8a53573da69b9e64785cf4",
+    "reply": "car wheel and tire",
+    "label": "Red car bodywork"
+  },
+  "resnet50-0676ba61-layer4-v2/436/mcd/0": {
+    "key": "f52fe77e4fb47a11d6760a52b443ced101b4fcf58aa893527de7a170ae9824ea",
+    "reply": "Rooftop rack pattern",
+    "label": "Roof racks"
+  },
+  "resnet50-0676ba61-layer4-v2/436/mcd/1": {
+    "key": "b38dc7ea669c8b929e6d15ece06d93021555e30730dfc13484a7ac9dfcfb2927",
+    "reply": "police car with red circle",
+    "label": "Blue roof lights"
+  },
+  "resnet50-0676ba61-layer4-v2/436/mcd/2": {
+    "key": "8203edff919b67c22e97296782b08988adf84dbb517ce717e8c16163d736720b",
+    "reply": "wheel pattern",
+    "label": "Wheel rims"
+  },
+  "resnet50-0676ba61-layer4-v2/436/mcd/3": {
+    "key": "d88f564dc364447e666b19d9d8ed88a0e368dafeb8b3f297d6b41a0704319d66",
+    "reply": "police vehicle pattern",
+    "label": "Yellow rear number plates"
+  },
+  "resnet50-0676ba61-layer4-v2/436/mcd/4": {
+    "key": "03430f5ae4f5035cb9921cd40633e75ffdaf2100ce2d4a84412b450a139624ce",
+    "reply": "striped pattern",
+    "label": "Side trim"
+  },
+  "resnet50-0676ba61-layer4-v2/436/mcd/5": {
+    "key": "0120cfa02b61de5a9e54359d04b563c8d99e806d47299ab3b1b4ab834bbc598b",
+    "reply": "striped pattern",
+    "label": "Framed side windows"
+  },
+  "resnet50-0676ba61-layer4-v2/436/craft/0": {
+    "key": "658400efef3147129deeaac199cbab6cf75305ff3f8b3c4b1005cc2d15e5bcb2",
+    "reply": "car roof rack",
+    "label": "Car doors and windows"
+  },
+  "resnet50-0676ba61-layer4-v2/436/craft/1": {
+    "key": "06de658fe8200c235a3083dbc97f4f452ac322d4f516ef8cc20e3f8a450d5e26",
+    "reply": "red truck hood pattern",
+    "label": "Red car hoods"
+  },
+  "resnet50-0676ba61-layer4-v2/436/craft/2": {
+    "key": "9fec01bff09b71ae2aae836af4f2576d78fc5bdf2103da05c6e6be3d57898e2f",
+    "reply": "Police vehicle with purple and white design",
+    "label": "Colored door markings"
+  },
+  "resnet50-0676ba61-layer4-v2/436/craft/3": {
+    "key": "1c05ba2d2a046fce335d71622e61772269b57b05e14a0a6e6f8883d4b0955917",
+    "reply": "white square pattern",
+    "label": "Tires near road markings"
+  },
+  "resnet50-0676ba61-layer4-v2/436/craft/4": {
+    "key": "8064d293be3cbb2eb15df065eda5dbb52a7f11d49523ab1ea9c2e30c2a7b16f7",
+    "reply": "red dot on white",
+    "label": null
+  },
+  "resnet50-0676ba61-layer4-v2/436/craft/5": {
+    "key": "06a24938e9ee1e60214de4b5e701caac04a7bba8a6eafeda1b90295526f43966",
+    "reply": "red circle",
+    "label": "Red trim on cars"
+  },
+  "resnet50-0676ba61-layer4-v2/483/ice/0": {
+    "key": "9bf85351aca42e297657e647a9e37df486b06213be90da6318f6f698898d696b",
+    "reply": "Crested towers",
+    "label": "Towers with pointed roofs"
+  },
+  "resnet50-0676ba61-layer4-v2/483/ice/1": {
+    "key": "f16a775d412071e74dd59395a2a554538a76e3d7b22d7f6421dfb5ff1c938ef3",
+    "reply": "green grass",
+    "label": "Clipped greenery and lawns"
+  },
+  "resnet50-0676ba61-layer4-v2/483/ice/2": {
+    "key": "c13571487da906045b3a016fd8a65629960253cb9d123f4cdb857f0928b201c6",
+    "reply": "green grass",
+    "label": "Sunlit grass"
+  },
+  "resnet50-0676ba61-layer4-v2/483/ice/3": {
+    "key": "b4fcb7aefada40086b3bcd5ec9b113fe842343c7ab199fbe2a5b6b7ba48426d9",
+    "reply": "castle on hillside",
+    "label": "Wooded hillsides"
+  },
+  "resnet50-0676ba61-layer4-v2/483/ice/4": {
+    "key": "6e4fe549c659d7827a423965eca490d23551caf5964b632f460b15c979d75313",
+    "reply": "castle towers",
+    "label": "Turrets against blue sky"
+  },
+  "resnet50-0676ba61-layer4-v2/483/ice/5": {
+    "key": "141d8531c758fd5140b99b2eb89087d77e774c349e8997b2f408389d244415d4",
+    "reply": "roof tiles",
+    "label": "Reddish roof tiles"
+  },
+  "resnet50-0676ba61-layer4-v2/483/mcd/0": {
+    "key": "db2d0be150ccadeb905e6fd13dc21476546873ad8a3130f8bd7316518c885f46",
+    "reply": "castle wall",
+    "label": "Distant castle walls"
+  },
+  "resnet50-0676ba61-layer4-v2/483/mcd/1": {
+    "key": "7cf3485d2f616264236350603a17158952a8e299c15e7b97a3ece4dbc05ccf4b",
+    "reply": "arched windows",
+    "label": "Greenery along stone walls"
+  },
+  "resnet50-0676ba61-layer4-v2/483/mcd/2": {
+    "key": "e200c609c31ce26ed8c33f518c26dd58ef7be89c39679766054da5356f91fe58",
+    "reply": "stone wall pattern",
+    "label": "Stone buildings above greenery"
+  },
+  "resnet50-0676ba61-layer4-v2/483/mcd/3": {
+    "key": "b19860dad2a3e79aef042f4eb23f842157e102e5a62ef0cd61187903b0e75063",
+    "reply": "stone arches",
+    "label": "Arched windows"
+  },
+  "resnet50-0676ba61-layer4-v2/483/mcd/4": {
+    "key": "d422d21c575708281ee638bf8945f91c6d4e0ec1f22967da1122675e0912bbef",
+    "reply": "blue sky, white clouds, green hedge, stone ruins, sea, castle",
+    "label": "Pale blue sky"
+  },
+  "resnet50-0676ba61-layer4-v2/483/mcd/5": {
+    "key": "150323065d630fe524a4f6b2b706a929cfdf1be78a8be8cee3fb0ab2df9449bc",
+    "reply": "stone wall pattern",
+    "label": "Buildings beside lawns"
+  },
+  "resnet50-0676ba61-layer4-v2/483/craft/0": {
+    "key": "5518eecaeeb2188f169ae374817798d9b3d290762e199561dc984b8901e09c9e",
+    "reply": "castle towers",
+    "label": "Round turrets"
+  },
+  "resnet50-0676ba61-layer4-v2/483/craft/1": {
+    "key": "9ee2ea3206b0c42349a96ca993cbfe5ab168f4fe6c54e8bca66db80ae5e44157",
+    "reply": "arched windows",
+    "label": "Arched stone windows"
+  },
+  "resnet50-0676ba61-layer4-v2/483/craft/2": {
+    "key": "4e30f00577689ba6bbed5704133c80aa0fae369134bb58b77fec296fbbd9cbee",
+    "reply": "green grass",
+    "label": "Grass near buildings"
+  },
+  "resnet50-0676ba61-layer4-v2/483/craft/3": {
+    "key": "ada75fe6cf1cd2996a71308fb9bf1706a0658a4487a66a0fc5400dbcca5631ef",
+    "reply": "green grass",
+    "label": "Trees against sky"
+  },
+  "resnet50-0676ba61-layer4-v2/483/craft/4": {
+    "key": "68418f1dedb9efcc87031f53bbce18c4623582a8bb27c0405b6703b381a39d04",
+    "reply": "castle ruins",
+    "label": "Distant hillside castles"
+  },
+  "resnet50-0676ba61-layer4-v2/483/craft/5": {
+    "key": "c084dad0dfc388b3840ddb49193b279b241576f05b8f88cc0644c1154418002b",
+    "reply": "blue castle towers",
+    "label": "Pale castle façades"
+  },
+  "resnet50-0676ba61-layer4-v2/504/ice/0": {
+    "key": "83ae58103423803ad13015ae5e0d4854ac78c44c99bb71164a514d607ce65c84",
+    "reply": "latte art, red cup, pastry",
+    "label": "Curved rims around dark drinks"
+  },
+  "resnet50-0676ba61-layer4-v2/504/ice/1": {
+    "key": "852cd8d8e92e88f18309e305bfa518a860221085afaf2e97005bf3deb54fdd83",
+    "reply": "red patterned cup",
+    "label": "Red and orange curves"
+  },
+  "resnet50-0676ba61-layer4-v2/504/ice/2": {
+    "key": "88e89cddc145b2f51bb61cde0f2211e8687cdc864b8064da93c6436eec005eec",
+    "reply": "patterned plate",
+    "label": "Golden baked goods"
+  },
+  "resnet50-0676ba61-layer4-v2/504/ice/3": {
+    "key": "ccf7bd689a391ba07ed7a545e9cf485fbe4f67a1f3fbad7644dddd555b97cea7",
+    "reply": "patterned design",
+    "label": "Printed designs on pale mugs"
+  },
+  "resnet50-0676ba61-layer4-v2/504/ice/4": {
+    "key": "aa4ec12eecf6d42114c1d80566af0d7bd86c492bacbf241ffb68eecbe9c1ca82",
+    "reply": "Cup with floral pattern",
+    "label": "Looped cup handles"
+  },
+  "resnet50-0676ba61-layer4-v2/504/ice/5": {
+    "key": "42e262ada52181a827a694025acaccde624eb1308c322f33888fed12c44466c9",
+    "reply": "blue and white pattern",
+    "label": "Blue decorative patterns"
+  },
+  "resnet50-0676ba61-layer4-v2/504/mcd/0": {
+    "key": "8e8fa9ba5f01edd34b6f13cccb4eec77c72499ecc1f4b91f2414c74b36917c9e",
+    "reply": "cupcake pattern",
+    "label": "Golden pastries"
+  },
+  "resnet50-0676ba61-layer4-v2/504/mcd/1": {
+    "key": "3a272754fa0190e3734b3160636ac892558b21775cad7bde5854bad5d74a1d29",
+    "reply": "Latte art, red mug, white mug",
+    "label": "Coffee at the rim"
+  },
+  "resnet50-0676ba61-layer4-v2/504/mcd/2": {
+    "key": "a4a3fe6a82e9082dcec715662ee0c11f96aff36cc24df979f7b7afedec9d8ddd",
+    "reply": "patterned plate",
+    "label": "Frothy drink surfaces"
+  },
+  "resnet50-0676ba61-layer4-v2/504/mcd/3": {
+    "key": "26eec724f36c2ddc21f7e7576ea0d1d136a8299b64cf0e2b19bc94945f8e145f",
+    "reply": "blue and white pattern",
+    "label": null
+  },
+  "resnet50-0676ba61-layer4-v2/504/mcd/4": {
+    "key": "adba6cf855b19e1ce6b16aa3ef870f861bf406e2047952d7258484fccdbe8006",
+    "reply": "coffee cup with swirl pattern",
+    "label": "Light ceramic rims"
+  },
+  "resnet50-0676ba61-layer4-v2/504/mcd/5": {
+    "key": "8d872438bf5ae5527b566a07636d11d4019cf20a728aae2ff9c75e1cf8b74c37",
+    "reply": "coffee cup pattern",
+    "label": "Colored cup exteriors"
+  },
+  "resnet50-0676ba61-layer4-v2/504/craft/0": {
+    "key": "2c4525d5be4496f226b4f497a7e6f958bd4ec4e17ee4a879646c6da1f86e88e2",
+    "reply": "Latte art, orange, coffee cup, dark background, white cup",
+    "label": "Coffee seen from above"
+  },
+  "resnet50-0676ba61-layer4-v2/504/craft/1": {
+    "key": "bae71feaa90533a1a8a923ecf69d02cf2eb5ffc6770ae87f692753d3b5f55597",
+    "reply": "Zebra pattern",
+    "label": "Graphic designs on white ceramic"
+  },
+  "resnet50-0676ba61-layer4-v2/504/craft/2": {
+    "key": "e61e6ec01170bd869e766611c15aadceba2dd042d56eff36db93bd83ddad2785",
+    "reply": "coffee cup pattern",
+    "label": "Curved mug handles"
+  },
+  "resnet50-0676ba61-layer4-v2/504/craft/3": {
+    "key": "b4dadb3ea72a716b1addaeb92bc77d500af0e569520708e493db35d550a8aded",
+    "reply": "patterned cup and saucer",
+    "label": "White plate edges"
+  },
+  "resnet50-0676ba61-layer4-v2/504/craft/4": {
+    "key": "48b77dd657207f08969ece8dbcce6ed8ac8eabd315c493114ff83c4525b85ac8",
+    "reply": "coffee cup with straw",
+    "label": "Drink surfaces inside round rims"
+  },
+  "resnet50-0676ba61-layer4-v2/504/craft/5": {
+    "key": "2e3d6ec71bd9f7bc2ebfc054df004ad88c4957ea9777ca3ce4596a58ada8412a",
+    "reply": "Ceramic mug with floral pattern",
+    "label": "Printed ceramic mugs"
+  },
+  "resnet50-0676ba61-layer4-v2/972/ice/0": {
+    "key": "52ccd553f411f35a125af4dca771b86b6893472f8dd88f96f5ecf6044ea6f672",
+    "reply": "mountain landscape",
+    "label": "Rocky mountain ridges"
+  },
+  "resnet50-0676ba61-layer4-v2/972/ice/1": {
+    "key": "5a19f89cd22a1cabbf53b169734411e066b1adc1c9226fb26c6f5d35ecb445e4",
+    "reply": "rock climbers",
+    "label": "Climbers on steep rock"
+  },
+  "resnet50-0676ba61-layer4-v2/972/ice/2": {
+    "key": "4cc8fdb6bec2edea9c607b62bfebb6ea6fb832b0d97ad06778de371dcd2274a9",
+    "reply": "rock formations",
+    "label": "Light weathered rock"
+  },
+  "resnet50-0676ba61-layer4-v2/972/ice/3": {
+    "key": "7a810844d7bf74ee4214f5ddf45e46c762d5956fe6f980318dbefd3138d879f6",
+    "reply": "rock formations",
+    "label": "Cliff edges against sky"
+  },
+  "resnet50-0676ba61-layer4-v2/972/ice/4": {
+    "key": "4b2050a5d27cc5862b0d4f157287e9bf93f8478e930eb5a00f457b52d3f9861f",
+    "reply": "rock climbing gear",
+    "label": "Climbing harnesses and packs"
+  },
+  "resnet50-0676ba61-layer4-v2/972/ice/5": {
+    "key": "29261661710758dc71655042dc20b0f3bffa1dcce0c4790f12b23464a49023ac",
+    "reply": "rock climbing gear",
+    "label": "Helmeted climbers"
+  },
+  "resnet50-0676ba61-layer4-v2/972/mcd/0": {
+    "key": "e771c31e65a0dce1e50fe9d23a178d9e822e02e37213bc849cb12401e287e9fb",
+    "reply": "climbing gear",
+    "label": "Climbers against pale rock"
+  },
+  "resnet50-0676ba61-layer4-v2/972/mcd/1": {
+    "key": "6990909a5dd4f5da6b70f398406e63bbabba2335503068a3ae1e3e342d32ea53",
+    "reply": "rock formations",
+    "label": "Dark rock outcrops"
+  },
+  "resnet50-0676ba61-layer4-v2/972/mcd/2": {
+    "key": "a0e6f758f6c69d474ac9f40a141edbf6d42b2948e2d02efb9c82c516afda4a91",
+    "reply": "rock face pattern",
+    "label": "Loose rocky ground"
+  },
+  "resnet50-0676ba61-layer4-v2/972/mcd/3": {
+    "key": "1c9fcd68e179b966762d671930cc069f3c8fe652e9f3623e8f8b9a68c949ebd7",
+    "reply": "mountain lake",
+    "label": "Blue mountain lake"
+  },
+  "resnet50-0676ba61-layer4-v2/972/mcd/4": {
+    "key": "9034cf129eb4ac977932beb1d1bcb99be30d44b166e4edbb0479767c50140598",
+    "reply": "climber in yellow",
+    "label": "Climbers in bright clothing"
+  },
+  "resnet50-0676ba61-layer4-v2/972/mcd/5": {
+    "key": "8473842db04a3829fb7d5147d4c313f5c89338509448e063d36bfcdfbb786a14",
+    "reply": "climber, lake, waterfall",
+    "label": "Steep rock faces"
+  },
+  "resnet50-0676ba61-layer4-v2/972/craft/0": {
+    "key": "63a49cccebe598923fd85cdb7a61396285cc6b911750c98ae5077e6e9c172cc2",
+    "reply": "mountain landscape",
+    "label": "Mountain skyline"
+  },
+  "resnet50-0676ba61-layer4-v2/972/craft/1": {
+    "key": "268ab20a8764ffb17b228b3463bdc18787da634aaad9ee7260de834930ec2983",
+    "reply": "rock formations",
+    "label": "Rough pale rock"
+  },
+  "resnet50-0676ba61-layer4-v2/972/craft/2": {
+    "key": "0d2d8ef6bbb4b298a38a782cfdbdf13b36cac875c50ba6a4dc105156dd11bbff",
+    "reply": "rock formations",
+    "label": "Vertical edges against sky"
+  },
+  "resnet50-0676ba61-layer4-v2/972/craft/3": {
+    "key": "c3b6c61de794284f98db85668ee6900df17f4d5a40bbc2e56f801f02dd8344b9",
+    "reply": "rock formations",
+    "label": "Dark cliff silhouettes"
+  },
+  "resnet50-0676ba61-layer4-v2/972/craft/4": {
+    "key": "72491093122ca267dace0730516b21b6e5ecbfc2e81a08054f76ece1d9c1d54d",
+    "reply": "rock formations",
+    "label": "Reflections in mountain lakes"
+  },
+  "resnet50-0676ba61-layer4-v2/972/craft/5": {
+    "key": "8e6e4a6be0d44cb65d632fc55090e64e6ea63453c42ea7991cdcd1a1ddc05e8e",
+    "reply": "rock formation",
+    "label": "Shadowed rock walls"
+  }
+}

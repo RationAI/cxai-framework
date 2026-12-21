@@ -16,7 +16,7 @@ from cxai_demos.index import VARIANTS
 from cxai_demos.review import concept_names, run_pair, score_name, target_choices
 from cxai_demos.visual_naming import image_data
 
-from cxai.verbalization import (
+from cxai.agents.verbalization import (
     DEFAULT_COVERAGE,
     additive_reference,
     coverage_traces,
@@ -170,7 +170,7 @@ def add_image_examples(method, samples):
 
 def attach_names(samples, patterns, method, triangles=None):
     """Use only the panels for the selected method and fitted components."""
-    from cxai.naming import block_name
+    from cxai.agents.exemplars import block_name
 
     name_file = example_file("names", method)
     names = json.loads(name_file.read_text()) if name_file.exists() else {}
@@ -357,8 +357,9 @@ def render(data):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", type=Path, default=ROOT / "docs/index.html")
+    parser.add_argument("--output", type=Path, default=ROOT / "build/legacy/index.html")
     args = parser.parse_args()
     torch.set_num_threads(2)
+    args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(render(annotate(build_data())), encoding="utf-8")
     print(f"Wrote {args.output}")

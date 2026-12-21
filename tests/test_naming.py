@@ -5,8 +5,8 @@ import torch
 from cxai_demos.datasets import vehicles
 from cxai_demos.vehicle_instances import extend_vehicle_ice, vehicle_ice
 
-from cxai import name_concepts, verbalize
-from cxai.naming import Example, localized_crop
+from cxai.agents import name_concepts, verbalize
+from cxai.agents.exemplars import Example, localized_crop
 
 
 def test_presence_and_attribution_select_different_vehicle_blocks():

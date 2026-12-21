@@ -1,9 +1,7 @@
-"""Build the meeting slides and interactive demo. All recordings work offline."""
+"""Build the standalone framework guide and interactive demo."""
 
 import json
 import subprocess
-from functools import lru_cache
-from base64 import b64encode
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -13,6 +11,7 @@ HERE = WEB / "meeting"
 
 
 def text_samples():
+    from meeting_realizations import original_report
     from build_explorer import inventory, sample_data
     from cxai_demos.datasets import text
     from cxai_demos.index import VARIANTS
@@ -26,7 +25,7 @@ def text_samples():
         for name in text.TARGETS:
             model = sequence_model(name)
             scores.append(float(model.g(model.h(tokens))))
-        case = dict(tokens=tokens, scores=scores)
+        case = dict(tokens=list(tokens), scores=scores)
         for method in ("axbench", "direction", "cbllm-gen"):
             sample = (
                 direction_sample(tokens, inventory)
@@ -35,6 +34,9 @@ def text_samples():
             )
             case[method] = dict(
                 blocks=paired_evidence(sample, tokens),
+                original=[
+                    original_report(sample["targets"][name][0]) for name in text.TARGETS
+                ],
                 outputs=[
                     {
                         key: row[key].tolist()
@@ -143,37 +145,19 @@ RECORDING = HERE / "agents.json"
 
 
 def record(model, projector):
-    """Record all cases, sharing only calls with identical prompts and evidence."""
-    from cxai_demos.language_agent import LocalAgent, VisualNamer
-    from cxai.agent import explain
-    from meeting_agent import select, selections
-    from record_talk import visual_calls
+    """Save the visual naming calls. Default reading and writing are deterministic."""
+    from cxai_demos.language_agent import VisualNamer
 
-    data = examples()
-    refs = data["pairs"]["refs"]
+    refs = examples()["pairs"]["refs"]
     vision = VisualNamer(model, projector)
     try:
-        visual_calls(vision, refs)
+        for ref in refs.values():
+            ref["raw"] = vision([ref["image"], ref["contrast"]], prompt=ref["question"])
     finally:
         vision.model.close()
-    agent = LocalAgent(model)
-    traces = {}
-    call = lru_cache(None)(agent)
-    try:
-        for choice in selections(data):
-            _, src, _ = select(data, choice)
-            key = "/".join(choice)
-            traces[key] = explain(src, call)
-            print(key, flush=True)
-    finally:
-        agent.model.close()
-    write_recording(agent.name, refs, traces)
-
-
-def write_recording(model, refs, traces):
     RECORDING.write_text(
         json.dumps(
-            dict(model=model, refs=refs, traces=traces), indent=2, ensure_ascii=False
+            dict(model=Path(model).name, refs=refs), indent=2, ensure_ascii=False
         )
         + "\n"
     )
@@ -181,8 +165,7 @@ def write_recording(model, refs, traces):
 
 def demo_data():
     """Recreate each trace from the recorded raw replies, checking every input."""
-    from cxai.agent import explain
-    from meeting_agent import description, select, selections
+    from meeting_agent import description, run_all
 
     data = examples()
     archive = json.loads(RECORDING.read_text())
@@ -192,24 +175,10 @@ def demo_data():
             raise ValueError(f"Stale naming evidence for concept {k}")
     data["pairs"]["refs"] = refs
     data["pairs"]["pairNames"] = {
-        key: description(ref["raw"], 1 if key in ("3", "4") else 2)
-        for key, ref in refs.items()
+        key: description(ref["raw"]) for key, ref in refs.items()
     }
     data["agent"] = archive["model"]
-    saved = archive["traces"]
-    for choice in selections(data):
-        row, source, _ = select(data, choice)
-        key = "/".join(choice)
-        trace = saved.pop(key)
-        if trace is None and not source.concepts:
-            continue
-        replies = iter([*trace["readers"], trace["writer"]])
-        replay = explain(source, lambda *_: next(replies)["raw"])
-        if replay != trace:
-            raise ValueError(f"Stale agent recording for {key}")
-        row["trace"] = trace
-    if saved:
-        raise ValueError("Unreferenced demo recordings")
+    run_all(data)
     return data
 
 
@@ -231,37 +200,38 @@ def slides():
             )
             if proc.returncode or "Overfull" in proc.stdout:
                 raise RuntimeError(proc.stdout[-2500:])
-        count = (
-            subprocess.check_output(["pdfinfo", pdf], text=True)
-            .split("Pages:")[1]
-            .split()[0]
-        )
-        if int(count) != 11:
-            raise ValueError("Check slide and demo navigation")
-        images = []
-        for i in range(1, int(count) + 1):
-            target = Path(tmp) / "page.svg"
-            subprocess.run(
-                ["pdftocairo", "-svg", "-f", str(i), "-l", str(i), pdf, target],
-                check=True,
-            )
-            images.append(
-                "data:image/svg+xml;base64," + b64encode(target.read_bytes()).decode()
-            )
         (ROOT / "docs/meeting.pdf").write_bytes(pdf.read_bytes())
-        return images
+
+
+def render(data, readings, blind, context=None, located=None):
+    from meeting_agent import add_coverage
+
+    add_coverage(data, located or {})
+    html = (HERE / "demo.html").read_text()
+    for name in ("demo.css", "prose.js", "live.js", "demo.js"):
+        html = html.replace("{{" + name + "}}", (HERE / name).read_text())
+    html = html.replace("{{observed}}", embedded(readings))
+    html = html.replace("{{located}}", embedded(located or {}))
+    html = html.replace("{{context}}", embedded(context or {}))
+    html = html.replace("{{blind}}", embedded(blind))
+    html = html.replace("{{data}}", embedded(data))
+    return html
+
+
+def publish(data):
+    from meeting_recordings import replay
+
+    readings = replay(data, HERE / "observations.json")
+    blind = replay(data, HERE / "observations.json", agent="blind")
+    located = replay(data, HERE / "observations.json", agent="located")
+    context = replay(data, HERE / "observations.json", agent="context")
+    (ROOT / "docs/index.html").write_text(
+        render(data, readings, blind, context, located), encoding="utf-8"
+    )
 
 
 def build():
-    data = demo_data()
-    html = (HERE / "demo.html").read_text()
-    for name in ("demo.css", "prose.js", "demo.js"):
-        html = html.replace("{{" + name + "}}", (HERE / name).read_text())
-    html = html.replace("{{data}}", embedded(data))
-    (ROOT / "docs/demo.html").write_text(html.replace("{{slides}}", "[]"))
-    (ROOT / "docs/meeting.html").write_text(
-        html.replace("{{slides}}", embedded(slides()))
-    )
+    publish(demo_data())
 
 
 if __name__ == "__main__":
@@ -269,7 +239,12 @@ if __name__ == "__main__":
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--record", nargs=2, metavar=("MODEL", "PROJECTOR"))
+    parser.add_argument(
+        "--slides", action="store_true", help="Also rebuild the separate PDF slides"
+    )
     args = parser.parse_args()
+    if args.slides:
+        slides()
     if args.record:
         record(*args.record)
     build()

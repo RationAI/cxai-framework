@@ -2,15 +2,11 @@
 
 Fit a concept-based explanation to a PyTorch model, inspect the components it supplies, and reuse those components in your own method. The library separates the model's original prediction, the prediction induced by a concept representation, and the score recovered from its attributions.
 
-**[Start the meeting presentation](docs/meeting.html)** · [Presenter guide](docs/meeting-notes.md) · [PDF slides](docs/meeting.pdf). Open the downloaded HTML in a browser. Advance from slide 9 to start the eight Kandinsky examples. Press Escape to return to the conclusion.
+**[Open the interactive guide and demo](docs/index.html)**
 
-**[Open the demo separately](docs/demo.html)** to compare image and text explanations. Choose a dataset, model, method and input. **Show evidence** separates the selected method’s numerical output from the inputs and replies of individual agent calls. All examples work offline. The [same reader and writer instructions](src/cxai/agent.py) apply across datasets, models and methods.
+Open `docs/index.html` in a browser. It connects to the local demo if `scripts/live_demo.sh` is running on port 8765. Otherwise it opens the offline examples. Choose a dataset, model, input and explanation method. In the [bicycle example](docs/index.html#demo/vehicles/parts/ice/x1), open **Show evidence → Explanation steps** and select a concept to inspect the observer’s input, prompt and reply. [Bird photographs](docs/verbalization.md#bird-photographs) appear in the same picker when installed locally.
 
-For longer walkthroughs, see the [color intervention](docs/talk.html) and the [14-example tour](docs/presentation.html).
-
-In the [published Kandinsky examples](docs/presentation.html#slide=9), hide objects and see whether the NSFR model changes its answer. Compare which pairs suffice with how much credit each object gets.
-
-The [full explorer](docs/index.html) covers 39 methods, including language examples. See [the guide](docs/verbalization.md) for additional examples and live local calls.
+**[Run pretrained models locally](docs/live-inference.md)** to upload photographs or edit a text prefix. Compare ICE, MCD, CRAFT and CRP for a selected ImageNet logit, inspect a named concept bottleneck, or switch between 13 residual autoencoders on GPT-2.
 
 ## Installation
 
@@ -25,7 +21,8 @@ Select the project's `.venv` kernel in VS Code, or run `uv run python -m jupyter
 ## Start here
 
 - [Build an explanation](examples/compose.ipynb) trains a small classifier on handwritten digits. Fit ICE, MCD and TCAV, build a PCA explanation, and change how a concept mask is read.
-- [Edit the examples](examples/review.ipynb) runs the explorer’s examples in Python. Rebuild the offline page with `uv run python scripts/build_explorer.py`.
+- [Edit the examples](examples/review.ipynb) runs the explorer’s examples in Python.
+- [End-user explanations](src/cxai/agents) separates concept naming, observation, reading, writing and score recovery. Run the [text example](examples/cxai_demos/end_user.py) with `uv run python -m cxai_demos.end_user`.
 
 ## Fit, compose and evaluate
 
@@ -62,6 +59,6 @@ for method in (ice, pca):
 
 [Vehicle classification](examples/vehicles/worked_instances.ipynb) · [Next-token prediction](examples/text/worked_instances.ipynb) · [Graph classification](examples/graphs/worked_instances.ipynb)
 
-The explorer combines fixed toy examples with a trained shape classifier and a pretrained image model. The training API currently covers ICE, MCD, TCAV, PCA and a sparse autoencoder. The explorer's optional extensions include additional demonstration choices beyond the paper's constructions.
+The demo combines toy examples with trained classifiers. Rebuild it with `uv run python scripts/meeting.py`. The training API currently covers ICE, MCD, TCAV, PCA and a sparse autoencoder. The demo's optional extensions include additional demonstration choices beyond the paper's constructions.
 
 Run `uv run cxai-run mcd` to print one example or add `--extended` for its extension. Run `uv run pytest -q` for the tests and `uv run python scripts/build_docs.py` to refresh the generated tables and exported notebook configurations.

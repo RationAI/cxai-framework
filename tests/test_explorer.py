@@ -1,4 +1,4 @@
-"""Smoke tests for the standalone review page shipped with the source tree."""
+"""Smoke tests for the archived explorer built from source."""
 
 import base64
 import gzip
@@ -12,9 +12,9 @@ from cxai_demos.review import run_pair, target_choices
 
 
 @pytest.mark.parametrize("method", ["ice", "mcd", "ace", "craft"])
-def test_explorer_has_current_methods_and_matches_examples(method):
+def test_explorer_has_current_methods_and_matches_examples(method, archived_explorer):
     root = Path(__file__).resolve().parents[1]
-    page = (root / "docs/index.html").read_text(encoding="utf-8")
+    page = archived_explorer
     for source in ("explorer.js", "verbalize.js", "style.css"):
         assert (root / "examples/web" / source).read_text(encoding="utf-8") in page
     payload = page.split('<script id="data" type="application/json">', 1)[1]
@@ -80,14 +80,16 @@ def test_explorer_has_current_methods_and_matches_examples(method):
                     assert all(key in keys for key, _ in block["references"])
 
 
-def test_dataset_model_picker_covers_all_examples_with_consistent_predictions():
+def test_dataset_model_picker_covers_all_examples_with_consistent_predictions(
+    archived_explorer,
+):
     """Each method/input pair is reachable exactly once, under the right predictor."""
     import math
 
     from cxai_demos.explorer import explorer_datasets
 
     root = Path(__file__).resolve().parents[1]
-    page = (root / "docs/index.html").read_text(encoding="utf-8")
+    page = archived_explorer
     payload = page.split('<script id="data" type="application/json">', 1)[1]
     data = json.loads(payload.split("</script>", 1)[0])
     web = root / "examples/web"
@@ -162,7 +164,9 @@ def test_dataset_model_picker_covers_all_examples_with_consistent_predictions():
     assert actual == expected
 
 
-def test_saved_vehicle_context_and_counting_ballots_match_live_input(monkeypatch):
+def test_saved_vehicle_context_and_counting_ballots_match_live_input(
+    monkeypatch, archived_explorer
+):
     from cxai_demos.visual_naming import TILE_PROMPT
 
     root = Path(__file__).resolve().parents[1]
@@ -170,12 +174,9 @@ def test_saved_vehicle_context_and_counting_ballots_match_live_input(monkeypatch
     from serve_explorer import visual_reading
     from build_explorer import unpack
 
-    payload = (
-        (root / "docs/index.html")
-        .read_text()
-        .split('<script id="data" type="application/json">', 1)[1]
-        .split("</script>", 1)[0]
-    )
+    payload = archived_explorer.split('<script id="data" type="application/json">', 1)[
+        1
+    ].split("</script>", 1)[0]
     cases = {item["id"]: item for item in json.loads(payload)["cases"]}
     for method, key, route in [
         ("craft", "t123", "presence"),

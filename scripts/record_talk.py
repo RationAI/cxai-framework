@@ -9,7 +9,7 @@ import torch
 
 from cxai_demos.kandinsky_pairs import fit, localizations, scenes, tiles, methods
 from cxai_demos.spatial_agent import compose_spatial, spatial_evidence
-from cxai.verbalization import additive_reference
+from cxai.agents.verbalization import additive_reference
 from cxai_demos.language_agent import LocalAgent, VisualNamer
 from cxai_demos.visual_naming import image_data
 

@@ -55,11 +55,11 @@ def test_word_replay_keeps_predictor_and_candidate_names_out_of_calls():
         assert len(calls) == (len(stages) + 1 if stages else 0)
 
 
-def test_language_gallery_separates_the_three_checks_in_each_story():
+def test_language_gallery_separates_the_three_checks_in_each_story(archived_explorer):
     from cxai_demos.language_states import gallery
 
     stories = gallery(json.loads((WEB / "language-states.json").read_text()))
-    page = (WEB.parents[1] / "docs/index.html").read_text()
+    page = archived_explorer
     assert (WEB / "states.js").read_text() in page
     payload = page.split('<script id="data" type="application/json">', 1)[1]
     embedded = json.loads(payload.split("</script>", 1)[0])["languageStates"]

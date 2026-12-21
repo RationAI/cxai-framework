@@ -2,7 +2,7 @@
 
 from math import fsum
 
-from cxai.verbalization import evidence, select_concepts
+from cxai.agents.verbalization import evidence, select_concepts
 
 CORNERS = ("top left", "top right", "bottom left", "bottom right")
 READ = (

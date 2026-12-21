@@ -1,5 +1,6 @@
 """Presentation fixtures, model computations and the evidence boundary."""
 
+from functools import lru_cache
 import json
 from pathlib import Path
 
@@ -11,8 +12,13 @@ from cxai_demos.digit_sums import methods, pair_accuracy
 ROOT = Path(__file__).resolve().parents[1]
 
 
+@lru_cache(maxsize=1)
 def examples():
-    page = (ROOT / "docs/presentation.html").read_text()
+    with pytest.MonkeyPatch.context() as patch:
+        patch.syspath_prepend(str(ROOT / "scripts"))
+        from presentation import presentation_data, render_presentation
+
+        page = render_presentation(presentation_data())
     for name in ["presentation.css", "presentation.js"]:
         assert (ROOT / "examples/web" / name).read_text() in page
     payload = page.split('<script type="application/json" id="examples">', 1)[1]
@@ -205,7 +211,11 @@ def test_minimal_groups_do_not_assume_monotonicity():
 
 
 def test_talk_uses_demo_evidence_and_excludes_symbolic_examples():
-    page = (ROOT / "docs/talk.html").read_text()
+    with pytest.MonkeyPatch.context() as patch:
+        patch.syspath_prepend(str(ROOT / "scripts"))
+        from presentation import talk_slides
+
+        page = talk_slides(examples())
     for asset in ["slides.css", "slides.js"]:
         assert (ROOT / "examples/web/talk" / asset).read_text() in page
     assert "{{" not in page

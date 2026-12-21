@@ -7,7 +7,7 @@ from functools import lru_cache
 import torch
 
 from build_explorer import WEB
-from cxai import name_concepts
+from cxai.agents import name_concepts
 from cxai_demos.datasets import vehicles
 from cxai_demos.index import VARIANTS
 from cxai_demos.language_agent import VisualNamer

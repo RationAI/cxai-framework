@@ -1,32 +1,70 @@
-// Run with node tests/meeting_prose.cjs. No browser or language model required.
+// The browser must show the exact deterministic output, even for empty selections.
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const vm = require("node:vm");
-const dir = __dirname + "/../examples/web/meeting/";
+const root = __dirname + "/../";
 const context = {};
-vm.runInNewContext(fs.readFileSync(dir + "prose.js", "utf8"), context);
-const {writerParagraph} = context;
-const {traces} = JSON.parse(fs.readFileSync(dir + "agents.json", "utf8"));
-
-function numbers(text) {
-  return [...new Set(text.match(/[+-]?\d+\.\d+/g))].sort();
+vm.runInNewContext(fs.readFileSync(root+"examples/web/meeting/prose.js","utf8"), context);
+const html = fs.readFileSync(root+"docs/index.html","utf8");
+const payload = key => JSON.parse(html.split('<script id="'+key+'" type="application/json">')[1].split("</script>")[0]);
+const ids=[...html.matchAll(/<[^<>]+\sid="([^"]+)"/g)].map(match=>match[1]);
+assert.equal(new Set(ids).size, ids.length, "Duplicate IDs can shadow agent recordings");
+let count=0;
+function check(obj){
+  if (!obj || typeof obj !== "object")return;
+  if(obj.trace?.writer){
+    const text=context.writerParagraph(obj.trace.writer);
+    assert.ok(text && !/undefined|NaN/.test(text));
+    assert.equal(text,obj.trace.writer.text);
+    for(const row of obj.trace.readers)assert.ok(text.includes(row.name));
+    count++;
+  }
+  for(const entry of Object.values(obj))check(entry);
 }
-for (const [key, trace] of Object.entries(traces)) {
-  if (!trace) continue;
-  const {raw, inputs} = trace.writer;
-  const paragraph = writerParagraph({raw, inputs: [inputs[0]]});
-  assert.equal(paragraph, writerParagraph(trace.writer), key);
-  assert.deepEqual(numbers(paragraph), numbers(raw), key);
-  assert.ok(!/undefined|NaN/.test(paragraph), key);
+check(payload("data"));
+assert.ok(count>0);
+for(const key of ["blind-recordings","context-recordings","located-recordings","observed"]){
+  const traces=Object.values(payload(key));
+  assert.ok(traces.length);
+  for(const trace of traces)check({trace});
 }
+console.log(count+" explanations checked");
+// Every guided stop must have a reply for its actual input, not a preview.
+const located = payload("located-recordings");
+const tour = html.split("const route=[")[1].split("const stops=")[0];
+const choices = [...tour.matchAll(/\["(pairs\/[^"]+)"/g)].map(m=>m[1]);
+assert.ok(choices.length);
+for (const path of choices) {
+  const trace = located[path];
+  assert.equal(trace.pending, false, path);
+  for (const {relevanceView:view} of trace.readers) {
+    if (view.prompt) assert.ok(view.reply && view.heatmap && view.original && view.image, path);
+  }
+  assert.doesNotMatch(trace.writer.text, /observer reports|undefined|NaN/i);
+}
+console.log(choices.length+" guided stops with complete recordings");
 
-const prose = key => writerParagraph(traces[key].writer);
-const correct = prose("pairs/balanced/ice5/split-orange");
-assert.match(correct, /top right and bottom right contributes -2\.520, while the orange diamond at the top left contributes \+0\.332/);
-const error = prose("pairs/balanced/ice5/mixed-orange");
-assert.equal(error.match(/\+0\.332/g).length, 2);
-assert.match(error, /Yes logit is -2\.188/);
-assert.match(prose("vehicles/parts/dcr/x1"), /rule value of/);
-assert.match(prose("words/toy/direction/into"), /At “into”.*\+1\.000 to Cup and -1\.000 to Pot/);
-assert.doesNotMatch(prose("words/toy/direction/into"), /pouring/i);
-assert.match(prose("digits/cnn/cbm/1292-648"), /sum is \+7\.000/);
+// The slider uses magnitudes and keeps every concept tied at the cutoff.
+context.number=(v,signed=false)=>(signed&&v>0?"+":"")+v;
+const choose=(terms,pct)=>Array.from(context.contributionSelection(terms,pct).ids);
+assert.deepEqual(choose([8,-1,1,0],80),[0]);
+assert.deepEqual(choose([8,-1,1,0],81),[0,1,2]);
+assert.deepEqual(choose([1,0,-1e-20],99),[0]);
+assert.deepEqual(choose([1,0,-1e-20],100),[0,2]);
+assert.deepEqual(choose([0,0],100),[]);
+const bundle=payload("data");
+for(const [path,trace] of Object.entries(located)){
+ const [set,model,method,input]=path.split("/");
+ const row=set==="pairs"?bundle.pairs.cases[[model,method,input].join("-")]:
+   set==="vehicles"?bundle.vehicles[input][method]:
+   set==="digits"?bundle.digits.models[model].samples[input][method]:null;
+ if(!row?.coverage)continue;
+ for(const p of [1,50,90,99,100]){
+   const t=context.coveredTrace(trace,row.coverage,p);
+   assert(t.selection.covered>=p/100-1e-12);
+   assert.equal(t.reporter.recovered,trace.reporter.recovered);
+   assert.equal(t.writer.rows.length,t.readers.length);
+   for(const r of t.readers)assert(t.writer.text.includes(r.name));
+   if(p===100)assert.equal(t.selection.total,t.selected.length);
+ }
+}

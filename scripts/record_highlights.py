@@ -4,7 +4,7 @@ import argparse
 from functools import lru_cache
 import json
 from build_explorer import WEB, add_image_examples, attach_names, sample_data, unpack
-from cxai.verbalization import coverage_traces, evidence
+from cxai.agents.verbalization import coverage_traces, evidence
 from cxai_demos.datasets import vehicles
 from cxai_demos.index import VARIANTS
 from cxai_demos.language_agent import LocalAgent

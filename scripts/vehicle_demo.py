@@ -4,8 +4,9 @@ from math import isclose
 
 import torch
 
-from cxai.verbalization import evidence
+from cxai.agents.verbalization import evidence
 
+from meeting_realizations import original_report
 from build_explorer import sample_data, image_data, pack
 from cxai_demos.datasets import vehicles
 from cxai_demos.index import VARIANTS
@@ -68,6 +69,17 @@ def vehicle_case(case, image):
     if not isclose(recovered, float(row["recovered"]), abs_tol=1e-7):
         raise ValueError(f"Incorrect recovery for {case.id}")
     return dict(
+        original={
+            key: value
+            for key, value in original_report(original).items()
+            if key not in ("C", "reconstructed") and not key.endswith("_maps")
+        },
+        originalNumeric=pack(original_report(original)),
+        originalMaps={
+            key: heatmaps(value.float())
+            for key, value in original.items()
+            if key.endswith("_maps")
+        },
         scores=scores,
         answer=answer,
         reference=reference,
@@ -113,6 +125,16 @@ def vehicle_methods():
 
 
 def build_vehicles():
+    # Match the recording's reduction order when fitting the Net2Vec decoder.
+    threads = torch.get_num_threads()
+    try:
+        torch.set_num_threads(2)
+        return _build_vehicles()
+    finally:
+        torch.set_num_threads(threads)
+
+
+def _build_vehicles():
     images = vehicles.dataset()
     drawings = {}
     for key, image in images.items():

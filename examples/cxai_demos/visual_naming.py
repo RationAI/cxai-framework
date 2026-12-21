@@ -6,7 +6,7 @@ from io import BytesIO
 import torch
 from PIL import Image
 
-from cxai.naming import localized_crop
+from cxai.agents.exemplars import localized_crop
 
 
 def image_data(tensor):

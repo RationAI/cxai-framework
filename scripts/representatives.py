@@ -8,7 +8,7 @@ import torch
 from threadpoolctl import threadpool_limits
 
 from build_explorer import WEB
-from cxai import name_concepts
+from cxai.agents import name_concepts
 from cxai_demos.language_agent import VisualNamer
 from cxai_demos.shape_concepts import method_input, quadrants
 from cxai_demos.triangle_count import fit, scenes

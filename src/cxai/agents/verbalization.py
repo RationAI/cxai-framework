@@ -1,19 +1,18 @@
 """Independent readers describe each component, then a writer combines their outputs."""
 
 from bisect import bisect_left
-from collections.abc import Callable, Sequence
+from collections.abc import Sequence
 from functools import partial
 from math import fsum, isfinite
 from sys import float_info
 
 import torch
 
-from .catalogue.model import reference_sum
-from .catalogue.rules import relative
-from .explanation import explain
-from .naming import ConceptName, block_name
-
-Agent = Callable[[str, tuple[str, ...]], str]
+from ..catalogue.model import reference_sum
+from ..catalogue.rules import relative
+from ..explanation import explain
+from .exemplars import ExemplarName, block_name
+from .reading import Call
 
 READER = (
     "In one short sentence state where the concept appears. Use the given name and "
@@ -84,7 +83,7 @@ def additive_reference(method):
 
 def evidence(
     report,
-    names: Sequence[str | ConceptName],
+    names: Sequence[str | ExemplarName],
     target: str,
     *,
     additive_bias=None,
@@ -92,7 +91,7 @@ def evidence(
 ):
     """Only concept evidence can cross the boundary to the language calls."""
     names = [
-        block_name(i, name.label) if isinstance(name, ConceptName) else name
+        block_name(i, name.label) if isinstance(name, ExemplarName) else name
         for i, name in enumerate(names)
     ]
     groups = {}
@@ -245,7 +244,7 @@ def select_concepts(source, coverage=DEFAULT_COVERAGE):
     return next(_selections(source, coverage))
 
 
-def compose(source, agent: Agent | None = None, *, coverage=DEFAULT_COVERAGE):
+def compose(source, agent: Call | None = None, *, coverage=DEFAULT_COVERAGE):
     """Call readers only for the selected concepts, then combine their observations."""
     return _describe(source, agent, select_concepts(source, coverage))
 
@@ -426,7 +425,7 @@ def verbalize(
     *,
     names,
     target,
-    agent: Agent | None = None,
+    agent: Call | None = None,
     coverage=DEFAULT_COVERAGE,
     positions=None,
     additive_bias=None,

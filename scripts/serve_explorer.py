@@ -3,17 +3,24 @@
 import argparse
 import json
 from functools import lru_cache
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from pathlib import Path
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from threading import Lock
 
 from build_explorer import ROOT, unpack
-from meeting_agent import meeting_run
+from meeting_agent import selections
 from cxai_demos.language_agent import LocalAgent, VisualNamer
 from cxai_demos.spatial_agent import compose_spatial
 from cxai_demos.word_choice import compare_words
 from cxai_demos.visual_naming import photo_observations, shape_name, shape_consensus
 
-from cxai.naming import block_name
-from cxai.verbalization import DEFAULT_COVERAGE, compose, evidence, select_concepts
+from cxai.agents.exemplars import block_name
+from cxai.agents.verbalization import (
+    DEFAULT_COVERAGE,
+    compose,
+    evidence,
+    select_concepts,
+)
 
 
 def visual_reading(sample, target, route, vision, chosen):
@@ -116,28 +123,45 @@ def talk_run(data, key, mode, agent, vision=None):
 
 
 @lru_cache(maxsize=1)
-def demo_examples():
-    demo = (ROOT / "docs/demo.html").read_text(encoding="utf-8")
+def demo_examples(*, local=False):
+    demo = (ROOT / "docs/index.html").read_text(encoding="utf-8")
     payload = demo.split('<script id="data" type="application/json">', 1)[1]
-    return json.loads(payload.split("</script>", 1)[0])
+    data = json.loads(payload.split("</script>", 1)[0])
+    path = ROOT / "docs/local/birds.js"
+    if local and path.exists():
+        bundle = json.loads(
+            path.read_text().removeprefix("window.localBirds=").rstrip(";\n")
+        )
+        data["birds"] = bundle["data"]
+    return data
 
 
-def handler(page, agent, vision=None):
-    stage = (ROOT / "docs/presentation.html").read_text(encoding="utf-8")
-    examples = json.loads(
-        stage.split('<script type="application/json" id="examples">', 1)[1].split(
-            "</script>", 1
-        )[0]
-    )
-    payload = page.split('<script id="data" type="application/json">', 1)[1]
-    cases = {
-        item["id"]: item["samples"]
-        for item in json.loads(payload.split("</script>", 1)[0])["cases"]
-    }
+def handler(page, agent, vision=None, pretrained=None):
+    if page is not None:
+        stage = (ROOT / "build/legacy/presentation.html").read_text(encoding="utf-8")
+        examples = json.loads(
+            stage.split('<script type="application/json" id="examples">', 1)[1].split(
+                "</script>", 1
+            )[0]
+        )
+        payload = page.split('<script id="data" type="application/json">', 1)[1]
+        cases = {
+            item["id"]: item["samples"]
+            for item in json.loads(payload.split("</script>", 1)[0])["cases"]
+        }
 
     @lru_cache(maxsize=1)
     def samples(method):
         return unpack(cases[method])
+
+    @lru_cache(maxsize=1)
+    def observer():
+        from meeting_observer import LocalCalls
+
+        network = VisualNamer(*vision) if isinstance(vision, tuple) else vision
+        return LocalCalls(network.model)
+
+    inference = Lock()
 
     class Handler(BaseHTTPRequestHandler):
         def reply(self, body, content_type):
@@ -150,27 +174,87 @@ def handler(page, agent, vision=None):
             self.wfile.write(body)
 
         def do_GET(self):
-            if self.path not in (
+            if self.path == "/cxai-ready" and pretrained is not None:
+                # The local file can check availability. No cross-origin access to data.
+                self.send_response(204)
+                self.send_header("Access-Control-Allow-Origin", "null")
+                self.send_header("Access-Control-Expose-Headers", "X-CXAI-Demo")
+                self.send_header("X-CXAI-Demo", "live")
+                self.send_header("Cache-Control", "no-store")
+                self.end_headers()
+                return
+            if self.path == "/local/birds.js":
+                path = ROOT / "docs/local/birds.js"
+                return self.reply(
+                    path.read_text() if path.exists() else "", "application/javascript"
+                )
+            route = self.path.partition("?")[0]
+            if route in (
                 "/",
                 "/index.html",
-                "/presentation.html",
-                "/talk.html",
                 "/demo.html",
                 "/meeting.html",
+                "/demo-birds.html",
             ):
+                selected = (ROOT / "docs/index.html").read_text(encoding="utf-8")
+            elif page is not None and route == "/legacy/index.html":
+                selected = page
+            elif page is not None and route == "/legacy/presentation.html":
+                selected = stage
+            elif page is not None and route == "/legacy/talk.html":
+                selected = (ROOT / "build/legacy/talk.html").read_text(encoding="utf-8")
+            else:
                 return self.send_error(404)
             tag = (
-                '<body data-live="true" data-vision="true">'
+                '<body data-live="true" data-vision="true" data-observer="true">'
                 if vision
                 else '<body data-live="true">'
             )
-            if self.path in ("/talk.html", "/demo.html", "/meeting.html"):
-                selected = (ROOT / "docs" / self.path[1:]).read_text(encoding="utf-8")
-            else:
-                selected = page if self.path == "/index.html" else stage
+            if pretrained is not None:
+                config = json.dumps(pretrained.catalogue).replace("<", r"\u003c")
+                selected = selected.replace(
+                    "<body>",
+                    "<body><script>window.liveModels=" + config + ";</script>",
+                    1,
+                )
             self.reply(selected.replace("<body>", tag, 1), "text/html")
 
         def do_POST(self):
+            # Keep GET and readiness checks responsive during CPU inference.
+            with inference:
+                self.infer()
+
+        def infer(self):
+            if self.path == "/pretrained" and pretrained is not None:
+                host = f"127.0.0.1:{self.server.server_port}"
+                if (
+                    self.headers.get("Host") != host
+                    or self.headers.get("Origin") != "http://" + host
+                    or self.headers.get_content_type() != "application/json"
+                ):
+                    return self.send_error(403)
+                try:
+                    length = int(self.headers["Content-Length"])
+                    if not 0 < length < 8 * 1024 * 1024:
+                        raise ValueError("File too large.")
+                    args = json.loads(self.rfile.read(length))
+                    models = (
+                        tuple(Path(p).name for p in vision)
+                        if isinstance(vision, tuple)
+                        else None
+                    )
+                    result = pretrained.run(args, observer if vision else None, models)
+                    self.reply(
+                        json.dumps(result, allow_nan=False, separators=(",", ":")),
+                        "application/json",
+                    )
+                except (KeyError, ValueError, TypeError, IndexError, OSError) as exc:
+                    self.reply(
+                        json.dumps({"error": str(exc)[:180]}), "application/json"
+                    )
+                return
+            if page is None and self.path != "/meeting-agent":
+                return self.send_error(404)
             # Reject cross-origin requests. No user-supplied prompts, paths or model URLs.
             host = f"127.0.0.1:{self.server.server_port}"
             if (
@@ -190,15 +274,36 @@ def handler(page, agent, vision=None):
                     raise ValueError
                 args = json.loads(self.rfile.read(length))
                 if self.path == "/meeting-agent":
-                    if set(args) - {"choice", "fresh"} or (
-                        args.get("fresh") and not vision
+                    from meeting_observer import observed_run
+
+                    if (
+                        not vision
+                        or set(args) != {"choice", "realization", "agent"}
+                        or args["agent"]
+                        not in ("observer", "blind", "context", "located")
+                        or args["realization"] != "extended"
                     ):
                         raise ValueError
-                    result = meeting_run(
-                        demo_examples(),
-                        args["choice"],
-                        agent,
-                        vision if args.get("fresh") else None,
+                    data = demo_examples(local=True)
+                    choice = tuple(args["choice"])
+                    if choice not in selections(data):
+                        raise ValueError
+
+                    # In demo-only mode initialize the network on the first
+                    # actual call. Invalid or incomplete requests need no model.
+                    def visual(prompt, image):
+                        return observer().vision(prompt, image)
+
+                    def language(prompt, inputs):
+                        return observer().language(prompt, inputs)
+
+                    result = observed_run(
+                        data,
+                        choice,
+                        visual,
+                        language,
+                        realization="extended",
+                        agent=args["agent"],
                     )
                     self.reply(json.dumps(result), "application/json")
                     return
@@ -277,7 +382,9 @@ def handler(page, agent, vision=None):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("model", help="Path to a chat model in GGUF format")
+    parser.add_argument(
+        "model", nargs="?", help="Optional GGUF chat model for the legacy explorer"
+    )
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument(
         "--vision",
@@ -285,11 +392,34 @@ if __name__ == "__main__":
         metavar=("MODEL", "PROJECTOR"),
         help="Enable fresh visual naming with a local GGUF and its projector",
     )
+    parser.add_argument(
+        "--pretrained",
+        metavar="DIRECTORY",
+        help="Enable live inference from local pretrained_assets.py files",
+    )
     args = parser.parse_args()
-    vision = VisualNamer(*args.vision) if args.vision else None
-    page = (ROOT / "docs/index.html").read_text(encoding="utf-8")
-    with HTTPServer(
-        ("127.0.0.1", args.port), handler(page, LocalAgent(args.model), vision)
+    pretrained = None
+    if args.pretrained:
+        from pretrained import Demo
+
+        pretrained = Demo(args.pretrained)
+    if args.model:
+        legacy = ROOT / "build/legacy"
+        if not all(
+            (legacy / asset).exists()
+            for asset in ("index.html", "presentation.html", "talk.html")
+        ):
+            parser.error(
+                "Build the archived explorer and slides first with scripts/build_explorer.py and scripts/presentation.py"
+            )
+        page = (legacy / "index.html").read_text(encoding="utf-8")
+        agent = LocalAgent(args.model)
+        vision = VisualNamer(*args.vision) if args.vision else None
+    else:
+        page = agent = None
+        vision = tuple(args.vision) if args.vision else None
+    with ThreadingHTTPServer(
+        ("127.0.0.1", args.port), handler(page, agent, vision, pretrained)
     ) as server:
         print(f"Explorer ready at http://127.0.0.1:{server.server_port}/", flush=True)
         server.serve_forever()

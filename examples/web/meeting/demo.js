@@ -1,8 +1,35 @@
 "use strict";
 const $=id=>document.getElementById(id);
 const read=id=>JSON.parse($(id).textContent);
-const data=read("data"), slides=read("slides");
-$("data").remove();$("slides").remove();
+const data=read("data");
+const recordings=read("located-recordings");
+if(window.localBirds){
+ data.birds=window.localBirds.data;
+ Object.assign(recordings,window.localBirds.located);
+}
+for (const id of ["data","observed","blind-recordings","context-recordings","located-recordings"]) $(id).remove();
+let realization="extended";
+// Remember Original across inputs for the selected dataset, model and method.
+const originals=new Set();
+function setting(example=current){return [example.set,example.model,example.method].join("/")}
+function markModes(){
+ for(const id of ["original","extended"]){
+   $(id).setAttribute("aria-pressed",String(id===realization));
+ }
+}
+const inputNames={c:"bounded presence",r:"bounded relevance",concept_maps:"concept localization",relevance_maps:"relevance localization",phi:"attributions",recovered:"score recovery"};
+const listing=new Intl.ListFormat("en",{type:"conjunction"});
+function inputsText(keys){return listing.format(keys.map(k=>inputNames[k]));}
+function choose(next){
+ if(next==="original")originals.add(setting());
+ else originals.delete(setting());
+ if(location.hash.startsWith("#extended/") && next==="original")
+   history.replaceState(null,"","#demo/"+current.path);
+ showCase(current.path);
+}
+for(const id of ["original","extended"])$(id).onclick=()=>choose(id);
+$("use-extension").onclick=()=>choose("extended");
+
 const datasets={
  pairs:{name:"Kandinsky patterns",question:"Triangle color matching",
    models:{balanced:"Good model",biased:"Bad model"},
@@ -17,6 +44,19 @@ const datasets={
    models:{cnn:"Convolutional network",linear:"Linear classifier"},
    methods:{cbm:"Concept bottleneck",ice:"ICE"},inputs:Object.keys(data.digits.images)}
 };
+if(data.birds)datasets.birds={
+ name:"Bird photographs",question:"Which species does the model predict?",
+ models:{resnet18:"ResNet-18 · CUB"},methods:{"lf-cbm":"Label-free CBM"},
+ inputs:data.birds.order
+};
+Object.assign(datasets,window.liveModels);
+if(window.liveModels){
+ const button=node("a","Try live inference →");
+ button.style.marginLeft="1em";
+ const [id,d]=Object.entries(window.liveModels)[0];
+ button.href="#demo/"+[id,Object.keys(d.models)[0],d.defaultMethod??Object.keys(d.methods)[0],d.inputs[0]].join("/");
+ $("start").after(button);
+}
 const route=[
  ["pairs/balanced/ice5/purple","What supports Yes?"],
  ["pairs/balanced/ice5/split-orange","What supports No?"],
@@ -24,13 +64,12 @@ const route=[
  ["pairs/biased/ice5/red-purple","Why did changing the diamond flip the answer?"],
  ["pairs/biased/ice3/red-purple","With k = 3, does ICE still explain the No?"],
  ["pairs/balanced/ice3/purple","Back to example 1. What changes at k = 3?"],
- ["pairs/balanced/ice5/mixed-orange","Would you trust this explanation?"],
+ ["pairs/balanced/ice5/mixed-orange","Same effects as 2. Did moving the shapes change the wording?"],
  ["pairs/balanced/ice5grouped/purple","Does the concept name fit the image?"]
 ];
 const stops=route.map(([path])=>path);
-const titles=["Agentic Framework for Concept-Based Explanation","Recap of the original idea","What the user sees","How LLEXICORP interpreted the fifth concept","LLEXICORP's summary","Where we left off","What the framework lets us do","Four questions about a concept","Demo","Conclusion","Future work"];
-const lastSlide=titles.length, demoSlide=9, conclusionSlide=demoSlide+1;
-let current, page;
+const initial="pairs/balanced/ice5/orange";
+let current, touring=false;
 function node(tag,text="",cls=""){
  const n=document.createElement(tag); n.textContent=text; n.className=cls; return n;
 }
@@ -38,6 +77,7 @@ function picture(src,alt){
  const img=node("img");img.src=src;img.alt=alt;return img;
 }
 function number(v,sign=false){
+ if(v!==0 && Math.abs(v)<.001)return (v<0?"−":sign?"+":"")+Math.abs(v).toPrecision(3);
  const s=Math.abs(v).toFixed(3).replace(/\.000$/,"");
  return (v< -1e-8?"−":sign&&v>1e-8?"+":"")+s;
 }
@@ -64,7 +104,7 @@ function parse(path){
 function go(path){location.hash="demo/"+path}
 function datasetChange(){
  const set=$("dataset").value,d=datasets[set];
- go([set,Object.keys(d.models)[0],Object.keys(d.methods)[0],d.inputs[0]].join("/"));
+ go([set,Object.keys(d.models)[0],d.defaultMethod??Object.keys(d.methods)[0],d.inputs[0]].join("/"));
 }
 $("dataset").onchange=datasetChange;
 for(const field of ["model","method"]){
@@ -76,6 +116,7 @@ function imageFor(set,input){
  return set==="pairs"?src:src.image;
 }
 function inputLabel(set,key){
+ if(set==="birds")return "CUB "+key;
  if(set==="pairs")return data.pairs.labels[key];
  if(set==="words")return {into:"Tea into",from:"Tea from",water:"Water into"}[key];
  return "Example "+(datasets[set].inputs.indexOf(key)+1);
@@ -83,38 +124,128 @@ function inputLabel(set,key){
 function getCase({set,input,model,method}){
  if(set==="pairs"){
    const item=data.pairs.cases[[model,method,input].join("-")];
-   const summary="ICE found no contributing concepts in this image. The agent received no evidence, so it did not generate an explanation.";
-   return {item,answer:item.score>0?"Yes":"No",score:"Yes logit "+number(item.score,true),
-     truth:"Correct answer: "+(item.matches?"Yes":"No"),trace:item.trace,summary};
+   return {item,answer:item.score>0?"Yes":"No",
+     truth:"Correct answer: "+(item.matches?"Yes":"No"),trace:item.trace};
  }
  if(set==="words"){
    const row=data.words[input],item=row[method];
-   return {item,answer:row.scores[0]>row.scores[1]?"Cup":"Pot",score:"Cup "+row.scores[0]+"   /   Pot "+row.scores[1],
-     truth:"First option: cup. Second option: pot.",trace:item.trace};
+   return {item,answer:row.scores[0]>row.scores[1]?"Cup":"Pot",
+     truth:"Locations show where relevance peaks, not necessarily where a concept first appears.",trace:item.trace};
  }
  if(set==="vehicles"){
    const row=data.vehicles[input],item=row[method],meta=data.vehicleMethods[method];
    const tie=Math.abs(item.scores.Bicycle-item.scores.Motorcycle)<1e-9;
-   return {item,meta,tie,answer:tie?"Tie":item.answer,score:meta.score+" "+number(item.scores[item.answer]),
+   return {item,meta,tie,answer:tie?"Tie":item.answer,
       truth:"Correct answer: "+row.label,trace:item.trace};
  }
+ if(set==="birds"){
+   const item=data.birds.images[input];
+   return {item,answer:item.answer,truth:"Dataset label: "+item.label,trace:item.trace};
+ }
  const row=data.digits.models[model].samples[input],item=row[method];
- return {item,answer:row.answer,score:"Predicted sum",truth:"Correct answer: "+data.digits.images[input].labels.reduce((a,b)=>a+b),trace:item.trace};
+ return {item,answer:row.answer,truth:"Correct answer: "+data.digits.images[input].labels.reduce((a,b)=>a+b),trace:item.trace};
 }
-function displayResponse(c){
- $("response").textContent=c.trace?writerParagraph(c.trace.writer):c.summary;
- $("report").querySelectorAll(".eyebrow")[1].textContent=c.trace?"Agent explanation · formatted":"No agent explanation";
+function coverageControl(selection){
+ const control=$("coverage-control");
+ control.hidden=!selection;
+ $("expand-prose").hidden=true;
+
+ if(!selection)return;
+ const {ids,total,covered,percent}=selection;
+ const share=ids.length===total?"100":covered>=.9995?">99.9":(100*covered).toFixed(1);
+ $("coverage-value").textContent=percent+"%";
+ $("coverage-info").textContent=ids.length+" of "+total+" nonzero · "+share+"% covered";
+ $("coverage").setAttribute("aria-valuetext",percent+" percent of absolute attribution");
+ $("report").classList.toggle("many",ids.length>3);
+}
+function showWriter(writer){
+ const expand=$("expand-prose");
+ $("response").textContent=writerParagraph(writer);
+ if(writer.preview){
+   expand.hidden=false;
+   const toggle=open=>{
+     $("response").textContent=open?writer.text:writer.preview;
+     expand.setAttribute("aria-expanded",String(open));
+     expand.textContent=open?"Show less":"Read all "+writer.rows.length+" contributions";
+   };
+   toggle(false);
+   expand.onclick=()=>toggle(expand.getAttribute("aria-expanded")!=="true");
+ }
+}
+$("coverage").oninput=()=>{
+ if(current.d.live)liveDemo.updateCoverage();
+ else displayResponse(getCase(current));
+};
+function activeTrace(item){
+ if(item.missing[realization].blind.length || realization!=="extended")return null;
+ const recording=recordings[current.path];
+ return recording?coveredTrace({...item.trace,...recording},item.coverage,$("coverage").valueAsNumber):null;
+}
+function displayResponse({item,meta}){
+ const trace=activeTrace(item);
+ coverageControl(trace?.selection);
+ const gaps=item.missing[realization].blind;
+ const stillMissing=item.missing.extended.blind;
+ const canExtend=realization==="original" && gaps.length>stillMissing.length;
+ const original=item.trace.reporter.original;
+ let label;
+ if(meta)label=meta.score+" "+number(item.scores[item.answer]);
+ else if(current.set==="words"){
+   const [cup,pot]=data.words[current.input].scores;
+   label="Cup "+number(cup)+" · Pot "+number(pot);
+ }else label={pairs:"Yes score "+original.replace(/^Yes logit /,""),digits:"Predicted sum",birds:original}[current.set];
+ $("score").textContent=label;
+ $("availability").hidden=!!trace && !trace.pending;
+ $("use-extension").hidden=!canExtend;
+ $("get-reading").hidden=(!!trace && !trace.pending)||gaps.length>0||!document.body.dataset.observer;
+ $("report").classList.toggle("many",!!trace && trace.writer.rows.length>3);
+ if(trace)showWriter(trace.writer);else $("response").textContent="";
+ $("recovery").textContent=trace?trace.reporter.text:"";
+ $("response").hidden=$("recovery").hidden=!trace;
+ if(trace){
+   if(trace.pending)$("reason").textContent="Some observations are unavailable. Show evidence to inspect the inputs.";
+   $("writer-heading").textContent=trace.writer.rows.length?"Concept explanation":"Concept selection";
+   return;
+ }
+ $("writer-heading").textContent=gaps.length?"Explanation evidence":"Concept explanation";
+ if(realization==="original" && current.set==="birds"){
+   const {native_scores,phi,bias,recovered}=item.original;
+   const summary=linearSummary(data.birds.names,native_scores,phi,bias,recovered);
+   $("writer-heading").textContent="Largest concept contributions";
+   $("response").textContent=summary.text;
+   $("recovery").textContent=summary.recovery;
+   $("response").hidden=$("recovery").hidden=false;
+   $("reason").textContent="Extended also shows where each concept matters.";
+   return;
+ }
+ if(realization==="original" && current.set==="pairs"){
+   const {phi,recovered}=item.original;
+   const contributions=phi.flatMap((v,i)=>v?[conceptId(i)+" contributes "+number(v,true)]:[]);
+   const terms=contributions.length?listing.format(contributions)+".":"All contributions are zero.";
+   $("writer-heading").textContent="ICE attributions";
+   $("response").textContent=terms+" The recovered Yes score is "+number(recovered,true)+".";
+   $("response").hidden=false;
+ }
+ let message=gaps.length?"To describe the evidence, this agent also needs "+inputsText(gaps)+".":"No recorded reading for this input.";
+ if(!gaps.length&&!document.body.dataset.observer)message+=" Live readings require the local vision server.";
+ if(canExtend&&stillMissing.length)message+=" The extension still lacks "+inputsText(stillMissing)+".";
+ $("reason").textContent=message;
 }
 function showCase(path){
  if(document.activeElement.tagName==="SELECT")document.activeElement.blur();
  current=parse(path);
+ realization=originals.has(setting())?"original":"extended";
+ markModes();
  const {set,model,method,input,d}=current;
+ liveDemo.reset(current);
+ if(d.live){liveDemo.show(current);return;}
  const c=getCase(current);
  $("lab").dataset.dataset=set;
  options("dataset",Object.fromEntries(Object.entries(datasets).map(([k,v])=>[k,v.name])),set);
  options("model",d.models,model);
  if(set==="vehicles")vehicleOptions(method);
  else options("method",d.methods,method);
+ if(set==="vehicles"&&!c.meta.shared)$("model").selectedOptions[0].textContent=c.meta.name+" classifier";
  $("model").disabled=Object.keys(d.models).length===1;
  $("question").textContent=d.question;
  $("vehicle-task").hidden=set!=="vehicles";
@@ -123,8 +254,12 @@ function showCase(path){
      c.meta.shared?"ICE, MCD, TCAV, CRP and CBM logits explain the same classifier.":c.meta.name+" uses its own illustrative classifier. Changing the method can change the prediction.";
    if(c.tie)$("vehicle-task").textContent+=" Both classes tie. The explanation shows the bicycle score.";
  }
+ if(set==="birds"){
+   $("vehicle-task").hidden=false;
+   $("vehicle-task").textContent="The model scores 200 species. The highest score wins.";
+ }
  $("digit-task").hidden=set!=="digits";
- $("pattern").hidden=$("threshold").hidden=set!=="pairs";
+ $("pattern").hidden=set!=="pairs";
  document.title=d.question+" | RationAI";
  if(set==="words"){
    const str=data.words[input].tokens.join(" ");
@@ -132,56 +267,86 @@ function showCase(path){
  }else $("stimulus").replaceChildren(picture(imageFor(set,input),inputLabel(set,input)));
  options("inputs",Object.fromEntries(d.inputs.map(k=>[k,inputLabel(set,k)])),input);
  $("inputs").onchange=()=>go([set,model,method,$("inputs").value].join("/"));
- for(const id of ["answer","score","truth"])$(id).textContent=c[id];
+ for(const id of ["answer","truth"])$(id).textContent=c[id];
  displayResponse(c);
- const i=stops.indexOf(current.path);
- $("before").disabled=i===0;
- $("counter").textContent=i<0?"":route[i][1]+"  ·  "+(i+1)+" / "+stops.length;
- $("after").textContent=i<0?"Start examples →":i===stops.length-1?"Conclusion →":"Next example →";
- $("finish").href=(slides.length?"":"meeting.html")+"#"+conclusionSlide;
+ $("input-kind").textContent=set==="words"?"Sentence":"Image";
+ const pos=touring ? stops.indexOf(current.path) : d.inputs.indexOf(input);
+ const size=touring ? stops.length : d.inputs.length;
+ $("before").disabled=pos<=0;
+ $("counter").textContent=(touring ? route[pos][1]+"  ·  " : "")+(pos+1)+" / "+size;
+ $("after").textContent=touring?(pos===size-1?"End tour":"Next example →"):
+   (set==="words"?"Next sentence →":"Next image →");
+ $("after").disabled=!touring&&pos===size-1;
+ $("tour").textContent=touring?"Leave tour":"Guided tour";
 }
+function preview(color){
+ const key="red-"+color;
+ const item=data.pairs.cases["biased-ice5-"+key];
+ $("scene").src=imageFor("pairs",key);
+ $("scene").alt="Two red triangles, a green circle and "+(color==="orange"?"an orange":"a purple")+" diamond";
+ $("guess").textContent=item.score>0?"Yes":"No";
+ $("preview-score").textContent="Yes score "+number(item.score,true);
+ $("trace-link").href="#extended/pairs/biased/ice5/"+key;
+ for(const button of document.querySelectorAll("[data-color]"))
+   button.setAttribute("aria-pressed",String(button.dataset.color===color));
+}
+for(const button of document.querySelectorAll("[data-color]"))
+ button.onclick=()=>preview(button.dataset.color);
+preview("orange");
 function render(){
  $("detail").close();
  const h=location.hash.slice(1);
- page=slides.length&&!h.startsWith("demo")?Number(h)||1:0;
- if(page&&(!Number.isInteger(page)||page<1||page>lastSlide))page=1;
- $("deck").hidden=!page;$("lab").hidden=!!page;
- if(page){
-   $("slide").src=slides[page-1];$("slide").alt=titles[page-1];
-   $("play").hidden=page!==demoSlide;
-   $("advance").setAttribute("aria-label",page===demoSlide?"Launch demonstration":page===lastSlide?"Restart slides":"Next slide");
-   document.title=titles[page-1]+" | RationAI";
- }else showCase(h.startsWith("demo/")?h.slice(5):stops[0]);
- window.scrollTo(0,0);
+ const stop=Number(h.split("/")[1])-1;
+ touring=h.startsWith("tour/") && Number.isInteger(stop) && stop>=0 && stop<stops.length;
+ const expanded=h.startsWith("extended/");
+ const lab=touring || expanded || h==="demo" || h.startsWith("demo/");
+ $("intro").hidden=lab;
+ $("lab").hidden=!lab;
+ $("nav").textContent=lab?"← Framework":"How it works ↓";
+ $("nav").href=lab?"#intro":"#guide";
+ if(lab){
+   const path=touring?stops[stop]:h.split("/").slice(1).join("/")||initial;
+   if(expanded){
+     const example=parse(path);
+     if(example.path===path)originals.delete(setting(example));
+   }
+   showCase(path);
+ }else document.title="RationAI | Concept-based explanations";
+ if(h==="guide"){
+   document.querySelector(".guide-details").open=true;
+   $("guide").scrollIntoView();
+ }else window.scrollTo(0,0);
 }
 function move(step){
- if(page){
-   if(page===demoSlide&&step>0)go(stops[0]);
-   else if(page===conclusionSlide&&step<0)go(stops.at(-1));
-   else location.hash=page===lastSlide&&step>0?1:Math.max(1,page+step);
- }else{
-   const i=stops.indexOf(current.path);
-   if(i===stops.length-1&&step>0)$("finish").click();
-   else if(i===0&&step<0&&slides.length)location.hash=demoSlide;
-   else go(stops[Math.max(0,i+step)]);
+ if(touring){
+   const next=stops.indexOf(current.path)+step;
+   if(next>=stops.length)go(current.path);
+   else if(next>=0)location.hash="tour/"+(next+1);
+   return;
  }
+ const {set,model,method,input,d}=current;
+ const key=d.inputs[d.inputs.indexOf(input)+step];
+ if(key)go([set,model,method,key].join("/"));
 }
-$("prev").onclick=$("before").onclick=()=>move(-1);
-$("advance").onclick=$("after").onclick=$("play").onclick=()=>move(1);
+$("tour").onclick=()=>{if(touring)go(current.path);else location.hash="tour/1";};
+$("before").onclick=()=>move(-1);
+$("after").onclick=()=>move(1);
 window.addEventListener("keydown",event=>{
- if($("detail").open||event.target.tagName==="SELECT"||event.metaKey||event.ctrlKey||event.altKey)return;
+ if($("lab").hidden||$("detail").open||["SELECT","INPUT","TEXTAREA"].includes(event.target.tagName)||event.metaKey||event.ctrlKey||event.altKey)return;
  const key=event.key;
- if(!page&&/^[1-9]$/.test(key)&&Number(key)<=stops.length)go(stops[Number(key)-1]);
- else if(key==="Escape"&&!page&&slides.length)location.hash=conclusionSlide;
- else if(key.toLowerCase()==="e"&&!page)$("inspect").click();
- else if(key==="Home"&&slides.length)location.hash=1;
- else if(key==="End"&&slides.length)location.hash=lastSlide;
- else if(key==="ArrowRight"||key==="PageDown"||key==="ArrowLeft"||key==="PageUp"||key===" "){
-    if(key===" "&&event.target.tagName==="BUTTON")return;
+ if(/^[1-8]$/.test(key))location.hash="tour/"+key;
+ else if(key==="Escape")location.hash="intro";
+ else if(key.toLowerCase()==="e")$("inspect").click();
+ else if(["ArrowRight","PageDown","ArrowLeft","PageUp"," "].includes(key)){
+    if(key===" "&&["BUTTON","A"].includes(event.target.tagName))return;
     event.preventDefault();move(["ArrowLeft","PageUp"].includes(key)?-1:1);
  }
 });
 const help={
+ birds:[
+  "Identify a species from a photograph. These are selected test images from CUB-200-2011, shown as the exact 224 × 224 center crops used for classification.",
+  "The published Label-free CBM uses ResNet-18 to compute 208 standardized concept responses. Each species has its own weights and starting score. The largest of the 200 scores wins.",
+  "We explain the winner’s score, not its margin over the runner-up. A below-average response can increase the score if its weight is negative. The model supplies the concept names. They can be misleading even when the score is recovered exactly. The extension adds bounded presence and 7 × 7 concept and relevance maps."],
  pairs:[
   "Each image contains two triangles, an orange or purple diamond and a green circle. Each shape can occupy any of the four cells, one shape per cell. Sizes and positions within cells vary slightly. Only the triangle colors determine the answer. Two red or two blue triangles give Yes. One of each gives No.",
   "A convolutional network detects shapes in four tiles. Two classifiers use the same detections. The good model saw both diamond colors equally often for each label. The bad model saw orange only with matching triangles and purple only with mismatches. On 512 held-out images, the good model got 512 right and the bad model got 256 right.",
@@ -193,22 +358,24 @@ const help={
  vehicles:[
   "Classify each drawing as a bicycle or a motorcycle.",
   "The first group uses a shared model that gives bicycles points for wheels and a basket. Other methods use their own illustrative parameters. Compare scores only within the same model.",
-  "Vehicle examples use supplied concept names. A pattern can combine several vehicle parts. Each agent explains a single score without seeing which class won."],
+  "Vehicle examples use supplied concept names. A pattern can combine several vehicle parts. The agent explains a single score without seeing which class won."],
  digits:[
   "Read two handwritten digits and add their values. The test pairs come from the scikit-learn digits dataset.",
   "The convolutional and linear classifiers each predict one digit at a time. Both trained on the same 1,437 digits.",
-  "The bottleneck exposes both predicted digits. ICE retains a smaller dictionary of digit and side combinations. The reader receives only the contributions the method reports."]
+  "The bottleneck exposes both predicted digits. ICE retains a smaller dictionary of digit and side combinations. The reader uses the location of peak relevance, on the left or right digit."]
 };
 function open(title){
  $("heading").textContent=title;
+ $("body").className="";
  $("body").replaceChildren();
  $("detail").showModal();$("detail").scrollTop=0;
  return $("body");
 }
 $("context").onclick=()=>{
+ if(current.d.live){liveDemo.about();return;}
  const body=open(current.d.name);
  help[current.set].forEach((text,i)=>body.append(node("h3",["Task","Model","Explanation methods"][i]),node("p",text)));
- body.append(node("p","All datasets use the same reader and writer instructions. The concept evidence and scoring rule vary. These selected examples illustrate possible behavior, without measuring its frequency.","supplement"));
+ body.append(node("p","The reporter compares the model output with the score recovered from all attributions. The induced prediction is available under Show evidence for comparison. The writer sees only selected descriptions and attributions. These selected examples illustrate possible behavior, without measuring its frequency.","supplement"));
 };
 function fold(title,content){
  const entry=node("details");entry.append(node("summary",title),node("p",content));return entry;
@@ -334,10 +501,107 @@ function digitOutput(panel,item){
  outputTable(panel,["Concept",out.c?"Presence":"Activation","Attribution","Left","Right"],rows,"scores");
  return out;
 }
-const outputs={pairs:pairOutput,vehicles:vehicleOutput,words:wordOutput,digits:digitOutput};
+function birdMap(item,i,key="relevance_maps",name){
+ const map=item[key][i].flat(),peak=Math.max(...map);
+ const label=mapLabels[key];
+ const fig=node("div","","bird-map");
+ fig.style.backgroundImage="url("+item.image+")";
+ fig.setAttribute("role","img");
+ fig.setAttribute("aria-label",(name??data.birds.names[i])+" · "+label+" · maximum "+number(peak));
+ for(const v of map){
+   const cell=node("span");
+   cell.style.backgroundColor="rgba(13,20,36,"+(.76*(1-(peak?v/peak:0)))+")";
+   if(v===peak&&peak>0)cell.className="peak";
+   cell.title=label+" "+v.toPrecision(4);
+   fig.append(cell);
+ }
+ return fig;
+}
+function birdOutput(panel,item){
+ const {trace,image,original,missing,coverage,...out}=item;
+ const names=data.birds.names;
+ panel.append(node("h3",item.answer+" · "+number(item.score)),
+   node("p","A concept’s signed contribution is its standardized response times its weight for this species. Add all contributions to the baseline of "+number(item.bias)+".","supplement"));
+ const columns=["Concept","Response","Presence","Weight","Contribution","Relevance"];
+ const values=i=>[conceptId(i)+" · "+names[i],number(item.z[i],true),number(item.c[i]),number(item.weight[i],true),number(item.phi[i],true),number(item.r[i])];
+ const ranked=rankedTerms(item.phi);
+ const top=ranked.filter(i=>item.r[i]>0 && item.r[i]>=item.r[ranked[2]]);
+ outputTable(panel,columns,top.map(values));
+ const all=node("details");
+ all.append(node("summary","All "+names.length+" concepts, by absolute contribution"));
+ outputTable(all,columns,ranked.map(values));
+ panel.append(all,node("h3","Concept and relevance maps"),
+   node("p","Each row shows the same concepts. Brighter cells have higher values within that map. The outline marks the maximum on the 7 × 7 grid.","supplement"));
+ for(const key of ["concept_maps","relevance_maps"]){
+   panel.append(node("h4",key==="concept_maps"?"Presence · sigmoid of the local response":"Relevance · share of the absolute local contributions"));
+   const grid=node("div","","bird-grid");
+   for(const i of top){
+     const card=node("div");
+     card.append(birdMap(item,i,key),node("strong",names[i]));
+     grid.append(card);
+   }
+   panel.append(grid);
+ }
+ panel.append(node("p","CUB-200-2011 · "+item.file,"supplement"));
+ return {...out,concepts:names,classes:data.birds.classes};
+}
+const outputs={birds:birdOutput,pairs:pairOutput,vehicles:vehicleOutput,words:wordOutput,digits:digitOutput};
+function originalOutput(panel,item){
+ if(current.set==="birds"){
+   const {native_scores,weight,phi,bias,recovered}=item.original;
+   const names=data.birds.names,ranked=rankedTerms(phi);
+   const columns=["Concept","Response","Weight","Contribution"];
+   const values=i=>[names[i],number(native_scores[i],true),number(weight[i],true),number(phi[i],true)];
+   panel.append(node("h3",item.answer+" · "+number(item.score)),
+     node("p","Each contribution is the standardized response times the class weight. A below-average response raises the score when its weight is negative.","supplement"));
+   outputTable(panel,columns,ranked.slice(0,3).map(values));
+   panel.append(node("p","Baseline "+number(bias)+" plus all "+names.length+" contributions gives "+number(recovered)+".","balance"));
+   const all=node("details");
+   all.append(node("summary","All concepts by absolute contribution"));
+   outputTable(all,[...columns,"Native relevance"],ranked.map(i=>[...values(i),number(item.original.native_relevance[i])]));
+   panel.append(all);
+   return {...item.original,concepts:names,classes:data.birds.classes};
+ }
+ const labels={native_scores:"Native activation",c:"Presence",native_relevance:"Native relevance",r:"Relevance",weight:"Weight",phi:"Attribution"};
+ const reports=Array.isArray(item.original)?item.original:[item.original];
+ reports.forEach((out,i)=>{
+   if(reports.length>1)panel.append(node("h3",["Cup","Pot"][i]));
+   const columns=Object.keys(labels).filter(k=>Array.isArray(out[k])&&!Array.isArray(out[k][0]));
+   if(Array.isArray(out.phi?.[0]))panel.append(node("p","Each attribution is a pair of the native activation and its coefficient. Recovery sums their products.","supplement"));
+   if(columns.length){
+     const rows=out[columns[0]].map((_,j)=>[conceptId(j),...columns.map(k=>number(out[k][j]))]);
+     outputTable(panel,["Concept",...columns.map(k=>labels[k])],rows);
+   }else if(out.C||item.originalNumeric)panel.append(node("p","Concept representations are available in the numerical output."));
+   if(out.recovered!=null)panel.append(node("p","Recovered score "+number(out.recovered),"balance"));
+   if(out.f_A!=null && typeof out.f_A==="number")panel.append(node("p","Induced score "+number(out.f_A),"supplement"));
+   if(out.native_scores && !out.c)panel.append(node("p","Native activations are shown on their original scale. The reader requires a bounded presence.","supplement"));
+ });
+ if(current.set==="pairs"){
+    panel.append(node("p","The two ICE cells encode a triangle pair and a diamond. Locating the shapes in the input requires extra detector masks.","supplement"));
+ }
+ if(item.originalMaps){
+    const fields=Object.entries(item.originalMaps);
+    if(fields.length){
+      panel.append(node("p","Blue indicates positive values, red negative and white zero. Each column has its own scale.","supplement"));
+      outputTable(panel,["Concept",...fields.map(([k,m])=>mapLabels[k]+" · max |value| "+number(m.peak))],
+        fields[0][1].images.map((_,i)=>[conceptId(i),...fields.map(([k,m])=>picture(m.images[i],conceptId(i)+" · "+mapLabels[k]))]),"drawings");
+    }
+ }
+ return item.originalNumeric??item.original;
+}
 function methodOutput(panel,item){
- const output=outputs[current.set](panel,item);
- const details=node("details","","numeric"),file=current.path.replaceAll("/","-")+".json";
+ const extended=realization==="extended";
+ panel.append(node("h3",extended?"Extended realization":"Original realization"));
+ if(extended){
+   const added=item.missing.original.blind.filter(k=>!item.missing.extended.blind.includes(k));
+   if(added.length)panel.append(node("p","For this agent the extension supplies "+inputsText(added)+".","supplement"));
+   if(item.missing.extended.blind.length)panel.append(node("p","Still missing "+inputsText(item.missing.extended.blind)+".","supplement"));
+ }
+ const output=extended?outputs[current.set](panel,item):originalOutput(panel,item);
+ numericalOutput(panel,output);
+}
+function numericalOutput(panel,output){
+ const details=node("details","","numeric"),file=current.path.replaceAll("/","-")+"-"+realization+".json";
  details.append(node("summary","Full numerical output"));
  // Vehicle arrays are compressed for the offline presentation. Decode only on demand.
  details.ontoggle=async()=>{
@@ -363,19 +627,19 @@ function methodOutput(panel,item){
  panel.append(details);
 }
 function namingCalls(panel,item){
- panel.append(node("h3","Naming calls"),node("p","Each call sees three training examples. The formatter combines colors and adds “pair” for two tiles.","supplement"));
+ panel.append(node("p","The catalogue is built once. Each name uses three positive training crops and three negative scenes. Names come from the observer’s replies. The formatter sorts and deduplicates listed names.","supplement"));
  const grid=node("div","","name-grid");
  item.concepts.forEach(({key},i)=>{
-   const ref=data.pairs.refs[key],active=item.terms.findIndex(t=>t.key===key);
-   const raw=item.trace?.names?.[key]??ref.raw;
-   const name=item.trace?.readers[active]?.name??data.pairs.pairNames[key];
+   const ref=data.pairs.refs[key],active=item.trace.selected.includes(i);
+   const raw=ref.raw;
+   const name=data.pairs.pairNames[key];
    const card=node("article","","name-card");
    const id=conceptId(i);
    card.append(node("strong",id),picture(ref.image,id+" naming input"),node("span",name,"name-result"));
    const details=node("details");
-   details.append(node("summary","Input and reply"),node("h4","Prompt"),node("p",ref.question));
+   details.append(node("summary","Input and reply"),node("h4","Contrast · absent"),picture(ref.contrast,"Negative examples"),node("h4","Prompt"),node("p",ref.question));
    details.append(node("h4","Raw reply"),node("p",raw),node("h4","Formatted name"),node("p",name),
-     node("p",active<0?"Saved reference. No reader called.":"Passed to reader "+(active+1)+".","supplement"));
+     node("p",active?"Passed to the reader for "+id+".":"Saved reference. No reader called.","supplement"));
    const masks=fold("How the crops were selected",ref.masks.map((m,j)=>"Image "+ref.indices[j]+"   "+JSON.stringify(m)).join("\n"));
    details.append(masks);
    card.append(details);
@@ -383,40 +647,103 @@ function namingCalls(panel,item){
  });
  panel.append(grid);
 }
-function callRecord(title,call){
- const card=node("details","","call");
- card.append(node("summary",title),node("h4","Input"),node("p",call.inputs.join("\n")),
-   node("h4","Prompt"),node("p",call.question),node("h4","Raw reply"),node("p",call.raw,"reply"));
+function observation(view){
+ const card=node("div","","observer-call");
+ if(!view.prompt){
+   card.append(node("h4","No observer call"),node("p",view.observation));
+   return card;
+ }
+ const pending=view.reply==null;
+ if(view.image){
+   card.append(node("h4",pending?"Image preview":"Image sent to the observer"),
+     picture(view.image,view.encoding==="photo"?"Original photo and the same photo with peak relevance outlined in pink":"Relevance overlay"));
+   if(view.encoding==="photo"){
+     card.classList.add("photo-observation");
+     card.append(node("p","Pink marks the highest relevance on the grid. The position is measured. The visual description is an interpretation and can be wrong.","supplement"));
+   }
+ }
+ // A text call joins the instruction and marked passage in a single message.
+ const prompt=view.text==null?view.prompt:view.prompt+"\n"+view.text;
+ card.append(node("h4",pending?"Prompt preview":"Prompt"),
+   node("p",prompt,"observer-prompt"));
+ if(pending)card.append(node("p","No recorded reply for this input.","supplement"));
+ else card.append(node("h4","Observer reply"),node("p",view.reply,"reply"));
+ if(view.position)card.append(node("h4","Position measured from the relevance map"),node("p",view.position));
+ if(!pending&&view.encoding==="photo"&&view.observation===view.position){
+   card.append(node("p","The reply did not identify anything inside the outline. The summary keeps the measured position.","supplement"));
+ }
  return card;
 }
-function agentCalls(panel,item){
- const {trace}=item;
- const origin=trace?.live?"Live language calls":"Recorded calls · "+data.agent.replace(/-Instruct.*$/,"");
- panel.append(node("p",origin+". The readers and writer do not receive the model prediction.","supplement"));
- let ids;
+function explanationSteps(panel,trace,{names,induced,minimum=false,item}={}){
+ const {writer,reporter}=trace;
+ const long=trace.selection&&trace.readers.length>7;
+ const indices=new Map(trace.readers.map((r,j)=>[r.index,j]));
+ const readers=long?trace.selection.ids.map(i=>trace.readers[indices.get(i)]):trace.readers;
+ function foldList(title){
+   if(!long)return panel;
+   const details=node("details");
+   details.append(node("summary",title));
+   panel.append(details);
+   return details;
+ }
+ const selected=trace.selected??readers.map(r=>r.index);
+ const label=i=>names?.[i]??conceptId(i);
+ panel.append(node("h3","1. Select concepts"));
  if(current.set==="pairs"){
-   namingCalls(panel,item);
-   ids=item.terms.map(t=>item.concepts.findIndex(field=>field.key===t.key));
+   const catalogue=node("details");
+   catalogue.append(node("summary","How the concepts were named"));
+   namingCalls(catalogue,{...item,trace});
+   panel.append(catalogue);
+ }
+ if(trace.relevance){
+   const selection=trace.selection;
+   if(selection){
+     panel.append(node("p","Take the largest absolute contributions until they cover at least "+selection.percent+"% of the total magnitude, keeping ties. Exclude the baseline and zero terms. All signed terms still enter score recovery.","supplement"));
+     if(readers.some(r=>r.measured))panel.append(node("p","Concepts without an observer reading use measured peaks only.","supplement"));
+   }else panel.append(node("p",minimum?"Keep all concepts tied for the minimum.":"Keep up to three concepts with the highest positive relevance, including ties.","supplement"));
+   if(selected.length){
+     const rows=readers.map(r=>[
+       names?label(r.index):label(r.index)+" · "+r.name,
+       ...(selection?[writer.rows[indices.get(r.index)].value]:[]),Number(trace.relevance[r.index].toPrecision(4))
+     ]);
+     const headings=["Selected concept",...(selection?["Attribution"]:[]),"Relevance"];
+     outputTable(panel,headings,long?rows.slice(0,4):rows);
+     if(long)outputTable(foldList("Remaining "+(rows.length-4)+" contributions"),headings,rows.slice(4));
+   }
  }else{
-   panel.append(node("p","This example supplies the labels directly. There is no naming call.","supplement"));
-   if(current.set==="vehicles")ids=item.terms.flatMap((t,i)=>item.reference===null||Math.abs(t.value)>1e-10?[i]:[]);
-   if(current.set==="words")ids=item.blocks.map((_,i)=>i);
-   if(current.set==="digits")ids=item.reader_ids;
+   panel.append(node("p","Keep up to three nonzero effects with the largest magnitudes. No observer is connected.","supplement"));
  }
- if(!trace){
-   panel.append(node("p","No nonzero attribution. No reader or writer ran for this input.","balance"));
-   return;
+ if(readers.length){
+   panel.append(node("h3","2. Describe each concept"));
+   let section=panel;
+   for(const [j,r] of readers.entries()){
+     if(long&&j===4)section=foldList("Remaining "+(readers.length-4)+" descriptions");
+     const details=node("details","","reading");
+     details.open=r===readers[0];
+     details.append(node("summary",names?label(r.index):label(r.index)+" · "+r.name));
+     const view=r.relevanceView??r.relevance_view;
+     if(view)details.append(observation(view));
+     if(r.measured)details.append(node("p","Measured from the relevance map. No observer call.","supplement"));
+     details.append(node("h4","Reader input"),node("p",r.inputs.join("\n"),"balance"),
+       node("h4","Description sent to the writer"),node("p",r.description));
+     section.append(details);
+   }
+   panel.append(node("h3","3. Compose the explanation"),
+     node("p",minimum?"The writer lists all concepts tied for the minimum.":current.set==="words"?"The writer describes both targets together in concept order.":"The writer groups effects by direction, starting with the largest absolute effect.","supplement"));
+   outputTable(foldList("Writer inputs"),["Description",minimum?"Rule value":"Attribution"],
+     writer.rows.map(t=>[t.description,t.value]));
+   if(long)foldList("Full writer output").append(node("p",writer.text));
+   else panel.append(node("h4","Writer output"),node("p",writer.text));
+ }else panel.append(node("p","No concept was selected. No observer or reader ran.","balance"));
+ if(reporter){
+   panel.append(node("h3",(readers.length?"4":"2")+". Check score recovery"),
+     node("p",reporter.rule,"supplement"),
+     node("p",["Model · "+reporter.original,induced!=null?"From concepts · "+induced:null,
+       "From attributions · "+reporter.recovered].filter(Boolean).join("\n"),"balance"),
+     node("p",reporter.text));
  }
- panel.append(node("h3","Reader calls"));
- trace.readers.forEach((reader,i)=>{
-   panel.append(callRecord("Reader "+(i+1)+" · "+conceptId(ids[i])+" · "+reader.name,reader));
- });
- panel.append(node("h3","Writer call"),callRecord("Writer · combine the reader replies",trace.writer),
-   node("p","The main screen formats the writer’s reply as prose without recalculating the numbers.","supplement"));
- if(document.body.dataset.live)liveControls(panel);
 }
-function addEvidence(body,item,selected){
- const {model,method,d}=current;
+function evidenceTabs(body,steps,output){
  const tabs=node("div","","tabs");
  const panels=[];
  function add(label,render){
@@ -431,60 +758,55 @@ function addEvidence(body,item,selected){
        p.hidden=b!==button;
        b.setAttribute("aria-pressed",String(!p.hidden));
      });
-     if(!panel.hasChildNodes())render(panel,item);
+     if(!panel.hasChildNodes())render(panel);
      panel.scrollTop=0;
    };
    tabs.append(button);panels.push([button,panel]);
    return panel;
  }
- add("CXAI output",methodOutput);
- add("Agent calls",agentCalls);
- $("heading").append(node("span",d.models[model]+" · "+d.methods[method],"context"));
+ if(steps)add("Explanation steps",steps);
+ add("CXAI output",output);
+ $("heading").append(node("span",current.d.models[current.model]+" · "+$("method").selectedOptions[0].textContent,"context"));
  if(panels.length>1)body.append(tabs);
  for(const [,panel] of panels)body.append(panel);
- (panels.find(([,p])=>p.getAttribute("aria-label")===selected)??panels[0])[0].click();
+ panels[0][0].click();
 }
-async function rerun(state,full){
- const {set,input,model,method}=state;
- const body={choice:[set,model,method,input],fresh:full};
- const res=await fetch("/meeting-agent",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
- if(!res.ok)throw Error();
- const {trace,names}=await res.json();
- trace.live=true;
- trace.names=names;
- const row=set==="pairs"?data.pairs.cases[[model,method,input].join("-")]:
-   set==="digits"?data.digits.models[model].samples[input][method]:data[set][input][method];
- row.trace=trace;
+function inspectEvidence(){
+ const {item}=getCase(current);
+ const trace=activeTrace(item);
+ const steps=trace?panel=>explanationSteps(panel,trace,{item,induced:trace.induced,minimum:item.reference===null}):null;
+ evidenceTabs(open("Evidence"),steps,panel=>methodOutput(panel,{...item,trace}));
 }
-function inspectEvidence(selected="CXAI output"){
- addEvidence(open("Evidence"),getCase(current).item,selected);
-}
-function liveControls(body){
- const result=node("div"),buttons=node("div");
- function addButton(label,full){
-   const b=node("button",label);buttons.append(b);
-   b.onclick=async()=>{
-     for(const btn of buttons.children)btn.disabled=true;
-     result.textContent="Running locally…";
-     try{
-       const state=current;
-       await rerun(state,full);
-       if(state.path!==current.path)return;
-       const next=getCase(current);
-       displayResponse(next);
-       if(b.isConnected&&$("detail").open){
-         $("detail").close();
-         inspectEvidence("Agent calls");
-       }
+$("get-reading").onclick=async()=>{
+ const state=current;
+ const button=$("get-reading");
+ button.disabled=true;
+ button.textContent="Reading the evidence…";
+ try{
+   const res=await fetch("/meeting-agent",{method:"POST",headers:{"Content-Type":"application/json"},
+     body:JSON.stringify({choice:state.path.split("/"),realization,agent:"located"})});
+   if(!res.ok)throw Error();
+   recordings[state.path]={...await res.json(),live:true};
+   if(state.path===current.path)displayResponse(getCase(current));
+ }catch{
+   if(state.path===current.path && realization==="extended")$("reason").textContent="The local reading failed. Try again.";
+ }finally{button.disabled=false;button.textContent="Run observer";}
+};
+$("inspect").onclick=()=>current.d.live?liveDemo.inspect():inspectEvidence();
+async function startDemo(){
+ if(location.protocol==="file:"){
+   // Only the local file checks the launcher's loopback port. Never send input data.
+   const local="http://127.0.0.1:8765/";
+   try{
+     const ready=await fetch(local+"cxai-ready",{signal:AbortSignal.timeout(1200),redirect:"error",credentials:"omit"});
+     if(ready.status===204&&ready.headers.get("X-CXAI-Demo")==="live"){
+       location.replace(local+location.hash);
+       return;
      }
-     catch{result.textContent="Could not run the local model."}
-     finally{for(const btn of buttons.children)btn.disabled=false}
-   };
+   }catch{/* The standalone demo also works without the server. */}
+   $("offline").hidden=false;
  }
- addButton(getCase(current).trace?"Rerun language calls":"Run local agent",false);
- if(current.set==="pairs"&&document.body.dataset.vision)addButton("Rerun naming too",true);
- body.append(buttons,result);
+ window.addEventListener("hashchange",render);
+ render();
 }
-$("inspect").onclick=()=>inspectEvidence();
-window.addEventListener("hashchange",render);
-render();
+startDemo();

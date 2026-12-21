@@ -6,8 +6,8 @@ from typing import Literal
 
 import torch
 
-from ._cache import shared_computations
-from .explanation import UndefinedLocalization
+from .._cache import shared_computations
+from ..explanation import UndefinedLocalization
 
 
 @dataclass(frozen=True)
@@ -20,7 +20,7 @@ class Example:
 
 
 @dataclass(frozen=True)
-class ConceptName:
+class ExemplarName:
     label: str | None
     examples: tuple[Example, ...]
 
@@ -32,7 +32,7 @@ def name_concepts(
     *,
     route: Literal["presence", "attribution"] = "presence",
     top_k: int = 3,
-) -> tuple[ConceptName, ...]:
+) -> tuple[ExemplarName, ...]:
     """Make one independent naming call per supported block of a fixed realization.
 
     Presence uses c and its concept localization. Attribution uses |phi| and
@@ -90,7 +90,7 @@ def name_concepts(
         examples = tuple(
             max(groups.values(), key=lambda g: abs(g[0].score) if g else 0)
         )
-        return ConceptName(namer(examples) if examples else None, examples)
+        return ExemplarName(namer(examples) if examples else None, examples)
 
     return tuple(name(groups) for groups in candidates)
 

@@ -203,8 +203,7 @@ def embedded(data):
     ).replace("<", r"\u003c")
 
 
-def write_presentation():
-    data = presentation_data()
+def render_presentation(data):
     page = (WEB / "presentation.html").read_text()
     page = page.replace(
         "</head>",
@@ -212,10 +211,15 @@ def write_presentation():
     )
     for file in ("presentation.css", "nsfr.js", "presentation.js"):
         page = page.replace("{{" + file + "}}", (WEB / file).read_text())
-    (ROOT / "docs/presentation.html").write_text(
-        page.replace("{{examples}}", embedded(data))
-    )
-    (ROOT / "docs/talk.html").write_text(talk_slides(data))
+    return page.replace("{{examples}}", embedded(data))
+
+
+def write_presentation():
+    data = presentation_data()
+    out = ROOT / "build/legacy"
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "presentation.html").write_text(render_presentation(data))
+    (out / "talk.html").write_text(talk_slides(data))
 
 
 if __name__ == "__main__":

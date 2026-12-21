@@ -13,7 +13,7 @@ from name_concepts import name_group
 from threadpoolctl import threadpool_limits
 
 from cxai import explain
-from cxai.verbalization import additive_reference
+from cxai.agents.verbalization import additive_reference
 from cxai_demos.shape_concepts import method_input, REGION_METHODS
 from cxai.methods import MCD
 from cxai.methods.ace import ACE

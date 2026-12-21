@@ -4,7 +4,7 @@ import torch
 
 from cxai.catalogue.spatial import GAP
 from cxai.methods import ICE
-from cxai.verbalization import additive_reference
+from cxai.agents.verbalization import additive_reference
 from cxai_demos.kandinsky_pairs import (
     PALETTE,
     TILE,
@@ -15,13 +15,56 @@ from cxai_demos.kandinsky_pairs import (
 )
 from cxai_demos.spatial_agent import CORNERS, spatial_evidence
 from cxai_demos.visual_naming import image_data
-from record_talk import references
+from cxai.agents import Reference, contrast
+from cxai_demos.kandinsky_pairs import tiles
 
 # One prompt for every unnamed visual concept. Named concepts keep their labels.
-NAME = (
-    "Name the repeated shape. Answer with only the color names followed by the singular "
-    "shape name. For example, green square or pink and green square. Omit counts."
-)
+NAME = "The first image shows the detected shapes from three positive examples (presence 1). The second image shows negative examples (presence 0) for contrast. Look only at the FIRST image. What shape repeats there? Answer with only its colors followed by its singular shape name. For example, green square or pink and green square. Omit counts."
+
+
+def naming_evidence(images, maps):
+    """The model sees the three highest and lowest scoring examples together."""
+    refs = [
+        Reference(i, float(mask.max()), image, mask)
+        for i, (image, mask) in enumerate(zip(images, maps, strict=True))
+    ]
+
+    def render(high, low):
+        rows = []
+        for group in (high, low):
+            blocks = []
+            for ref in group:
+                patch = ref.signal
+                if ref.score:
+                    crops = tiles(patch[None]).reshape(4, 3, 24, 24)[
+                        ref.localization.flatten().bool()
+                    ]
+                    patch = torch.cat(list(crops), dim=2).permute(1, 2, 0)
+                pad = torch.ones(52, 52, 3)
+                offset = (52 - patch.shape[1]) // 2
+                y = (52 - patch.shape[0]) // 2
+                pad[y : y + patch.shape[0], offset : offset + patch.shape[1]] = patch
+                blocks.append(pad)
+            rows.append(torch.cat(blocks, 1))
+        return [
+            image_data(row.repeat_interleave(3, 0).repeat_interleave(3, 1))
+            for row in rows
+        ]
+
+    # Render once, then record or replay that exact prompt with the visual model.
+    high, low = contrast(refs, 3)
+    group = high + low
+    image, low_image = render(high, low)
+    return dict(
+        image=image,
+        contrast=low_image,
+        question=NAME,
+        indices=[r.index for r in group],
+        presence=[r.score for r in group],
+        masks=[r.localization.tolist() for r in group],
+    )
+
+
 LAYOUTS = {"": 2, "red-": 32, "split-": 4, "mixed-": 86}
 COLORS = ("orange", "purple")
 
@@ -133,13 +176,10 @@ def assemble(net, heads, train):
         for model, weight in heads.items()
     }
     support = localizations(net, train.images)
-    refs = {
-        str(i): dict(references(train.images, support[:, i]), question=NAME)
-        for i in range(5)
-    }
+    refs = {str(i): naming_evidence(train.images, support[:, i]) for i in range(5)}
     # The two matching-pair detectors are mutually exclusive. Group their
     # attributions and their spatial support before selecting naming examples.
-    refs["5"] = dict(references(train.images, support[:, :2].sum(1)), question=NAME)
+    refs["5"] = naming_evidence(train.images, support[:, :2].sum(1))
     cases, checks, labels, swaps = {}, {}, {}, {}
     for prefix, start in LAYOUTS.items():
         for offset, color in enumerate(COLORS):
@@ -167,7 +207,8 @@ def assemble(net, heads, train):
                     case.update(
                         reconstructed=obj.reconstruct(image).tolist(),
                         f_A=float(obj.induced_predict(image)),
-                        score=original["scores"][model], matches=original["matches"]
+                        score=original["scores"][model],
+                        matches=original["matches"],
                     )
                     cases[f"{model}-ice{k}-{key}"] = case
                 # A naming intervention on the full fit, not a rank-four fit.
@@ -191,7 +232,8 @@ def assemble(net, heads, train):
                     # Grouping changes the report after reconstruction.
                     reconstructed=full.reconstruct(image).tolist(),
                     f_A=float(full.induced_predict(image)),
-                    score=original["scores"][model], matches=original["matches"]
+                    score=original["scores"][model],
+                    matches=original["matches"],
                 )
                 cases[f"{model}-ice5grouped-{key}"] = grouped
     return dict(

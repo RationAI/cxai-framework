@@ -1,8 +1,10 @@
 # Can we trust the explanation?
 
-[Start the talk](talk.html) · [PDF backup](talk.pdf) · [Demo](talk.html#slide=1) · [Discussion](talk.html#frame=11)
+[PDF slides](talk.pdf) · [Current demo](index.html)
 
-Allow 9–10 minutes plus questions. Use the arrow keys in full screen. The HTML works offline. **Show evidence** opens the actual calls, and Escape closes them. Fresh language calls are available on the [local server](http://127.0.0.1:8765/talk.html) using the [setup instructions](verbalization.md). Use the saved responses for direct comparisons.
+These notes describe the earlier presentation. To reproduce it locally, run `uv run python scripts/presentation.py` and open `build/legacy/talk.html`.
+
+Allow 9–10 minutes plus questions. Use the arrow keys in full screen. The HTML works offline. **Show evidence** opens the actual calls, and Escape closes them. Fresh language calls are available on the [local server](http://127.0.0.1:8765/legacy/talk.html) using the [setup instructions](verbalization.md). Use the saved responses for direct comparisons.
 
 ## Recap · 3 minutes
 

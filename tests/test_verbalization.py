@@ -9,8 +9,8 @@ import torch
 from cxai_demos.datasets import vehicles
 from cxai_demos.vehicle_instances import extend_vehicle_ice, vehicle_ice
 
-from cxai import verbalize
-from cxai.verbalization import compose, coverage_traces, evidence, select_concepts
+from cxai.agents import verbalize
+from cxai.agents.verbalization import compose, coverage_traces, evidence, select_concepts
 
 
 def test_vehicle_readers_need_no_prediction_or_recovered_score(monkeypatch):

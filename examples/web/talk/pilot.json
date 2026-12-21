@@ -1,0 +1,36 @@
+{
+  "readers": [
+    {
+      "inputs": [
+        "Concept: Purple diamond.",
+        "Relevance by tile: bottom right 0.619. All other tiles have zero relevance.",
+        "Signed contribution: -1.409."
+      ],
+      "name": "Purple diamond",
+      "question": "In one short clause give the concept, its location and signed contribution. Keep all locations. No prediction.",
+      "raw": "The concept \"Purple diamond\" has relevance 0.619 in the bottom right tile, with a signed contribution of -1.409."
+    },
+    {
+      "inputs": [
+        "Concept: Two blue triangles.",
+        "Relevance by tile: top right 0.190, bottom left 0.190. All other tiles have zero relevance.",
+        "Signed contribution: +0.866."
+      ],
+      "name": "Two blue triangles",
+      "question": "In one short clause give the concept, its location and signed contribution. Keep all locations. No prediction.",
+      "raw": "Two blue triangles are located in the top right and bottom left tiles, with a signed contribution of +0.866."
+    }
+  ],
+  "writer": {
+    "inputs": [
+      "Rule: sum the signed contributions and add the reference 0. Positive terms raise the score. Negative terms lower it.",
+      "The concept \"Purple diamond\" has relevance 0.619 in the bottom right tile, with a signed contribution of -1.409.",
+      "Two blue triangles are located in the top right and bottom left tiles, with a signed contribution of +0.866.",
+      "2 of 2 nonzero contributions account for 100.0% of absolute attribution. Including the bias (+0.000), their sum is -0.543."
+    ],
+    "question": "Explain the contributions in one short sentence. Give each shape, its location and its signed number in parentheses. Mention the stronger effect first. Do not infer the classifier's answer or add facts.",
+    "raw": "A blue triangle in the top right tile (+0.866) has a stronger effect than the purple diamond in the bottom right tile (-1.409), and the two nonzero contributions sum to -0.543."
+  },
+  "share": 1.0,
+  "total": -0.5430311560630798
+}

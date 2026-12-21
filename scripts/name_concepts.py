@@ -12,7 +12,7 @@ from cxai_demos.visual_naming import panel, photo_observations
 from fit_photos import photo_models
 from threadpoolctl import threadpool_limits
 
-from cxai import name_concepts
+from cxai.agents import name_concepts
 
 
 def name_group(inputs, images, methods, generate, *, context=True):

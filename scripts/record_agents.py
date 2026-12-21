@@ -18,8 +18,8 @@ from cxai_demos.word_choice import compare_words, direction_sample, paired_evide
 from cxai_demos.index import VARIANTS
 from cxai_demos.language_agent import LocalAgent
 
-from cxai.verbalization import coverage_traces, evidence
-from cxai.naming import block_name
+from cxai.agents.verbalization import coverage_traces, evidence
+from cxai.agents.exemplars import block_name
 
 
 def record_words(model):

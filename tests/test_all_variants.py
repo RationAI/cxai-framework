@@ -110,7 +110,7 @@ def test_attribution_readout_is_separate_from_direct_relevance(method_id):
     torch.testing.assert_close(row["r"], method.r(case.sample()))
 
 
-def test_catalogue_loads_without_importing_variants_or_demos():
+def test_catalogue_loads_without_importing_variants_agents_or_demos():
     import os
     import subprocess
     import sys
@@ -125,7 +125,7 @@ def test_catalogue_loads_without_importing_variants_or_demos():
 import sys
 from cxai.catalogue import all_constructions
 assert {'nmf', 'nearest', 'activation-from-localization', 'recovery-sum'} <= all_constructions().keys()
-assert not any(name.startswith(('cxai_demos', 'cxai.methods')) for name in sys.modules)
+assert not any(name.startswith(('cxai_demos', 'cxai.methods', 'cxai.agents')) for name in sys.modules)
 """,
         ],
         check=True,
