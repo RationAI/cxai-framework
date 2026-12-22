@@ -529,23 +529,27 @@ body:has(#lab:is([data-dataset="pairs"],[data-dataset="digits"],[data-dataset="v
       <tbody>
         <tr><th scope="row">Namer</th><td>Supplied names or reference examples</td><td>Name <i>n</i><sub>i</sub> for each concept <i>i</i></td></tr>
         <tr><th scope="row">Selector</th><td>Relevance scores and threshold <i>ε</i></td><td>Selected concepts <i>S</i> with relevance &gt; <i>ε</i></td></tr>
-        <tr><th scope="row">Observer</th><td>Input <i>x</i> and relevance map for <i>i</i> in <i>S</i></td><td>Observation <i>o</i><sub>i</sub> of what stands out and where</td></tr>
+        <tr><th scope="row">Observer</th><td>Input <i>x</i> and a localization map for <i>i</i> in <i>S</i></td><td>Observation <i>o</i><sub>i</sub> of what stands out and where</td></tr>
         <tr><th scope="row">Reader</th><td>Name <i>n</i><sub>i</sub>, presence and observation <i>o</i><sub>i</sub></td><td>Description <i>p</i><sub>i</sub> of concept <i>i</i> in <i>x</i></td></tr>
-        <tr><th scope="row">Writer</th><td>Descriptions <i>p</i><sub>i</sub> and attributions for <i>i</i> in <i>S</i>, scoring rule</td><td>Explanation of the selected effects</td></tr>
-        <tr><th scope="row">Reporter</th><td>Model score, all attributions, scoring rule and selection <i>S</i></td><td>Recovered score vs. model score</td></tr>
+        <tr><th scope="row">Writer</th><td>Descriptions <i>p</i><sub>i</sub> and attributions for <i>i</i> in <i>S</i>, recovery rule <i>ρ</i></td><td>Explanation of the selected effects</td></tr>
+        <tr><th scope="row">Reporter</th><td>Model score, all attributions, recovery rule <i>ρ</i> and selection <i>S</i></td><td>Recovered score vs. model score</td></tr>
       </tbody>
     </table>
     <p>The observer never sees the concept name. Only the reporter receives the model’s score.</p>
   </section>
   <section class="slide" hidden>
-    <div class="kicker">One pipeline for images and text</div>
-    <h1>What changes when you switch examples?</h1>
-    <dl>
-      <dt>Dataset and input</dt><dd>The observer inspects highlighted pixels in a photograph or marked tokens in a passage. The reader receives words in either case.</dd>
-      <dt>Model or target</dt><dd>Even for the same input, a different model or class score can change which concepts matter and where.</dd>
-      <dt>CXAI method</dt><dd>The writer and reporter follow the method’s scoring rule. For an additive rule, the reporter sums the baseline and all contributions.</dd>
-      <dt>Threshold <i>ε</i></dt><dd>Raising the threshold can shorten the explanation. The reporter still checks the full score.</dd>
-    </dl>
+    <div class="kicker">The current implementation</div>
+    <h1>Which parts of the agent change?</h1>
+    <p>Concept names are fixed in advance. The namer can use a model to infer them from examples.</p>
+    <table class="flow">
+      <thead><tr><th>Component</th><th>Implementation</th><th>What changes</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Selector and reader</th><td><b>Deterministic</b> threshold and text template.</td><td>Both stay the same across input spaces and recovery rules.</td></tr>
+        <tr><th scope="row">Observer</th><td>A <b>vision or language model</b> describes what the relevance map highlights.</td><td>The <b>input space 𝒳</b> determines the rendering and prompt for pixels or tokens.</td></tr>
+        <tr><th scope="row">Writer and reporter</th><td><b>Deterministic</b> wording and score calculation.</td><td>The <b>recovery rule <i>ρ</i></b> determines both. A term can contribute to a sum or set a minimum.</td></tr>
+      </tbody>
+    </table>
+    <p>The public demo replays recorded model calls.</p>
   </section>
   <section class="slide" hidden>
     <div class="hero">
