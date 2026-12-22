@@ -22,7 +22,14 @@ const routes=samples.length?samples:[
      page.setDefaultTimeout(25000);
      const errors=[];
      page.on("pageerror",error=>errors.push(error.message));
-     page.on("request",r=>{if(r.method()==="POST")errors.push(r.url())});
+     page.on("request",r=>{
+       if(r.method()!=="POST")return;
+       // The host posts its own consent form and browser timing metrics.
+       const host=new URL(url).hostname;
+       if(host==="raw.githack.com"&&((r.isNavigationRequest()&&r.url()===url)||
+          r.url()==="https://cloudflareinsights.com/cdn-cgi/rum"))return;
+       errors.push(r.url());
+     });
      if(!process.env.GALLERY_URL)await page.route("**/*",route=>{
        const pathname=new URL(route.request().url()).pathname;
        if(pathname.endsWith(".gz"))return route.fulfill({path:path.join(folder,path.basename(pathname)),headers:{"access-control-allow-origin":"*"}});
@@ -32,7 +39,10 @@ const routes=samples.length?samples:[
      for(const route of routes){
        const [set,model,method,key]=route.split("/");
        await page.goto(url+"#demo/"+route);
-       await page.waitForFunction(path=>current?.path===path&&!document.getElementById("inspect").disabled,route);
+       if(process.env.GALLERY_URL&&await page.title()==="External Content Notice | rawgit.hack"){
+         await page.getByText("Open the page",{exact:true}).click();
+       }
+       await page.waitForFunction(path=>typeof current!=="undefined"&&current?.path===path&&!document.getElementById("inspect").disabled,route);
        assert.equal(await page.inputValue("#inputs"),key);
        assert(await page.locator("#inputs option").count()>=4);
        assert(await page.isHidden("#live-controls"));

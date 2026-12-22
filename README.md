@@ -4,6 +4,8 @@ Fit a concept-based explanation to a PyTorch model, inspect the components it su
 
 **[Open the interactive guide and demo](https://raw.githack.com/RationAI/cxai-framework/refs/heads/demo/agent-explanations/docs/index.html)**
 
+On your first visit, choose **Open the page** if the host shows an external content notice.
+
 Compare [ICE and MCD on the same zebra](https://raw.githack.com/RationAI/cxai-framework/refs/heads/demo/agent-explanations/docs/index.html#demo/imagenet/resnet50/ice/0), [two classifiers that misidentify a bird](https://raw.githack.com/RationAI/cxai-framework/refs/heads/demo/agent-explanations/docs/index.html#demo/cub/lf_cbm/terms/53), or [different GPT-2 layers on the same passage](https://raw.githack.com/RationAI/cxai-framework/refs/heads/demo/agent-explanations/docs/index.html#demo/language/gpt2/7/0). Open **Show evidence → Explanation steps** to inspect the reference examples, prompts and replies. The online gallery replays recorded predictions and agent calls.
 
 **[Run pretrained models locally](docs/live-inference.md)** to upload photographs or edit a text prefix. Compare ICE, MCD, CRAFT and CRP for a selected ImageNet logit, inspect a named concept bottleneck, or switch between 13 residual autoencoders on GPT-2.
