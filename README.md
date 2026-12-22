@@ -2,7 +2,7 @@
 
 Fit a concept-based explanation to a PyTorch model, inspect the components it supplies, and reuse those components in your own method. The library separates the model's original prediction, the prediction induced by a concept representation, and the score recovered from its attributions.
 
-**[Open the interactive guide and demo](https://raw.githack.com/RationAI/cxai-framework/refs/heads/demo/agent-explanations/docs/index.html)**
+**[View the presentation](https://raw.githack.com/RationAI/cxai-framework/refs/heads/demo/agent-explanations/docs/index.html) · [Jump to the demo](https://raw.githack.com/RationAI/cxai-framework/refs/heads/demo/agent-explanations/docs/index.html#tour/1)**
 
 On your first visit, choose **Open the page** if the host shows an external content notice.
 

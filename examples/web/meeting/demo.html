@@ -11,55 +11,122 @@
 <header class="topbar">
   <a class="brand" href="#intro" aria-label="RationAI home"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M1 29 16 3l5 8-10 18z"/><path fill="#349c85" d="m15 29 8-14 8 14z"/></svg>RationAI</a>
   <span>Concept-based explanations</span>
-  <a id="nav" href="#guide">How it works ↓</a>
+  <a id="nav" class="primary" href="#tour/1">Jump to demo →</a>
 </header>
-<main id="intro">
-  <div class="hero">
-    <div class="pitch">
-      <div class="kicker">Interactive guide</div>
-      <h1>What explains a prediction?</h1>
-      <p>A model can give the right answer for the wrong reason. Our framework lets you trace a prediction through human-understandable patterns, called concepts, and see how an agent explains them in words.</p>
-      <a class="primary" id="start" href="#demo">Open demo <span aria-hidden="true">→</span></a>
-    </div>
-    <section class="preview" aria-labelledby="preview-title">
-      <div class="kicker">Try it here</div>
-      <h2 id="preview-title">Do the triangles match in color?</h2>
-      <p>Change the diamond’s color. Does the answer change?</p>
-      <div class="preview-body">
-        <img id="scene" alt="">
-        <div class="preview-output" aria-live="polite">
-          <div class="eyebrow">Model prediction</div>
-          <strong id="guess"></strong>
-          <div id="preview-score"></div>
-          <div class="truth">Correct answer <b>Yes</b></div>
-        </div>
+<main id="intro" aria-label="Presentation">
+  <section class="slide" aria-labelledby="cover-title">
+    <div class="hero">
+      <div class="pitch">
+        <div class="kicker">From LLEXICORP to a general framework</div>
+        <h1 id="cover-title">Explaining predictions with concepts</h1>
+        <p>A classifier calls this lizard an American chameleon. How can an agent explain what the classifier relied on?</p>
+        <div class="launch"><a class="primary" id="start" href="#intro/2">Start presentation →</a></div>
       </div>
-      <div class="switch" role="group" aria-label="Diamond color">
-        <button data-color="orange" aria-pressed="true"><i></i>Orange</button>
-        <button data-color="purple" aria-pressed="false"><i></i>Purple</button>
-      </div>
-      <a id="trace-link" href="#extended/pairs/biased/ice5/red-orange">Open extended explanation →</a>
-    </section>
-  </div>
-  <section class="guide" id="guide" aria-labelledby="guide-title">
-    <h2 id="guide-title">From a prediction to an explanation</h2>
-    <div class="roles">
-      <div><h3><span>01</span>Model</h3><p>The model takes an image or text and produces a score. Compare its prediction with the correct answer when one is available.</p></div>
-      <div><h3><span>02</span>Concept method</h3><p>The method represents patterns such as a pair of triangles. It may show where each pattern appears and how much it contributes to the score.</p></div>
-      <div><h3><span>03</span>Explanation agent</h3><p>The agent describes the evidence in words. Check whether the description fits the input and whether the contributions recover the model’s score.</p></div>
+      <img class="portrait" src="{{lizard}}" alt="A green lizard resting on a branch among leaves">
     </div>
-    <details class="guide-details">
-      <summary>How the framework connects the parts</summary>
-      <p>The framework gives different methods a common set of components. <b>Presence</b> says how strongly a concept is detected. <b>Relevance</b> says how much it matters for this prediction. A <b>localization</b> shows where either is concentrated. An <b>attribution</b> describes the concept’s contribution under the method’s scoring rule.</p>
-      <p>The demo starts with <b>Extended</b>, which adds components for the explanation. Choose <b>Original</b> to see what the method supplies on its own. Open <b>Show evidence</b> to inspect the method’s output separately from the agent’s interpretation.</p>
-      <ol>
-        <li>The <b>namer</b> uses supplied concept names or infers them from reference examples.</li>
-        <li>The <b>selector</b> keeps concepts with relevance strictly above the chosen threshold. For additive scores, coverage shows the selected share of absolute attribution, excluding the baseline.</li>
-        <li><b>What and where</b> shows where relevance peaks and describes the highlighted content. For text, the observer quotes the marked passage. Open <b>Show evidence</b> and choose a concept to see the observer’s input, exact prompt and reply.</li>
-        <li>The <b>writer</b> orders the descriptions and explains the selected contributions. Only the <b>reporter</b> sees the model’s score. It uses all contributions to check recovery, including any the writer left out.</li>
-      </ol>
-    </details>
   </section>
+  <section class="slide" hidden>
+    <div class="kicker">Concept Relevance Propagation (CRP) · ResNet-50</div>
+    <h1>What do these five concepts mean?</h1>
+    <p>A concept is a property people can recognize, such as scaly skin. Red marks where each concept matters. The percentages show how the five strongest concepts share the relevance.</p>
+    <div class="crp">
+      <figure><img src="{{lizard}}" alt="The original lizard photograph"><figcaption>American chameleon</figcaption></figure>
+      <figure>
+        <img src="{{heatmaps}}" alt="Five relevance maps. The fifth highlights a small area near the eye.">
+        <figcaption class="shares"><span>40.62%</span><span>21.35%</span><span>21.29%</span><span>8.60%</span><b>8.14%</b></figcaption>
+      </figure>
+      <figure><img src="{{references}}" alt="Five rows of reference examples with maps, in the same order as the concepts"><figcaption>Reference images</figcaption></figure>
+    </div>
+    <p><b>Can you tell what the fifth concept represents?</b></p>
+  </section>
+  <section class="slide" hidden>
+    <div class="kicker">LLEXICORP · Concept 5</div>
+    <h1>From a general name to a specific observation</h1>
+    <div class="comparison">
+      <figure>
+        <img src="{{fifth}}" alt="Reference examples of round openings and the corresponding relevance maps">
+        <figcaption>Across reference images<strong>“Circular holes or openings”</strong></figcaption>
+      </figure>
+      <figure>
+        <div class="closeup"><img src="{{lizard}}" alt="The lizard"><img src="{{eye}}" alt="The fifth concept’s relevance peaks near the eye"></div>
+        <figcaption>In this photograph<strong>“The lizard’s eye”</strong></figcaption>
+      </figure>
+    </div>
+    <p>The name describes a recurring pattern. The observation describes what appears at the highlighted location in this image.</p>
+  </section>
+  <section class="slide" hidden>
+    <div class="kicker">LLEXICORP · Generated explanation, abridged</div>
+    <h1>What the agent told the user</h1>
+    <div class="summary-pair">
+      <figure><img src="{{lizard}}" alt="Lizard on a branch"><figcaption>American chameleon · 86.11% confidence</figcaption></figure>
+      <blockquote>The strongest concept highlights the lizard’s body, tail and limbs. Other concepts capture its elongated shape, the surrounding green foliage, its scaly skin and its eye.</blockquote>
+    </div>
+    <p>LLEXICORP used one method on images. Can the same approach explain text? How can we check whether the words match the evidence?</p>
+  </section>
+  <section class="slide" hidden>
+    <div class="kicker">A mathematical framework for concept-based explanations</div>
+    <h1>One framework for 39 methods</h1>
+    <dl>
+      <dt>Compare methods</dt><dd>We compared how methods represent concepts, use them for prediction and show them to people.</dd>
+      <dt>Transfer guarantees</dt><dd>We proved when concept contributions recover a prediction. Methods that share the required structure inherit the same guarantee.</dd>
+      <dt>Extend methods</dt><dd>We showed when a map of where a concept appears can also tell us whether it is present.</dd>
+    </dl>
+  </section>
+  <section class="slide" hidden>
+    <div class="kicker">The framework</div>
+    <h1>Four questions about a concept</h1>
+    <dl>
+      <dt>Presence</dt><dd>How strongly does the method detect it?</dd>
+      <dt>Localization</dt><dd>Where does it appear in the image or text?</dd>
+      <dt>Attribution</dt><dd>How much does it raise or lower the score?</dd>
+      <dt>Relevance</dt><dd>How important is it for this prediction?</dd>
+    </dl>
+    <p>A concept can be easy to spot and still have little effect on the score.</p>
+  </section>
+  <section class="slide" id="guide" hidden>
+    <div class="kicker">The explanation pipeline</div>
+    <h1>From evidence to words</h1>
+    <p>For an additive explanation, the method supplies concept scores and maps. Only the reporter sees the model’s score.</p>
+    <dl>
+      <dt>Name and select</dt><dd>Use supplied names or infer them from examples. Keep concepts above the relevance threshold.</dd>
+      <dt>Observe</dt><dd>The observer describes the highlighted image or text without seeing the concept name.</dd>
+      <dt>Read and write</dt><dd>The reader combines the name, presence and observation. The writer adds each selected concept’s effect on the score.</dd>
+      <dt>Check the score</dt><dd>The reporter compares the model’s score with the baseline plus all contributions, including those omitted from the text.</dd>
+    </dl>
+  </section>
+  <section class="slide" hidden>
+    <div class="hero">
+      <div class="pitch">
+        <div class="kicker">Interactive demo</div>
+        <h1>Does the model follow the rule?</h1>
+        <p>Only the triangles’ colors matter. Try changing the diamond.</p>
+        <p>In the demo, <b>Show evidence</b> reveals what the agent saw. Choose <b>Original</b> to see what the method supplies without extensions.</p>
+      </div>
+      <section class="preview" aria-labelledby="preview-title">
+        <div class="kicker">Try it here</div>
+        <h2 id="preview-title">Do the triangles match in color?</h2>
+        <div class="preview-body">
+          <img id="scene" alt="">
+          <div class="preview-output" aria-live="polite">
+            <div class="eyebrow">Model prediction</div>
+            <strong id="guess"></strong>
+            <div id="preview-score"></div>
+            <div class="truth">Correct answer <b>Yes</b></div>
+          </div>
+        </div>
+        <div class="switch" role="group" aria-label="Diamond color">
+          <button data-color="orange" aria-pressed="true"><i></i>Orange</button>
+          <button data-color="purple" aria-pressed="false"><i></i>Purple</button>
+        </div>
+        <a id="trace-link" href="#extended/pairs/biased/ice5/red-orange">Inspect this prediction →</a>
+      </section>
+    </div>
+  </section>
+  <footer aria-label="Presentation navigation">
+    <button id="previous-slide" disabled>← Back</button>
+    <span id="slide-count" aria-live="polite"></span>
+    <a class="primary" id="next-slide" href="#intro/2">Next →</a>
+  </footer>
 </main>
 <main id="lab" hidden>
   <div class="filters">

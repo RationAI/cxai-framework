@@ -53,14 +53,12 @@ Object.assign(datasets,gallery.datasets);
 Object.assign(datasets,window.liveModels);
 if(window.liveModels){
  const button=node("a","Try live inference →");
- button.style.marginLeft="1em";
  const [id,d]=Object.entries(window.liveModels)[0];
  button.href="#demo/"+[id,Object.keys(d.models)[0],d.defaultMethod??Object.keys(d.methods)[0],d.inputs[0]].join("/");
  $("start").after(button);
 }else if(datasets.imagenet?.recorded){
  const button=node("a","Explore ImageNet →");
  button.href="#demo/imagenet/resnet50/ice/0";
- button.style.marginLeft="1em";
  $("start").after(button);
 }
 const route=[
@@ -302,6 +300,25 @@ function preview(color){
 for(const button of document.querySelectorAll("[data-color]"))
  button.onclick=()=>preview(button.dataset.color);
 preview("orange");
+
+const slides=Array.from(document.querySelectorAll("#intro .slide"));
+let slide=0;
+function slideHash(index){
+ return index===0?"#intro":"#intro/"+(index+1);
+}
+function showSlide(hash){
+ const index=hash==="guide"?slides.indexOf($("guide")):
+   /^intro\/[1-9]\d*$/.test(hash)?Number(hash.slice(6))-1:0;
+ slide=slides[index]?index:0;
+ slides.forEach((section,i)=>section.hidden=i!==slide);
+ $("previous-slide").disabled=slide===0;
+ $("slide-count").textContent=(slide+1)+" / "+slides.length;
+ const last=slide===slides.length-1;
+ $("next-slide").textContent=last?"Start guided tour →":"Next →";
+ $("next-slide").href=last?"#tour/1":slideHash(slide+1);
+ document.title=slides[slide].querySelector("h1").textContent+" | RationAI";
+}
+$("previous-slide").onclick=()=>{if(slide)location.hash=slideHash(slide-1);};
 function render(){
  $("detail").close();
  const h=location.hash.slice(1);
@@ -311,8 +328,9 @@ function render(){
  const lab=touring || expanded || h==="demo" || h.startsWith("demo/");
  $("intro").hidden=lab;
  $("lab").hidden=!lab;
- $("nav").textContent=lab?"← Framework":"How it works ↓";
- $("nav").href=lab?"#intro":"#guide";
+ $("nav").textContent=lab?"← Presentation":"Jump to demo →";
+ $("nav").classList.toggle("primary",!lab);
+ $("nav").href=lab?slideHash(slide):"#tour/1";
  if(lab){
    const path=touring?stops[stop]:h.split("/").slice(1).join("/")||initial;
    if(expanded){
@@ -320,11 +338,8 @@ function render(){
      if(example.path===path)originals.delete(setting(example));
    }
    showCase(path);
- }else document.title="RationAI | Concept-based explanations";
- if(h==="guide"){
-   document.querySelector(".guide-details").open=true;
-   $("guide").scrollIntoView();
- }else window.scrollTo(0,0);
+ }else showSlide(h);
+ window.scrollTo(0,0);
 }
 function move(step){
  if(touring){
@@ -341,8 +356,15 @@ $("tour").onclick=()=>{if(touring)go(current.path);else location.hash="tour/1";}
 $("before").onclick=()=>move(-1);
 $("after").onclick=()=>move(1);
 window.addEventListener("keydown",event=>{
- if($("lab").hidden||$("detail").open||["SELECT","INPUT","TEXTAREA"].includes(event.target.tagName)||event.metaKey||event.ctrlKey||event.altKey)return;
+ if($("detail").open||["SELECT","INPUT","TEXTAREA"].includes(event.target.tagName)||event.metaKey||event.ctrlKey||event.altKey)return;
  const key=event.key;
+ if($("lab").hidden){
+   if(key==="ArrowRight"||key==="PageDown")location.hash=$("next-slide").hash;
+   else if(key==="ArrowLeft"||key==="PageUp")$("previous-slide").click();
+   else return;
+   event.preventDefault();
+   return;
+ }
  if(/^[1-8]$/.test(key))location.hash="tour/"+key;
  else if(key==="Escape")location.hash="intro";
  else if(key.toLowerCase()==="e")$("inspect").click();

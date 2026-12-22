@@ -1,5 +1,6 @@
 """Build the standalone framework guide and interactive demo."""
 
+import base64
 import json
 import subprocess
 from pathlib import Path
@@ -210,6 +211,25 @@ def render(data, readings, blind, context=None, located=None):
     html = (HERE / "demo.html").read_text()
     for name in ("demo.css", "prose.js", "gallery.js", "live.js", "demo.js"):
         html = html.replace("{{" + name + "}}", (HERE / name).read_text())
+    # The presentation travels with the standalone demo, including offline.
+    from io import BytesIO
+
+    from PIL import Image
+
+    for key, path, width in (
+        ("lizard", WEB / "talk/llexicorp-lizard.jpg", 500),
+        ("references", HERE / "llexicorp-representatives.png", 440),
+        ("fifth", WEB / "talk/llexicorp-representatives-concept5.png", 1200),
+        ("heatmaps", WEB / "talk/llexicorp-heatmaps.png", 1210),
+        ("eye", WEB / "talk/llexicorp-heatmap-concept5.png", 242),
+    ):
+        with Image.open(path) as source:
+            image = source.convert("RGB")
+            image.thumbnail((width, image.height), Image.Resampling.LANCZOS)
+            buffer = BytesIO()
+            image.save(buffer, "WEBP", quality=92, lossless=key in {"heatmaps", "eye"})
+        encoded = base64.b64encode(buffer.getvalue()).decode("ascii")
+        html = html.replace("{{" + key + "}}", "data:image/webp;base64," + encoded)
     gallery = HERE / "gallery.json"
     html = html.replace("{{gallery}}", embedded(json.loads(gallery.read_text())))
     html = html.replace("{{observed}}", embedded(readings))
