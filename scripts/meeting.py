@@ -209,7 +209,7 @@ def render(data, readings, blind, context=None, located=None):
 
     add_selection_data(data, located or {})
     html = (HERE / "demo.html").read_text()
-    for name in ("demo.css", "prose.js", "gallery.js", "live.js", "demo.js"):
+    for name in ("demo.css", "prose.js", "gallery.js", "live.js", "tour.js", "demo.js"):
         html = html.replace("{{" + name + "}}", (HERE / name).read_text())
     # Official wordmark from https://cdn.muni.cz/media/4174975/rationai-color.png
     logo = base64.b64encode((HERE / "rationai-color.png").read_bytes()).decode("ascii")

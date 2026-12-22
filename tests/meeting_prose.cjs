@@ -31,18 +31,25 @@ for(const key of ["blind-recordings","context-recordings","located-recordings","
 console.log(count+" explanations checked");
 // Every guided stop must have a reply for its actual input, not a preview.
 const located = payload("located-recordings");
-const tour = html.split("const route=[")[1].split("const stops=")[0];
-const choices = [...tour.matchAll(/\["(pairs\/[^"]+)"/g)].map(m=>m[1]);
+const tour = vm.runInNewContext(fs.readFileSync(root+"examples/web/meeting/tour.js","utf8")+"\nroute");
+const paths = new Set(tour.map(entry=>entry.path));
+assert.equal(paths.size,tour.length);
+for(const [i,entry] of tour.entries()){
+  assert(entry.title && entry.point && entry.evidence && entry.action);
+  if(entry.compare)assert(tour[entry.compare-1] && entry.compare!==i+1);
+}
+const gallery = payload("gallery").datasets;
+const choices = tour.map(entry=>entry.path).filter(path=>!gallery[path.split("/")[0]]);
 assert.ok(choices.length);
 for (const path of choices) {
   const trace = located[path];
   assert.equal(trace.pending, false, path);
   for (const {relevanceView:view} of trace.readers) {
-    if (view.prompt) assert.ok(view.reply && view.heatmap && view.original && view.image, path);
+    if (view.prompt) assert.ok(view.reply && (view.text || (view.heatmap && view.original && view.image)), path);
   }
   assert.doesNotMatch(trace.writer.text, /observer reports|undefined|NaN/i);
 }
-console.log(choices.length+" guided stops with complete recordings");
+console.log(choices.length+" embedded guided stops with complete recordings");
 
 // The threshold applies to relevance, even when the score has multiple targets.
 context.number=(v,signed=false)=>(signed&&v>0?"+":"")+v;

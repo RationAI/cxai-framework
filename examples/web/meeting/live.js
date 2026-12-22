@@ -10,7 +10,7 @@ const liveDemo=(()=>{
    ++serial;
    thresholdControl();
    result=null;
-   if(previous!==set+"/"+input){custom=null;target=null;}
+   if(touring||previous!==set+"/"+input){custom=null;target=null;}
    $("logit-control").hidden=!d.targets;
    previous=set+"/"+input;
    $("lab").classList.toggle("live",!!(d.live||d.recorded));
@@ -40,7 +40,7 @@ const liveDemo=(()=>{
    $("vehicle-task").textContent=text()?(d.recorded?"Switch layers.":"Edit the passage or switch layers.")+" Each sparse autoencoder reconstructs a different point in the same frozen language model.":
      set==="imagenet"&&method!=="terms"?"The highest logit wins. "+(method==="crp"?"CRP traces the selected class score through individual channels.":"Concepts are fitted on ten other photos of "+(d.recorded?"the predicted":"the selected")+" class.")+" Names describe patterns in reference photos. A response here does not establish that the named object is present.":
      "The highest of "+d.count+" scores wins. "+(featureNames()?"Concept names come from the trained model.":"This classifier uses feature channels.")+(set==="places365"?" The photos are from ImageNet and have no reference scene label.":"");
-   if(d.recorded)$("vehicle-task").textContent+=" "+d.notes[input];
+   if(d.recorded&&!touring)$("vehicle-task").textContent+=" "+d.notes[input];
    $("run-prefix").hidden=!text();
    $("open-upload").hidden=text();
    $("reset-input").onclick=()=>{custom=null;showCase(current.path);};
@@ -67,12 +67,6 @@ const liveDemo=(()=>{
      $("stimulus").append(box);
      $("run-prefix").onclick=()=>run();
    }
-   const index=d.inputs.indexOf(input);
-   $("before").disabled=index===0;
-   $("after").disabled=index===d.inputs.length-1;
-   $("after").textContent=text()?"Next prefix →":"Next image →";
-   $("counter").textContent=(index+1)+" / "+d.inputs.length;
-   $("tour").textContent="Guided tour";
    run();
  }
  async function run(){

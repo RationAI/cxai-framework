@@ -8,6 +8,11 @@ export OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2
 node tests/meeting_prose.cjs
 node tests/observer_browser.cjs
 node tests/presentation_browser.cjs
+if [[ -d build/gallery-export || -n ${GALLERY_URL:-} ]]; then
+    node tests/tour_browser.cjs
+else
+    echo "Tour browser checks require build/gallery-export or GALLERY_URL."
+fi
 if [[ ${1:-} == --live ]]; then
     .venv/bin/python tests/observer_live.py
 fi

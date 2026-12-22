@@ -124,7 +124,7 @@
         <div class="kicker">Interactive demo</div>
         <h1>Does the model follow the rule?</h1>
         <p>Only the triangles’ colors matter. Try changing the diamond.</p>
-        <p>In the demo, <b>Show evidence</b> reveals what the agent saw. Choose <b>Original</b> to see what the method supplies without extensions.</p>
+        <p>In the tour, open <b>Why this example?</b> for a guided comparison or <b>Show evidence</b> to inspect what the agent saw.</p>
       </div>
       <section class="preview" aria-labelledby="preview-title">
         <div class="kicker">Try it here</div>
@@ -210,12 +210,14 @@
       </div>
       <div class="actions">
         <button id="inspect">Show evidence</button>
+        <button id="tour-info" aria-haspopup="dialog" aria-controls="detail" hidden><span aria-hidden="true">i</span>Why this example?</button>
       </div>
     </div>
   </div>
   <footer>
     <button id="context">About this example</button>
     <button id="tour">Guided tour</button>
+    <select id="tour-stop" aria-label="Jump to a guided example" hidden></select>
     <span id="counter"></span><button id="before" aria-label="Previous example">←</button>
     <button id="after">Next example →</button>
   </footer>
@@ -240,6 +242,7 @@ if(location.protocol==="file:"||location.hostname==="127.0.0.1"||location.hostna
 <script id="gallery" type="application/json">{{gallery}}</script>
 <script>{{gallery.js}}</script>
 <script>{{live.js}}</script>
+<script>{{tour.js}}</script>
 <script>{{demo.js}}</script>
 </body>
 </html>

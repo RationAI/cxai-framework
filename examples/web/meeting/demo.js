@@ -61,19 +61,10 @@ if(window.liveModels){
  button.href="#demo/imagenet/resnet50/ice/0";
  $("start").after(button);
 }
-const route=[
- ["pairs/balanced/ice5/purple","What supports Yes?"],
- ["pairs/balanced/ice5/split-orange","What supports No?"],
- ["pairs/biased/ice5/red-orange","Right answer. What did the model rely on?"],
- ["pairs/biased/ice5/red-purple","Why did changing the diamond flip the answer?"],
- ["pairs/biased/ice3/red-purple","With k = 3, does ICE still explain the No?"],
- ["pairs/balanced/ice3/purple","Back to example 1. What changes at k = 3?"],
- ["pairs/balanced/ice5/mixed-orange","Same effects as 2. Did moving the shapes change the wording?"],
- ["pairs/balanced/ice5grouped/purple","Does the concept name fit the image?"]
-];
-const stops=route.map(([path])=>path);
+const stops=route.map(entry=>entry.path);
 const initial="pairs/balanced/ice5/orange";
 let current, touring=false;
+setupTour();
 function node(tag,text="",cls=""){
  const n=document.createElement(tag); n.textContent=text; n.className=cls; return n;
 }
@@ -101,7 +92,8 @@ function vehicleOptions(selected){
 }
 function parse(path){
  const [set,model,method,input]=path.split("/");
- const d=datasets[set];
+ // Guided examples use the public recordings, even when live inference is available.
+ const d=(touring&&gallery.datasets[set])||datasets[set];
  if(!Object.hasOwn(datasets,set)||!Object.hasOwn(d.models,model)||!Object.hasOwn(d.methods,method)||!d.inputs.includes(input))return parse(stops[0]);
  return {set,model,method,input,d,path:[set,model,method,input].join("/")};
 }
@@ -245,6 +237,7 @@ function showCase(path){
  markModes();
  const {set,model,method,input,d}=current;
  liveDemo.reset(current);
+ navigation(current);
  if(d.live||d.recorded){liveDemo.show(current);return;}
  const c=getCase(current);
  $("lab").dataset.dataset=set;
@@ -277,14 +270,6 @@ function showCase(path){
  for(const id of ["answer","truth"])$(id).textContent=c[id];
  displayResponse(c);
  $("input-kind").textContent=set==="words"?"Sentence":"Image";
- const pos=touring ? stops.indexOf(current.path) : d.inputs.indexOf(input);
- const size=touring ? stops.length : d.inputs.length;
- $("before").disabled=pos<=0;
- $("counter").textContent=(touring ? route[pos][1]+"  ·  " : "")+(pos+1)+" / "+size;
- $("after").textContent=touring?(pos===size-1?"End tour":"Next example →"):
-   (set==="words"?"Next sentence →":"Next image →");
- $("after").disabled=!touring&&pos===size-1;
- $("tour").textContent=touring?"Leave tour":"Guided tour";
 }
 function preview(color){
  const key="red-"+color;

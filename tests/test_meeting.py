@@ -28,7 +28,14 @@ def test_meeting_offline_replays(monkeypatch):
     assert 'href="#tour/1">Jump to demo' in demo
     assert 'id="trace-link"' in demo and 'id="start"' in demo
     assert {p.name for p in (ROOT / "docs").glob("*.html")} == {"index.html"}
-    for asset in ["demo.js", "prose.js", "live.js", "gallery.js", "demo.css"]:
+    for asset in [
+        "demo.js",
+        "prose.js",
+        "live.js",
+        "gallery.js",
+        "tour.js",
+        "demo.css",
+    ]:
         assert (HERE / asset).read_text() in demo
     assert payload(demo, "gallery") == json.loads((HERE / "gallery.json").read_text())
     data = payload(demo, "data")

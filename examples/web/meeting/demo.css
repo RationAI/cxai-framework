@@ -431,3 +431,22 @@ body:has(#lab:is([data-dataset="pairs"],[data-dataset="digits"],[data-dataset="v
 }
 
 .naming-text{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;line-height:1.55;margin:.4rem 0}
+
+#tour-info{display:inline-flex;align-items:center;gap:.45em;color:var(--blue);border-color:transparent;padding-inline:.5em}
+#tour-info span{border:1.5px solid currentColor;border-radius:50%;width:1.2em;line-height:1.1em;font-family:Georgia,serif}
+#tour-stop{flex:1;min-width:0;width:auto;font-size:1em;font-weight:600;letter-spacing:normal;padding:.5em .2em;margin:0 .6em}
+dialog:has(.tour-notes){width:min(630px,94vw)}
+dialog:has(.tour-notes) h2{padding-right:1em;letter-spacing:-.03em}
+.tour-notes .takeaway{font-size:1.08em;line-height:1.4}
+.tour-notes h3{font-size:.92em;margin-top:1.1em}
+.tour-notes .actions{margin-top:1.3em;justify-content:space-between;font-size:.95em;font-weight:600}
+@media(max-width:860px){
+ #lab footer:has(#tour-stop:not([hidden])){display:grid;grid-template-columns:1fr auto auto}
+ #lab footer:has(#tour-stop:not([hidden])) #tour{grid-column:auto}
+ #tour-stop{grid-column:1/-1;grid-row:1;width:100%;margin:0}
+ #lab footer:has(#tour-stop:not([hidden])) #context{grid-column:1/-1;text-align:left;grid-row:3;padding:0;font-size:.88em}
+}
+@media(max-width:470px){
+ .actions:has(#tour-info:not([hidden])){gap:.35em}
+ .actions:has(#tour-info:not([hidden])) button{font-size:.87em;padding-inline:.5em}
+}
