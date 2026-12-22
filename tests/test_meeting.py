@@ -24,7 +24,7 @@ def test_meeting_offline_replays(monkeypatch):
     from meeting_recordings import replay
 
     assert 'id="intro"' in demo and 'id="lab" hidden' in demo
-    assert demo.count('class="slide"') == 8
+    assert demo.count('class="slide"') == 9
     assert 'href="#tour/1">Jump to demo' in demo
     assert 'id="trace-link"' in demo and 'id="start"' in demo
     assert {p.name for p in (ROOT / "docs").glob("*.html")} == {"index.html"}

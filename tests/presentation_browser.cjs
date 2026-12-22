@@ -20,7 +20,7 @@ const url=process.env.GALLERY_URL||"http://demo.test/index.html";
      await page.goto(url);
      if((await page.title()).includes("External Content Notice"))
        await page.getByText("Open the page",{exact:true}).click();
-     const slide=i=>page.waitForFunction(i=>document.getElementById("slide-count")?.textContent===i+" / 8",i);
+     const slide=i=>page.waitForFunction(i=>document.getElementById("slide-count")?.textContent===i+" / 9",i);
      await slide(1);
      await page.locator(".brand img").evaluate(img=>img.decode());
      assert.equal(await page.locator(".brand img").evaluate(img=>img.naturalWidth),500);
@@ -30,8 +30,9 @@ const url=process.env.GALLERY_URL||"http://demo.test/index.html";
      await page.waitForSelector("#start");
      await page.keyboard.press("ArrowRight");
      await slide(2);
+     assert.match(await page.innerText(".slide:visible"),/Is this really a human-understandable explanation/);
      await page.keyboard.press("ArrowLeft");
-     for(let i=1;i<=8;i++){
+     for(let i=1;i<=9;i++){
        await slide(i);
        assert.equal(await page.locator(".slide:visible").count(),1);
        assert.equal(await page.locator("#nav").getAttribute("href"),"#tour/1");
@@ -40,7 +41,7 @@ const url=process.env.GALLERY_URL||"http://demo.test/index.html";
        console.log(width,i,w,h);
        assert(w<=width);
        await page.screenshot({path:path.join(out,width+"-slide-"+i+".png"),fullPage:true});
-       if(i===8){
+       if(i===9){
          assert.equal(await page.innerText("#guess"),"Yes");
          await page.click("[data-color=purple]");
          assert.equal(await page.innerText("#guess"),"No");
@@ -48,7 +49,7 @@ const url=process.env.GALLERY_URL||"http://demo.test/index.html";
          await page.waitForSelector("#lab");
          assert.equal(await page.innerText("#answer"),"No");
          await page.click("#nav");
-         await slide(8);
+         await slide(9);
        }
        await page.click(i===1?"#start":"#next-slide");
      }
@@ -59,6 +60,8 @@ const url=process.env.GALLERY_URL||"http://demo.test/index.html";
      await page.keyboard.press("Escape");
      await page.evaluate(()=>location.hash="guide");
      await slide(7);
+     assert.deepEqual(await page.locator("#guide tbody th").allTextContents(),
+       ["Namer","Selector","Observer","Reader","Writer","Reporter"]);
      assert.deepEqual(errors,[]);
      await page.close();
    }

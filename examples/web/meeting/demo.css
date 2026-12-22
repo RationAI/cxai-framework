@@ -304,6 +304,14 @@ main{display:flex;flex-direction:column;flex:1}
 .slide dt,.slide dd{border-top:1px solid var(--line);margin:0;padding:.78em 0}
 .slide dt{font-weight:650;padding-right:.8em}
 .slide dd{max-width:46em}
+.flow{margin:1em 0;table-layout:fixed;font-size:.96em}
+.flow th,.flow td{text-align:left;padding:.6em 1em .6em 0;line-height:1.35}
+.flow thead th{color:var(--soft);font-size:.87em}
+.flow th:first-child{width:20%}
+.flow tbody th{color:var(--brand)}
+.flow td{font-weight:400}
+.flow i,.flow sub,.slide dt i{font-family:Georgia,serif}
+.flow sub{font-size:.75em;font-style:italic;line-height:0}
 .launch{display:flex;flex-wrap:wrap;gap:1em;align-items:center;margin-top:1.5em;font-size:.91em;font-weight:600}
 .primary{display:inline-flex;align-items:center;background:var(--brand);color:white;padding:.65em 1.15em;border-radius:8px;font-weight:650}
 .primary:hover{background:#921846}
@@ -330,6 +338,8 @@ main{display:flex;flex-direction:column;flex:1}
 @media(max-height:720px) and (min-width:741px){
  .slide{padding:.8em 0}
  .slide dt,.slide dd{padding-block:.55em}
+ .flow{font-size:.9em}
+ .flow th,.flow td{padding-block:.45em}
  .slide h1{font-size:clamp(32px,3.45vw,46px)}
  .slide .pitch h1{font-size:clamp(42px,4.7vw,65px)}
 }
@@ -343,6 +353,14 @@ main{display:flex;flex-direction:column;flex:1}
  .crp figure:first-child,.portrait,.summary-pair figure{width:min(65%,310px);margin:auto}
  .slide .pitch h1{font-size:clamp(37px,9vw,54px)}
  .pitch p{font-size:1em}
+ .flow,.flow tbody,.flow tr,.flow th,.flow td{display:block}
+ .flow thead{position:absolute;width:1px;height:1px;overflow:hidden}
+ .flow th:first-child{width:auto}
+ .flow th,.flow td{border:0;padding:0}
+ .flow tr{border-top:1px solid var(--line);padding:.5em 0}
+ .flow td:last-child{color:var(--soft)}
+ #guide .flow tr{padding:.37em 0}
+ #guide .flow td:last-child::before{content:"→ ";color:var(--brand)}
  .slide dl{display:block;margin:.7em 0 0}
  .slide{padding:1em 0}
  .hero:has(.preview){gap:.8em}

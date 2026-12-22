@@ -26,8 +26,8 @@
     </div>
   </section>
   <section class="slide" hidden>
-    <div class="kicker">Concept Relevance Propagation (CRP) · ResNet-50</div>
-    <h1>What do these five concepts mean?</h1>
+    <div class="kicker">ImageNet · ResNet-50 · Concept Relevance Propagation (CRP)</div>
+    <h1>What the user sees</h1>
     <p>A concept is a property people can recognize, such as scaly skin. Red marks where each concept matters. The percentages show how the five strongest concepts share the relevance.</p>
     <div class="crp">
       <figure><img src="{{lizard}}" alt="The original lizard photograph"><figcaption>American chameleon</figcaption></figure>
@@ -37,7 +37,7 @@
       </figure>
       <figure><img src="{{references}}" alt="Five rows of reference examples with maps, in the same order as the concepts"><figcaption>Reference images</figcaption></figure>
     </div>
-    <p><b>Can you tell what the fifth concept represents?</b></p>
+    <p><b>Is this really a human-understandable explanation?</b></p>
   </section>
   <section class="slide" hidden>
     <div class="kicker">LLEXICORP · Concept 5</div>
@@ -61,37 +61,57 @@
       <figure><img src="{{lizard}}" alt="Lizard on a branch"><figcaption>American chameleon · 86.11% confidence</figcaption></figure>
       <blockquote>The strongest concept highlights the lizard’s body, tail and limbs. Other concepts capture its elongated shape, the surrounding green foliage, its scaly skin and its eye.</blockquote>
     </div>
-    <p>LLEXICORP used one method on images. Can the same approach explain text? How can we check whether the words match the evidence?</p>
+    <p>LLEXICORP used one concept-based explainability (CXAI) method on images. Can we reuse the same approach with other methods and with text?</p>
   </section>
   <section class="slide" hidden>
-    <div class="kicker">A mathematical framework for concept-based explanations</div>
-    <h1>One framework for 39 methods</h1>
-    <dl>
-      <dt>Compare methods</dt><dd>We compared how methods represent concepts, use them for prediction and show them to people.</dd>
-      <dt>Transfer guarantees</dt><dd>We proved when concept contributions recover a prediction. Methods that share the required structure inherit the same guarantee.</dd>
-      <dt>Extend methods</dt><dd>We showed when a map of where a concept appears can also tell us whether it is present.</dd>
-    </dl>
+    <div class="kicker">The general setup</div>
+    <h1>Who does what?</h1>
+    <table class="flow">
+      <thead><tr><th>Component</th><th>Role</th><th>In the lizard example</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Dataset</th><td>Provides an input <i>x</i> for a task.</td><td>A photograph for ImageNet classification.</td></tr>
+        <tr><th scope="row">Model</th><td>Predicts an answer from <i>x</i>.</td><td>ResNet-50 predicts American chameleon.</td></tr>
+        <tr><th scope="row">CXAI method</th><td>Connects the prediction to concepts.</td><td>CRP highlights where each concept matters.</td></tr>
+        <tr><th scope="row">Agent</th><td>Turns the method’s evidence into words.</td><td>LLEXICORP describes the highlighted spot as the lizard’s eye.</td></tr>
+      </tbody>
+    </table>
+    <p>Is the prediction correct? Does the evidence reflect the model? Do the words reflect the evidence?</p>
   </section>
   <section class="slide" hidden>
-    <div class="kicker">The framework</div>
-    <h1>Four questions about a concept</h1>
+    <div class="kicker">Concept-based explainability (CXAI)</div>
+    <h1>What can a method tell us about a concept?</h1>
     <dl>
       <dt>Presence</dt><dd>How strongly does the method detect it?</dd>
       <dt>Localization</dt><dd>Where does it appear in the image or text?</dd>
       <dt>Attribution</dt><dd>How much does it raise or lower the score?</dd>
       <dt>Relevance</dt><dd>How important is it for this prediction?</dd>
     </dl>
-    <p>A concept can be easy to spot and still have little effect on the score.</p>
+    <p>A concept can be easy to spot and still have little effect on the score. A relevance map shows where it matters, which can differ from where it appears.</p>
   </section>
   <section class="slide" id="guide" hidden>
     <div class="kicker">The explanation pipeline</div>
-    <h1>From evidence to words</h1>
-    <p>For an additive explanation, the method supplies concept scores and maps. Only the reporter sees the model’s score.</p>
+    <h1>How the agent works</h1>
+    <table class="flow">
+      <thead><tr><th>Component</th><th>Input</th><th>Output</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Namer</th><td>Supplied names or reference examples</td><td>Name <i>n</i><sub>i</sub> for each concept <i>i</i></td></tr>
+        <tr><th scope="row">Selector</th><td>Relevance scores and threshold <i>ε</i></td><td>Selected concepts <i>S</i> with relevance &gt; <i>ε</i></td></tr>
+        <tr><th scope="row">Observer</th><td>Input <i>x</i> and relevance map for <i>i</i> in <i>S</i></td><td>Observation <i>o</i><sub>i</sub> of what stands out and where</td></tr>
+        <tr><th scope="row">Reader</th><td>Name <i>n</i><sub>i</sub>, presence and observation <i>o</i><sub>i</sub></td><td>Description <i>p</i><sub>i</sub> of concept <i>i</i> in <i>x</i></td></tr>
+        <tr><th scope="row">Writer</th><td>Descriptions <i>p</i><sub>i</sub> and attributions for <i>i</i> in <i>S</i>, scoring rule</td><td>Explanation of the selected effects</td></tr>
+        <tr><th scope="row">Reporter</th><td>Model score, all attributions, scoring rule and selection <i>S</i></td><td>Recovered score vs. model score</td></tr>
+      </tbody>
+    </table>
+    <p>The observer never sees the concept name. Only the reporter receives the model’s score.</p>
+  </section>
+  <section class="slide" hidden>
+    <div class="kicker">One pipeline for images and text</div>
+    <h1>What changes when you switch examples?</h1>
     <dl>
-      <dt>Name and select</dt><dd>Use supplied names or infer them from examples. Keep concepts above the relevance threshold.</dd>
-      <dt>Observe</dt><dd>The observer describes the highlighted image or text without seeing the concept name.</dd>
-      <dt>Read and write</dt><dd>The reader combines the name, presence and observation. The writer adds each selected concept’s effect on the score.</dd>
-      <dt>Check the score</dt><dd>The reporter compares the model’s score with the baseline plus all contributions, including those omitted from the text.</dd>
+      <dt>Dataset and input</dt><dd>The observer inspects highlighted pixels in a photograph or marked tokens in a passage. The reader receives words in either case.</dd>
+      <dt>Model or target</dt><dd>Even for the same input, a different model or class score can change which concepts matter and where.</dd>
+      <dt>CXAI method</dt><dd>The writer and reporter follow the method’s scoring rule. For an additive rule, the reporter sums the baseline and all contributions.</dd>
+      <dt>Threshold <i>ε</i></dt><dd>Raising the threshold can shorten the explanation. The reporter still checks the full score.</dd>
     </dl>
   </section>
   <section class="slide" hidden>
