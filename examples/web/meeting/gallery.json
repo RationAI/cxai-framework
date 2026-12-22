@@ -1,0 +1,213 @@
+{
+  "base": "https://raw.githubusercontent.com/RationAI/cxai-framework/5c0f0f3c26fc5c3e68d2db13c34e770934b2fa30/",
+  "datasets": {
+    "imagenet": {
+      "name": "ImageNet · recorded",
+      "question": "Which class does the model predict?",
+      "models": {
+        "resnet50": "ResNet-50 · ImageNet",
+        "lf_cbm": "ResNet-50 · LF-CBM",
+        "sparse_ft": "ResNet-50 · sparse classifier"
+      },
+      "methods": {
+        "terms": "Feature contributions",
+        "ice": "ICE",
+        "mcd": "MCD",
+        "craft": "CRAFT",
+        "crp": "CRP"
+      },
+      "defaultMethod": "ice",
+      "count": 1000,
+      "inputs": [
+        "0",
+        "5",
+        "2",
+        "7"
+      ],
+      "labels": [
+        "Zebra",
+        "Castle",
+        "Tiger cat",
+        "Cliff"
+      ],
+      "recorded": true,
+      "notes": {
+        "0": "Compare how closely ICE and MCD recover the zebra logit.",
+        "5": "Switch classifiers and check the size of the ICE recovery gap.",
+        "2": "Compare the winning cat class with the reference label.",
+        "7": "Compare the cliff with the same photo under Places365."
+      }
+    },
+    "places365": {
+      "name": "Places365 · recorded",
+      "question": "Which scene does the model predict?",
+      "models": {
+        "lf_cbm": "ResNet-50 · LF-CBM",
+        "sparse_ft": "ResNet-50 · sparse classifier",
+        "ft": "ResNet-50 · linear classifier"
+      },
+      "methods": {
+        "terms": "Feature contributions"
+      },
+      "defaultMethod": "terms",
+      "count": 365,
+      "inputs": [
+        "0",
+        "5",
+        "2",
+        "7"
+      ],
+      "labels": [
+        "Zebra",
+        "Castle",
+        "Tiger cat",
+        "Cliff"
+      ],
+      "recorded": true,
+      "notes": {
+        "0": "Does the inferred setting change when you switch classifiers?",
+        "5": "All three classifiers agree here. Inspect their strongest contributions.",
+        "2": "What scene do the classifiers infer from a close-up of a cat?",
+        "7": "The three classifiers pick different scenes. Check the top five scores."
+      }
+    },
+    "cifar10": {
+      "name": "CIFAR-10 · recorded",
+      "question": "Which class does the model predict?",
+      "models": {
+        "lf_cbm": "CLIP RN50 · LF-CBM",
+        "sparse_ft": "CLIP RN50 · sparse classifier"
+      },
+      "methods": {
+        "terms": "Feature contributions"
+      },
+      "defaultMethod": "terms",
+      "count": 10,
+      "inputs": [
+        "0",
+        "2",
+        "1",
+        "3"
+      ],
+      "labels": [
+        "Cat",
+        "Airplane",
+        "Ship",
+        "Frog"
+      ],
+      "recorded": true,
+      "notes": {
+        "0": "Switch classifiers to see which one confuses this cat with a frog.",
+        "2": "On this airplane the two classifiers disagree in the opposite direction.",
+        "1": "Both predict a ship. Compare their margins over the runner-up.",
+        "3": "Compare the frog with the cat that the sparse classifier calls a frog."
+      }
+    },
+    "cifar100": {
+      "name": "CIFAR-100 · recorded",
+      "question": "Which class does the model predict?",
+      "models": {
+        "lf_cbm": "CLIP RN50 · LF-CBM",
+        "sparse_ft": "CLIP RN50 · sparse classifier"
+      },
+      "methods": {
+        "terms": "Feature contributions"
+      },
+      "defaultMethod": "terms",
+      "count": 100,
+      "inputs": [
+        "6",
+        "2",
+        "1",
+        "9"
+      ],
+      "labels": [
+        "Camel",
+        "Seal",
+        "Forest",
+        "Apple"
+      ],
+      "recorded": true,
+      "notes": {
+        "6": "Both classifiers miss the camel in different ways.",
+        "2": "Both predict an otter. Does score recovery tell you whether they are right?",
+        "1": "Compare the named concepts with the sparse classifier’s features.",
+        "9": "Both predict an apple. Check how close the runner-up comes."
+      }
+    },
+    "cub": {
+      "name": "CUB birds · recorded",
+      "question": "Which species does the model predict?",
+      "models": {
+        "lf_cbm": "ResNet-18 · LF-CBM",
+        "sparse_ft": "ResNet-18 · sparse classifier"
+      },
+      "methods": {
+        "terms": "Feature contributions"
+      },
+      "defaultMethod": "terms",
+      "count": 200,
+      "inputs": [
+        "56",
+        "25",
+        "190",
+        "53"
+      ],
+      "labels": [
+        "Rose breasted grosbeak",
+        "Bronzed cowbird",
+        "Red headed woodpecker",
+        "Blue grosbeak"
+      ],
+      "recorded": true,
+      "notes": {
+        "56": "Both models recognize this grosbeak. Which parts of the bird stand out?",
+        "25": "Switch classifiers to see the cowbird become a crow.",
+        "190": "The two classifiers disagree on the woodpecker species.",
+        "53": "Both mistake this grosbeak for an Indigo Bunting."
+      }
+    },
+    "language": {
+      "name": "LAMBADA · recorded",
+      "question": "What token does GPT-2 predict next?",
+      "defaultMethod": "7",
+      "models": {
+        "gpt2": "GPT-2 Small"
+      },
+      "methods": {
+        "12": "Residual SAE · output",
+        "11": "Residual SAE · before block 12",
+        "10": "Residual SAE · before block 11",
+        "9": "Residual SAE · before block 10",
+        "8": "Residual SAE · before block 9",
+        "7": "Residual SAE · before block 8",
+        "6": "Residual SAE · before block 7",
+        "5": "Residual SAE · before block 6",
+        "4": "Residual SAE · before block 5",
+        "3": "Residual SAE · before block 4",
+        "2": "Residual SAE · before block 3",
+        "1": "Residual SAE · before block 2",
+        "0": "Residual SAE · before block 1"
+      },
+      "inputs": [
+        "0",
+        "1",
+        "5",
+        "6"
+      ],
+      "labels": [
+        "1. …t almost made up for the lack of",
+        "2. …carriage to sit down next to the",
+        "6. …want to tell people that he is a",
+        "7. …ch.\n‘Are you sure it is the same"
+      ],
+      "recorded": true,
+      "notes": {
+        "0": "The predicted token differs from the reference word. Compare the reconstructed logits.",
+        "1": "The model predicts the reference word. Does its score survive reconstruction?",
+        "5": "Compare the output dictionary with an earlier one on the same prediction.",
+        "6": "Check which tokens affect the score and which activations were actually tested."
+      }
+    }
+  }
+}

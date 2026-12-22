@@ -1,5 +1,5 @@
 "use strict";
-// Only the local server registers live datasets. The static demo stays offline.
+// Live inference and recorded examples use the same presentation and evidence.
 const liveDemo=(()=>{
  let serial=0,result,displayTrace,custom=null,previous="",target=null;
  const text=()=>current.set==="language";
@@ -8,12 +8,12 @@ const liveDemo=(()=>{
  const prefix=()=>document.getElementById("live-prefix");
  function reset({d,set,input}){
    ++serial;
-   coverageControl();
+   thresholdControl();
    result=null;
    if(previous!==set+"/"+input){custom=null;target=null;}
    $("logit-control").hidden=!d.targets;
    previous=set+"/"+input;
-   $("lab").classList.toggle("live",!!d.live);
+   $("lab").classList.toggle("live",!!(d.live||d.recorded));
    $("live-controls").hidden=!d.live;
    $("inspect").disabled=$("method").disabled=false;
 
@@ -31,15 +31,16 @@ const liveDemo=(()=>{
      $("logit").replaceChildren(new Option("Predicted class","",false,target===null),...choices);
      $("logit").onchange=()=>{target=$("logit").value===""?null:Number($("logit").value);run();};
    }
-   options("inputs",Object.fromEntries(d.inputs.map((k,i)=>[k,d.labels[i]])),input);
+   $("inputs").replaceChildren(...d.inputs.map((k,i)=>new Option(d.labels[i],k,false,k===input)));
    $("inputs").onchange=()=>go([set,model,method,$("inputs").value].join("/"));
    $("question").textContent=document.title=d.question;
    $("input-kind").textContent=text()?"Prefix":"Image";
    $("digit-task").hidden=$("pattern").hidden=true;
    $("vehicle-task").hidden=false;
-   $("vehicle-task").textContent=text()?"Edit the passage or switch layers. Each sparse autoencoder reconstructs a different point in the same frozen language model.":
-     d.targets&&method!=="terms"?"The highest logit wins. "+(method==="crp"?"CRP traces the selected class score through individual channels.":"Concepts are fitted on ten other photos of the class you choose.")+" Names describe patterns in reference photos. A response here does not establish that the named object is present.":
-     "The highest of "+d.count+" scores wins. "+(featureNames()?"Concept names come from the trained model.":"This classifier uses unnamed features.")+(set==="places365"?" The photos are from ImageNet and have no reference scene label.":"");
+   $("vehicle-task").textContent=text()?(d.recorded?"Switch layers.":"Edit the passage or switch layers.")+" Each sparse autoencoder reconstructs a different point in the same frozen language model.":
+     set==="imagenet"&&method!=="terms"?"The highest logit wins. "+(method==="crp"?"CRP traces the selected class score through individual channels.":"Concepts are fitted on ten other photos of "+(d.recorded?"the predicted":"the selected")+" class.")+" Names describe patterns in reference photos. A response here does not establish that the named object is present.":
+     "The highest of "+d.count+" scores wins. "+(featureNames()?"Concept names come from the trained model.":"This classifier uses feature channels.")+(set==="places365"?" The photos are from ImageNet and have no reference scene label.":"");
+   if(d.recorded)$("vehicle-task").textContent+=" "+d.notes[input];
    $("run-prefix").hidden=!text();
    $("open-upload").hidden=text();
    $("reset-input").onclick=()=>{custom=null;showCase(current.path);};
@@ -55,9 +56,9 @@ const liveDemo=(()=>{
    $("stimulus").replaceChildren();
    if(text()){
      const box=node("textarea");
-     box.id="live-prefix";box.maxLength=2000;box.setAttribute("aria-label","Text for GPT-2");
+     box.readOnly=!!d.recorded;box.id="live-prefix";box.maxLength=2000;box.setAttribute("aria-label","Text for GPT-2");
      box.oninput=()=>{
-       ++serial;custom=box.value;result=null;coverageControl();
+       ++serial;custom=box.value;result=null;thresholdControl();
        $("answer").textContent="Prefix edited";$("score").textContent=$("truth").textContent="";
        $("response").hidden=$("recovery").hidden=$("inspect").disabled=true;
        $("writer-heading").textContent="Run the model to update the explanation.";
@@ -66,16 +67,17 @@ const liveDemo=(()=>{
      $("stimulus").append(box);
      $("run-prefix").onclick=()=>run();
    }
-   $("before").disabled=input==="0";
-   $("after").disabled=Number(input)===d.inputs.length-1;
+   const index=d.inputs.indexOf(input);
+   $("before").disabled=index===0;
+   $("after").disabled=index===d.inputs.length-1;
    $("after").textContent=text()?"Next prefix →":"Next image →";
-   $("counter").textContent=(Number(input)+1)+" / "+d.inputs.length;
+   $("counter").textContent=(index+1)+" / "+d.inputs.length;
    $("tour").textContent="Guided tour";
    run();
  }
  async function run(){
    const request=++serial;
-   coverageControl();
+   thresholdControl();
    displayTrace=null;
    result=null;
    const mode=realization==="extended"&&document.body.dataset.observer?"located":"peaks";
@@ -83,24 +85,32 @@ const liveDemo=(()=>{
    $("truth").textContent=$("writer-heading").textContent=$("score").textContent="";
    $("availability").hidden=$("inspect").disabled=$("response").hidden=$("recovery").hidden=true;
    $("reset-input").hidden=custom===null;
-   $("answer").textContent=mode==="peaks"?"Running…":"Reading evidence…";
+   $("answer").textContent=current.d.recorded?"Loading recording…":mode==="peaks"?"Running…":"Reading evidence…";
    if(!text())$("stimulus").replaceChildren();
    else {prefix().disabled=true;prefix().value=custom??prefix().value;}
    try{
-     const response=await fetch("/pretrained",{method:"POST",headers:{"Content-Type":"application/json"},
-       body:JSON.stringify({choice:current.path.split("/"),version:realization,agent:mode,custom,target})});
-     if(!response.ok)throw Error("Live server unavailable.");
-     const o=await response.json();
+     let o;
+     if(current.d.recorded)o=await gallery.replay(current.path,realization);
+     else{
+       const response=await fetch("/pretrained",{method:"POST",headers:{"Content-Type":"application/json"},
+         body:JSON.stringify({choice:current.path.split("/"),version:realization,agent:mode,custom,target})});
+       if(!response.ok)throw Error("Live server unavailable.");
+       o=await response.json();
+     }
      if(request!==serial)return;
      if(o.error)throw Error(o.error);
      result=o;
+     if(o.naming?.source){
+       const task=$("vehicle-task");
+       if(!task.querySelector(".suggestion"))task.append(node("span"," Feature names are tentative. See the reference examples under Show evidence.","suggestion"));
+     }
      if(text())prefix().value=o.text;
      else $("stimulus").replaceChildren(picture(o.image,"Classifier input"));
      $("truth").textContent=o.reference?(text()?"Next word in the passage: ":"Dataset label: ")+o.reference:(text()?"Custom prefix":"");
      $("answer").textContent=text()?JSON.stringify(o.answer):o.answer;
      $("score").textContent="Logit "+number(o.winner_score??o.score);
      $("response").hidden=$("recovery").hidden=$("inspect").disabled=false;
-     const title=!current.d.targets?"":" · "+o.target_name+(o.target!==o.winner?" logit "+number(o.score):"");
+     const title=current.set!=="imagenet"?"":" · "+o.target_name+(o.target!==o.winner?" logit "+number(o.score):"");
      if(o.method&&!o.trace){
        const values=o.terms??o.sobol;
        const ids=rankedTerms(values).filter(i=>values[i]!==0).slice(0,3);
@@ -110,7 +120,7 @@ const liveDemo=(()=>{
        return;
      }
      if(!o.trace&&!text()&&o.terms){
-       const summary=linearSummary(o.names,o.native,o.terms,o.baseline,o.recovered);
+       const summary=linearSummary(displayNames(o),o.native,o.terms,o.baseline,o.recovered);
        $("writer-heading").textContent="Largest concept contributions"+title;
        $("response").textContent=summary.text;
        $("recovery").textContent=summary.recovery;
@@ -118,7 +128,7 @@ const liveDemo=(()=>{
      }
      if(o.trace){
        $("writer-heading").textContent=text()?"Largest effects on the reconstructed score":"Largest contributions"+title;
-       updateCoverage();
+       updateThreshold();
        if(displayTrace.reporter)return;
      }else{
        $("writer-heading").textContent=text()?"Active SAE features":"Model responses"+title;
@@ -129,14 +139,15 @@ const liveDemo=(()=>{
         o.terms?"The baseline of "+number(o.baseline)+" plus all "+o.size+" terms gives "+number(o.recovered)+".":"");
    }catch(error){
      if(request!==serial)return;
-     $("answer").textContent="Couldn’t run this input";
-     $("response").hidden=false;$("response").textContent=error.message;
+     $("answer").textContent=current.d.recorded?"Recording unavailable":"Couldn’t run this input";
+     $("response").hidden=false;
+     $("response").textContent=current.d.recorded?"Check your connection and reload the page, or choose another input.":error.message;
    }finally{if(request===serial&&text())prefix().disabled=false;}
  }
- function updateCoverage(){
+ function updateThreshold(){
    if(!result?.trace)return;
-   displayTrace=coveredTrace(result.trace,result.coverage,$("coverage").valueAsNumber);
-   coverageControl(displayTrace.selection);
+   displayTrace=selectedTrace(result.trace,result.selectionData,$("threshold").valueAsNumber);
+   thresholdControl(displayTrace.selection);
    showWriter(displayTrace.writer);
    if(displayTrace.reporter)$("recovery").textContent=displayTrace.reporter.text;
  }
@@ -146,32 +157,33 @@ const liveDemo=(()=>{
      "GPT-2 Small scores the next token after a start token and up to 127 input tokens. LAMBADA provides a reference word, which can span several tokens.",
      "The sparse autoencoder (SAE) uses published JBloom weights. Feature IDs are local to the selected layer. Its reconstructed residual goes through the remaining GPT-2 layers, measuring the same token’s logit.",
      "Extended selects up to 12 active token–feature pairs by absolute activation times gradient at the reconstruction. It removes them in that order. A positive effect means removal lowered the logit. These changes depend on order. Untested activations remain in the final score."]:
-     ["The frozen classifier receives the displayed 224 × 224 crop. Files stay on the local server. Switching the model changes the classifier.",
-      "LF-CBM supplies the names and a linear readout of standardized responses. A linear baseline reads standardized features directly. No feature names are inferred.",
+     ["The frozen classifier receives the displayed 224 × 224 crop. Switching the model changes the classifier.",
+      "LF-CBM supplies the names and a linear readout of standardized responses. A linear baseline reads standardized features directly. Generated names are suggestions based on reference examples.",
       "Extended uses sigmoid for presence. It decomposes each weighted response on the 7 × 7 grid. "+(current.set.startsWith("cifar")?"CLIP’s global token and output bias are shared evenly over the grid.":"The network averages the grid before classification.")];
    if(result?.method){
      detail.splice(1,2,"All methods use the frozen final 7 × 7 grid of ResNet-50. Each score uses the selected class weights and bias, including any learned projection and standardization.",methodNote(result),
        "Reference photos come from ImageNetV2. IDs are local to the shown method and class. The observer sees the current photo beside a copy with peak relevance outlined.",
        "Extended converts nonnegative responses to presence using one minus exp(−response). These are display scales, not probabilities.");
    }
+   if(current.d.recorded)body.append(node("p","Recorded example. The prediction, method output and agent calls were computed in advance. The threshold changes which concepts you see. These examples were selected for comparison and do not estimate accuracy."));
    for(const p of detail)body.append(node("p",p));
-   body.append(node("p","Relevance is one minus exp(−|effect|), distributed in proportion to absolute local effects. What and where selects the three highest positive relevances, including ties. Only the reporter compares these with the model score."));
+   body.append(node("p","Relevance is one minus exp(−|effect|), distributed in proportion to absolute local effects. The selector keeps concepts whose relevance exceeds the threshold. The observer interprets up to three of the most relevant concepts and any ties. Only the reporter compares these with the model score."));
  }
  function naming(panel,o){
-   if(!o.naming)return;
-   const {model,prompt,records}=o.naming;
+   const {model,prompt,records,source}=o.naming;
    const details=node("details","","reference-naming");
    details.append(node("summary","How the concepts were named"),
-     node("p","For each concept, the namer sees three patches with high responses from different ImageNetV2 photos for “"+o.target_name+"”. It never sees the current prediction, class name or input.","supplement"),
+     node("p",(source??("The namer sees three high-response patches from separate ImageNetV2 photos for “"+o.target_name+"”."))+" It never sees the current prediction, class name or input.","supplement"),
      node("h4","Naming prompt · "+model),node("p",prompt));
+   if(source)details.append(node("p","These are tentative labels. Features without a usable label keep their IDs.","supplement"));
    if(Object.values(records).some(r=>r.reviewed))details.append(node("p","A second AI reviewed these suggestions against the patches. The labels describe the examples. They do not establish what the network detects.","supplement"));
-   if(o.method==="crp")details.append(node("p","Only the strongest channels for this logit are named on demand. Names are reused for the same channel and class.","supplement"));
+   if(o.method==="crp")details.append(node("p","Names for the strongest channels use reference images for this logit. Names are reused for the same channel and class.","supplement"));
    if(o.method==="mcd")details.append(node("p","The residual combines the remaining directions and has no visual label.","supplement"));
    for(const [i,r] of Object.entries(records)){
      const row=node("div","","observer-call");
-     row.append(node("h4",o.names[i]),picture(r.image,o.names[i]+" · three patches sent to the namer"),
+     row.append(node("h4",o.names[i]),r.text?node("pre",r.text,"naming-text"):picture(r.image,o.names[i]+" · three patches sent to the namer"),
        node("p","Namer reply · "+r.reply,"supplement"),
-       node("strong",(r.reviewed?"AI-reviewed label":"Display label")+" · "+displayNames(o)[i]));
+       node("strong",(r.repeated?"Repeated token":r.reviewed?"AI-reviewed label":"Display label")+" · "+displayNames(o)[i]));
      details.append(row);
    }
    panel.append(details);
@@ -180,11 +192,13 @@ const liveDemo=(()=>{
    if(!result)return;
    const o=result;
    const steps=o.trace||o.naming?panel=>{
-     naming(panel,o);
+     if(o.naming)naming(panel,o);
+     else if(featureNames()&&!o.method)panel.append(node("p","The label-free CBM supplies its concept names. No naming call is needed.","supplement"));
+     else panel.append(node("p","These IDs identify features in the model. No semantic names were supplied.","supplement"));
      if(o.trace)explanationSteps(panel,displayTrace,{names:displayNames(o),induced:o.induced==null?null:number(o.induced)});
      else panel.querySelector("details").open=true;
    }:null;
-   const body=open(current.d.targets?"Evidence · "+o.target_name:"Evidence");
+   const body=open(current.set==="imagenet"?"Evidence · "+o.target_name:"Evidence");
    evidenceTabs(body,steps,panel=>modelEvidence(panel,o));
  }
  function methodNote(o){
@@ -283,8 +297,8 @@ const liveDemo=(()=>{
      if(found.length)focus(found[0]);else maps.replaceChildren();
    }
    search.oninput=refresh;refresh();
-   const {trace,naming,coverage,...raw}=o;
+   const {trace,naming,selectionData,...raw}=o;
    numericalOutput(body,raw);
  }
- return {reset,show,run,about,inspect,updateCoverage};
+ return {reset,show,run,about,inspect,updateThreshold};
 })();

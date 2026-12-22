@@ -43,6 +43,7 @@ def explain(result, agent, calls):
                     vision=calls.vision,
                     language=calls.language,
                     encoding="mass",
+                    subwords=text,
                 ),
             ),
         )
@@ -261,6 +262,21 @@ class Demo:
             )
             if source is None and dataset != "places365":
                 result["reference"] = label
+        if extended and observer and agent == "located":
+            from .feature_names import assign_features
+            from .naming import MODEL
+
+            assign_features(
+                self.root,
+                (dataset, model, method, key),
+                result,
+                observer(),
+                vision_models[0] if vision_models else MODEL,
+            )
+        return self.describe(result, extended, agent, observer, vision_models)
+
+    def describe(self, result, extended, agent, observer=None, vision_models=None):
+        """Apply the same namer, observer and reporter to live or saved outputs."""
         if result.get("exemplars"):
             from .naming import MODEL, PROJECTOR, assign
 
@@ -280,7 +296,7 @@ class Demo:
                 result, agent, observer() if agent != "peaks" else None
             )
             if agent in ("located", "peaks"):
-                from meeting_agent import coverage_data
+                from meeting_agent import selection_data
 
                 names = result.get("naming", result)["names"]
 
@@ -302,11 +318,12 @@ class Demo:
                         [(v,) for v in result["terms"]],
                         trace["selected"],
                     )
-                result["coverage"] = coverage_data(
+                result["selectionData"] = selection_data(
                     Rule(("Score",), result["baseline"]),
                     (result["score"],),
                     [(v,) for v in result["terms"]],
                     inputs,
-                    result["trace"]["selected"],
+                    trace["selected"],
+                    trace["relevance"],
                 )
         return result

@@ -14,6 +14,7 @@ from .observation import IMAGE_CLAUSE_PROMPT, GRADED_PROMPT
 from .reporting import report
 from .rules import Rule, Scores, number
 from .system import explain
+from .selection import observation_threshold
 
 PHOTO_PROMPT = (
     "The right photo marks part of the left photo with a pink outline. "
@@ -140,6 +141,7 @@ def observe_where(
     encoding="intensity",
     digit_slots=False,
     drawing=False,
+    subwords=False,
 ):
     """The role, name, presence, attribution and target never enter this call."""
     a = np.asarray(field, dtype=float)
@@ -198,33 +200,34 @@ def observe_where(
         return dict(view, reply=raw, observation=observation)
     peak = a.max()
     marked = np.flatnonzero(a == peak)
-    view = dict(
-        text=" ".join(
-            f"[{word}]" if v == peak else word
-            for word, v in zip(signal, a, strict=True)
-        )
-    )
-    view["prompt"] = TEXT_WHERE
+    # Subword tokens include their own spacing. Keep the marked span and
+    # six pieces of context on each side so the model need not copy a paragraph.
+    offset = max(0, int(marked[0]) - 6) if subwords else 0
+    end = int(marked[-1]) + 7 if subwords else len(signal)
+    pieces = list(signal[offset:end])
+    if subwords and pieces[0] == "[Start]":
+        pieces[0] = "⟨start⟩ "
+    for i in marked - offset:
+        piece = pieces[i]
+        leading = piece[: len(piece) - len(piece.lstrip())] if piece.strip() else ""
+        pieces[i] = leading + "[" + piece[len(leading) :] + "]"
+    sep = "" if subwords else " "
+    view = dict(text=sep.join(pieces).strip(), prompt=TEXT_WHERE)
     raw = language(TEXT_WHERE, (view["text"],))
-    # A passage can contain literal brackets. Compare complete token spans
-    # rather than parsing the brackets or trusting an invented quotation.
+    # A passage can contain literal brackets. Only accept an exact span of
+    # whole tokens including every measured peak.
     reply = raw.strip()
-    # Character offsets of complete tokens, including the inserted brackets.
-    lengths = np.array([len(t) for t in signal])
-    lengths[marked] += 2
-    ends = np.cumsum(lengths + 1) - 1
-    starts = ends - lengths
-    allowed_ends = set(ends[marked[-1] :])
+    first, last = int(marked[0]) - offset, int(marked[-1]) - offset
     valid = any(
-        start + len(reply) in allowed_ends
-        and view["text"].startswith(reply, int(start))
-        for start in starts[: marked[0] + 1]
+        sep.join(pieces[start:stop]).strip() == reply
+        for start in range(first + 1)
+        for stop in range(last + 1, len(pieces) + 1)
     )
-    return dict(
-        view,
-        reply=raw,
-        observation=f"The marked text reads “{reply}”." if valid else "unclear",
-    )
+    if not valid:
+        # A failed quotation does not erase the observed peaks in the input.
+        position = "on " + peak_location(a, tokens=signal)
+        return dict(view, reply=raw, position=position, observation=position)
+    return dict(view, reply=raw, observation=f"The marked text reads “{reply}”.")
 
 
 def read_observation(name: str, presence: float, observation: str | None):
@@ -279,7 +282,7 @@ def explain_localized(
         raise ValueError(
             "Expected one name, presence, relevance and attribution per concept"
         )
-    threshold = sorted(relevance, reverse=True)[2] if len(names) >= 3 else 0.0
+    threshold = observation_threshold(relevance)
 
     def reader(i):
         view = observer(*evidence(i))

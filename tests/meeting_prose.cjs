@@ -44,27 +44,40 @@ for (const path of choices) {
 }
 console.log(choices.length+" guided stops with complete recordings");
 
-// The slider uses magnitudes and keeps every concept tied at the cutoff.
+// The threshold applies to relevance, even when the score has multiple targets.
 context.number=(v,signed=false)=>(signed&&v>0?"+":"")+v;
-const choose=(terms,pct)=>Array.from(context.contributionSelection(terms,pct).ids);
-assert.deepEqual(choose([8,-1,1,0],80),[0]);
-assert.deepEqual(choose([8,-1,1,0],81),[0,1,2]);
-assert.deepEqual(choose([1,0,-1e-20],99),[0]);
-assert.deepEqual(choose([1,0,-1e-20],100),[0,2]);
-assert.deepEqual(choose([0,0],100),[]);
+const choose=(scores,p)=>Array.from(context.selectRelevant(scores,p));
+assert.deepEqual(choose([0,1e-20,.3,.3,1],0),[1,2,3,4]);
+assert.deepEqual(choose([0,.3,.3,1],.3),[3]);
+assert.deepEqual(choose([1,1],1),[]);
+assert.throws(()=>choose([NaN],0));
+assert.throws(()=>choose([1],-1));
 const bundle=payload("data");
 for(const [path,trace] of Object.entries(located)){
  const [set,model,method,input]=path.split("/");
  const row=set==="pairs"?bundle.pairs.cases[[model,method,input].join("-")]:
    set==="vehicles"?bundle.vehicles[input][method]:
-   set==="digits"?bundle.digits.models[model].samples[input][method]:null;
- if(!row?.coverage)continue;
- for(const p of [1,50,90,99,100]){
-   const t=context.coveredTrace(trace,row.coverage,p);
-   assert(t.selection.covered>=p/100-1e-12);
-   assert.equal(t.reporter.recovered,trace.reporter.recovered);
-   assert.equal(t.writer.rows.length,t.readers.length);
+   set==="digits"?bundle.digits.models[model].samples[input][method]:bundle.words[input][method];
+ const data=row.selectionData;
+ for(const p of [0,.10,.5,1,...trace.relevance]){
+   const t=context.selectedTrace(trace,data,p);
+   const expected=trace.relevance.flatMap((r,i)=>r>p?[i]:[]);
+   assert.deepEqual(Array.from(t.selected),expected,path);
+   assert.equal(t.reporter.recovered,trace.reporter.recovered,path);
+   assert.equal(t.writer.rows.length,expected.length,path);
+   assert.equal(t.readers.length,expected.length,path);
    for(const r of t.readers)assert(t.writer.text.includes(r.name));
-   if(p===100)assert.equal(t.selection.total,t.selected.length);
+   if(data.emptyReport){
+     assert.equal(t.selection.coverage,undefined);
+     if(p===1)assert.equal(t.reporter.text,data.emptyReport.text);
+     continue;
+   }
+   data.targets.forEach((target,j)=>{
+     const total=data.effects.reduce((s,v)=>s+Math.abs(v[j]),0);
+     const shown=expected.reduce((s,i)=>s+Math.abs(data.effects[i][j]),0);
+     if(total)assert(Math.abs(t.selection.coverage[j]-shown/total)<1e-12,path);
+     else assert.equal(t.selection.coverage[j],null);
+   });
  }
 }
+console.log(Object.keys(located).length+" threshold sweeps checked");

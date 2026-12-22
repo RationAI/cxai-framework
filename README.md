@@ -2,9 +2,9 @@
 
 Fit a concept-based explanation to a PyTorch model, inspect the components it supplies, and reuse those components in your own method. The library separates the model's original prediction, the prediction induced by a concept representation, and the score recovered from its attributions.
 
-**[Open the interactive guide and demo](docs/index.html)**
+**[Open the interactive guide and demo](https://raw.githack.com/RationAI/cxai-framework/refs/heads/demo/agent-explanations/docs/index.html)**
 
-Open `docs/index.html` in a browser. It connects to the local demo if `scripts/live_demo.sh` is running on port 8765. Otherwise it opens the offline examples. Choose a dataset, model, input and explanation method. In the [bicycle example](docs/index.html#demo/vehicles/parts/ice/x1), open **Show evidence → Explanation steps** and select a concept to inspect the observer’s input, prompt and reply. [Bird photographs](docs/verbalization.md#bird-photographs) appear in the same picker when installed locally.
+Compare [ICE and MCD on the same zebra](https://raw.githack.com/RationAI/cxai-framework/refs/heads/demo/agent-explanations/docs/index.html#demo/imagenet/resnet50/ice/0), [two classifiers that misidentify a bird](https://raw.githack.com/RationAI/cxai-framework/refs/heads/demo/agent-explanations/docs/index.html#demo/cub/lf_cbm/terms/53), or [different GPT-2 layers on the same passage](https://raw.githack.com/RationAI/cxai-framework/refs/heads/demo/agent-explanations/docs/index.html#demo/language/gpt2/7/0). Open **Show evidence → Explanation steps** to inspect the reference examples, prompts and replies. The online gallery replays recorded predictions and agent calls.
 
 **[Run pretrained models locally](docs/live-inference.md)** to upload photographs or edit a text prefix. Compare ICE, MCD, CRAFT and CRP for a selected ImageNet logit, inspect a named concept bottleneck, or switch between 13 residual autoencoders on GPT-2.
 

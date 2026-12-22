@@ -49,12 +49,18 @@ if(data.birds)datasets.birds={
  models:{resnet18:"ResNet-18 · CUB"},methods:{"lf-cbm":"Label-free CBM"},
  inputs:data.birds.order
 };
+Object.assign(datasets,gallery.datasets);
 Object.assign(datasets,window.liveModels);
 if(window.liveModels){
  const button=node("a","Try live inference →");
  button.style.marginLeft="1em";
  const [id,d]=Object.entries(window.liveModels)[0];
  button.href="#demo/"+[id,Object.keys(d.models)[0],d.defaultMethod??Object.keys(d.methods)[0],d.inputs[0]].join("/");
+ $("start").after(button);
+}else if(datasets.imagenet?.recorded){
+ const button=node("a","Explore ImageNet →");
+ button.href="#demo/imagenet/resnet50/ice/0";
+ button.style.marginLeft="1em";
  $("start").after(button);
 }
 const route=[
@@ -145,17 +151,20 @@ function getCase({set,input,model,method}){
  const row=data.digits.models[model].samples[input],item=row[method];
  return {item,answer:row.answer,truth:"Correct answer: "+data.digits.images[input].labels.reduce((a,b)=>a+b),trace:item.trace};
 }
-function coverageControl(selection){
- const control=$("coverage-control");
+function thresholdControl(selection){
+ const control=$("threshold-control");
  control.hidden=!selection;
  $("expand-prose").hidden=true;
 
  if(!selection)return;
- const {ids,total,covered,percent}=selection;
- const share=ids.length===total?"100":covered>=.9995?">99.9":(100*covered).toFixed(1);
- $("coverage-value").textContent=percent+"%";
- $("coverage-info").textContent=ids.length+" of "+total+" nonzero · "+share+"% covered";
- $("coverage").setAttribute("aria-valuetext",percent+" percent of absolute attribution");
+ const {ids,total,threshold,coverage,targets}=selection;
+ const value=threshold.toFixed(2);
+ const share=v=>v===1?"100%":v>=.9995?">99.9%":v>0&&v<.0005?"<0.1%":percent(v);
+ const parts=coverage?.flatMap((v,j)=>v==null?[]:[(targets.length>1?targets[j]+" ":"")+share(v)])??[];
+ $("threshold-value").textContent=value;
+ $("threshold-info").textContent=ids.length+" of "+total+" concepts selected"+
+   (parts.length?" · "+parts.join(", ")+" of absolute attribution":"");
+ $("threshold").setAttribute("aria-valuetext","relevance greater than "+value);
  $("report").classList.toggle("many",ids.length>3);
 }
 function showWriter(writer){
@@ -172,18 +181,18 @@ function showWriter(writer){
    expand.onclick=()=>toggle(expand.getAttribute("aria-expanded")!=="true");
  }
 }
-$("coverage").oninput=()=>{
- if(current.d.live)liveDemo.updateCoverage();
+$("threshold").oninput=()=>{
+ if(current.d.live||current.d.recorded)liveDemo.updateThreshold();
  else displayResponse(getCase(current));
 };
 function activeTrace(item){
  if(item.missing[realization].blind.length || realization!=="extended")return null;
  const recording=recordings[current.path];
- return recording?coveredTrace({...item.trace,...recording},item.coverage,$("coverage").valueAsNumber):null;
+ return recording?selectedTrace({...item.trace,...recording},item.selectionData,$("threshold").valueAsNumber):null;
 }
 function displayResponse({item,meta}){
  const trace=activeTrace(item);
- coverageControl(trace?.selection);
+ thresholdControl(trace?.selection);
  const gaps=item.missing[realization].blind;
  const stillMissing=item.missing.extended.blind;
  const canExtend=realization==="original" && gaps.length>stillMissing.length;
@@ -238,7 +247,7 @@ function showCase(path){
  markModes();
  const {set,model,method,input,d}=current;
  liveDemo.reset(current);
- if(d.live){liveDemo.show(current);return;}
+ if(d.live||d.recorded){liveDemo.show(current);return;}
  const c=getCase(current);
  $("lab").dataset.dataset=set;
  options("dataset",Object.fromEntries(Object.entries(datasets).map(([k,v])=>[k,v.name])),set);
@@ -372,7 +381,7 @@ function open(title){
  return $("body");
 }
 $("context").onclick=()=>{
- if(current.d.live){liveDemo.about();return;}
+ if(current.d.live||current.d.recorded){liveDemo.about();return;}
  const body=open(current.d.name);
  help[current.set].forEach((text,i)=>body.append(node("h3",["Task","Model","Explanation methods"][i]),node("p",text)));
  body.append(node("p","The reporter compares the model output with the score recovered from all attributions. The induced prediction is available under Show evidence for comparison. The writer sees only selected descriptions and attributions. These selected examples illustrate possible behavior, without measuring its frequency.","supplement"));
@@ -518,7 +527,7 @@ function birdMap(item,i,key="relevance_maps",name){
  return fig;
 }
 function birdOutput(panel,item){
- const {trace,image,original,missing,coverage,...out}=item;
+ const {trace,image,original,missing,selectionData,...out}=item;
  const names=data.birds.names;
  panel.append(node("h3",item.answer+" · "+number(item.score)),
    node("p","A concept’s signed contribution is its standardized response times its weight for this species. Add all contributions to the baseline of "+number(item.bias)+".","supplement"));
@@ -669,6 +678,7 @@ function observation(view){
  if(pending)card.append(node("p","No recorded reply for this input.","supplement"));
  else card.append(node("h4","Observer reply"),node("p",view.reply,"reply"));
  if(view.position)card.append(node("h4","Position measured from the relevance map"),node("p",view.position));
+ if(view.text&&view.position)card.append(node("p","The reply was not an exact excerpt covering all marked tokens. The description uses their measured positions, counting the start token first.","supplement"));
  if(!pending&&view.encoding==="photo"&&view.observation===view.position){
    card.append(node("p","The reply did not identify anything inside the outline. The summary keeps the measured position.","supplement"));
  }
@@ -698,7 +708,9 @@ function explanationSteps(panel,trace,{names,induced,minimum=false,item}={}){
  if(trace.relevance){
    const selection=trace.selection;
    if(selection){
-     panel.append(node("p","Take the largest absolute contributions until they cover at least "+selection.percent+"% of the total magnitude, keeping ties. Exclude the baseline and zero terms. All signed terms still enter score recovery.","supplement"));
+     const cutoff=selection.threshold===0?"Keep every concept with positive relevance.":"Keep concepts with relevance > "+selection.threshold.toFixed(2)+".";
+     const note=minimum?"Only concepts tied for the minimum have relevance 1. All others have relevance 0.":"Coverage is the selected share of absolute attribution, excluding the baseline. All terms enter score recovery.";
+     panel.append(node("p",cutoff+" "+note,"supplement"));
      if(readers.some(r=>r.measured))panel.append(node("p","Concepts without an observer reading use measured peaks only.","supplement"));
    }else panel.append(node("p",minimum?"Keep all concepts tied for the minimum.":"Keep up to three concepts with the highest positive relevance, including ties.","supplement"));
    if(selected.length){
@@ -722,7 +734,10 @@ function explanationSteps(panel,trace,{names,induced,minimum=false,item}={}){
      details.open=r===readers[0];
      details.append(node("summary",names?label(r.index):label(r.index)+" · "+r.name));
      const view=r.relevanceView??r.relevance_view;
-     if(view)details.append(observation(view));
+     if(view){
+       if(view.prompt&&trace.observerModel)details.append(node("p","Recorded observer · "+trace.observerModel,"supplement"));
+       details.append(observation(view));
+     }
      if(r.measured)details.append(node("p","Measured from the relevance map. No observer call.","supplement"));
      details.append(node("h4","Reader input"),node("p",r.inputs.join("\n"),"balance"),
        node("h4","Description sent to the writer"),node("p",r.description));
@@ -734,7 +749,7 @@ function explanationSteps(panel,trace,{names,induced,minimum=false,item}={}){
      writer.rows.map(t=>[t.description,t.value]));
    if(long)foldList("Full writer output").append(node("p",writer.text));
    else panel.append(node("h4","Writer output"),node("p",writer.text));
- }else panel.append(node("p","No concept was selected. No observer or reader ran.","balance"));
+ }else panel.append(node("p","No concept was selected for the explanation.","balance"));
  if(reporter){
    panel.append(node("h3",(readers.length?"4":"2")+". Check score recovery"),
      node("p",reporter.rule,"supplement"),
@@ -792,7 +807,7 @@ $("get-reading").onclick=async()=>{
    if(state.path===current.path && realization==="extended")$("reason").textContent="The local reading failed. Try again.";
  }finally{button.disabled=false;button.textContent="Run observer";}
 };
-$("inspect").onclick=()=>current.d.live?liveDemo.inspect():inspectEvidence();
+$("inspect").onclick=()=>(current.d.live||current.d.recorded)?liveDemo.inspect():inspectEvidence();
 async function startDemo(){
  if(location.protocol==="file:"){
    // Only the local file checks the launcher's loopback port. Never send input data.

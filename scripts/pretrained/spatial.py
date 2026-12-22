@@ -38,6 +38,10 @@ def exemplars(root, target, responses, indices):
         [transforms.Resize(256), transforms.CenterCrop(224)]
     )
     images = [preprocess(img) for _, img in examples(root, target)]
+    return reference_patches(images, responses, indices)
+
+
+def reference_patches(images, responses, indices):
     n, side = responses.shape[:2]
     result = {}
     for j, i in enumerate(indices):

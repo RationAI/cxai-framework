@@ -86,7 +86,9 @@ def test_text_observer_requires_an_exact_span_covering_all_marks(reply, valid):
     )
     assert result["reply"] == reply
     assert result["observation"] == (
-        f"The marked text reads “{reply}”." if valid else "unclear"
+        f"The marked text reads “{reply}”."
+        if valid
+        else "on “to” (token 2) and “lake” (token 4)"
     )
 
 
@@ -422,3 +424,35 @@ def test_slot_observer_cannot_use_concept_or_answer_for_recognition():
     assert (
         "“Digit 2” is most relevant on the right, where the digit resembles 7." in words
     )
+
+
+def test_subword_observer_input_and_rejected_quote():
+    tokens = [
+        "[Start]",
+        "Look",
+        " at",
+        " this",
+        " one",
+        " now",
+        " and",
+        " tell",
+        " me",
+        "!",
+    ]
+
+    def quote(prompt, inputs):
+        assert inputs == ("at this one now and tell [me]!",)
+        return "tell [me]!"
+
+    observed = observe_where(
+        tokens, [0] * 8 + [1, 0], subwords=True, vision=None, language=quote
+    )
+    assert observed["observation"] == "The marked text reads “tell [me]!”."
+    invalid = observe_where(
+        tokens,
+        [0] * 8 + [1, 0],
+        subwords=True,
+        vision=None,
+        language=lambda *_: "another word",
+    )
+    assert invalid["position"] == invalid["observation"] == "on “me” (token 9)"

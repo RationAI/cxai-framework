@@ -54,7 +54,7 @@
       <p>The demo starts with <b>Extended</b>, which adds components for the explanation. Choose <b>Original</b> to see what the method supplies on its own. Open <b>Show evidence</b> to inspect the method’s output separately from the agent’s interpretation.</p>
       <ol>
         <li>The <b>namer</b> uses supplied concept names or infers them from reference examples.</li>
-        <li>For a single additive score, the <b>selector</b> takes the largest contributions until their absolute values cover the requested share. Ties stay together. The baseline is excluded. At 100%, every nonzero term is included.</li>
+        <li>The <b>selector</b> keeps concepts with relevance strictly above the chosen threshold. For additive scores, coverage shows the selected share of absolute attribution, excluding the baseline.</li>
         <li><b>What and where</b> shows where relevance peaks and describes the highlighted content. For text, the observer quotes the marked passage. Open <b>Show evidence</b> and choose a concept to see the observer’s input, exact prompt and reply.</li>
         <li>The <b>writer</b> orders the descriptions and explains the selected contributions. Only the <b>reporter</b> sees the model’s score. It uses all contributions to check recovery, including any the writer left out.</li>
       </ol>
@@ -68,7 +68,7 @@
     <label>Explanation method<select id="method"></select></label>
     <label><span id="input-kind">Input</span><select id="inputs"></select></label>
   </div>
-  <p id="offline" class="supplement" hidden>Offline examples only. For live models, start <code>scripts/live_demo.sh</code> and <a href="http://127.0.0.1:8765/#demo">open the local demo</a>.</p>
+  <p id="offline" class="supplement" hidden>Recorded datasets require an internet connection. For live models, start <code>scripts/live_demo.sh</code> and <a href="http://127.0.0.1:8765/#demo">open the local demo</a>.</p>
   <h1 id="question"></h1>
   <p id="pattern" hidden>Each image shows two triangles, an orange or purple diamond and a green circle in random positions on a 2 × 2 grid.<br>The correct answer is <b>Yes</b> if both triangles are red or both are blue, and <b>No</b> if one is red and the other blue.</p>
   <p id="digit-task" hidden>Each digit is an 8 × 8 pixel image. The model reads each digit separately and adds its two predictions.</p>
@@ -79,11 +79,11 @@
       <button id="original" aria-pressed="false">Original</button>
       <button id="extended" aria-pressed="true">Extended</button>
     </div>
-    <div id="coverage-control" hidden>
-      <label for="coverage">Attribution coverage</label>
-      <input id="coverage" type="range" min="1" max="100" step="1" value="90" aria-describedby="coverage-info">
-      <output for="coverage" id="coverage-value">90%</output>
-      <small id="coverage-info"></small>
+    <div id="threshold-control" hidden>
+      <label for="threshold">Relevance &gt;</label>
+      <output for="threshold" id="threshold-value">0.10</output>
+      <input id="threshold" type="range" min="0" max="1" step="0.01" value="0.10" aria-describedby="threshold-info">
+      <small id="threshold-info"></small>
     </div>
   </div>
 
@@ -146,6 +146,8 @@ if(location.protocol==="file:"||location.hostname==="127.0.0.1"||location.hostna
 }
 </script>
 <script>{{prose.js}}</script>
+<script id="gallery" type="application/json">{{gallery}}</script>
+<script>{{gallery.js}}</script>
 <script>{{live.js}}</script>
 <script>{{demo.js}}</script>
 </body>

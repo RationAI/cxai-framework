@@ -4,9 +4,10 @@ import pytest
 from cxai.agents import Rule, explain, read, report, select, write
 
 
-def test_selection_includes_all_positive_ties_at_threshold():
+def test_selection_keeps_only_scores_strictly_above_threshold():
     assert select([0, 0.4, 0.8, 0.4]) == {1, 2, 3}
-    assert select([0.35, 0.9, 0.8], 0.8) == {1, 2}
+    assert select([0.8, 0.9, 0.8], 0.8) == {1}
+    assert select([1, 0.9, 1], 1) == frozenset()
     assert select([0, 0]) == frozenset()
 
 

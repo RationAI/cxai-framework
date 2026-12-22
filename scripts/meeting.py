@@ -204,12 +204,14 @@ def slides():
 
 
 def render(data, readings, blind, context=None, located=None):
-    from meeting_agent import add_coverage
+    from meeting_agent import add_selection_data
 
-    add_coverage(data, located or {})
+    add_selection_data(data, located or {})
     html = (HERE / "demo.html").read_text()
-    for name in ("demo.css", "prose.js", "live.js", "demo.js"):
+    for name in ("demo.css", "prose.js", "gallery.js", "live.js", "demo.js"):
         html = html.replace("{{" + name + "}}", (HERE / name).read_text())
+    gallery = HERE / "gallery.json"
+    html = html.replace("{{gallery}}", embedded(json.loads(gallery.read_text())))
     html = html.replace("{{observed}}", embedded(readings))
     html = html.replace("{{located}}", embedded(located or {}))
     html = html.replace("{{context}}", embedded(context or {}))

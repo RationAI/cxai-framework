@@ -1,6 +1,7 @@
 """Project each demo's evidence onto the same agent interface."""
 
 from cxai.agents import explain, peak_location, read, report
+from cxai.agents.selection import observation_threshold
 
 
 def description(raw):
@@ -67,7 +68,6 @@ def prepare(data, choice, *, with_peaks=True):
         rule = Rule(("Score",), row["bias"])
         scores = ((row["score"],), (row["f_A"],), (row["recovered"],))
         note = (
-            "Keep the three strongest positive relevances, including ties at the cutoff. "
             "Relevance is 1 − exp(−|attribution|). "
             "Presence 0.5 corresponds to the training mean."
         )
@@ -156,12 +156,12 @@ def selections(data):
             yield ("vehicles", "parts", method, key)
 
 
-def _run(data, choice, agent, *, threshold=0.0):
+def _run(data, choice, agent, *, threshold=None):
     row, names, rule, scores, observations, relevance, values, note = prepare(
         data, choice
     )
-    if choice[0] == "birds":
-        threshold = max(threshold, sorted(relevance, reverse=True)[2])
+    if threshold is None:
+        threshold = observation_threshold(relevance) if choice[0] == "birds" else 0.0
     trace = explain(
         rule,
         relevance,
@@ -179,7 +179,7 @@ def _run(data, choice, agent, *, threshold=0.0):
     return row, dict(names=names, trace=trace)
 
 
-def meeting_run(data, choice, agent=None, *, threshold=0.0):
+def meeting_run(data, choice, agent=None, *, threshold=None):
     if tuple(choice) not in selections(data):
         raise ValueError("Unknown demo selection")
     return _run(data, choice, agent, threshold=threshold)[1]
@@ -194,21 +194,19 @@ def run_all(data, agent=None):
         describe(choice, row)
 
 
-def coverage_data(rule, original, values, reader_inputs, observed):
-    """Prepare a scalar additive explanation for instant changes of coverage.
+def selection_data(rule, original, values, reader_inputs, observed, relevance):
+    """Prepare the readers and score check for any relevance threshold.
 
     Keep verbal observations separate from readers based on measured peaks only.
     All score checks use the full, unrounded attribution vector.
     """
-    if rule.bias is None or len(rule.targets) != 1:
-        return None
-    effects = [v for (v,) in values]
-    if not any(effects):
-        return None
+    if rule.bias is None:
+        # Binary relevance selects all tied minima below 1 and none at 1.
+        return dict(emptyReport=report(rule, original, values, []))
     ids = set(observed)
     extra = {}
-    for i, effect in enumerate(effects):
-        if not effect or i in ids:
+    for i, score in enumerate(relevance):
+        if score <= 0 or i in ids:
             continue
         reader = read(*reader_inputs(i))
         extra[i] = dict(
@@ -218,19 +216,17 @@ def coverage_data(rule, original, values, reader_inputs, observed):
         text = reader["description"]
         extra[i]["description"] = text[0].upper() + text[1:] + "."
     return dict(
-        target=rule.targets[0],
-        effects=effects,
+        targets=list(rule.targets),
+        effects=values,
         extra=extra,
         fullReport=report(rule, original, values, range(len(values))),
     )
 
 
-def add_coverage(data, recordings):
+def add_selection_data(data, recordings):
     for path, trace in recordings.items():
         choice = path.split("/")
-        if choice[0] == "words":
-            continue
-        row, _, rule, scores, inputs, _, values, _ = prepare(data, choice)
-        row["coverage"] = coverage_data(
-            rule, scores[0], values, inputs.__getitem__, trace["selected"]
+        row, _, rule, scores, inputs, relevance, values, _ = prepare(data, choice)
+        row["selectionData"] = selection_data(
+            rule, scores[0], values, inputs.__getitem__, trace["selected"], relevance
         )

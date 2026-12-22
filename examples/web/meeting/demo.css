@@ -378,13 +378,15 @@ body:has(#lab:is([data-dataset="pairs"],[data-dataset="digits"],[data-dataset="v
  .evidence .fields:not(.drawings,.tile-table) th{overflow-wrap:normal;hyphens:manual}
  .evidence .fields:not(.drawings,.tile-table) td button{padding:.3em}
 }
-#coverage-control{gap:.65em;flex-wrap:wrap}
-#coverage-control label{font-weight:600;color:var(--soft)}
-#coverage{accent-color:var(--blue);width:9em;max-width:38vw;cursor:pointer;margin:0}
-#coverage-value{font-variant-numeric:tabular-nums;font-weight:650;min-width:3em}
-#coverage-info{color:var(--soft);font-size:.92em}
+#threshold-control{gap:.65em;flex-wrap:wrap}
+#threshold-control label{font-weight:600;color:var(--soft)}
+#threshold{accent-color:var(--blue);width:9em;max-width:38vw;cursor:pointer;margin:0}
+#threshold-value{font-variant-numeric:tabular-nums;font-weight:650;min-width:3em}
+#threshold-info{color:var(--soft);font-size:.92em}
 #expand-prose{margin-bottom:.75em;color:var(--blue);font-size:.94em}
 @media(max-width:550px){
- #coverage-control{gap:.5em}
- #coverage-info{flex-basis:100%}
+ #threshold-control{gap:.5em}
+ #threshold-info{flex-basis:100%}
 }
+
+.naming-text{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;line-height:1.55;margin:.4rem 0}

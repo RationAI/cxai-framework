@@ -192,9 +192,9 @@ def save_birds(data, archive):
         located=replay(data, archive, birds=True, agent="located"),
         context=replay(data, archive, birds=True, agent="context"),
     )
-    from meeting_agent import add_coverage
+    from meeting_agent import add_selection_data
 
-    add_coverage(data, bundle["located"])
+    add_selection_data(data, bundle["located"])
     path = ROOT / "docs/local/birds.js"
     path.parent.mkdir(exist_ok=True)
     path.write_text("window.localBirds=" + embedded(bundle) + ";\n")

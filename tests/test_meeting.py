@@ -27,10 +27,17 @@ def test_meeting_offline_replays(monkeypatch):
     assert 'id="slides"' not in demo
     assert 'id="trace-link"' in demo and 'id="start"' in demo
     assert {p.name for p in (ROOT / "docs").glob("*.html")} == {"index.html"}
-    for asset in ["demo.js", "prose.js", "live.js", "demo.css"]:
+    for asset in ["demo.js", "prose.js", "live.js", "gallery.js", "demo.css"]:
         assert (HERE / asset).read_text() in demo
+    assert payload(demo, "gallery") == json.loads((HERE / "gallery.json").read_text())
     data = payload(demo, "data")
-    assert data == json.loads(json.dumps(demo_data()))
+    from meeting_agent import add_selection_data
+
+    rebuilt = demo_data()
+    located = replay(rebuilt, HERE / "observations.json", agent="located")
+    assert payload(demo, "located-recordings") == json.loads(json.dumps(located))
+    add_selection_data(rebuilt, located)
+    assert data == json.loads(json.dumps(rebuilt))
     assert payload(demo, "observed") == replay(data, HERE / "observations.json")
     assert payload(demo, "context-recordings") == replay(
         data, HERE / "observations.json", agent="context"
