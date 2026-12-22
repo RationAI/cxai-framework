@@ -22,6 +22,8 @@ const url=process.env.GALLERY_URL||"http://demo.test/index.html";
        await page.getByText("Open the page",{exact:true}).click();
      const slide=i=>page.waitForFunction(i=>document.getElementById("slide-count")?.textContent===i+" / 8",i);
      await slide(1);
+     await page.locator(".brand img").evaluate(img=>img.decode());
+     assert.equal(await page.locator(".brand img").evaluate(img=>img.naturalWidth),500);
      await page.click("#nav");
      await page.waitForSelector("#lab");
      await page.click("#nav");

@@ -211,6 +211,9 @@ def render(data, readings, blind, context=None, located=None):
     html = (HERE / "demo.html").read_text()
     for name in ("demo.css", "prose.js", "gallery.js", "live.js", "demo.js"):
         html = html.replace("{{" + name + "}}", (HERE / name).read_text())
+    # Official wordmark from https://cdn.muni.cz/media/4174975/rationai-color.png
+    logo = base64.b64encode((HERE / "rationai-color.png").read_bytes()).decode("ascii")
+    html = html.replace("{{rationai-logo}}", "data:image/png;base64," + logo)
     # The presentation travels with the standalone demo, including offline.
     from io import BytesIO
 
