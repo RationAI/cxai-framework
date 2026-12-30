@@ -1,0 +1,4124 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        
+        
+        
+        <link rel="shortcut icon" href="img/favicon.ico">
+        <title>Methods - CXAI Framework</title>
+        <link href="css/bootstrap.min.css" rel="stylesheet">
+        <link href="css/fontawesome.min.css" rel="stylesheet">
+        <link href="css/brands.min.css" rel="stylesheet">
+        <link href="css/solid.min.css" rel="stylesheet">
+        <link href="css/v4-font-face.min.css" rel="stylesheet">
+        <link href="css/base.css" rel="stylesheet">
+        <link id="hljs-light" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" >
+        <link id="hljs-dark" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github-dark.min.css" disabled>
+        <link href="assets/_mkdocstrings.css" rel="stylesheet">
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+        <script>hljs.highlightAll();</script> 
+    </head>
+
+    <body>
+        <div class="navbar fixed-top navbar-expand-lg navbar-dark bg-primary">
+            <div class="container">
+                <a class="navbar-brand" href="index.html">CXAI Framework</a>
+                <!-- Expander button -->
+                <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar-collapse" aria-controls="navbar-collapse" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <!-- Expanded navigation -->
+                <div id="navbar-collapse" class="navbar-collapse collapse">
+                        <!-- Main navigation -->
+                        <ul class="nav navbar-nav">
+                            <li class="nav-item">
+                                <a href="index.html" class="nav-link">Composing explanations</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="api.html" class="nav-link">API</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="methods.html" class="nav-link active" aria-current="page">Methods</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="components.html" class="nav-link">Components</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="extensions.html" class="nav-link">Extensions</a>
+                            </li>
+                        </ul>
+
+                    <ul class="nav navbar-nav ms-md-auto">
+                        <li class="nav-item">
+                            <a href="#" class="nav-link" data-bs-toggle="modal" data-bs-target="#mkdocs_search_modal">
+                                <i class="fa fa-search"></i> Search
+                            </a>
+                        </li>
+                            <li class="nav-item">
+                                <a rel="prev" href="api.html" class="nav-link">
+                                    <i class="fa fa-arrow-left"></i> Previous
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a rel="next" href="components.html" class="nav-link">
+                                    Next <i class="fa fa-arrow-right"></i>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="https://github.com/RationAI/cxai-framework/edit/refactor/method-catalogue/docs/reference/methods.md" class="nav-link"><i class="fa-brands fa-github"></i> Edit on GitHub</a>
+                            </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="row">
+                    <div class="col-md-3"><div class="navbar-expand-md bs-sidebar hidden-print affix" role="complementary">
+    <div class="navbar-header">
+        <button type="button" class="navbar-toggler collapsed" data-bs-toggle="collapse" data-bs-target="#toc-collapse" title="Table of Contents">
+            <span class="fa fa-angle-down"></span>
+        </button>
+    </div>
+
+    
+    <div id="toc-collapse" class="navbar-collapse collapse card bg-body-tertiary">
+        <ul class="nav flex-column">
+            
+            <li class="nav-item" data-bs-level="1"><a href="#methods" class="nav-link">Methods</a>
+              <ul class="nav flex-column">
+            <li class="nav-item" data-bs-level="2"><a href="#cxai.methods" class="nav-link">methods</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+              </ul>
+            </li>
+        </ul>
+    </div>
+</div></div>
+                    <div class="col-md-9" role="main">
+
+<h1 id="methods">Methods</h1>
+<p>Each class defines the components shared by its realizations. Expand its source
+to see how the components connect. Methods that learn parameters expose a
+<code>fit</code> class method. Others accept fitted components directly.</p>
+<pre><code class="language-python">from cxai import compare, guarantees
+from cxai.methods import ICE
+
+print(guarantees(ICE))
+for name, result in compare(&quot;ice&quot;, &quot;mcd&quot;, &quot;tcav&quot;).items():
+    print(name, result.guarantees())
+</code></pre>
+
+
+<div class="doc doc-object doc-module">
+
+
+
+<h2 id="cxai.methods" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-module"></code>            <code>cxai.methods</code>
+
+
+</h2>
+
+    <div class="doc doc-contents first">
+
+        <p>Executable methods in the literature comparison.</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="cxai.methods.ACE" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <code>ACE</code>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="            Realization
+
+
+  
+      dataclass
+   (cxai.framework.Realization)" href="api.html#cxai.Realization">Realization</a>[<span title="cxai.methods.ace.X">X</span>, <span title="cxai.methods.ace.Z">Z</span>, <span title="cxai.methods.ace.Y">Y</span>, <span title="cxai.methods.ace.W">W</span>]</code></p>
+
+
+
+        <p>ACE.</p>
+<p>Use fitted segment separators to measure class sensitivity. The reviewed
+localization requires a segment assignment function for each input.</p>
+<p>Family: Unsupervised post hoc</p>
+<p>Citation: <a href="https://proceedings.neurips.cc/paper/2019/hash/77d2afcb31f6493e350fca61764efb9a-Abstract.html">https://proceedings.neurips.cc/paper/2019/hash/77d2afcb31f6493e350fca61764efb9a-Abstract.html</a></p>
+
+
+
+
+
+
+
+
+              <details class="mkdocstrings-source">
+                <summary>Source code in <code>src/cxai/methods/ace.py</code></summary>
+                <pre class="highlight"><code class="language-python">class ACE(Realization[X, Z, Y, W]):
+    """ACE.
+
+    Use fitted segment separators to measure class sensitivity. The reviewed
+    localization requires a segment assignment function for each input.
+
+    Family: Unsupervised post hoc
+
+    Citation: &lt;https://proceedings.neurips.cc/paper/2019/hash/77d2afcb31f6493e350fca61764efb9a-Abstract.html&gt;
+    """
+
+    extractor = Parameter(Callable)
+    head = Parameter(Callable)
+    separators = Parameter(AffineProbes)
+    segments = Parameter(Callable)
+    h = Layer(extractor)
+    g = Suffix(head)
+
+    k = separators.k
+    pi = separators.probe
+    r_native = OnInputs(
+        density_sensitivity,
+        lambda self, x: (
+            score_gradient(self.g, self.latent(x)),
+            self.separators.directions,
+        ),
+    )
+    r = OnInputs(
+        positive_sensitivity,
+        lambda self, x: (
+            self.separators.directions @ score_gradient(self.g, self.latent(x)),
+        ),
+    )
+    ell = OnInputs(union, lambda self, x, i: (self.segments(x, i),))</code></pre>
+              </details>
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="cxai.methods.AxBenchDiM" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <code>AxBenchDiM</code>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="            Realization
+
+
+  
+      dataclass
+   (cxai.framework.Realization)" href="api.html#cxai.Realization">Realization</a>[<span title="cxai.methods.axbench.X">X</span>, <span title="cxai.methods.axbench.Z">Z</span>, <span title="cxai.methods.axbench.Y">Y</span>, <span title="cxai.methods.axbench.W">W</span>]</code></p>
+
+
+
+        <p>AxBench DiM.</p>
+<p>Project each token state on the normalized difference between positive and
+comparison means. The maximum over tokens is a native score.</p>
+<p>Family: Supervised post hoc</p>
+<p>Citation: <a href="https://arxiv.org/abs/2501.17148">https://arxiv.org/abs/2501.17148</a></p>
+
+
+
+
+
+
+
+
+              <details class="mkdocstrings-source">
+                <summary>Source code in <code>src/cxai/methods/axbench.py</code></summary>
+                <pre class="highlight"><code class="language-python">class AxBenchDiM(Realization[X, Z, Y, W]):
+    """AxBench DiM.
+
+    Project each token state on the normalized difference between positive and
+    comparison means. The maximum over tokens is a native score.
+
+    Family: Supervised post hoc
+
+    Citation: &lt;https://arxiv.org/abs/2501.17148&gt;
+    """
+
+    extractor = Parameter(Callable)
+    head = Parameter(Callable)
+    probes = Parameter(AffineProbes)
+    h = Layer(extractor)
+    g = Suffix(head)
+    k = probes.k
+    pi = probes.probe
+
+    @classmethod
+    def from_means(cls, extractor, head, positive, comparison):
+        """Use one difference of means per concept, with zero intercepts."""
+        if positive.shape != comparison.shape or positive.ndim != 2:
+            raise ValueError("expected matching concept × feature mean matrices")
+        probes = AffineProbes(positive - comparison, positive.new_zeros(len(positive)))
+        return cls(extractor, head, probes)
+
+    alpha_native = partial(spatial_max, dim=0)
+    sigma_native = Aggregate(alpha_native)
+    ell_native = BlockDisplay(identity)</code></pre>
+              </details>
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="cxai.methods.AxBenchDiM.from_means" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python">from_means(extractor, head, positive, comparison)</code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-classmethod"><code>classmethod</code></small>
+  </span>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Use one difference of means per concept, with zero intercepts.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/cxai/methods/axbench.py</code></summary>
+              <pre class="highlight"><code class="language-python">@classmethod
+def from_means(cls, extractor, head, positive, comparison):
+    """Use one difference of means per concept, with zero intercepts."""
+    if positive.shape != comparison.shape or positive.ndim != 2:
+        raise ValueError("expected matching concept × feature mean matrices")
+    probes = AffineProbes(positive - comparison, positive.new_zeros(len(positive)))
+    return cls(extractor, head, probes)</code></pre>
+            </details>
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="cxai.methods.CAR" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <code>CAR</code>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="            Realization
+
+
+  
+      dataclass
+   (cxai.framework.Realization)" href="api.html#cxai.Realization">Realization</a>[<span title="cxai.methods.car.X">X</span>, <span title="cxai.methods.car.Z">Z</span>, <span title="cxai.methods.car.Y">Y</span>, <span title="cxai.methods.car.W">W</span>]</code></p>
+
+
+
+        <p>CAR.</p>
+<p>A kernel classifier determines presence. Relevance compares the score gradient
+with a density difference gradient. Integrated gradients localize that density
+difference from a zero image.</p>
+<p>Family: Supervised post hoc</p>
+<p>Citation: <a href="http://www.proceedings.com/068431-0188.html">http://www.proceedings.com/068431-0188.html</a></p>
+
+
+
+
+
+
+
+
+              <details class="mkdocstrings-source">
+                <summary>Source code in <code>src/cxai/methods/car.py</code></summary>
+                <pre class="highlight"><code class="language-python">class CAR(Realization[X, Z, Y, W]):
+    """CAR.
+
+    A kernel classifier determines presence. Relevance compares the score gradient
+    with a density difference gradient. Integrated gradients localize that density
+    difference from a zero image.
+
+    Family: Supervised post hoc
+
+    Citation: &lt;http://www.proceedings.com/068431-0188.html&gt;
+    """
+
+    extractor = Parameter(Callable)
+    head = Parameter(Callable)
+    probe = Parameter(KernelProbe)
+    positive = Parameter(Tensor)
+    negative = Parameter(Tensor)
+    h = Layer(extractor)
+    g = Suffix(head)
+
+    def k(self):
+        return len(self.positive)
+
+    pi = probe.probe
+    sigma = positive_decision
+
+    def density(self, z, i):
+        return (
+            self.probe.kernel(z, self.positive[i]).mean()
+            - self.probe.kernel(z, self.negative[i]).mean()
+        )
+
+    def detector_map(self, x, i, reference):
+        return detector_ig(lambda v: self.density(self.h(v), i), x, reference)
+
+    def ell_native(self, x, i):
+        return self.detector_map(x, i, torch.zeros_like(x)).sum(-1)
+
+    def r_native(self, x):
+        z = self.latent(x)
+        directions = torch.stack(
+            [score_gradient(lambda v: self.density(v, i), z) for i in range(self.k)]
+        )
+        return density_sensitivity(score_gradient(self.g, z), directions)</code></pre>
+              </details>
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="cxai.methods.GenerativeCBLLM" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <code>GenerativeCBLLM</code>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="            Realization
+
+
+  
+      dataclass
+   (cxai.framework.Realization)" href="api.html#cxai.Realization">Realization</a>[<span title="cxai.methods.cbllm_gen.X">X</span>, <span title="cxai.methods.cbllm_gen.Z">Z</span>, <span title="cxai.methods.cbllm_gen.Y">Y</span>, <span title="cxai.methods.cbllm_gen.W">W</span>]</code></p>
+
+
+
+        <p>CB-LLM generation.</p>
+<p>The selected vocabulary row reads named rectified coordinates followed by
+auxiliary features. The token map reports each named coordinate throughout the
+prefix.</p>
+<p>Family: Supervised ante hoc</p>
+<p>Citation: <a href="https://proceedings.iclr.cc/paper_files/paper/2025/hash/de4ce91dfe56b919ee1c228d6a78f866-Abstract-Conference.html">https://proceedings.iclr.cc/paper_files/paper/2025/hash/de4ce91dfe56b919ee1c228d6a78f866-Abstract-Conference.html</a></p>
+<p>See also the <a href="https://openreview.net/forum?id=db1WNQ79wx">OpenReview discussion</a>.</p>
+
+
+
+
+
+
+
+
+              <details class="mkdocstrings-source">
+                <summary>Source code in <code>src/cxai/methods/cbllm_gen.py</code></summary>
+                <pre class="highlight"><code class="language-python">class GenerativeCBLLM(Realization[X, Z, Y, W]):
+    """CB-LLM generation.
+
+    The selected vocabulary row reads named rectified coordinates followed by
+    auxiliary features. The token map reports each named coordinate throughout the
+    prefix.
+
+    Family: Supervised ante hoc
+
+    Citation: &lt;https://proceedings.iclr.cc/paper_files/paper/2025/hash/de4ce91dfe56b919ee1c228d6a78f866-Abstract-Conference.html&gt;
+
+    See also the [OpenReview discussion](https://openreview.net/forum?id=db1WNQ79wx).
+    """
+
+    token_states = Parameter(Callable)
+    g = Parameter(AffineHead)
+    k = Parameter(int)
+
+    h = FinalState(token_states)
+
+    pi = coordinate
+    sigma_native = identity_readout
+    ell_native = CoordinateHistory(token_states)
+    alpha_native = last
+
+    def validate_parameters(self):
+        if not 0 &lt; self.k &lt; self.g.k:
+            raise ValueError(
+                "expected named coordinates followed by auxiliary coordinates"
+            )</code></pre>
+              </details>
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="cxai.methods.ClassifierCBLLM" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <code>ClassifierCBLLM</code>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="            Realization
+
+
+  
+      dataclass
+   (cxai.framework.Realization)" href="api.html#cxai.Realization">Realization</a>[<span title="cxai.methods.cbllm_cls.X">X</span>, <span title="cxai.methods.cbllm_cls.Z">Z</span>, <span title="cxai.methods.cbllm_cls.Y">Y</span>, <span title="cxai.methods.cbllm_cls.W">W</span>]</code></p>
+
+
+
+        <p>CB-LLM classification.</p>
+<p>The classifier reads rectified concept coordinates. Its signed class terms
+recover the selected logit after adding the bias.</p>
+<p>Family: Supervised ante hoc</p>
+<p>Citation: <a href="https://proceedings.iclr.cc/paper_files/paper/2025/hash/de4ce91dfe56b919ee1c228d6a78f866-Abstract-Conference.html">https://proceedings.iclr.cc/paper_files/paper/2025/hash/de4ce91dfe56b919ee1c228d6a78f866-Abstract-Conference.html</a></p>
+
+
+
+
+
+
+
+
+              <details class="mkdocstrings-source">
+                <summary>Source code in <code>src/cxai/methods/cbllm_cls.py</code></summary>
+                <pre class="highlight"><code class="language-python">class ClassifierCBLLM(Realization[X, Z, Y, W]):
+    """CB-LLM classification.
+
+    The classifier reads rectified concept coordinates. Its signed class terms
+    recover the selected logit after adding the bias.
+
+    Family: Supervised ante hoc
+
+    Citation: &lt;https://proceedings.iclr.cc/paper_files/paper/2025/hash/de4ce91dfe56b919ee1c228d6a78f866-Abstract-Conference.html&gt;
+    """
+
+    extractor = Parameter(Callable)
+    g = Parameter(AffineHead)
+
+    h = Layer(extractor)
+    k = g.k
+    E = D = identity
+    sigma_native = identity_readout
+    phi = AffineTerms(g, D)
+    rho = ReferenceSum(g.bias)
+    r_native = Compose(phi, h)</code></pre>
+              </details>
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="cxai.methods.CBMLogits" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <code>CBMLogits</code>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="            Realization
+
+
+  
+      dataclass
+   (cxai.framework.Realization)" href="api.html#cxai.Realization">Realization</a>[<span title="cxai.methods.cbm_logits.X">X</span>, <span title="cxai.methods.cbm_logits.Z">Z</span>, <span title="cxai.methods.cbm_logits.Y">Y</span>, <span title="cxai.methods.cbm_logits.W">W</span>]</code></p>
+
+
+
+        <p>CBM joint.</p>
+<p>The affine classifier consumes concept logits. Applying a sigmoid to each logit
+gives its reported presence.</p>
+<p>Family: Supervised ante hoc</p>
+<p>Citation: <a href="https://proceedings.mlr.press/v119/koh20a.html">https://proceedings.mlr.press/v119/koh20a.html</a></p>
+
+
+
+
+
+
+
+
+              <details class="mkdocstrings-source">
+                <summary>Source code in <code>src/cxai/methods/cbm_logits.py</code></summary>
+                <pre class="highlight"><code class="language-python">class CBMLogits(Realization[X, Z, Y, W]):
+    """CBM joint.
+
+    The affine classifier consumes concept logits. Applying a sigmoid to each logit
+    gives its reported presence.
+
+    Family: Supervised ante hoc
+
+    Citation: &lt;https://proceedings.mlr.press/v119/koh20a.html&gt;
+    """
+
+    extractor = Parameter(Callable)
+    g = Parameter(AffineHead)
+
+    h = Layer(extractor)
+    k = g.k
+    E = D = identity
+    sigma = sigmoid</code></pre>
+              </details>
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="cxai.methods.CBMProbabilities" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <code>CBMProbabilities</code>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="            Realization
+
+
+  
+      dataclass
+   (cxai.framework.Realization)" href="api.html#cxai.Realization">Realization</a>[<span title="cxai.methods.cbm_prob.X">X</span>, <span title="cxai.methods.cbm_prob.Z">Z</span>, <span title="cxai.methods.cbm_prob.Y">Y</span>, <span title="cxai.methods.cbm_prob.W">W</span>]</code></p>
+
+
+
+        <p>CBM independent.</p>
+<p>The classifier consumes the predicted attribute probabilities directly.</p>
+<p>Family: Supervised ante hoc</p>
+<p>Citation: <a href="https://proceedings.mlr.press/v119/koh20a.html">https://proceedings.mlr.press/v119/koh20a.html</a></p>
+
+
+
+
+
+
+
+
+              <details class="mkdocstrings-source">
+                <summary>Source code in <code>src/cxai/methods/cbm_prob.py</code></summary>
+                <pre class="highlight"><code class="language-python">class CBMProbabilities(Realization[X, Z, Y, W]):
+    """CBM independent.
+
+    The classifier consumes the predicted attribute probabilities directly.
+
+    Family: Supervised ante hoc
+
+    Citation: &lt;https://proceedings.mlr.press/v119/koh20a.html&gt;
+    """
+
+    extractor = Parameter(Callable)
+    g = Parameter(AffineHead)
+
+    h = Attributes(extractor)
+    k = g.k
+    E = D = identity
+    sigma = identity_readout</code></pre>
+              </details>
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="cxai.methods.CBMZero" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <code>CBMZero</code>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="            Realization
+
+
+  
+      dataclass
+   (cxai.framework.Realization)" href="api.html#cxai.Realization">Realization</a>[<span title="cxai.methods.cbm_zero.X">X</span>, <span title="cxai.methods.cbm_zero.Z">Z</span>, <span title="cxai.methods.cbm_zero.Y">Y</span>, <span title="cxai.methods.cbm_zero.W">W</span>]</code></p>
+
+
+
+        <p>CBM-zero.</p>
+<p>Center the selected logit across classes. A full-column-rank affine encoder
+admits a left inverse. The concept weights and offset include the effect of
+this inverse.</p>
+<p>Family: Supervised post hoc</p>
+<p>Citation: <a href="https://proceedings.mlr.press/v280/wang25b.html">https://proceedings.mlr.press/v280/wang25b.html</a></p>
+
+
+
+
+
+
+
+
+              <details class="mkdocstrings-source">
+                <summary>Source code in <code>src/cxai/methods/cbm_zero.py</code></summary>
+                <pre class="highlight"><code class="language-python">class CBMZero(Realization[X, Z, Y, W]):
+    """CBM-zero.
+
+    Center the selected logit across classes. A full-column-rank affine encoder
+    admits a left inverse. The concept weights and offset include the effect of
+    this inverse.
+
+    Family: Supervised post hoc
+
+    Citation: &lt;https://proceedings.mlr.press/v280/wang25b.html&gt;
+    """
+
+    extractor = Parameter(Callable)
+    encoder = Parameter(LeftInverse)
+    g = Parameter(AffineHead)
+    h = Layer(extractor)
+    k = encoder.k
+    E = encoder.encode
+    D = encoder.decode
+    sigma_native = identity_readout
+    phi = AffineTerms(g, D)
+    rho = AffineSum(g, D)
+    r_native = OnInputs(phi, lambda self, x: (self.representations(x),))
+
+    @classmethod
+    def from_classifier(cls, h, encoder, class_weights, class_bias, y):
+        head = AffineHead(
+            class_weights[y] - class_weights.mean(0), class_bias[y] - class_bias.mean()
+        )
+        return cls(h, encoder, head)</code></pre>
+              </details>
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="cxai.methods.CEM" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <code>CEM</code>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="            Realization
+
+
+  
+      dataclass
+   (cxai.framework.Realization)" href="api.html#cxai.Realization">Realization</a>[<span title="cxai.methods.cem.X">X</span>, <span title="cxai.methods.cem.Z">Z</span>, <span title="cxai.methods.cem.Y">Y</span>, <span title="cxai.methods.cem.W">W</span>]</code></p>
+
+
+
+        <p>CEM.</p>
+<p>A sigmoid gate mixes each pair of concept embeddings. An affine classifier on
+the mixtures need not be affine in the original pairs.</p>
+<p>Family: Supervised ante hoc</p>
+<p>Citation: <a href="https://arxiv.org/abs/2209.09056">https://arxiv.org/abs/2209.09056</a></p>
+
+
+
+
+
+
+
+
+              <details class="mkdocstrings-source">
+                <summary>Source code in <code>src/cxai/methods/cem.py</code></summary>
+                <pre class="highlight"><code class="language-python">class CEM(Realization[X, Z, Y, W]):
+    """CEM.
+
+    A sigmoid gate mixes each pair of concept embeddings. An affine classifier on
+    the mixtures need not be affine in the original pairs.
+
+    Family: Supervised ante hoc
+
+    Citation: &lt;https://arxiv.org/abs/2209.09056&gt;
+    """
+
+    extractor = Parameter(Callable)
+    k = Parameter(int)
+    sigma = Parameter(SigmoidGate)
+    classifier = Parameter(Callable)
+
+    h = Layer(extractor)
+    E = D = identity
+
+    g = MixedHead(sigma, classifier)</code></pre>
+              </details>
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="cxai.methods.ClassifSAE" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <code>ClassifSAE</code>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="            Realization
+
+
+  
+      dataclass
+   (cxai.framework.Realization)" href="api.html#cxai.Realization">Realization</a>[<span title="cxai.methods.classifsae.X">X</span>, <span title="cxai.methods.classifsae.Z">Z</span>, <span title="cxai.methods.classifsae.Y">Y</span>, <span title="cxai.methods.classifsae.W">W</span>]</code></p>
+
+
+
+        <p>ClassifSAE.</p>
+<p>Extract top-k coordinates from the selected state. The remaining context stays
+outside the concept representation. Integrated gradients use a zero embedding
+baseline.</p>
+<p>Family: Unsupervised post hoc</p>
+<p>Citation: <a href="https://aclanthology.org/2026.findings-eacl.129/">https://aclanthology.org/2026.findings-eacl.129/</a></p>
+
+
+
+
+
+
+
+
+              <details class="mkdocstrings-source">
+                <summary>Source code in <code>src/cxai/methods/classifsae.py</code></summary>
+                <pre class="highlight"><code class="language-python">class ClassifSAE(Realization[X, Z, Y, W]):
+    """ClassifSAE.
+
+    Extract top-k coordinates from the selected state. The remaining context stays
+    outside the concept representation. Integrated gradients use a zero embedding
+    baseline.
+
+    Family: Unsupervised post hoc
+
+    Citation: &lt;https://aclanthology.org/2026.findings-eacl.129/&gt;
+    """
+
+    extractor = Parameter(Callable)
+    head = Parameter(Callable)
+    dictionary = Parameter(TopKDictionary)
+    embeddings = Parameter(Callable)
+    selected_state = Parameter(Callable)
+    h = Layer(extractor)
+    g = Suffix(head)
+
+    k = dictionary.k
+    pi = OnInputs(dictionary.probe, lambda self, z, i: (z[0], i))
+    sigma_native = identity_readout
+
+    def ell_native(self, x, i):
+        values = self.embeddings(x)
+
+        def score(v):
+            return self.dictionary.probe(self.selected_state(v), i)
+
+        return detector_ig(score, values, values.new_zeros(values.shape)).sum(-1)</code></pre>
+              </details>
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="cxai.methods.ConceptSHAP" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <code>ConceptSHAP</code>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="            Realization
+
+
+  
+      dataclass
+   (cxai.framework.Realization)" href="api.html#cxai.Realization">Realization</a>[<span title="cxai.methods.conceptshap.X">X</span>, <span title="cxai.methods.conceptshap.Z">Z</span>, <span title="cxai.methods.conceptshap.Y">Y</span>, <span title="cxai.methods.conceptshap.W">W</span>]</code></p>
+
+
+
+        <p>ConceptSHAP.</p>
+<p>Encode each cell by thresholded concept similarities and apply the fitted
+reconstruction network.</p>
+<p>Family: Unsupervised post hoc</p>
+<p>Citation: <a href="https://papers.nips.cc/paper_files/paper/2020/file/ecb287ff763c169694f682af52c1f309-Paper.pdf">https://papers.nips.cc/paper_files/paper/2020/file/ecb287ff763c169694f682af52c1f309-Paper.pdf</a></p>
+
+
+
+
+
+
+
+
+              <details class="mkdocstrings-source">
+                <summary>Source code in <code>src/cxai/methods/conceptshap.py</code></summary>
+                <pre class="highlight"><code class="language-python">class ConceptSHAP(Realization[X, Z, Y, W]):
+    """ConceptSHAP.
+
+    Encode each cell by thresholded concept similarities and apply the fitted
+    reconstruction network.
+
+    Family: Unsupervised post hoc
+
+    Citation: &lt;https://papers.nips.cc/paper_files/paper/2020/file/ecb287ff763c169694f682af52c1f309-Paper.pdf&gt;
+    """
+
+    extractor = Parameter(Callable)
+    head = Parameter(Callable)
+    dictionary = Parameter(SimilarityDictionary)
+    h = Layer(extractor)
+    g = Suffix(head)
+    k = dictionary.k
+    E = dictionary.encode
+    D = dictionary.decode</code></pre>
+              </details>
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="cxai.methods.CRAFT" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <code>CRAFT</code>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="            Realization
+
+
+  
+      dataclass
+   (cxai.framework.Realization)" href="api.html#cxai.Realization">Realization</a>[<span title="cxai.methods.craft.X">X</span>, <span title="cxai.methods.craft.Z">Z</span>, <span title="cxai.methods.craft.Y">Y</span>, <span title="cxai.methods.craft.W">W</span>]</code></p>
+
+
+
+        <p>CRAFT.</p>
+<p>CRAFT encodes a pooled vector by nonnegative least squares.
+The decoder sums the dictionary rows weighted by their coefficients.
+Sobol indices measure sensitivity to masking coefficients. Their sum need not equal the score.
+The constructor accepts a general scalar head. The fitting helper uses an affine one.</p>
+<p>Family: Unsupervised post hoc</p>
+<p>Citation: <a href="https://arxiv.org/abs/2211.10154">https://arxiv.org/abs/2211.10154</a></p>
+
+
+
+
+
+
+
+
+              <details class="mkdocstrings-source">
+                <summary>Source code in <code>src/cxai/methods/craft.py</code></summary>
+                <pre class="highlight"><code class="language-python">class CRAFT(Realization[X, Z, Y, W]):
+    """CRAFT.
+
+    CRAFT encodes a pooled vector by nonnegative least squares.
+    The decoder sums the dictionary rows weighted by their coefficients.
+    Sobol indices measure sensitivity to masking coefficients. Their sum need not equal the score.
+    The constructor accepts a general scalar head. The fitting helper uses an affine one.
+
+    Family: Unsupervised post hoc
+
+    Citation: &lt;https://arxiv.org/abs/2211.10154&gt;
+    """
+
+    features = Parameter(Callable)
+    g = Parameter(Suffix)
+    dictionary = Parameter(NMF)
+
+    h = PooledLayer(features)
+    k = dictionary.k
+    E = dictionary.encode
+    D = dictionary.decode
+    sigma_native = identity_readout
+    r_native = OnInputs(
+        sobol,
+        lambda self, x: (
+            lambda w: self.g(self.D(w)),
+            self.representations(x),
+            *self.masks.unbind(),
+        ),
+    )
+    ell = OnInputs(detector_cam, lambda self, x, i: self._cam_inputs(x, i))
+
+    def validate_parameters(self):
+        head = self.g.head if isinstance(self.g, Suffix) else self.g
+        if (
+            isinstance(head, AffineHead)
+            and head.weight.shape != self.dictionary.U.shape[1:]
+        ):
+            raise ValueError(
+                "the dictionary and head must use the same feature channels"
+            )
+
+    @cached_property
+    def masks(self):
+        """Reuse the same independent masks across inputs."""
+        u = self.dictionary.U
+        return torch.rand(
+            2,
+            128,
+            self.k,
+            dtype=u.dtype,
+            generator=torch.Generator(device=u.device).manual_seed(0),
+            device=u.device,
+        )
+
+    def _cam_inputs(self, x, i):
+        z = self.features(x)
+        # NNLS is locally linear on a fixed active set. Choose zero derivative at ties.
+        active = self.E(z.mean((0, 1))) &gt; 0
+        gradient = torch.zeros_like(z[0, 0])
+        if active[i]:
+            inverse = torch.linalg.pinv(self.dictionary.U[active])
+            gradient = inverse[:, active[:i].sum()]
+        size = (
+            x.shape[-2:]
+            if getattr(self.features, "channels_first", False)
+            else x.shape[:2]
+        )
+        return z, gradient.expand_as(z) / (z.shape[0] * z.shape[1]), size
+
+    @classmethod
+    def fit(cls, model, crops, *, k, seed=0, max_iter=500):
+        """Use preprocessed fitting crops, one pooled observation per crop."""
+        states = (z.mean((0, 1)) for z in image_fields(model, crops))
+        dictionary = fit_nmf(states, k, seed=seed, max_iter=max_iter)
+        return cls.from_dictionary(model, dictionary)
+
+    @classmethod
+    def from_dictionary(cls, model, dictionary):
+        if not isinstance(model.g, GAP):
+            raise ValueError("CRAFT requires pooled features and a scalar affine head")
+
+        head = AffineHead(model.g.weight, model.g.bias)
+        return cls(model.h, Suffix(head) if cls.g.kind is Suffix else head, dictionary)</code></pre>
+              </details>
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h4 id="cxai.methods.CRAFT.masks" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <code class="highlight language-python">masks</code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-cached"><code>cached</code></small>
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Reuse the same independent masks across inputs.</p>
+
+    </div>
+
+</div>
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="cxai.methods.CRAFT.fit" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python">fit(model, crops, *, k, seed=0, max_iter=500)</code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-classmethod"><code>classmethod</code></small>
+  </span>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Use preprocessed fitting crops, one pooled observation per crop.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/cxai/methods/craft.py</code></summary>
+              <pre class="highlight"><code class="language-python">@classmethod
+def fit(cls, model, crops, *, k, seed=0, max_iter=500):
+    """Use preprocessed fitting crops, one pooled observation per crop."""
+    states = (z.mean((0, 1)) for z in image_fields(model, crops))
+    dictionary = fit_nmf(states, k, seed=seed, max_iter=max_iter)
+    return cls.from_dictionary(model, dictionary)</code></pre>
+            </details>
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="cxai.methods.CRP" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <code>CRP</code>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="            Realization
+
+
+  
+      dataclass
+   (cxai.framework.Realization)" href="api.html#cxai.Realization">Realization</a>[<span title="cxai.methods.crp.X">X</span>, <span title="cxai.methods.crp.Z">Z</span>, <span title="cxai.methods.crp.Y">Y</span>, <span title="cxai.methods.crp.W">W</span>]</code></p>
+
+
+
+        <p>CRP.</p>
+<p>Condition propagation on each channel. The layer rule propagates the selected
+score and the input rule propagates one channel’s seed to RGB. Recovery
+requires conservation up to the reference offset.</p>
+<p>Family: Unsupervised post hoc</p>
+<p>Citation: <a href="https://doi.org/10.1038/s42256-023-00711-8">https://doi.org/10.1038/s42256-023-00711-8</a></p>
+
+
+
+
+
+
+
+
+              <details class="mkdocstrings-source">
+                <summary>Source code in <code>src/cxai/methods/crp.py</code></summary>
+                <pre class="highlight"><code class="language-python">class CRP(Realization[X, Z, Y, W]):
+    """CRP.
+
+    Condition propagation on each channel. The layer rule propagates the selected
+    score and the input rule propagates one channel’s seed to RGB. Recovery
+    requires conservation up to the reference offset.
+
+    Family: Unsupervised post hoc
+
+    Citation: &lt;https://doi.org/10.1038/s42256-023-00711-8&gt;
+    """
+
+    extractor = Parameter(Callable)
+    head = Parameter(Callable)
+    channels = Parameter(int)
+    to_layer = Parameter(Callable)
+    to_input = Parameter(Callable)
+    reference = Parameter(Real, default=0.0)
+    h = Layer(extractor)
+    g = Suffix(head)
+
+    def k(self):
+        return self.channels
+
+    E = D = identity
+
+    alpha_native = spatial_sum
+    sigma_native = Aggregate(alpha_native)
+    ell_native = ChannelMap(h, to_input)
+    phi = ChannelAttribution(to_layer)
+    rho = ReferenceSum(reference)
+    r_native = Compose(phi, h)
+    ell_attr = OnInputs(
+        signed_field,
+        lambda self, x: (
+            conditioned_maps(x, self.to_layer(self.latent(x)), self.to_input),
+        ),
+    )
+    alpha_attr = spatial_sum</code></pre>
+              </details>
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="cxai.methods.DCR" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <code>DCR</code>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="            Realization
+
+
+  
+      dataclass
+   (cxai.framework.Realization)" href="api.html#cxai.Realization">Realization</a>[<span title="cxai.methods.dcr.X">X</span>, <span title="cxai.methods.dcr.Z">Z</span>, <span title="cxai.methods.dcr.Y">Y</span>, <span title="cxai.methods.dcr.W">W</span>]</code></p>
+
+
+
+        <p>DCR.</p>
+<p>DCR keeps each embedding and its predicted truth degree.
+Supply a fitted embedding extractor, the concept count and a class-specific rule gate.
+For literal truth t and class gate q, the inferred term is
+<code>max(1 - q, t)</code>. The prediction is the minimum over terms.
+The optional indicator marks all minimizing literals, including ties. It differs from the gate.</p>
+<p>Family: Supervised ante hoc</p>
+<p>Citation: <a href="https://proceedings.mlr.press/v202/barbiero23a.html">https://proceedings.mlr.press/v202/barbiero23a.html</a></p>
+
+
+
+
+
+
+
+
+              <details class="mkdocstrings-source">
+                <summary>Source code in <code>src/cxai/methods/dcr.py</code></summary>
+                <pre class="highlight"><code class="language-python">class DCR(Realization[X, Z, Y, W]):
+    """DCR.
+
+    DCR keeps each embedding and its predicted truth degree.
+    Supply a fitted embedding extractor, the concept count and a class-specific rule gate.
+    For literal truth t and class gate q, the inferred term is
+    `max(1 - q, t)`. The prediction is the minimum over terms.
+    The optional indicator marks all minimizing literals, including ties. It differs from the gate.
+
+    Family: Supervised ante hoc
+
+    Citation: &lt;https://proceedings.mlr.press/v202/barbiero23a.html&gt;
+    """
+
+    h = Parameter(Layer)
+    k = Parameter(int)
+    rule = Parameter(RuleGate)
+
+    E = D = identity
+    sigma = LastCoordinate()
+    r = Compose(rule, h)
+    phi = rule.literals
+    rho = Minimum()
+    g = Suffix(Compose(rho, phi))</code></pre>
+              </details>
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="cxai.methods.DNCBM" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <code>DNCBM</code>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="            Realization
+
+
+  
+      dataclass
+   (cxai.framework.Realization)" href="api.html#cxai.Realization">Realization</a>[<span title="cxai.methods.dn_cbm.X">X</span>, <span title="cxai.methods.dn_cbm.Z">Z</span>, <span title="cxai.methods.dn_cbm.Y">Y</span>, <span title="cxai.methods.dn_cbm.W">W</span>]</code></p>
+
+
+
+        <p>DN-CBM.</p>
+<p>Each concept is a rectified sparse coefficient. The selected class row weights
+these coefficients and adds its intercept once.</p>
+<p>Family: Unsupervised ante hoc</p>
+<p>Citation: <a href="https://www.ecva.net/papers/eccv_2024/papers_ECCV/papers/09973.pdf">https://www.ecva.net/papers/eccv_2024/papers_ECCV/papers/09973.pdf</a></p>
+
+
+
+
+
+
+
+
+              <details class="mkdocstrings-source">
+                <summary>Source code in <code>src/cxai/methods/dn_cbm.py</code></summary>
+                <pre class="highlight"><code class="language-python">class DNCBM(Realization[X, Z, Y, W]):
+    """DN-CBM.
+
+    Each concept is a rectified sparse coefficient. The selected class row weights
+    these coefficients and adds its intercept once.
+
+    Family: Unsupervised ante hoc
+
+    Citation: &lt;https://www.ecva.net/papers/eccv_2024/papers_ECCV/papers/09973.pdf&gt;
+    """
+
+    extractor = Parameter(Callable)
+    g = Parameter(AffineHead)
+
+    h = Layer(extractor)
+    k = g.k
+    E = D = identity
+    sigma_native = identity_readout
+    phi = AffineTerms(g, D)
+    rho = ReferenceSum(g.bias)
+    r_native = Compose(phi, h)</code></pre>
+              </details>
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="cxai.methods.FACE" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <code>FACE</code>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="            Realization
+
+
+  
+      dataclass
+   (cxai.framework.Realization)" href="api.html#cxai.Realization">Realization</a>[<span title="cxai.methods.face.X">X</span>, <span title="cxai.methods.face.Z">Z</span>, <span title="cxai.methods.face.Y">Y</span>, <span title="cxai.methods.face.W">W</span>]</code></p>
+
+
+
+        <p>FACE.</p>
+<p>Pool the spatial features before changing coordinates. The head returns the
+entire probability distribution.</p>
+<p>Family: Unsupervised post hoc</p>
+<p>Citation: <a href="https://proceedings.neurips.cc/paper_files/paper/2025/hash/3e59c3d09840b4e40a21a1f2ea771f89-Abstract-Conference.html">https://proceedings.neurips.cc/paper_files/paper/2025/hash/3e59c3d09840b4e40a21a1f2ea771f89-Abstract-Conference.html</a></p>
+
+
+
+
+
+
+
+
+              <details class="mkdocstrings-source">
+                <summary>Source code in <code>src/cxai/methods/face.py</code></summary>
+                <pre class="highlight"><code class="language-python">class FACE(Realization[X, Z, Y, W]):
+    """FACE.
+
+    Pool the spatial features before changing coordinates. The head returns the
+    entire probability distribution.
+
+    Family: Unsupervised post hoc
+
+    Citation: &lt;https://proceedings.neurips.cc/paper_files/paper/2025/hash/3e59c3d09840b4e40a21a1f2ea771f89-Abstract-Conference.html&gt;
+    """
+
+    features = Parameter(Callable)
+    g = Parameter(ProbabilityHead)
+    dictionary = Parameter(LinearDictionary)
+
+    def h(self, x):
+        return self.features(x).mean((0, 1))
+
+    k = dictionary.k
+    E = dictionary.encode
+    D = dictionary.decode</code></pre>
+              </details>
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="cxai.methods.GCExplainer" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <code>GCExplainer</code>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="            Realization
+
+
+  
+      dataclass
+   (cxai.framework.Realization)" href="api.html#cxai.Realization">Realization</a>[<span title="cxai.methods.gcexplainer.X">X</span>, <span title="cxai.methods.gcexplainer.Z">Z</span>, <span title="cxai.methods.gcexplainer.Y">Y</span>, <span title="cxai.methods.gcexplainer.W">W</span>]</code></p>
+
+
+
+        <p>GCExplainer.</p>
+<p>Explain a selected node score through membership in the nearest cluster of node
+states.</p>
+<p>Family: Unsupervised post hoc</p>
+<p>Citation: <a href="https://arxiv.org/abs/2107.11889">https://arxiv.org/abs/2107.11889</a></p>
+
+
+
+
+
+
+
+
+              <details class="mkdocstrings-source">
+                <summary>Source code in <code>src/cxai/methods/gcexplainer.py</code></summary>
+                <pre class="highlight"><code class="language-python">class GCExplainer(Realization[X, Z, Y, W]):
+    """GCExplainer.
+
+    Explain a selected node score through membership in the nearest cluster of node
+    states.
+
+    Family: Unsupervised post hoc
+
+    Citation: &lt;https://arxiv.org/abs/2107.11889&gt;
+    """
+
+    extractor = Parameter(Callable)
+    head = Parameter(Callable)
+    centres = Parameter(Tensor)
+    h = Layer(extractor)
+    g = Suffix(head)
+
+    @cached_property
+    def membership(self):
+        return NearestCentre(self.centres)
+
+    def k(self):
+        return len(self.membership.centres)
+
+    def pi(self, z, i):
+        return self.membership.probe(z, i)
+
+    sigma = identity_readout</code></pre>
+              </details>
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="cxai.methods.GraphCBM" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <code>GraphCBM</code>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="            Realization
+
+
+  
+      dataclass
+   (cxai.framework.Realization)" href="api.html#cxai.Realization">Realization</a>[<span title="cxai.methods.graph_cbm.X">X</span>, <span title="cxai.methods.graph_cbm.Z">Z</span>, <span title="cxai.methods.graph_cbm.Y">Y</span>, <span title="cxai.methods.graph_cbm.W">W</span>]</code></p>
+
+
+
+        <p>Graph CBM.</p>
+<p>The graph classifier uses concept scores. A separate support function returns
+the union of matching rooted subtrees for each concept.</p>
+<p>Family: Supervised ante hoc</p>
+<p>Citation: <a href="https://arxiv.org/abs/2603.02025v1">https://arxiv.org/abs/2603.02025v1</a></p>
+
+
+
+
+
+
+
+
+              <details class="mkdocstrings-source">
+                <summary>Source code in <code>src/cxai/methods/graph_cbm.py</code></summary>
+                <pre class="highlight"><code class="language-python">class GraphCBM(Realization[X, Z, Y, W]):
+    """Graph CBM.
+
+    The graph classifier uses concept scores. A separate support function returns
+    the union of matching rooted subtrees for each concept.
+
+    Family: Supervised ante hoc
+
+    Citation: &lt;https://arxiv.org/abs/2603.02025v1&gt;
+    """
+
+    extractor = Parameter(Callable)
+    g = Parameter(AffineHead)
+
+    occurrence_support = Parameter(Callable)
+
+    h = Layer(extractor)
+    k = g.k
+    E = D = identity
+    sigma_native = identity_readout
+    ell = OnInputs(on_support, lambda self, x, i: (self.occurrence_support(x, i), 1))</code></pre>
+              </details>
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="cxai.methods.HUMCD" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <code>HUMCD</code>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="            Realization
+
+
+  
+      dataclass
+   (cxai.framework.Realization)" href="api.html#cxai.Realization">Realization</a>[<span title="cxai.methods.hu_mcd.X">X</span>, <span title="cxai.methods.hu_mcd.Z">Z</span>, <span title="cxai.methods.hu_mcd.Y">Y</span>, <span title="cxai.methods.hu_mcd.W">W</span>]</code></p>
+
+
+
+        <p>HU-MCD.</p>
+<p>Project a masked image state into subspaces plus a residual. The concept and
+contribution maps use the supplied mask.</p>
+<p>Family: Unsupervised post hoc</p>
+<p>Citation: <a href="https://arxiv.org/abs/2503.18629">https://arxiv.org/abs/2503.18629</a></p>
+
+
+
+
+
+
+
+
+              <details class="mkdocstrings-source">
+                <summary>Source code in <code>src/cxai/methods/hu_mcd.py</code></summary>
+                <pre class="highlight"><code class="language-python">class HUMCD(Realization[X, Z, Y, W]):
+    """HU-MCD.
+
+    Project a masked image state into subspaces plus a residual. The concept and
+    contribution maps use the supplied mask.
+
+    Family: Unsupervised post hoc
+
+    Citation: &lt;https://arxiv.org/abs/2503.18629&gt;
+    """
+
+    extractor = Parameter(Callable)
+    g = Parameter(AffineHead)
+    subspaces = Parameter(Subspaces)
+    h = Layer(extractor)
+    k = subspaces.k
+    E = subspaces.encode
+    D = subspaces.decode
+    phi = AffineTerms(g, D)
+    rho = ReferenceSum(g.bias)
+    r_native = OnInputs(phi, lambda self, x: (self.representations(x),))
+    ell_native = OnInputs(
+        on_support, lambda self, x, i: (x[1], self.representations(x)[..., i].norm())
+    )
+
+    def ell_attr(self, x):
+        return x[1][..., None] * self.attributions(x)</code></pre>
+              </details>
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="cxai.methods.IBD" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <code>IBD</code>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="            Realization
+
+
+  
+      dataclass
+   (cxai.framework.Realization)" href="api.html#cxai.Realization">Realization</a>[<span title="cxai.methods.ibd.X">X</span>, <span title="cxai.methods.ibd.Z">Z</span>, <span title="cxai.methods.ibd.Y">Y</span>, <span title="cxai.methods.ibd.W">W</span>]</code></p>
+
+
+
+        <p>IBD.</p>
+<p>Project each cell onto the concept directions, then weight their means. The
+omitted residual of the class direction prevents recovery from these terms
+alone.</p>
+<p>Family: Supervised post hoc</p>
+<p>Citation: <a href="https://www.ecva.net/papers/eccv_2018/papers_ECCV/papers/Antonio_Torralba_Interpretable_Basis_Decomposition_ECCV_2018_paper.pdf">https://www.ecva.net/papers/eccv_2018/papers_ECCV/papers/Antonio_Torralba_Interpretable_Basis_Decomposition_ECCV_2018_paper.pdf</a></p>
+
+
+
+
+
+
+
+
+              <details class="mkdocstrings-source">
+                <summary>Source code in <code>src/cxai/methods/ibd.py</code></summary>
+                <pre class="highlight"><code class="language-python">class IBD(Realization[X, Z, Y, W]):
+    """IBD.
+
+    Project each cell onto the concept directions, then weight their means. The
+    omitted residual of the class direction prevents recovery from these terms
+    alone.
+
+    Family: Supervised post hoc
+
+    Citation: &lt;https://www.ecva.net/papers/eccv_2018/papers_ECCV/papers/Antonio_Torralba_Interpretable_Basis_Decomposition_ECCV_2018_paper.pdf&gt;
+    """
+
+    extractor = Parameter(Callable)
+    g = Parameter(GAP)
+    bank = Parameter(AffineProbes)
+    weights = Parameter(Tensor)
+    h = Layer(extractor)
+    k = bank.k
+    pi = bank.probe
+    phi = ProjectedTerms(weights)
+    r_native = OnInputs(phi, lambda self, x: (self.representations(x),))
+
+    def validate_parameters(self):
+        if len(self.weights) != self.bank.k:
+            raise ValueError("expected one class coefficient per direction")
+
+    ell_native = AlignedDisplay(resize)
+
+    def ell_attr(self, x):
+        fields = self.bank(self.latent(x)) * self.weights
+        return torch.stack([concept_cam(v, x.shape[:2]) for v in fields.unbind(-1)], -1)</code></pre>
+              </details>
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="cxai.methods.ICE" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <code>ICE</code>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="            Realization
+
+
+  
+      dataclass
+   (cxai.framework.Realization)" href="api.html#cxai.Realization">Realization</a>[<span title="cxai.methods.ice.X">X</span>, <span title="cxai.methods.ice.Z">Z</span>, <span title="cxai.methods.ice.Y">Y</span>, <span title="cxai.methods.ice.W">W</span>]</code></p>
+
+
+
+        <p>ICE NMF.</p>
+<p>ICE uses one nonnegative dictionary across all grid cells.
+Each term multiplies the mean coefficient by the dot product of the
+dictionary row and the class weight. Recovery adds the bias once.
+The thresholded mask loses scale, so its area need not recover the mean coefficient.</p>
+<p>Family: Unsupervised post hoc</p>
+<p>Citation: <a href="https://doi.org/10.1609/aaai.v35i13.17389">https://doi.org/10.1609/aaai.v35i13.17389</a></p>
+
+
+
+
+
+
+
+
+              <details class="mkdocstrings-source">
+                <summary>Source code in <code>src/cxai/methods/ice.py</code></summary>
+                <pre class="highlight"><code class="language-python">class ICE(Realization[X, Z, Y, W]):
+    """ICE NMF.
+
+    ICE uses one nonnegative dictionary across all grid cells.
+    Each term multiplies the mean coefficient by the dot product of the
+    dictionary row and the class weight. Recovery adds the bias once.
+    The thresholded mask loses scale, so its area need not recover the mean coefficient.
+
+    Family: Unsupervised post hoc
+
+    Citation: &lt;https://doi.org/10.1609/aaai.v35i13.17389&gt;
+    """
+
+    h = Parameter(Layer)
+    g = Parameter(GAP)
+    dictionary = Parameter(NMF)
+
+    k = dictionary.k
+    E = dictionary.encode
+    D = dictionary.decode
+    sigma_native = coverage
+    ell = ImageDisplay(mask)
+    phi = SpatialTerms(g, D)
+    rho = ReferenceSum(g.bias)
+    r_native = OnInputs(phi, lambda self, x: (self.representations(x),))
+
+    def validate_parameters(self):
+        if self.dictionary.U.shape[1] != len(self.g.weight):
+            raise ValueError(
+                "dictionary and head must use the same number of feature channels"
+            )
+
+    @classmethod
+    def fit(cls, model, inputs, *, k, seed=0, max_iter=500):
+        """Fit a nonnegative dictionary on selected examples of the target class."""
+        dictionary = fit_nmf(
+            image_fields(model, inputs), k, seed=seed, max_iter=max_iter
+        )
+        return cls(Layer(model.h), model.g, dictionary=dictionary)</code></pre>
+              </details>
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="cxai.methods.ICE.fit" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python">fit(model, inputs, *, k, seed=0, max_iter=500)</code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-classmethod"><code>classmethod</code></small>
+  </span>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Fit a nonnegative dictionary on selected examples of the target class.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/cxai/methods/ice.py</code></summary>
+              <pre class="highlight"><code class="language-python">@classmethod
+def fit(cls, model, inputs, *, k, seed=0, max_iter=500):
+    """Fit a nonnegative dictionary on selected examples of the target class."""
+    dictionary = fit_nmf(
+        image_fields(model, inputs), k, seed=seed, max_iter=max_iter
+    )
+    return cls(Layer(model.h), model.g, dictionary=dictionary)</code></pre>
+            </details>
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="cxai.methods.LaBo" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <code>LaBo</code>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="            Realization
+
+
+  
+      dataclass
+   (cxai.framework.Realization)" href="api.html#cxai.Realization">Realization</a>[<span title="cxai.methods.labo.X">X</span>, <span title="cxai.methods.labo.Z">Z</span>, <span title="cxai.methods.labo.Y">Y</span>, <span title="cxai.methods.labo.W">W</span>]</code></p>
+
+
+
+        <p>LaBo.</p>
+<p>An affine classifier reads a vector of similarities to textual concepts. Each
+similarity is a native score.</p>
+<p>Family: Supervised ante hoc</p>
+<p>Citation: <a href="https://arxiv.org/abs/2211.11158">https://arxiv.org/abs/2211.11158</a></p>
+
+
+
+
+
+
+
+
+              <details class="mkdocstrings-source">
+                <summary>Source code in <code>src/cxai/methods/labo.py</code></summary>
+                <pre class="highlight"><code class="language-python">class LaBo(Realization[X, Z, Y, W]):
+    """LaBo.
+
+    An affine classifier reads a vector of similarities to textual concepts. Each
+    similarity is a native score.
+
+    Family: Supervised ante hoc
+
+    Citation: &lt;https://arxiv.org/abs/2211.11158&gt;
+    """
+
+    extractor = Parameter(Callable)
+    g = Parameter(AffineHead)
+
+    h = Layer(extractor)
+    k = g.k
+    E = D = identity
+    sigma_native = identity_readout</code></pre>
+              </details>
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="cxai.methods.LFCBM" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <code>LFCBM</code>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="            Realization
+
+
+  
+      dataclass
+   (cxai.framework.Realization)" href="api.html#cxai.Realization">Realization</a>[<span title="cxai.methods.lf_cbm.X">X</span>, <span title="cxai.methods.lf_cbm.Z">Z</span>, <span title="cxai.methods.lf_cbm.Y">Y</span>, <span title="cxai.methods.lf_cbm.W">W</span>]</code></p>
+
+
+
+        <p>LF-CBM.</p>
+<p>The head reads concept scores. Native relevance uses absolute class terms,
+while the attribution preserves their signs.</p>
+<p>Family: Supervised ante hoc</p>
+<p>Citation: <a href="https://arxiv.org/abs/2304.06129">https://arxiv.org/abs/2304.06129</a></p>
+
+
+
+
+
+
+
+
+              <details class="mkdocstrings-source">
+                <summary>Source code in <code>src/cxai/methods/lf_cbm.py</code></summary>
+                <pre class="highlight"><code class="language-python">class LFCBM(Realization[X, Z, Y, W]):
+    """LF-CBM.
+
+    The head reads concept scores. Native relevance uses absolute class terms,
+    while the attribution preserves their signs.
+
+    Family: Supervised ante hoc
+
+    Citation: &lt;https://arxiv.org/abs/2304.06129&gt;
+    """
+
+    extractor = Parameter(Callable)
+    g = Parameter(AffineHead)
+
+    h = Layer(extractor)
+    k = g.k
+    E = D = identity
+    sigma_native = identity_readout
+    phi = AffineTerms(g, D)
+    rho = ReferenceSum(g.bias)
+    r_native = Compose(absolute_terms, Compose(phi, h))</code></pre>
+              </details>
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="cxai.methods.MCD" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <code>MCD</code>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="            Realization
+
+
+  
+      dataclass
+   (cxai.framework.Realization)" href="api.html#cxai.Realization">Realization</a>[<span title="cxai.methods.mcd.X">X</span>, <span title="cxai.methods.mcd.Z">Z</span>, <span title="cxai.methods.mcd.Y">Y</span>, <span title="cxai.methods.mcd.W">W</span>]</code></p>
+
+
+
+        <p>MCD.</p>
+<p>MCD decomposes each cell into subspace components and a residual.
+Adding the residual makes reconstruction exact. Each term averages
+the dot product of the cell component and the class weight over cells.
+The displayed norm uses a scale from the full state, so it can depend on other blocks.</p>
+<p>Family: Unsupervised post hoc</p>
+<p>Citation: <a href="https://openreview.net/forum?id=KxBQPz7HKh">https://openreview.net/forum?id=KxBQPz7HKh</a></p>
+
+
+
+
+
+
+
+
+              <details class="mkdocstrings-source">
+                <summary>Source code in <code>src/cxai/methods/mcd.py</code></summary>
+                <pre class="highlight"><code class="language-python">class MCD(Realization[X, Z, Y, W]):
+    """MCD.
+
+    MCD decomposes each cell into subspace components and a residual.
+    Adding the residual makes reconstruction exact. Each term averages
+    the dot product of the cell component and the class weight over cells.
+    The displayed norm uses a scale from the full state, so it can depend on other blocks.
+
+    Family: Unsupervised post hoc
+
+    Citation: &lt;https://openreview.net/forum?id=KxBQPz7HKh&gt;
+    """
+
+    h = Parameter(Layer)
+    g = Parameter(GAP)
+    dictionary = Parameter(Subspaces)
+
+    k = dictionary.k
+    E = dictionary.encode
+    D = dictionary.decode
+    phi = SpatialTerms(g, D)
+    rho = ReferenceSum(g.bias)
+    r_native = OnInputs(phi, lambda self, x: (self.representations(x),))
+
+    def validate_parameters(self):
+        if len(self.dictionary.factors[0][0]) != len(self.g.weight):
+            raise ValueError(
+                "the subspaces and head must use the same feature channels"
+            )
+
+    ell_native = OnInputs(
+        relative_norm,
+        lambda self, x, i: (
+            self.representations(x)[..., i],
+            self.latent(x),
+            self.image_size(x),
+        ),
+    )
+
+    def ell_attr(self, x):
+        fields = component_terms(self.representations(x), weight=self.g.weight)
+        return torch.stack(
+            [concept_cam(v, self.image_size(x)) for v in fields.unbind(-1)], -1
+        )
+
+    @classmethod
+    def fit(cls, model, inputs, *, k, rank=1, seed=0, max_cells=512, sparsity=5):
+        """Discover k subspaces and retain the orthogonal residual as an extra block."""
+        spaces = fit_subspaces(
+            image_fields(model, inputs),
+            k,
+            rank=rank,
+            seed=seed,
+            max_cells=max_cells,
+            sparsity=sparsity,
+        )
+        return cls(Layer(model.h), model.g, spaces)</code></pre>
+              </details>
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="cxai.methods.MCD.fit" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python">fit(model, inputs, *, k, rank=1, seed=0, max_cells=512, sparsity=5)</code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-classmethod"><code>classmethod</code></small>
+  </span>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Discover k subspaces and retain the orthogonal residual as an extra block.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/cxai/methods/mcd.py</code></summary>
+              <pre class="highlight"><code class="language-python">@classmethod
+def fit(cls, model, inputs, *, k, rank=1, seed=0, max_cells=512, sparsity=5):
+    """Discover k subspaces and retain the orthogonal residual as an extra block."""
+    spaces = fit_subspaces(
+        image_fields(model, inputs),
+        k,
+        rank=rank,
+        seed=seed,
+        max_cells=max_cells,
+        sparsity=sparsity,
+    )
+    return cls(Layer(model.h), model.g, spaces)</code></pre>
+            </details>
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="cxai.methods.MLPSAE" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <code>MLPSAE</code>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="            Realization
+
+
+  
+      dataclass
+   (cxai.framework.Realization)" href="api.html#cxai.Realization">Realization</a>[<span title="cxai.methods.mlp_sae.X">X</span>, <span title="cxai.methods.mlp_sae.Z">Z</span>, <span title="cxai.methods.mlp_sae.Y">Y</span>, <span title="cxai.methods.mlp_sae.W">W</span>]</code></p>
+
+
+
+        <p>MLP SAE.</p>
+<p>Encode the MLP activations at each token. The residual stream is an additional
+input to the head, so the dictionary alone does not decode its full input.</p>
+<p>Family: Unsupervised post hoc</p>
+<p>Citation: <a href="https://transformer-circuits.pub/2023/monosemantic-features/index.html">https://transformer-circuits.pub/2023/monosemantic-features/index.html</a></p>
+
+
+
+
+
+
+
+
+              <details class="mkdocstrings-source">
+                <summary>Source code in <code>src/cxai/methods/mlp_sae.py</code></summary>
+                <pre class="highlight"><code class="language-python">class MLPSAE(Realization[X, Z, Y, W]):
+    """MLP SAE.
+
+    Encode the MLP activations at each token. The residual stream is an additional
+    input to the head, so the dictionary alone does not decode its full input.
+
+    Family: Unsupervised post hoc
+
+    Citation: &lt;https://transformer-circuits.pub/2023/monosemantic-features/index.html&gt;
+    """
+
+    extractor = Parameter(Callable)
+    head = Parameter(Callable)
+    dictionary = Parameter(SparseDictionary)
+    h = Layer(extractor)
+    g = Suffix(head)
+
+    k = dictionary.k
+    pi = OnInputs(dictionary.probe, lambda self, z, i: (z[0], i))
+    ell_native = BlockDisplay(identity)</code></pre>
+              </details>
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="cxai.methods.Net2Vec" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <code>Net2Vec</code>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="            Realization
+
+
+  
+      dataclass
+   (cxai.framework.Realization)" href="api.html#cxai.Realization">Realization</a>[<span title="cxai.methods.net2vec.X">X</span>, <span title="cxai.methods.net2vec.Z">Z</span>, <span title="cxai.methods.net2vec.Y">Y</span>, <span title="cxai.methods.net2vec.W">W</span>]</code></p>
+
+
+
+        <p>Net2Vec.</p>
+<p>A logistic probe reads thresholded feature channels. Display a binary mask by
+applying the zero threshold to its interpolated logits.</p>
+<p>Family: Supervised post hoc</p>
+<p>Citation: <a href="https://arxiv.org/abs/1801.03454">https://arxiv.org/abs/1801.03454</a></p>
+
+
+
+
+
+
+
+
+              <details class="mkdocstrings-source">
+                <summary>Source code in <code>src/cxai/methods/net2vec.py</code></summary>
+                <pre class="highlight"><code class="language-python">class Net2Vec(Realization[X, Z, Y, W]):
+    """Net2Vec.
+
+    A logistic probe reads thresholded feature channels. Display a binary mask by
+    applying the zero threshold to its interpolated logits.
+
+    Family: Supervised post hoc
+
+    Citation: &lt;https://arxiv.org/abs/1801.03454&gt;
+    """
+
+    extractor = Parameter(Callable)
+    head = Parameter(Callable)
+    detector = Parameter(SegmentProbe)
+    h = Layer(extractor)
+    g = Suffix(head)
+
+    def k(self):
+        return len(self.detector.bias)
+
+    pi = detector.probe
+    ell = ThresholdDisplay(threshold_display)
+
+    def display(self, v, size, i):
+        return threshold_display(v.logit(), size, 0.0)</code></pre>
+              </details>
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="cxai.methods.NetworkDissection" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <code>NetworkDissection</code>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="            Realization
+
+
+  
+      dataclass
+   (cxai.framework.Realization)" href="api.html#cxai.Realization">Realization</a>[<span title="cxai.methods.network_dissection.X">X</span>, <span title="cxai.methods.network_dissection.Z">Z</span>, <span title="cxai.methods.network_dissection.Y">Y</span>, <span title="cxai.methods.network_dissection.W">W</span>]</code></p>
+
+
+
+        <p>Network Dissection.</p>
+<p>Each channel is a concept field. Its fitted threshold determines the displayed
+input mask.</p>
+<p>Family: Supervised post hoc</p>
+<p>Citation: <a href="https://arxiv.org/abs/1704.05796">https://arxiv.org/abs/1704.05796</a></p>
+
+
+
+
+
+
+
+
+              <details class="mkdocstrings-source">
+                <summary>Source code in <code>src/cxai/methods/network_dissection.py</code></summary>
+                <pre class="highlight"><code class="language-python">class NetworkDissection(Realization[X, Z, Y, W]):
+    """Network Dissection.
+
+    Each channel is a concept field. Its fitted threshold determines the displayed
+    input mask.
+
+    Family: Supervised post hoc
+
+    Citation: &lt;https://arxiv.org/abs/1704.05796&gt;
+    """
+
+    extractor = Parameter(Callable)
+    head = Parameter(Callable)
+    levels = Parameter(Tensor)
+    h = Layer(extractor)
+    g = Suffix(head)
+
+    def k(self):
+        return len(self.levels)
+
+    pi = coordinate
+    ell = ThresholdDisplay(threshold_display, levels=levels)
+
+    def display(self, v, size, i):
+        return threshold_display(v, size, self.levels[i])</code></pre>
+              </details>
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="cxai.methods.PCBM" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <code>PCBM</code>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="            Realization
+
+
+  
+      dataclass
+   (cxai.framework.Realization)" href="api.html#cxai.Realization">Realization</a>[<span title="cxai.methods.pcbm.X">X</span>, <span title="cxai.methods.pcbm.Z">Z</span>, <span title="cxai.methods.pcbm.Y">Y</span>, <span title="cxai.methods.pcbm.W">W</span>]</code></p>
+
+
+
+        <p>PCBM.</p>
+<p>An affine classifier reads all concept projections. No bounded presence readout
+is specified.</p>
+<p>Family: Supervised ante hoc</p>
+<p>Citation: <a href="https://openreview.net/forum?id=nA5AZ8CEyow">https://openreview.net/forum?id=nA5AZ8CEyow</a></p>
+
+
+
+
+
+
+
+
+              <details class="mkdocstrings-source">
+                <summary>Source code in <code>src/cxai/methods/pcbm.py</code></summary>
+                <pre class="highlight"><code class="language-python">class PCBM(Realization[X, Z, Y, W]):
+    """PCBM.
+
+    An affine classifier reads all concept projections. No bounded presence readout
+    is specified.
+
+    Family: Supervised ante hoc
+
+    Citation: &lt;https://openreview.net/forum?id=nA5AZ8CEyow&gt;
+    """
+
+    extractor = Parameter(Callable)
+    g = Parameter(AffineHead)
+
+    h = Layer(extractor)
+    k = g.k
+    E = D = identity</code></pre>
+              </details>
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="cxai.methods.HybridPCBM" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <code>HybridPCBM</code>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="            Realization
+
+
+  
+      dataclass
+   (cxai.framework.Realization)" href="api.html#cxai.Realization">Realization</a>[<span title="cxai.methods.pcbm_h.X">X</span>, <span title="cxai.methods.pcbm_h.Z">Z</span>, <span title="cxai.methods.pcbm_h.Y">Y</span>, <span title="cxai.methods.pcbm_h.W">W</span>]</code></p>
+
+
+
+        <p>PCBM-h.</p>
+<p>The classifier reads both the concept projections and an auxiliary vector. Only
+the first k coordinates are concept blocks.</p>
+<p>Family: Supervised ante hoc</p>
+<p>Citation: <a href="https://openreview.net/forum?id=nA5AZ8CEyow">https://openreview.net/forum?id=nA5AZ8CEyow</a></p>
+
+
+
+
+
+
+
+
+              <details class="mkdocstrings-source">
+                <summary>Source code in <code>src/cxai/methods/pcbm_h.py</code></summary>
+                <pre class="highlight"><code class="language-python">class HybridPCBM(Realization[X, Z, Y, W]):
+    """PCBM-h.
+
+    The classifier reads both the concept projections and an auxiliary vector. Only
+    the first k coordinates are concept blocks.
+
+    Family: Supervised ante hoc
+
+    Citation: &lt;https://openreview.net/forum?id=nA5AZ8CEyow&gt;
+    """
+
+    extractor = Parameter(Callable)
+    g = Parameter(AffineHead)
+    k = Parameter(int)
+    h = Layer(extractor)
+    pi = coordinate
+
+    def validate_parameters(self):
+        if not 0 &lt; self.k &lt; self.g.k:
+            raise ValueError(
+                "expect concept coordinates followed by auxiliary features"
+            )</code></pre>
+              </details>
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="cxai.methods.PIPNet" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <code>PIPNet</code>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="            Realization
+
+
+  
+      dataclass
+   (cxai.framework.Realization)" href="api.html#cxai.Realization">Realization</a>[<span title="cxai.methods.pipnet.X">X</span>, <span title="cxai.methods.pipnet.Z">Z</span>, <span title="cxai.methods.pipnet.Y">Y</span>, <span title="cxai.methods.pipnet.W">W</span>]</code></p>
+
+
+
+        <p>PIP-Net.</p>
+<p>Each concept is a patch response field. The head weights spatial maxima after
+thresholding and reports a class evidence score.</p>
+<p>Family: Unsupervised ante hoc</p>
+<p>Citation: <a href="https://openaccess.thecvf.com/content/CVPR2023/html/Nauta_PIP-Net_Patch-Based_Intuitive_Prototypes_for_Interpretable_Image_Classification_CVPR_2023_paper.html">https://openaccess.thecvf.com/content/CVPR2023/html/Nauta_PIP-Net_Patch-Based_Intuitive_Prototypes_for_Interpretable_Image_Classification_CVPR_2023_paper.html</a></p>
+
+
+
+
+
+
+
+
+              <details class="mkdocstrings-source">
+                <summary>Source code in <code>src/cxai/methods/pipnet.py</code></summary>
+                <pre class="highlight"><code class="language-python">class PIPNet(Realization[X, Z, Y, W]):
+    """PIP-Net.
+
+    Each concept is a patch response field. The head weights spatial maxima after
+    thresholding and reports a class evidence score.
+
+    Family: Unsupervised ante hoc
+
+    Citation: &lt;https://openaccess.thecvf.com/content/CVPR2023/html/Nauta_PIP-Net_Patch-Based_Intuitive_Prototypes_for_Interpretable_Image_Classification_CVPR_2023_paper.html&gt;
+    """
+
+    extractor = Parameter(Callable)
+    g = Parameter(MaxHead)
+
+    h = Layer(extractor)
+    k = g.k
+    E = D = identity
+    sigma = occurrence
+    ell = AlignedDisplay(relative_display)
+    phi = g.terms
+    rho = ReferenceSum(g.bias)
+    r_native = Compose(phi, h)</code></pre>
+              </details>
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="cxai.methods.ProtGNN" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <code>ProtGNN</code>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="            Realization
+
+
+  
+      dataclass
+   (cxai.framework.Realization)" href="api.html#cxai.Realization">Realization</a>[<span title="cxai.methods.protgnn.X">X</span>, <span title="cxai.methods.protgnn.Z">Z</span>, <span title="cxai.methods.protgnn.Y">Y</span>, <span title="cxai.methods.protgnn.W">W</span>]</code></p>
+
+
+
+        <p>ProtGNN.</p>
+<p>The classifier reads graph similarities to learned prototypes. Each similarity
+forms one concept block.</p>
+<p>Family: Unsupervised ante hoc</p>
+<p>Citation: <a href="https://ojs.aaai.org/index.php/AAAI/article/view/20898">https://ojs.aaai.org/index.php/AAAI/article/view/20898</a></p>
+
+
+
+
+
+
+
+
+              <details class="mkdocstrings-source">
+                <summary>Source code in <code>src/cxai/methods/protgnn.py</code></summary>
+                <pre class="highlight"><code class="language-python">class ProtGNN(Realization[X, Z, Y, W]):
+    """ProtGNN.
+
+    The classifier reads graph similarities to learned prototypes. Each similarity
+    forms one concept block.
+
+    Family: Unsupervised ante hoc
+
+    Citation: &lt;https://ojs.aaai.org/index.php/AAAI/article/view/20898&gt;
+    """
+
+    extractor = Parameter(Callable)
+    g = Parameter(AffineHead)
+
+    h = Layer(extractor)
+    k = g.k
+    E = D = identity
+    sigma_native = identity_readout</code></pre>
+              </details>
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="cxai.methods.ProtoPNet" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <code>ProtoPNet</code>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="            Realization
+
+
+  
+      dataclass
+   (cxai.framework.Realization)" href="api.html#cxai.Realization">Realization</a>[<span title="cxai.methods.protopnet.X">X</span>, <span title="cxai.methods.protopnet.Z">Z</span>, <span title="cxai.methods.protopnet.Y">Y</span>, <span title="cxai.methods.protopnet.W">W</span>]</code></p>
+
+
+
+        <p>ProtoPNet.</p>
+<p>The head weights each prototype’s largest patch similarity. The displayed field
+retains the spatial variation of that similarity.</p>
+<p>Family: Unsupervised ante hoc</p>
+<p>Citation: <a href="https://proceedings.neurips.cc/paper/2019/hash/adf7ee2dcf142b0e11888e72b43fcb75-Abstract.html">https://proceedings.neurips.cc/paper/2019/hash/adf7ee2dcf142b0e11888e72b43fcb75-Abstract.html</a></p>
+
+
+
+
+
+
+
+
+              <details class="mkdocstrings-source">
+                <summary>Source code in <code>src/cxai/methods/protopnet.py</code></summary>
+                <pre class="highlight"><code class="language-python">class ProtoPNet(Realization[X, Z, Y, W]):
+    """ProtoPNet.
+
+    The head weights each prototype’s largest patch similarity. The displayed field
+    retains the spatial variation of that similarity.
+
+    Family: Unsupervised ante hoc
+
+    Citation: &lt;https://proceedings.neurips.cc/paper/2019/hash/adf7ee2dcf142b0e11888e72b43fcb75-Abstract.html&gt;
+    """
+
+    extractor = Parameter(Callable)
+    g = Parameter(MaxHead)
+
+    h = Layer(extractor)
+    k = g.k
+    E = D = identity
+    sigma_native = occurrence
+    ell = AlignedDisplay(relative_display)
+    phi = g.terms
+    rho = ReferenceSum(g.bias)
+    r_native = Compose(phi, h)</code></pre>
+              </details>
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="cxai.methods.ProtoPool" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <code>ProtoPool</code>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="            Realization
+
+
+  
+      dataclass
+   (cxai.framework.Realization)" href="api.html#cxai.Realization">Realization</a>[<span title="cxai.methods.protopool.X">X</span>, <span title="cxai.methods.protopool.Z">Z</span>, <span title="cxai.methods.protopool.Y">Y</span>, <span title="cxai.methods.protopool.W">W</span>]</code></p>
+
+
+
+        <p>ProtoPool.</p>
+<p>With fixed slot assignments, the effective class weights act on each
+prototype’s maximum similarity minus its spatial mean.</p>
+<p>Family: Unsupervised ante hoc</p>
+<p>Citation: <a href="https://www.ecva.net/papers/eccv_2022/papers_ECCV/html/3240_ECCV_2022_paper.php">https://www.ecva.net/papers/eccv_2022/papers_ECCV/html/3240_ECCV_2022_paper.php</a></p>
+
+
+
+
+
+
+
+
+              <details class="mkdocstrings-source">
+                <summary>Source code in <code>src/cxai/methods/protopool.py</code></summary>
+                <pre class="highlight"><code class="language-python">class ProtoPool(Realization[X, Z, Y, W]):
+    """ProtoPool.
+
+    With fixed slot assignments, the effective class weights act on each
+    prototype’s maximum similarity minus its spatial mean.
+
+    Family: Unsupervised ante hoc
+
+    Citation: &lt;https://www.ecva.net/papers/eccv_2022/papers_ECCV/html/3240_ECCV_2022_paper.php&gt;
+    """
+
+    extractor = Parameter(Callable)
+    g = Parameter(FocalHead)
+
+    h = Layer(extractor)
+    k = g.k
+    E = D = identity
+    sigma_native = focal_score
+    ell = AlignedDisplay(relative_display)
+    phi = g.terms
+    rho = ReferenceSum(g.bias)
+    r_native = Compose(phi, h)</code></pre>
+              </details>
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="cxai.methods.ProtoTree" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <code>ProtoTree</code>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="            Realization
+
+
+  
+      dataclass
+   (cxai.framework.Realization)" href="api.html#cxai.Realization">Realization</a>[<span title="cxai.methods.prototree.X">X</span>, <span title="cxai.methods.prototree.Z">Z</span>, <span title="cxai.methods.prototree.Y">Y</span>, <span title="cxai.methods.prototree.W">W</span>]</code></p>
+
+
+
+        <p>ProtoTree.</p>
+<p>Each node routes on a maximum patch probability. A path is a sequence of node
+indices and branch directions. Leaf scores are averaged with their path
+probabilities.</p>
+<p>Family: Unsupervised ante hoc</p>
+<p>Citation: <a href="https://arxiv.org/abs/2012.02046">https://arxiv.org/abs/2012.02046</a></p>
+
+
+
+
+
+
+
+
+              <details class="mkdocstrings-source">
+                <summary>Source code in <code>src/cxai/methods/prototree.py</code></summary>
+                <pre class="highlight"><code class="language-python">class ProtoTree(Realization[X, Z, Y, W]):
+    """ProtoTree.
+
+    Each node routes on a maximum patch probability. A path is a sequence of node
+    indices and branch directions. Leaf scores are averaged with their path
+    probabilities.
+
+    Family: Unsupervised ante hoc
+
+    Citation: &lt;https://arxiv.org/abs/2012.02046&gt;
+    """
+
+    patch_probabilities = Parameter(Callable)
+    paths = Parameter(Sequence)
+    leaf_probabilities = Parameter(Tensor)
+
+    def k(self):
+        return 1 + max(index for path in self.paths for index, _ in path)
+
+    def h(self, x):
+        return self.patch_probabilities(x).amax((0, 1))
+
+    def g(self, w):
+        terms = []
+        for path, leaf in zip(self.paths, self.leaf_probabilities, strict=True):
+            mass = w.new_ones(())
+            for index, right in path:
+                mass = mass * (w[index] if right else 1 - w[index])
+            terms.append(mass * leaf)
+        return torch.stack(terms).sum()
+
+    E = D = identity
+    sigma = identity_readout
+    ell = OnInputs(
+        relative_display,
+        lambda self, x, i: (self.patch_probabilities(x)[..., i], x.shape[:2]),
+    )</code></pre>
+              </details>
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="cxai.methods.ResidualSAE" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <code>ResidualSAE</code>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="            Realization
+
+
+  
+      dataclass
+   (cxai.framework.Realization)" href="api.html#cxai.Realization">Realization</a>[<span title="cxai.methods.residual_sae.X">X</span>, <span title="cxai.methods.residual_sae.Z">Z</span>, <span title="cxai.methods.residual_sae.Y">Y</span>, <span title="cxai.methods.residual_sae.W">W</span>]</code></p>
+
+
+
+        <p>Residual SAE.</p>
+<p>Apply the same sparse dictionary at every token in the residual stream. The
+token sequence of coefficients localizes each feature.</p>
+<p>Family: Unsupervised post hoc</p>
+<p>Citation: <a href="https://transformer-circuits.pub/2024/scaling-monosemanticity/index.html">https://transformer-circuits.pub/2024/scaling-monosemanticity/index.html</a></p>
+
+
+
+
+
+
+
+
+              <details class="mkdocstrings-source">
+                <summary>Source code in <code>src/cxai/methods/residual_sae.py</code></summary>
+                <pre class="highlight"><code class="language-python">class ResidualSAE(Realization[X, Z, Y, W]):
+    """Residual SAE.
+
+    Apply the same sparse dictionary at every token in the residual stream. The
+    token sequence of coefficients localizes each feature.
+
+    Family: Unsupervised post hoc
+
+    Citation: &lt;https://transformer-circuits.pub/2024/scaling-monosemanticity/index.html&gt;
+    """
+
+    extractor = Parameter(Callable)
+    head = Parameter(Callable)
+    dictionary = Parameter(SparseDictionary)
+    h = Layer(extractor)
+    g = Suffix(head)
+    k = dictionary.k
+    E = dictionary.encode
+    D = dictionary.decode
+    ell_native = BlockDisplay(identity)</code></pre>
+              </details>
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="cxai.methods.SASA" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <code>SASA</code>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="            Realization
+
+
+  
+      dataclass
+   (cxai.framework.Realization)" href="api.html#cxai.Realization">Realization</a>[<span title="cxai.methods.sasa.X">X</span>, <span title="cxai.methods.sasa.Z">Z</span>, <span title="cxai.methods.sasa.Y">Y</span>, <span title="cxai.methods.sasa.W">W</span>]</code></p>
+
+
+
+        <p>SASA.</p>
+<p>Each concept is a group of coefficients. Keep the highest-norm groups, decode
+linearly and display group norms at each token.</p>
+<p>Family: Unsupervised post hoc</p>
+<p>Citation: <a href="https://arxiv.org/abs/2606.06333">https://arxiv.org/abs/2606.06333</a></p>
+
+
+
+
+
+
+
+
+              <details class="mkdocstrings-source">
+                <summary>Source code in <code>src/cxai/methods/sasa.py</code></summary>
+                <pre class="highlight"><code class="language-python">class SASA(Realization[X, Z, Y, W]):
+    """SASA.
+
+    Each concept is a group of coefficients. Keep the highest-norm groups, decode
+    linearly and display group norms at each token.
+
+    Family: Unsupervised post hoc
+
+    Citation: &lt;https://arxiv.org/abs/2606.06333&gt;
+    """
+
+    extractor = Parameter(Callable)
+    head = Parameter(Callable)
+    dictionary = Parameter(GroupDictionary)
+    h = Layer(extractor)
+    g = Suffix(head)
+    k = dictionary.k
+    E = dictionary.encode
+    D = dictionary.decode
+    ell_native = BlockDisplay(norm_map)</code></pre>
+              </details>
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="cxai.methods.SelectiveCBM" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <code>SelectiveCBM</code>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="            Realization
+
+
+  
+      dataclass
+   (cxai.framework.Realization)" href="api.html#cxai.Realization">Realization</a>[<span title="cxai.methods.selective_cbm.X">X</span>, <span title="cxai.methods.selective_cbm.Z">Z</span>, <span title="cxai.methods.selective_cbm.Y">Y</span>, <span title="cxai.methods.selective_cbm.W">W</span>]</code></p>
+
+
+
+        <p>Selective CBM.</p>
+<p>An affine head scores the selected concept coordinates. The native importance
+takes absolute values of the signed class terms.</p>
+<p>Family: Unsupervised ante hoc</p>
+<p>Citation: <a href="https://openreview.net/forum?id=PMO30TLI4l">https://openreview.net/forum?id=PMO30TLI4l</a></p>
+
+
+
+
+
+
+
+
+              <details class="mkdocstrings-source">
+                <summary>Source code in <code>src/cxai/methods/selective_cbm.py</code></summary>
+                <pre class="highlight"><code class="language-python">class SelectiveCBM(Realization[X, Z, Y, W]):
+    """Selective CBM.
+
+    An affine head scores the selected concept coordinates. The native importance
+    takes absolute values of the signed class terms.
+
+    Family: Unsupervised ante hoc
+
+    Citation: &lt;https://openreview.net/forum?id=PMO30TLI4l&gt;
+    """
+
+    extractor = Parameter(Callable)
+    g = Parameter(AffineHead)
+
+    h = Layer(extractor)
+    k = g.k
+    E = D = identity
+    sigma_native = identity_readout
+    phi = AffineTerms(g, D)
+    rho = ReferenceSum(g.bias)
+    r_native = Compose(absolute_terms, Compose(phi, h))</code></pre>
+              </details>
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="cxai.methods.SENN" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <code>SENN</code>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="            Realization
+
+
+  
+      dataclass
+   (cxai.framework.Realization)" href="api.html#cxai.Realization">Realization</a>[<span title="cxai.methods.senn.X">X</span>, <span title="cxai.methods.senn.Z">Z</span>, <span title="cxai.methods.senn.Y">Y</span>, <span title="cxai.methods.senn.W">W</span>]</code></p>
+
+
+
+        <p>SENN.</p>
+<p>Each block contains a response and a coefficient. The native readouts expose
+them separately. Recovery multiplies each pair and sums the products.</p>
+<p>Family: Unsupervised ante hoc</p>
+<p>Citation: <a href="https://proceedings.neurips.cc/paper_files/paper/2018/file/3e9f0fc9b2f89e043bc6233994dfcf76-Paper.pdf">https://proceedings.neurips.cc/paper_files/paper/2018/file/3e9f0fc9b2f89e043bc6233994dfcf76-Paper.pdf</a></p>
+
+
+
+
+
+
+
+
+              <details class="mkdocstrings-source">
+                <summary>Source code in <code>src/cxai/methods/senn.py</code></summary>
+                <pre class="highlight"><code class="language-python">class SENN(Realization[X, Z, Y, W]):
+    """SENN.
+
+    Each block contains a response and a coefficient. The native readouts expose
+    them separately. Recovery multiplies each pair and sums the products.
+
+    Family: Unsupervised ante hoc
+
+    Citation: &lt;https://proceedings.neurips.cc/paper_files/paper/2018/file/3e9f0fc9b2f89e043bc6233994dfcf76-Paper.pdf&gt;
+    """
+
+    extractor = Parameter(Callable)
+    k = Parameter(int)
+    h = Layer(extractor)
+    E = D = identity
+
+    def sigma_native(self, v, i):
+        return v[0]
+
+    r_native = Compose(coefficient, h)
+    phi = response_weight_pairs
+    rho = sum_products
+    g = Suffix(Compose(rho, phi))</code></pre>
+              </details>
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="cxai.methods.TCAV" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <code>TCAV</code>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="            Realization
+
+
+  
+      dataclass
+   (cxai.framework.Realization)" href="api.html#cxai.Realization">Realization</a>[<span title="cxai.methods.tcav.X">X</span>, <span title="cxai.methods.tcav.Z">Z</span>, <span title="cxai.methods.tcav.Y">Y</span>, <span title="cxai.methods.tcav.W">W</span>]</code></p>
+
+
+
+        <p>TCAV.</p>
+<p>TCAV uses oriented unit normals and normalized intercepts.
+Presence tests for a positive margin. Relevance tests whether the directional
+derivative of the score along the normal is positive.
+Averaging the latter over a class gives the cohort score. Neither test defines
+a decomposition of the logit.</p>
+<p>Family: Supervised post hoc</p>
+<p>Citation: <a href="https://proceedings.mlr.press/v80/kim18d.html">https://proceedings.mlr.press/v80/kim18d.html</a></p>
+
+
+
+
+
+
+
+
+              <details class="mkdocstrings-source">
+                <summary>Source code in <code>src/cxai/methods/tcav.py</code></summary>
+                <pre class="highlight"><code class="language-python">class TCAV(Realization[X, Z, Y, W]):
+    """TCAV.
+
+    TCAV uses oriented unit normals and normalized intercepts.
+    Presence tests for a positive margin. Relevance tests whether the directional
+    derivative of the score along the normal is positive.
+    Averaging the latter over a class gives the cohort score. Neither test defines
+    a decomposition of the logit.
+
+    Family: Supervised post hoc
+
+    Citation: &lt;https://proceedings.mlr.press/v80/kim18d.html&gt;
+    """
+
+    h = Parameter(Layer)
+    g = Parameter(Suffix)
+    separators = Parameter(AffineProbes)
+
+    k = separators.k
+    pi = separators.probe
+    collect = stack_concepts
+    sigma = positive_decision
+    r_native = OnInputs(
+        density_sensitivity,
+        lambda self, x: (
+            score_gradient(self.g, self.latent(x)),
+            self.separators.directions,
+        ),
+    )
+    r = OnInputs(positive_sensitivity, lambda self, x: (self.sensitivities(x),))
+
+    @cached_property
+    def state_shape(self):
+        return (self.separators.directions.shape[1],)
+
+    @classmethod
+    def fit(cls, model, inputs, labels):
+        """Fit one bank of oriented separators, one binary label column per concept."""
+        with torch.no_grad():
+            states = [model.h(x) for x in inputs]
+        if not states or any(z.shape != states[0].shape for z in states):
+            raise ValueError("TCAV needs nonempty, equal-shaped fitting states")
+        shape = states[0].shape
+        bank = fit_separators(states, labels)
+
+        return cls.from_separators(model, bank, shape)
+
+    @classmethod
+    def from_separators(cls, model, bank, shape):
+        """Attach fitted separators to the same latent layout and selected output."""
+
+        def h(x):
+            z = model.h(x)
+            if z.shape != shape:
+                raise ValueError("TCAV input has a different latent shape")
+            return z.flatten()
+
+        result = cls(
+            Layer(h),
+            Suffix(lambda z: model.g(z.reshape(shape))),
+            bank,
+        )
+        result.state_shape = tuple(shape)
+        return result
+
+    def sensitivities(self, x: X) -&gt; Tensor:
+        return self.separators.directions @ score_gradient(self.g, self.latent(x))
+
+    def cohort_score(self, class_examples: Iterable[X]) -&gt; Tensor:
+        """Fraction of positive directional tests over examples of the selected class."""
+        tests = [self.relevances(x) for x in class_examples]
+        if not tests:
+            raise ValueError("TCAV needs a nonempty class sample")
+        return torch.stack(tests).mean(0)</code></pre>
+              </details>
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="cxai.methods.TCAV.fit" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python">fit(model, inputs, labels)</code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-classmethod"><code>classmethod</code></small>
+  </span>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Fit one bank of oriented separators, one binary label column per concept.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/cxai/methods/tcav.py</code></summary>
+              <pre class="highlight"><code class="language-python">@classmethod
+def fit(cls, model, inputs, labels):
+    """Fit one bank of oriented separators, one binary label column per concept."""
+    with torch.no_grad():
+        states = [model.h(x) for x in inputs]
+    if not states or any(z.shape != states[0].shape for z in states):
+        raise ValueError("TCAV needs nonempty, equal-shaped fitting states")
+    shape = states[0].shape
+    bank = fit_separators(states, labels)
+
+    return cls.from_separators(model, bank, shape)</code></pre>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="cxai.methods.TCAV.from_separators" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python">from_separators(model, bank, shape)</code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-classmethod"><code>classmethod</code></small>
+  </span>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Attach fitted separators to the same latent layout and selected output.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/cxai/methods/tcav.py</code></summary>
+              <pre class="highlight"><code class="language-python">@classmethod
+def from_separators(cls, model, bank, shape):
+    """Attach fitted separators to the same latent layout and selected output."""
+
+    def h(x):
+        z = model.h(x)
+        if z.shape != shape:
+            raise ValueError("TCAV input has a different latent shape")
+        return z.flatten()
+
+    result = cls(
+        Layer(h),
+        Suffix(lambda z: model.g(z.reshape(shape))),
+        bank,
+    )
+    result.state_shape = tuple(shape)
+    return result</code></pre>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="cxai.methods.TCAV.cohort_score" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python">cohort_score(class_examples: Iterable[X]) -&gt; Tensor</code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Fraction of positive directional tests over examples of the selected class.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/cxai/methods/tcav.py</code></summary>
+              <pre class="highlight"><code class="language-python">def cohort_score(self, class_examples: Iterable[X]) -&gt; Tensor:
+    """Fraction of positive directional tests over examples of the selected class."""
+    tests = [self.relevances(x) for x in class_examples]
+    if not tests:
+        raise ValueError("TCAV needs a nonempty class sample")
+    return torch.stack(tests).mean(0)</code></pre>
+            </details>
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+
+
+
+  </div>
+
+    </div>
+
+</div></div>
+            </div>
+        </div>
+
+        <footer class="col-md-12">
+            <hr>
+            <p>Documentation built with <a href="https://www.mkdocs.org/">MkDocs</a>.</p>
+        </footer>
+        <script src="js/bootstrap.bundle.min.js"></script>
+        <script>
+            var base_url = ".",
+                shortcuts = {"help": 191, "next": 78, "previous": 80, "search": 83};
+        </script>
+        <script src="js/base.js"></script>
+        <script src="search/main.js"></script>
+
+        <div class="modal" id="mkdocs_search_modal" tabindex="-1" role="dialog" aria-labelledby="searchModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="searchModalLabel">Search</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>From here you can search these documents. Enter your search terms below.</p>
+                <form>
+                    <div class="form-group">
+                        <input type="search" class="form-control" placeholder="Search..." id="mkdocs-search-query" title="Type search term here">
+                    </div>
+                </form>
+                <div id="mkdocs-search-results" data-no-results-text="No results found"></div>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div><div class="modal" id="mkdocs_keyboard_modal" tabindex="-1" role="dialog" aria-labelledby="keyboardModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="keyboardModalLabel">Keyboard Shortcuts</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th style="width: 20%;">Keys</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="help shortcut"><kbd>?</kbd></td>
+                    <td>Open this help</td>
+                  </tr>
+                  <tr>
+                    <td class="next shortcut"><kbd>n</kbd></td>
+                    <td>Next page</td>
+                  </tr>
+                  <tr>
+                    <td class="prev shortcut"><kbd>p</kbd></td>
+                    <td>Previous page</td>
+                  </tr>
+                  <tr>
+                    <td class="search shortcut"><kbd>s</kbd></td>
+                    <td>Search</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div>
+
+    </body>
+</html>

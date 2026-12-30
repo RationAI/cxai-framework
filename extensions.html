@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        
+        
+        
+        <link rel="shortcut icon" href="img/favicon.ico">
+        <title>Extensions - CXAI Framework</title>
+        <link href="css/bootstrap.min.css" rel="stylesheet">
+        <link href="css/fontawesome.min.css" rel="stylesheet">
+        <link href="css/brands.min.css" rel="stylesheet">
+        <link href="css/solid.min.css" rel="stylesheet">
+        <link href="css/v4-font-face.min.css" rel="stylesheet">
+        <link href="css/base.css" rel="stylesheet">
+        <link id="hljs-light" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" >
+        <link id="hljs-dark" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github-dark.min.css" disabled>
+        <link href="assets/_mkdocstrings.css" rel="stylesheet">
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+        <script>hljs.highlightAll();</script> 
+    </head>
+
+    <body>
+        <div class="navbar fixed-top navbar-expand-lg navbar-dark bg-primary">
+            <div class="container">
+                <a class="navbar-brand" href="index.html">CXAI Framework</a>
+                <!-- Expander button -->
+                <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar-collapse" aria-controls="navbar-collapse" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <!-- Expanded navigation -->
+                <div id="navbar-collapse" class="navbar-collapse collapse">
+                        <!-- Main navigation -->
+                        <ul class="nav navbar-nav">
+                            <li class="nav-item">
+                                <a href="index.html" class="nav-link">Composing explanations</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="api.html" class="nav-link">API</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="methods.html" class="nav-link">Methods</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="components.html" class="nav-link">Components</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="extensions.html" class="nav-link active" aria-current="page">Extensions</a>
+                            </li>
+                        </ul>
+
+                    <ul class="nav navbar-nav ms-md-auto">
+                        <li class="nav-item">
+                            <a href="#" class="nav-link" data-bs-toggle="modal" data-bs-target="#mkdocs_search_modal">
+                                <i class="fa fa-search"></i> Search
+                            </a>
+                        </li>
+                            <li class="nav-item">
+                                <a rel="prev" href="components.html" class="nav-link">
+                                    <i class="fa fa-arrow-left"></i> Previous
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a rel="next" class="nav-link disabled">
+                                    Next <i class="fa fa-arrow-right"></i>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="https://github.com/RationAI/cxai-framework/edit/refactor/method-catalogue/docs/reference/extensions.md" class="nav-link"><i class="fa-brands fa-github"></i> Edit on GitHub</a>
+                            </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="row">
+                    <div class="col-md-3"><div class="navbar-expand-md bs-sidebar hidden-print affix" role="complementary">
+    <div class="navbar-header">
+        <button type="button" class="navbar-toggler collapsed" data-bs-toggle="collapse" data-bs-target="#toc-collapse" title="Table of Contents">
+            <span class="fa fa-angle-down"></span>
+        </button>
+    </div>
+
+    
+    <div id="toc-collapse" class="navbar-collapse collapse card bg-body-tertiary">
+        <ul class="nav flex-column">
+            
+            <li class="nav-item" data-bs-level="1"><a href="#extensions-and-modifications" class="nav-link">Extensions and modifications</a>
+              <ul class="nav flex-column">
+            <li class="nav-item" data-bs-level="2"><a href="#cxai.extensions.recipes" class="nav-link">recipes</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+              </ul>
+            </li>
+        </ul>
+    </div>
+</div></div>
+                    <div class="col-md-9" role="main">
+
+<h1 id="extensions-and-modifications">Extensions and modifications</h1>
+<p>Use <code>realization.extend(recipe)</code> to add missing components and
+<code>realization.modify(recipe)</code> to replace a readout. Both return a new
+realization that shares the fitted parameters.</p>
+
+
+<div class="doc doc-object doc-module">
+
+
+
+<h2 id="cxai.extensions.recipes" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-module"></code>            <code>cxai.extensions.recipes</code>
+
+
+</h2>
+
+    <div class="doc doc-contents first">
+
+        <p>Reusable extensions and modifications. Concept blocks occupy the final axis.</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="cxai.extensions.recipes.FromLocalization" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <code>FromLocalization</code>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+
+
+
+        <p>Read presence from a bounded display of a single block, on a fixed grid.</p>
+
+
+
+
+
+
+
+
+              <details class="mkdocstrings-source">
+                <summary>Source code in <code>src/cxai/extensions/recipes.py</code></summary>
+                <pre class="highlight"><code class="language-python">@dataclass(frozen=True)
+class FromLocalization:
+    """Read presence from a bounded display of a single block, on a fixed grid."""
+
+    aggregate: Callable
+    size: tuple[int, int] | None = None
+
+    def outputs(self, scope):
+        ell = scope.binding("ell")
+        if self.size is not None:
+            if not isinstance(ell, BlockDisplay) or ell.apply is not mask:
+                raise ValueError("only a relative image mask accepts a grid here")
+            Mask(self.size)
+        elif not isinstance(
+            ell, (_BlockLocalization, FixedScaleNorm)
+        ) or scope.native_only("ell"):
+            raise ValueError("need a display of one block on a fixed grid")
+        return dict(sigma=ActivationFromLocalization, alpha=self.aggregate)
+
+    def bind(self, method):
+        display = getattr(method.ell, "display", None)
+        if self.size is not None:
+            display = Mask(self.size)
+        if display is None:
+            raise ValueError("need a display of one block on a fixed grid")
+        return dict(
+            sigma=ActivationFromLocalization(display, self.aggregate),
+            alpha=self.aggregate,
+        )</code></pre>
+              </details>
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="cxai.extensions.recipes.BlockMap" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <code>BlockMap</code>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+
+
+
+        <p>Display one concept block as a bounded field.</p>
+
+
+
+
+
+
+
+
+              <details class="mkdocstrings-source">
+                <summary>Source code in <code>src/cxai/extensions/recipes.py</code></summary>
+                <pre class="highlight"><code class="language-python">@dataclass(frozen=True)
+class BlockMap:
+    """Display one concept block as a bounded field."""
+
+    display: Callable
+
+    def outputs(self, scope):
+        return dict(ell=self.display)
+
+    def bind(self, method):
+        return dict(ell=_BlockLocalization(self.display, method))</code></pre>
+              </details>
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="cxai.extensions.recipes.Mask" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <code>Mask</code>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+
+
+
+        <p>ICE's relative coefficient mask on a fixed input grid.</p>
+
+
+
+
+
+
+
+
+              <details class="mkdocstrings-source">
+                <summary>Source code in <code>src/cxai/extensions/recipes.py</code></summary>
+                <pre class="highlight"><code class="language-python">@dataclass(frozen=True)
+class Mask:
+    """ICE's relative coefficient mask on a fixed input grid."""
+
+    size: tuple[int, int]
+
+    def __post_init__(self):
+        if len(self.size) != 2 or min(self.size) &lt; 1:
+            raise ValueError("expected a positive height and width for the image grid")
+
+    def __call__(self, field):
+        return mask(field, self.size)</code></pre>
+              </details>
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="cxai.extensions.recipes.FixedScaleNorm" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <code>FixedScaleNorm</code>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+
+
+
+        <p>Bound each cell norm using a fixed positive scale and align to the input.</p>
+
+
+
+
+
+
+
+
+              <details class="mkdocstrings-source">
+                <summary>Source code in <code>src/cxai/extensions/recipes.py</code></summary>
+                <pre class="highlight"><code class="language-python">@dataclass(frozen=True)
+class FixedScaleNorm:
+    """Bound each cell norm using a fixed positive scale and align to the input."""
+
+    size: tuple[int, int]
+    scale: float
+
+    def __post_init__(self):
+        if len(self.size) != 2 or min(self.size) &lt; 1:
+            raise ValueError("expected a positive height and width for the image grid")
+        if not isfinite(self.scale) or self.scale &lt;= 0:
+            raise ValueError("expected a finite positive scale")
+
+    def outputs(self, scope):
+        if not issubclass(kind(owner(scope.binding("pi"), "probe")), Subspaces):
+            raise ValueError("a fixed norm display requires spatial subspace blocks")
+        return dict(ell=self)
+
+    def bind(self, method):
+        return BlockMap(self).bind(method)
+
+    def __call__(self, field):
+        t = norm_map(field)
+        return replicate(rational_presence(t, scale=self.scale), self.size)</code></pre>
+              </details>
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="cxai.extensions.recipes.AffineAttribution" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <code>AffineAttribution</code>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+
+
+
+        <p>Request exact affine block terms and the corresponding reference sum.</p>
+
+
+
+
+
+
+
+
+              <details class="mkdocstrings-source">
+                <summary>Source code in <code>src/cxai/extensions/recipes.py</code></summary>
+                <pre class="highlight"><code class="language-python">@dataclass(frozen=True)
+class AffineAttribution:
+    """Request exact affine block terms and the corresponding reference sum."""
+
+    def outputs(self, scope):
+        from cxai.evaluation.guarantees import is_affine_decoder, is_affine_head
+
+        if not is_affine_head(scope.binding("g")) or not is_affine_decoder(
+            scope.binding("D")
+        ):
+            raise ValueError("affine attribution requires an affine head and decoder")
+        return self.terms(scope.binding("g"), scope.binding("D"))
+
+    @staticmethod
+    def terms(head, decoder):
+        from cxai.components.attribution import unwrap
+        from cxai.components.dictionaries import is_linear_decoder
+
+        rho = (
+            ReferenceSum(unwrap(head).bias)
+            if is_linear_decoder(decoder)
+            else AffineSum(head, decoder)
+        )
+        return dict(phi=AffineTerms(head, decoder), rho=rho)
+
+    def bind(self, method):
+        return self.terms(method.g, method.D)</code></pre>
+              </details>
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="cxai.extensions.recipes.RelevanceFromAttribution" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <code>RelevanceFromAttribution</code>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+
+
+
+        <p>Apply a bounded readout to the joint attribution vector.</p>
+
+
+
+
+
+
+
+
+              <details class="mkdocstrings-source">
+                <summary>Source code in <code>src/cxai/extensions/recipes.py</code></summary>
+                <pre class="highlight"><code class="language-python">@dataclass(frozen=True)
+class RelevanceFromAttribution:
+    """Apply a bounded readout to the joint attribution vector."""
+
+    readout: Callable
+
+    def outputs(self, scope):
+        if not scope.binding("phi"):
+            raise ValueError("relevance from attribution requires attribution terms")
+        if scope.binding("tau"):
+            raise ValueError("the attribution already has a relevance readout")
+        return dict(tau=self.readout, r=relevance_from_attribution)
+
+    def bind(self, method):
+        return dict(
+            tau=self.readout,
+            r=OnInputs(
+                relevance_from_attribution,
+                lambda x: (method.representations(x), method.phi, self.readout),
+            ),
+        )</code></pre>
+              </details>
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="cxai.extensions.recipes.RescaleNativeActivation" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <code>RescaleNativeActivation</code>
+
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+
+
+
+        <p>Retain the native scalar and add its invertible arctangent rescaling.</p>
+
+
+
+
+
+
+
+
+              <details class="mkdocstrings-source">
+                <summary>Source code in <code>src/cxai/extensions/recipes.py</code></summary>
+                <pre class="highlight"><code class="language-python">class RescaleNativeActivation:
+    """Retain the native scalar and add its invertible arctangent rescaling."""
+
+    def outputs(self, scope):
+        if not scope.native_only("sigma"):
+            raise ValueError("expected a native activation without a bounded readout")
+        return dict(sigma=partial(rescale_native, scope.binding("sigma_native")))
+
+    def bind(self, method):
+        return dict(sigma=partial(rescale_native, method.sigma_native))</code></pre>
+              </details>
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="cxai.extensions.recipes.SigmoidActivation" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <code>SigmoidActivation</code>
+
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+
+
+
+        <p>Read each signed separator margin as a soft presence.</p>
+
+
+
+
+
+
+
+
+              <details class="mkdocstrings-source">
+                <summary>Source code in <code>src/cxai/extensions/recipes.py</code></summary>
+                <pre class="highlight"><code class="language-python">class SigmoidActivation:
+    """Read each signed separator margin as a soft presence."""
+
+    def outputs(self, scope):
+        if not issubclass(kind(owner(scope.binding("pi"), "probe")), AffineProbes):
+            raise ValueError("expected signed separator margins")
+        return dict(sigma=sigmoid)
+
+    def bind(self, method):
+        return dict(sigma=sigmoid)</code></pre>
+              </details>
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="cxai.extensions.recipes.FitProbeDecoder" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <code>FitProbeDecoder</code>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+
+
+
+        <p>Fit an affine decoder on calibration states using the existing separators.</p>
+
+
+
+
+
+
+
+
+              <details class="mkdocstrings-source">
+                <summary>Source code in <code>src/cxai/extensions/recipes.py</code></summary>
+                <pre class="highlight"><code class="language-python">@dataclass(frozen=True)
+class FitProbeDecoder:
+    """Fit an affine decoder on calibration states using the existing separators."""
+
+    states: torch.Tensor
+
+    def outputs(self, scope):
+        if not issubclass(kind(owner(scope.binding("pi"), "probe")), AffineProbes):
+            raise ValueError("expected a bank of affine separators")
+        return dict(D=ProbeReconstruction)
+
+    def bind(self, method):
+        probes = method.pi.__self__
+        if self.states.ndim != 2 or self.states.shape[1] != probes.directions.shape[1]:
+            raise ValueError("calibration states must match the latent dimension")
+        decoder = ProbeReconstruction.fit(probes, self.states)
+        return dict(E=decoder.encode, D=decoder.decode)</code></pre>
+              </details>
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="cxai.extensions.recipes.PixelRelevance" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <code>PixelRelevance</code>
+
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+
+
+
+        <p>Distribute bounded relevance using the magnitudes of pixel contributions.</p>
+
+
+
+
+
+
+
+
+              <details class="mkdocstrings-source">
+                <summary>Source code in <code>src/cxai/extensions/recipes.py</code></summary>
+                <pre class="highlight"><code class="language-python">class PixelRelevance:
+    """Distribute bounded relevance using the magnitudes of pixel contributions."""
+
+    def outputs(self, scope):
+        if not (scope.binding("ell_attr") and scope.binding("tau")):
+            raise ValueError(
+                "pixel relevance needs an attribution map and a relevance readout"
+            )
+        return dict(ell_rel=allocate_relevance, alpha_rel=capped_sum)
+
+    def bind(self, method):
+        return dict(
+            ell_rel=OnInputs.after(
+                allocate_relevance, method.attribution_localization, method.relevances
+            ),
+            alpha_rel=capped_sum,
+        )</code></pre>
+              </details>
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="cxai.extensions.recipes.CellContributions" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <code>CellContributions</code>
+
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+
+
+
+        <p>Distribute the signed terms of a pooled dictionary over input pixels.</p>
+
+
+
+
+
+
+
+
+              <details class="mkdocstrings-source">
+                <summary>Source code in <code>src/cxai/extensions/recipes.py</code></summary>
+                <pre class="highlight"><code class="language-python">class CellContributions:
+    """Distribute the signed terms of a pooled dictionary over input pixels."""
+
+    def outputs(self, scope):
+        if not callable(getattr(scope.binding("phi"), "per_cell", None)):
+            raise ValueError("expected pooled per-cell dictionary contributions")
+        return dict(ell_attr=transfer, alpha_attr=spatial_sum)
+
+    def bind(self, method):
+        return dict(
+            ell_attr=OnInputs(
+                transfer,
+                lambda x: (
+                    method.phi.per_cell(method.representations(x)),
+                    method.image_size(x),
+                ),
+            ),
+            alpha_attr=spatial_sum,
+        )</code></pre>
+              </details>
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+
+
+
+  </div>
+
+    </div>
+
+</div></div>
+            </div>
+        </div>
+
+        <footer class="col-md-12">
+            <hr>
+            <p>Documentation built with <a href="https://www.mkdocs.org/">MkDocs</a>.</p>
+        </footer>
+        <script src="js/bootstrap.bundle.min.js"></script>
+        <script>
+            var base_url = ".",
+                shortcuts = {"help": 191, "next": 78, "previous": 80, "search": 83};
+        </script>
+        <script src="js/base.js"></script>
+        <script src="search/main.js"></script>
+
+        <div class="modal" id="mkdocs_search_modal" tabindex="-1" role="dialog" aria-labelledby="searchModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="searchModalLabel">Search</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>From here you can search these documents. Enter your search terms below.</p>
+                <form>
+                    <div class="form-group">
+                        <input type="search" class="form-control" placeholder="Search..." id="mkdocs-search-query" title="Type search term here">
+                    </div>
+                </form>
+                <div id="mkdocs-search-results" data-no-results-text="No results found"></div>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div><div class="modal" id="mkdocs_keyboard_modal" tabindex="-1" role="dialog" aria-labelledby="keyboardModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="keyboardModalLabel">Keyboard Shortcuts</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th style="width: 20%;">Keys</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="help shortcut"><kbd>?</kbd></td>
+                    <td>Open this help</td>
+                  </tr>
+                  <tr>
+                    <td class="next shortcut"><kbd>n</kbd></td>
+                    <td>Next page</td>
+                  </tr>
+                  <tr>
+                    <td class="prev shortcut"><kbd>p</kbd></td>
+                    <td>Previous page</td>
+                  </tr>
+                  <tr>
+                    <td class="search shortcut"><kbd>s</kbd></td>
+                    <td>Search</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div>
+
+    </body>
+</html>

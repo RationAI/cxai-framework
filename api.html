@@ -1,0 +1,2877 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        
+        
+        
+        <link rel="shortcut icon" href="img/favicon.ico">
+        <title>API - CXAI Framework</title>
+        <link href="css/bootstrap.min.css" rel="stylesheet">
+        <link href="css/fontawesome.min.css" rel="stylesheet">
+        <link href="css/brands.min.css" rel="stylesheet">
+        <link href="css/solid.min.css" rel="stylesheet">
+        <link href="css/v4-font-face.min.css" rel="stylesheet">
+        <link href="css/base.css" rel="stylesheet">
+        <link id="hljs-light" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" >
+        <link id="hljs-dark" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github-dark.min.css" disabled>
+        <link href="assets/_mkdocstrings.css" rel="stylesheet">
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+        <script>hljs.highlightAll();</script> 
+    </head>
+
+    <body>
+        <div class="navbar fixed-top navbar-expand-lg navbar-dark bg-primary">
+            <div class="container">
+                <a class="navbar-brand" href="index.html">CXAI Framework</a>
+                <!-- Expander button -->
+                <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar-collapse" aria-controls="navbar-collapse" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <!-- Expanded navigation -->
+                <div id="navbar-collapse" class="navbar-collapse collapse">
+                        <!-- Main navigation -->
+                        <ul class="nav navbar-nav">
+                            <li class="nav-item">
+                                <a href="index.html" class="nav-link">Composing explanations</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="api.html" class="nav-link active" aria-current="page">API</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="methods.html" class="nav-link">Methods</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="components.html" class="nav-link">Components</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="extensions.html" class="nav-link">Extensions</a>
+                            </li>
+                        </ul>
+
+                    <ul class="nav navbar-nav ms-md-auto">
+                        <li class="nav-item">
+                            <a href="#" class="nav-link" data-bs-toggle="modal" data-bs-target="#mkdocs_search_modal">
+                                <i class="fa fa-search"></i> Search
+                            </a>
+                        </li>
+                            <li class="nav-item">
+                                <a rel="prev" href="index.html" class="nav-link">
+                                    <i class="fa fa-arrow-left"></i> Previous
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a rel="next" href="methods.html" class="nav-link">
+                                    Next <i class="fa fa-arrow-right"></i>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="https://github.com/RationAI/cxai-framework/edit/refactor/method-catalogue/docs/reference/api.md" class="nav-link"><i class="fa-brands fa-github"></i> Edit on GitHub</a>
+                            </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="row">
+                    <div class="col-md-3"><div class="navbar-expand-md bs-sidebar hidden-print affix" role="complementary">
+    <div class="navbar-header">
+        <button type="button" class="navbar-toggler collapsed" data-bs-toggle="collapse" data-bs-target="#toc-collapse" title="Table of Contents">
+            <span class="fa fa-angle-down"></span>
+        </button>
+    </div>
+
+    
+    <div id="toc-collapse" class="navbar-collapse collapse card bg-body-tertiary">
+        <ul class="nav flex-column">
+            
+            <li class="nav-item" data-bs-level="1"><a href="#public-api" class="nav-link">Public API</a>
+              <ul class="nav flex-column">
+            <li class="nav-item" data-bs-level="2"><a href="#cxai" class="nav-link">cxai</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#cxai.review.specifications.MethodSpec" class="nav-link">MethodSpec</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#cxai.review.theory.Assessment" class="nav-link">Assessment</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+              </ul>
+            </li>
+        </ul>
+    </div>
+</div></div>
+                    <div class="col-md-9" role="main">
+
+<h1 id="public-api">Public API</h1>
+<p>Start with <code>Realization</code> to assemble an explanation, or choose a <a href="methods.html">method</a>.
+Use <a class="autorefs autorefs-internal" title="            guarantees(method, *, assuming=None)" href="#cxai.guarantees">guarantees</a> to check a structural property and <code>evaluate</code> to measure errors on inputs.</p>
+
+
+<div class="doc doc-object doc-module">
+
+
+
+<h2 id="cxai" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-module"></code>            <code>cxai</code>
+
+
+</h2>
+
+    <div class="doc doc-contents first">
+
+        <p>Compose concept-based explanations from fitted components.</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="cxai.Method" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <code class="highlight language-python">Method: TypeAlias = type[Realization]</code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
+  </span>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>A class declaring a family of realizations.</p>
+
+    </div>
+
+</div>
+
+
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="cxai.Parameter" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <code>Parameter</code>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+
+
+
+        <p>One typed constructor argument, shared wherever the declaration uses it.</p>
+
+
+
+
+
+
+
+
+              <details class="mkdocstrings-source">
+                <summary>Source code in <code>src/cxai/components/definitions.py</code></summary>
+                <pre class="highlight"><code class="language-python">@dataclass(frozen=True, eq=False)
+class Parameter:
+    """One typed constructor argument, shared wherever the declaration uses it."""
+
+    kind: type
+    default: object = Argument.empty
+
+    def __getattr__(self, name):
+        if name.startswith("_"):
+            raise AttributeError(name)
+        return Attribute(self, name)</code></pre>
+              </details>
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="cxai.Explanation" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <code>Explanation</code>
+
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><span title="dict">dict</span></code></p>
+
+
+
+        <p>Available numerical results and any undefined localizations.</p>
+
+
+
+
+
+
+
+
+              <details class="mkdocstrings-source">
+                <summary>Source code in <code>src/cxai/explanation.py</code></summary>
+                <pre class="highlight"><code class="language-python">class Explanation(dict):
+    """Available numerical results and any undefined localizations."""
+
+    def __init__(self, **values):
+        super().__init__(values)
+        self.undefined_maps = {}</code></pre>
+              </details>
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="cxai.Scope" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <code>Scope</code>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+
+
+
+        <p>Identify a fixed predictor, cut and scalar output, even for one token.</p>
+
+
+
+
+
+
+
+
+              <details class="mkdocstrings-source">
+                <summary>Source code in <code>src/cxai/fitting.py</code></summary>
+                <pre class="highlight"><code class="language-python">@dataclass(frozen=True)
+class Scope:
+    """Identify a fixed predictor, cut and scalar output, even for one token."""
+
+    model: str
+    layer: str
+    target: str
+
+    def __post_init__(self):
+        if not all(
+            isinstance(s, str) and s.strip()
+            for s in (self.model, self.layer, self.target)
+        ):
+            raise ValueError("specify model, layer and target as nonempty strings")</code></pre>
+              </details>
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="cxai.Decomposition" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <code>Decomposition</code>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><span title="typing.Generic">Generic</span>[<span title="cxai.framework.X">X</span>, <span title="cxai.framework.Z">Z</span>, <span title="cxai.framework.Y">Y</span>]</code></p>
+
+
+
+        <p>Compute a latent state with h and pass it to the prediction head g.</p>
+
+
+
+
+
+
+
+
+              <details class="mkdocstrings-source">
+                <summary>Source code in <code>src/cxai/framework.py</code></summary>
+                <pre class="highlight"><code class="language-python">@dataclass(frozen=True)
+class Decomposition(Generic[X, Z, Y]):
+    """Compute a latent state with h and pass it to the prediction head g."""
+
+    h: Callable[[X], Z]
+    g: Callable[[Z], Y]
+
+    def latent(self, inputs):
+        """Iterate over unbatched states, including signals of different lengths."""
+        return (self.h(x) for x in inputs)
+
+    def __call__(self, x: X) -&gt; Y:
+        return self.g(self.h(x))</code></pre>
+              </details>
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="cxai.Decomposition.latent" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python">latent(inputs)</code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Iterate over unbatched states, including signals of different lengths.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/cxai/framework.py</code></summary>
+              <pre class="highlight"><code class="language-python">def latent(self, inputs):
+    """Iterate over unbatched states, including signals of different lengths."""
+    return (self.h(x) for x in inputs)</code></pre>
+            </details>
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="cxai.Realization" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <code>Realization</code>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><span title="typing.Generic">Generic</span>[<span title="cxai.framework.X">X</span>, <span title="cxai.framework.Z">Z</span>, <span title="cxai.framework.Y">Y</span>, <span title="cxai.framework.W">W</span>]</code></p>
+
+
+
+        <p>Components of a fitted method. None leaves a component unspecified.</p>
+<p>pi(z, i) selects block i. sigma(v, i) reads only that block.
+Native scores remain available when bounded readouts are added.</p>
+
+
+
+
+
+
+
+
+              <details class="mkdocstrings-source">
+                <summary>Source code in <code>src/cxai/framework.py</code></summary>
+                <pre class="highlight"><code class="language-python">@dataclass(frozen=True, kw_only=True, eq=False)
+class Realization(Generic[X, Z, Y, W]):
+    """Components of a fitted method. None leaves a component unspecified.
+
+    pi(z, i) selects block i. sigma(v, i) reads only that block.
+    Native scores remain available when bounded readouts are added.
+    """
+
+    model: Decomposition[X, Z, Y]
+    k: int | None = None
+    pi: Callable[[Z, int], object] | None = None
+    E: Callable[[Z], W] | None = None
+    D: Callable[[W], Z] | None = None
+    sigma: Callable | None = None
+    r: Callable | None = None
+    phi: Callable | None = None
+    rho: Callable | None = None
+    tau: Callable | None = None
+    ell: Callable | None = None
+    alpha: Callable | None = None
+    ell_attr: Callable | None = None
+    alpha_attr: Callable | None = None
+    ell_rel: Callable | None = None
+    alpha_rel: Callable | None = None
+
+    sigma_native: Callable | None = None
+    r_native: Callable | None = None
+    ell_native: Callable | None = None
+    alpha_native: Callable | None = None
+    r_dec: Callable | None = None
+
+    autoencoder: InitVar[FittedDictionary[Z, W] | None] = None
+    split: Callable | None = None
+    collect: Callable = tuple
+    recipes: InitVar[tuple] = ()
+
+    _fit_id: object = field(default_factory=object, init=False, repr=False)
+    _validate_input = _original_r = None
+    _base_spec = None
+    extended = False
+
+    @property
+    def h(self):
+        return self.model.h
+
+    @property
+    def g(self):
+        return self.model.g
+
+    def __post_init__(self, autoencoder, recipes):
+        if autoencoder is not None:
+            if self.k is not None and self.k != autoencoder.k:
+                raise ValueError("k disagrees with the fitted autoencoder")
+            if self.split is not None or self.collect is not tuple:
+                raise ValueError("the fitted dictionary determines the tensor layout")
+            object.__setattr__(self, "dictionary", autoencoder)
+            object.__setattr__(self, "k", autoencoder.k)
+            object.__setattr__(self, "split", lambda w: w.unbind(-1))
+            object.__setattr__(self, "collect", stack_concepts)
+            self._install(
+                dict(pi=autoencoder.probe, E=autoencoder.encode, D=autoencoder.decode)
+            )
+        if self.k is None or self.k &lt; 1:
+            raise ValueError("expected at least one concept")
+        if self.pi is None and self.E is None:
+            raise ValueError("specify an encoder or concept probes")
+        for name in COMPONENTS:
+            value = getattr(self, name)
+            if value is not None and not callable(value):
+                raise TypeError(f"{name} must be callable")
+        for recipe in recipes:
+            self._apply(recipe, modify=False)
+        if self._base_spec is not None:
+            if self.specification is not self._base_spec:
+                from .declarations import apply_changes
+
+                apply_changes(self)
+            self.specification.validate(self)
+
+    def __init_subclass__(cls):
+        super().__init_subclass__()
+        from .components.definitions import Parameter
+        from .declarations import declare
+
+        if cls._base_spec is not None:
+            from .declarations import derive
+
+            derive(cls, cls.__base__)
+        elif any(isinstance(v, Parameter) for v in vars(cls).values()):
+            declare(cls)
+
+    @classmethod
+    def from_realization(cls, base):
+        """Apply the remaining declarations to a fitted ancestor without refitting."""
+        if (
+            cls._base_spec is None
+            or type(base) not in cls.__mro__
+            or base._base_spec is None
+        ):
+            raise TypeError("expected an instance of a declared ancestor method")
+        base.specification.validate(base)
+        result = base._branch(cls)
+        from .declarations import apply_changes
+
+        apply_changes(result, start=type(base))
+        cls.specification.validate(result)
+        return result
+
+    def _apply(self, recipe, *, modify):
+        from .review.specifications import changes
+        from .review.theory import FittedContract
+
+        changes(FittedContract(self), recipe, modify=modify)
+        self._install(recipe.bind(self), alternatives=("r", "sigma") if modify else ())
+
+    def _branch(self, cls=None):
+        """Share fitted operations with a new object, without running a fitter."""
+        result = object.__new__(cls or type(self))
+        result.__dict__.update(vars(self), extended=True)
+        return result
+
+    def extend(self, *recipes, **components):
+        """Add missing components. Keyword names are exactly the realization fields."""
+        if not recipes and not components:
+            raise ValueError("specify components to add")
+        result = self._branch(Realization)
+        result._install(components)
+        for recipe in recipes:
+            result._apply(recipe, modify=False)
+        return result
+
+    def modify(self, *recipes, **components):
+        """Replace an existing bounded activation or relevance on a fresh branch."""
+        if not recipes and not components:
+            raise ValueError("specify at least one modification")
+        if any(
+            key not in ("r", "sigma") or getattr(self, key) is None
+            for key in components
+        ):
+            raise ValueError(
+                "only existing r or sigma can be replaced. Use extend() for new components"
+            )
+        result = self._branch(Realization)
+        result._install(components, alternatives=("r", "sigma"))
+        for recipe in recipes:
+            result._apply(recipe, modify=True)
+        return result
+
+    def _install(self, *groups, validate_input=None, alternatives=()):
+        """Bind components during construction of a fresh realization only."""
+        for group in groups:
+            for name, operation in group.items():
+                if (
+                    name not in COMPONENTS or name in ("h", "g")
+                ) and name not in alternatives:
+                    raise ValueError(f"unknown or fixed component: {name}")
+                if not callable(operation):
+                    raise TypeError(f"{name} must be callable")
+                current = getattr(self, name)
+                if current is not None:
+                    if name not in alternatives:
+                        raise ValueError(f"component already specified: {name}")
+                    if name == "r" and self._original_r is None:
+                        object.__setattr__(self, "_original_r", current)
+                object.__setattr__(self, name, operation)
+                if name == "model" and self._base_spec is not None:
+                    # Moving the cut also changes the two bound class fields.
+                    object.__setattr__(self, "h", operation.h)
+                    object.__setattr__(self, "g", operation.g)
+        if validate_input is not None:
+            object.__setattr__(self, "_validate_input", validate_input)
+
+    def components(self):
+        """All specified functions, retaining native and bounded readouts separately."""
+        return {
+            name: op for name in COMPONENTS if (op := getattr(self, name)) is not None
+        }
+
+    def inventory(self):
+        """Return the active implementation and scale for each component slot."""
+        return inventory(self)
+
+    def _require(self, slot):
+        operation = getattr(self, slot)
+        if operation is None:
+            raise ValueError(f"the current method leaves {slot} unspecified")
+        return operation
+
+    @shared_encoding
+    def latent(self, x: X) -&gt; Z:
+        """Compute h(x) after checking input and localization grid constraints."""
+        for op in (self.ell, self.sigma):
+            display = getattr(op, "display", None)
+            grid = getattr(display, "size", None)
+            if isinstance(grid, tuple) and tuple(self.image_size(x)) != grid:
+                raise ValueError("input does not match the fixed localization grid")
+        if self._validate_input:
+            self._validate_input(x)
+        return self.h(x)
+
+    def image_size(self, x):
+        """Read the input height and width using the extractor’s channel layout."""
+        extractor = getattr(self.h, "extract", self.h)
+        return (
+            x.shape[-2:] if getattr(extractor, "channels_first", False) else x.shape[:2]
+        )
+
+    def predict(self, x: X) -&gt; Y:
+        """Original prediction g(h(x))."""
+        return self.g(self.latent(x))
+
+    def E_i(self, z: Z, i: int):
+        """One component of the encoder, indexed from zero."""
+        if not 0 &lt;= i &lt; self.k:
+            raise IndexError(i)
+        if self.pi is not None:
+            return self.pi(z, i)
+        v = self._require("E")(z)
+        return tuple(self.split(v) if self.split else v)[i]
+
+    def C_i(self, x: X, i: int):
+        """The extracted representation E_i(h(x)), before any activation."""
+        return self.E_i(self.latent(x), i)
+
+    def representations_from_state(self, z):
+        """Encode a latent state jointly or collect its individual probe outputs."""
+        if self.E is not None:
+            return self.E(z)
+        return self.collect([self._require("pi")(z, i) for i in range(self.k)])
+
+    @shared_encoding
+    def representations(self, x: X) -&gt; W:
+        """Joint concept representation C(x), from the encoder or all probes."""
+        if self.E is None:
+            return self.collect(self._blocks(x))
+        return self.E(self.latent(x))
+
+    @shared_encoding
+    def _blocks(self, x):
+        if self.E is not None and self.split is not None:
+            blocks = tuple(self.split(self.representations(x)))
+            if len(blocks) != self.k:
+                raise ValueError("encoder returned the wrong number of concept blocks")
+            return blocks
+        if self.pi is not None:
+            z = self.latent(x)
+            return tuple(self.pi(z, i) for i in range(self.k))
+        if self.E is not None:
+            return self.representations(x)
+        raise ValueError("the current method leaves both E and pi unspecified")
+
+    @shared
+    def reconstruct(self, x: X) -&gt; Z:
+        """Reconstructed latent state D(C(x))."""
+        return self._require("D")(self.representations(x))
+
+    def induced_predict(self, x: X) -&gt; Y:
+        """Apply the prediction head to the reconstructed state g(D(C(x)))."""
+        return self.g(self.reconstruct(x))
+
+    @shared
+    def native_scores(self, x: X):
+        """Read one scalar per block on the original activation scale."""
+        score = self._require("sigma_native")
+        return self.collect([score(v, i) for i, v in enumerate(self._blocks(x))])
+
+    @shared
+    def native_maps(self, x: X):
+        """Collect one map per concept on the original scale."""
+        localize = self._require("ell_native")
+        return self.collect([localize(x, i) for i in range(self.k)])
+
+    def presences(self, x: X):
+        """Apply each activation to its concept block."""
+        if self.sigma is None and self.sigma_native is not None:
+            raise ValueError("use native_scores for the unbounded concept response")
+        activate = self._require("sigma")
+        values = [activate(v, i) for i, v in enumerate(self._blocks(x))]
+        for value in values:
+            if getattr(value, "ndim", 0) != 0 or not 0 &lt;= value &lt;= 1:
+                raise ValueError(
+                    "each activation must return a scalar presence in [0, 1]"
+                )
+        return self.collect(values)
+
+    @shared
+    def attributions(self, x: X):
+        """Apply the attribution rule to the joint concept representation."""
+        return self._require("phi")(self.representations(x))
+
+    def recover_from_attributions(self, x: X) -&gt; Y:
+        """Evaluate the chosen recovery rule ρ on Φ(C(x))."""
+        return self._require("rho")(self.attributions(x))
+
+    @shared
+    def relevances(self, x: X):
+        """Evaluate r(x), or its supplied factorization τ(Φ(C(x)))."""
+        if (
+            self.r is None
+            and self.r_native is not None
+            and (self.tau is None or self.r_dec is not None)
+        ):
+            raise ValueError("use native_relevance for the method's unbounded score")
+        if self.r is not None or self.tau is None:
+            values = self._require("r")(x)
+        else:
+            values = self.tau(self.attributions(x))
+        if len(values) != self.k or any(not 0 &lt;= value &lt;= 1 for value in values):
+            raise ValueError("expected one relevance in [0, 1] per concept")
+        return values
+
+    def native_relevance(self, x: X):
+        """Read relevance on the scale supplied by the method."""
+        return self._require("r_native")(x)
+
+    def concept_localizations(self, x: X):
+        """Collect one bounded localization map per concept."""
+        if self.ell is None and self.ell_native is not None:
+            raise ValueError("use native_maps for the native-scale responses")
+        localize = self._require("ell")
+        return self.collect([localize(x, i) for i in range(self.k)])
+
+    @shared
+    def attribution_localization(self, x: X):
+        """Return the attribution assigned to each input location and concept."""
+        return self._require("ell_attr")(x)
+
+    def relevance_localization(self, x: X):
+        """Return the relevance assigned to each input location and concept."""
+        return self._require("ell_rel")(x)</code></pre>
+              </details>
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="cxai.Realization.from_realization" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python">from_realization(base)</code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-classmethod"><code>classmethod</code></small>
+  </span>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Apply the remaining declarations to a fitted ancestor without refitting.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/cxai/framework.py</code></summary>
+              <pre class="highlight"><code class="language-python">@classmethod
+def from_realization(cls, base):
+    """Apply the remaining declarations to a fitted ancestor without refitting."""
+    if (
+        cls._base_spec is None
+        or type(base) not in cls.__mro__
+        or base._base_spec is None
+    ):
+        raise TypeError("expected an instance of a declared ancestor method")
+    base.specification.validate(base)
+    result = base._branch(cls)
+    from .declarations import apply_changes
+
+    apply_changes(result, start=type(base))
+    cls.specification.validate(result)
+    return result</code></pre>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="cxai.Realization.extend" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python">extend(*recipes, **components)</code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Add missing components. Keyword names are exactly the realization fields.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/cxai/framework.py</code></summary>
+              <pre class="highlight"><code class="language-python">def extend(self, *recipes, **components):
+    """Add missing components. Keyword names are exactly the realization fields."""
+    if not recipes and not components:
+        raise ValueError("specify components to add")
+    result = self._branch(Realization)
+    result._install(components)
+    for recipe in recipes:
+        result._apply(recipe, modify=False)
+    return result</code></pre>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="cxai.Realization.modify" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python">modify(*recipes, **components)</code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Replace an existing bounded activation or relevance on a fresh branch.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/cxai/framework.py</code></summary>
+              <pre class="highlight"><code class="language-python">def modify(self, *recipes, **components):
+    """Replace an existing bounded activation or relevance on a fresh branch."""
+    if not recipes and not components:
+        raise ValueError("specify at least one modification")
+    if any(
+        key not in ("r", "sigma") or getattr(self, key) is None
+        for key in components
+    ):
+        raise ValueError(
+            "only existing r or sigma can be replaced. Use extend() for new components"
+        )
+    result = self._branch(Realization)
+    result._install(components, alternatives=("r", "sigma"))
+    for recipe in recipes:
+        result._apply(recipe, modify=True)
+    return result</code></pre>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="cxai.Realization.components" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python">components()</code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>All specified functions, retaining native and bounded readouts separately.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/cxai/framework.py</code></summary>
+              <pre class="highlight"><code class="language-python">def components(self):
+    """All specified functions, retaining native and bounded readouts separately."""
+    return {
+        name: op for name in COMPONENTS if (op := getattr(self, name)) is not None
+    }</code></pre>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="cxai.Realization.inventory" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python">inventory()</code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Return the active implementation and scale for each component slot.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/cxai/framework.py</code></summary>
+              <pre class="highlight"><code class="language-python">def inventory(self):
+    """Return the active implementation and scale for each component slot."""
+    return inventory(self)</code></pre>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="cxai.Realization.latent" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python">latent(x: X) -&gt; Z</code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Compute h(x) after checking input and localization grid constraints.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/cxai/framework.py</code></summary>
+              <pre class="highlight"><code class="language-python">@shared_encoding
+def latent(self, x: X) -&gt; Z:
+    """Compute h(x) after checking input and localization grid constraints."""
+    for op in (self.ell, self.sigma):
+        display = getattr(op, "display", None)
+        grid = getattr(display, "size", None)
+        if isinstance(grid, tuple) and tuple(self.image_size(x)) != grid:
+            raise ValueError("input does not match the fixed localization grid")
+    if self._validate_input:
+        self._validate_input(x)
+    return self.h(x)</code></pre>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="cxai.Realization.image_size" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python">image_size(x)</code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Read the input height and width using the extractor’s channel layout.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/cxai/framework.py</code></summary>
+              <pre class="highlight"><code class="language-python">def image_size(self, x):
+    """Read the input height and width using the extractor’s channel layout."""
+    extractor = getattr(self.h, "extract", self.h)
+    return (
+        x.shape[-2:] if getattr(extractor, "channels_first", False) else x.shape[:2]
+    )</code></pre>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="cxai.Realization.predict" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python">predict(x: X) -&gt; Y</code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Original prediction g(h(x)).</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/cxai/framework.py</code></summary>
+              <pre class="highlight"><code class="language-python">def predict(self, x: X) -&gt; Y:
+    """Original prediction g(h(x))."""
+    return self.g(self.latent(x))</code></pre>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="cxai.Realization.E_i" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python">E_i(z: Z, i: int)</code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>One component of the encoder, indexed from zero.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/cxai/framework.py</code></summary>
+              <pre class="highlight"><code class="language-python">def E_i(self, z: Z, i: int):
+    """One component of the encoder, indexed from zero."""
+    if not 0 &lt;= i &lt; self.k:
+        raise IndexError(i)
+    if self.pi is not None:
+        return self.pi(z, i)
+    v = self._require("E")(z)
+    return tuple(self.split(v) if self.split else v)[i]</code></pre>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="cxai.Realization.C_i" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python">C_i(x: X, i: int)</code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>The extracted representation E_i(h(x)), before any activation.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/cxai/framework.py</code></summary>
+              <pre class="highlight"><code class="language-python">def C_i(self, x: X, i: int):
+    """The extracted representation E_i(h(x)), before any activation."""
+    return self.E_i(self.latent(x), i)</code></pre>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="cxai.Realization.representations_from_state" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python">representations_from_state(z)</code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Encode a latent state jointly or collect its individual probe outputs.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/cxai/framework.py</code></summary>
+              <pre class="highlight"><code class="language-python">def representations_from_state(self, z):
+    """Encode a latent state jointly or collect its individual probe outputs."""
+    if self.E is not None:
+        return self.E(z)
+    return self.collect([self._require("pi")(z, i) for i in range(self.k)])</code></pre>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="cxai.Realization.representations" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python">representations(x: X) -&gt; W</code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Joint concept representation C(x), from the encoder or all probes.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/cxai/framework.py</code></summary>
+              <pre class="highlight"><code class="language-python">@shared_encoding
+def representations(self, x: X) -&gt; W:
+    """Joint concept representation C(x), from the encoder or all probes."""
+    if self.E is None:
+        return self.collect(self._blocks(x))
+    return self.E(self.latent(x))</code></pre>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="cxai.Realization.reconstruct" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python">reconstruct(x: X) -&gt; Z</code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Reconstructed latent state D(C(x)).</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/cxai/framework.py</code></summary>
+              <pre class="highlight"><code class="language-python">@shared
+def reconstruct(self, x: X) -&gt; Z:
+    """Reconstructed latent state D(C(x))."""
+    return self._require("D")(self.representations(x))</code></pre>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="cxai.Realization.induced_predict" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python">induced_predict(x: X) -&gt; Y</code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Apply the prediction head to the reconstructed state g(D(C(x))).</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/cxai/framework.py</code></summary>
+              <pre class="highlight"><code class="language-python">def induced_predict(self, x: X) -&gt; Y:
+    """Apply the prediction head to the reconstructed state g(D(C(x)))."""
+    return self.g(self.reconstruct(x))</code></pre>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="cxai.Realization.native_scores" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python">native_scores(x: X)</code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Read one scalar per block on the original activation scale.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/cxai/framework.py</code></summary>
+              <pre class="highlight"><code class="language-python">@shared
+def native_scores(self, x: X):
+    """Read one scalar per block on the original activation scale."""
+    score = self._require("sigma_native")
+    return self.collect([score(v, i) for i, v in enumerate(self._blocks(x))])</code></pre>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="cxai.Realization.native_maps" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python">native_maps(x: X)</code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Collect one map per concept on the original scale.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/cxai/framework.py</code></summary>
+              <pre class="highlight"><code class="language-python">@shared
+def native_maps(self, x: X):
+    """Collect one map per concept on the original scale."""
+    localize = self._require("ell_native")
+    return self.collect([localize(x, i) for i in range(self.k)])</code></pre>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="cxai.Realization.presences" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python">presences(x: X)</code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Apply each activation to its concept block.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/cxai/framework.py</code></summary>
+              <pre class="highlight"><code class="language-python">def presences(self, x: X):
+    """Apply each activation to its concept block."""
+    if self.sigma is None and self.sigma_native is not None:
+        raise ValueError("use native_scores for the unbounded concept response")
+    activate = self._require("sigma")
+    values = [activate(v, i) for i, v in enumerate(self._blocks(x))]
+    for value in values:
+        if getattr(value, "ndim", 0) != 0 or not 0 &lt;= value &lt;= 1:
+            raise ValueError(
+                "each activation must return a scalar presence in [0, 1]"
+            )
+    return self.collect(values)</code></pre>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="cxai.Realization.attributions" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python">attributions(x: X)</code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Apply the attribution rule to the joint concept representation.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/cxai/framework.py</code></summary>
+              <pre class="highlight"><code class="language-python">@shared
+def attributions(self, x: X):
+    """Apply the attribution rule to the joint concept representation."""
+    return self._require("phi")(self.representations(x))</code></pre>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="cxai.Realization.recover_from_attributions" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python">recover_from_attributions(x: X) -&gt; Y</code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Evaluate the chosen recovery rule ρ on Φ(C(x)).</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/cxai/framework.py</code></summary>
+              <pre class="highlight"><code class="language-python">def recover_from_attributions(self, x: X) -&gt; Y:
+    """Evaluate the chosen recovery rule ρ on Φ(C(x))."""
+    return self._require("rho")(self.attributions(x))</code></pre>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="cxai.Realization.relevances" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python">relevances(x: X)</code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Evaluate r(x), or its supplied factorization τ(Φ(C(x))).</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/cxai/framework.py</code></summary>
+              <pre class="highlight"><code class="language-python">@shared
+def relevances(self, x: X):
+    """Evaluate r(x), or its supplied factorization τ(Φ(C(x)))."""
+    if (
+        self.r is None
+        and self.r_native is not None
+        and (self.tau is None or self.r_dec is not None)
+    ):
+        raise ValueError("use native_relevance for the method's unbounded score")
+    if self.r is not None or self.tau is None:
+        values = self._require("r")(x)
+    else:
+        values = self.tau(self.attributions(x))
+    if len(values) != self.k or any(not 0 &lt;= value &lt;= 1 for value in values):
+        raise ValueError("expected one relevance in [0, 1] per concept")
+    return values</code></pre>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="cxai.Realization.native_relevance" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python">native_relevance(x: X)</code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Read relevance on the scale supplied by the method.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/cxai/framework.py</code></summary>
+              <pre class="highlight"><code class="language-python">def native_relevance(self, x: X):
+    """Read relevance on the scale supplied by the method."""
+    return self._require("r_native")(x)</code></pre>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="cxai.Realization.concept_localizations" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python">concept_localizations(x: X)</code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Collect one bounded localization map per concept.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/cxai/framework.py</code></summary>
+              <pre class="highlight"><code class="language-python">def concept_localizations(self, x: X):
+    """Collect one bounded localization map per concept."""
+    if self.ell is None and self.ell_native is not None:
+        raise ValueError("use native_maps for the native-scale responses")
+    localize = self._require("ell")
+    return self.collect([localize(x, i) for i in range(self.k)])</code></pre>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="cxai.Realization.attribution_localization" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python">attribution_localization(x: X)</code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Return the attribution assigned to each input location and concept.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/cxai/framework.py</code></summary>
+              <pre class="highlight"><code class="language-python">@shared
+def attribution_localization(self, x: X):
+    """Return the attribution assigned to each input location and concept."""
+    return self._require("ell_attr")(x)</code></pre>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="cxai.Realization.relevance_localization" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python">relevance_localization(x: X)</code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Return the relevance assigned to each input location and concept.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/cxai/framework.py</code></summary>
+              <pre class="highlight"><code class="language-python">def relevance_localization(self, x: X):
+    """Return the relevance assigned to each input location and concept."""
+    return self._require("ell_rel")(x)</code></pre>
+            </details>
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="cxai.attribution_recovery_error" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <code class="highlight language-python">attribution_recovery_error(method: Realization[X, Z, Y, W], distance: Callable[[Callable[[X], Y], Callable[[X], Y]], Error], *, induced: bool = False, output_index: int | None = None) -&gt; Error</code>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Compare the fixed recovery with the original or induced prediction.</p>
+<p>The distance takes two functions on inputs. Select output_index when
+the recovery is scalar and the prediction is vector-valued.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/cxai/evaluation/metrics.py</code></summary>
+              <pre class="highlight"><code class="language-python">def attribution_recovery_error(
+    method: "Realization[X, Z, Y, W]",
+    distance: Callable[[Callable[[X], Y], Callable[[X], Y]], Error],
+    *,
+    induced: bool = False,
+    output_index: int | None = None,
+) -&gt; Error:
+    """Compare the fixed recovery with the original or induced prediction.
+
+    The distance takes two functions on inputs. Select output_index when
+    the recovery is scalar and the prediction is vector-valued.
+    """
+    if method.phi is None or method.rho is None:
+        raise ValueError("attribution recovery requires phi and rho")
+    if induced and method.D is None:
+        raise ValueError("the induced prediction requires a decoder")
+    predict = method.induced_predict if induced else method.predict
+    if output_index is None:
+        return distance(predict, method.recover_from_attributions)
+    return distance(
+        lambda x: predict(x)[output_index], method.recover_from_attributions
+    )</code></pre>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="cxai.completeness" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <code class="highlight language-python">completeness(representations, presences, targets)</code>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Exact empirical RCE/PCE for scalar outputs and unrestricted squared-loss readouts.</p>
+<p>For binary targets also report I(f;C | c) in bits. Exact duplicate rows
+define the partitions. These are sample quantities, not held-out estimates.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/cxai/evaluation/metrics.py</code></summary>
+              <pre class="highlight"><code class="language-python">def completeness(representations, presences, targets):
+    """Exact empirical RCE/PCE for scalar outputs and unrestricted squared-loss readouts.
+
+    For binary targets also report I(f;C | c) in bits. Exact duplicate rows
+    define the partitions. These are sample quantities, not held-out estimates.
+    """
+    f = torch.as_tensor(targets).detach().cpu().double()
+    if f.ndim != 1 or not len(f) or not f.isfinite().all():
+        raise ValueError("expected a nonempty vector of finite scores")
+
+    def partition(values):
+        matrix = torch.as_tensor(values).detach().cpu()
+        if (
+            matrix.ndim &lt; 1
+            or len(matrix) != len(f)
+            or not matrix.numel()
+            or not matrix.isfinite().all()
+        ):
+            raise ValueError("one finite, nonempty row per target required")
+        return matrix.reshape(len(f), -1).unique(dim=0, return_inverse=True)[1]
+
+    if (
+        not torch.as_tensor(presences)
+        .ge(0)
+        .logical_and(torch.as_tensor(presences).le(1))
+        .all()
+    ):
+        raise ValueError("presences must lie in [0, 1]")
+    C, c = partition(representations), partition(presences)
+    if torch.stack([C, c], 1).unique(dim=0).size(0) != C.unique().numel():
+        raise ValueError("presences must be functions of the representations")
+
+    def optimal(groups):
+        return (groups.bincount(weights=f) / groups.bincount())[groups]
+
+    a, b = optimal(C), optimal(c)
+    result = {
+        "RCE": float((a - f).square().mean().sqrt()),
+        "PCE": float((b - f).square().mean().sqrt()),
+    }
+    if ((f == 0) | (f == 1)).all():
+
+        def entropy(p):
+            return -torch.where(f.bool(), p, 1 - p).log2().mean()
+
+        result["leakage_bits"] = float(entropy(b) - entropy(a))
+    return result</code></pre>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="cxai.evaluate" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <code class="highlight language-python">evaluate(method, inputs, *, output_index: int | None = None)</code>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Root mean squared Euclidean errors, weighting each input equally.</p>
+<p>RE uses the full latent signal. FE uses the whole selected model output.
+For scalar recovery from a vector output, select the same coordinate of
+each prediction with output_index. FE_target uses that same coordinate.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/cxai/evaluation/metrics.py</code></summary>
+              <pre class="highlight"><code class="language-python">def evaluate(method, inputs, *, output_index: int | None = None):
+    """Root mean squared Euclidean errors, weighting each input equally.
+
+    RE uses the full latent signal. FE uses the whole selected model output.
+    For scalar recovery from a vector output, select the same coordinate of
+    each prediction with output_index. FE_target uses that same coordinate.
+    """
+    totals = {}
+    n = 0
+    for x in inputs:
+        n += 1
+        z = method.latent(x)
+        f = method.g(z)
+        w = method.representations_from_state(z)
+
+        def record(key, a, b):
+            totals[key] = totals.get(key, 0.0) + _squared_distance(a, b)
+
+        if method.D is not None:
+            reconstructed = method.D(w)
+            induced = method.g(reconstructed)
+            record("RE", z, reconstructed)
+            record("FE", f, induced)
+            if output_index is not None:
+                record("FE_target", f[output_index], induced[output_index])
+        if method.rho is not None and method.phi is not None:
+            recovered = method.rho(method.phi(w))
+            if (
+                output_index is None
+                and (isinstance(f, (tuple, list)) or getattr(f, "ndim", 0) &gt; 0)
+                and not isinstance(recovered, (tuple, list))
+                and getattr(recovered, "ndim", 0) == 0
+            ):
+                raise ValueError(
+                    "specify output_index to compare scalar recovery with a vector prediction"
+                )
+            record("ARE_f", f if output_index is None else f[output_index], recovered)
+            if method.D is not None:
+                record(
+                    "ARE_f_A",
+                    induced if output_index is None else induced[output_index],
+                    recovered,
+                )
+    if not n:
+        raise ValueError("at least one evaluation example is required")
+    return {key: sqrt(total / n) for key, total in totals.items()}</code></pre>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="cxai.heldout_recovery" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <code class="highlight language-python">heldout_recovery(method, train, test, *, penalty=1.0, features=None)</code>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Out-of-sample RMSEs of two ridge heads predicting the same scalar f.</p>
+<p>The train split calibrates the readouts only. A fixed feature transform can
+pool variable-length C. Neither RMSE estimates an unrestricted infimum
+without further assumptions. Their difference is not mutual information.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/cxai/evaluation/validation.py</code></summary>
+              <pre class="highlight"><code class="language-python">def heldout_recovery(method, train, test, *, penalty=1.0, features=None):
+    """Out-of-sample RMSEs of two ridge heads predicting the same scalar f.
+
+    The train split calibrates the readouts only. A fixed feature transform can
+    pool variable-length C. Neither RMSE estimates an unrestricted infimum
+    without further assumptions. Their difference is not mutual information.
+    """
+    from sklearn.linear_model import Ridge
+    from sklearn.pipeline import make_pipeline
+    from sklearn.preprocessing import StandardScaler
+    from .._cache import shared_computations
+
+    if not (0 &lt; penalty &lt; float("inf")):
+        raise ValueError("positive finite penalty required")
+    if method.sigma is None:
+        raise ValueError("choose a bounded activation before fitting presence readouts")
+
+    @torch.no_grad()
+    def sample(inputs):
+        columns = [[], [], []]
+        for x in inputs:
+            with shared_computations(method, x):
+                C = method.representations(x)
+                y = torch.as_tensor(method.predict(x))
+                if y.ndim:
+                    raise ValueError("select one scalar prediction")
+                for col, v in zip(
+                    columns, (features(C) if features else C, method.presences(x), y)
+                ):
+                    col.append(torch.as_tensor(v).detach().cpu().double().flatten())
+        if not columns[0]:
+            raise ValueError("both calibration and test samples must be nonempty")
+        if any(len({v.shape for v in column}) != 1 for column in columns):
+            raise ValueError("readouts need fixed width, provide a features transform")
+        return [torch.stack(col).numpy() for col in columns]
+
+    X = sample(train)
+    Y = sample(test)
+    result = dict(calibration=len(X[0]), test=len(Y[0]), penalty=penalty)
+    for i, name in enumerate(("representation", "presence")):
+        head = make_pipeline(StandardScaler(), Ridge(alpha=penalty, solver="lsqr"))
+        head.fit(X[i], X[2].ravel())
+        err = head.predict(Y[i]) - Y[2].ravel()
+        result[name + "_ridge_rmse"] = sqrt(float((err**2).mean()))
+    return result</code></pre>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="cxai.localization_errors" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <code class="highlight language-python">localization_errors(method, inputs)</code>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Maximum absolute commutation errors on defined pairs, with support counts.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/cxai/evaluation/validation.py</code></summary>
+              <pre class="highlight"><code class="language-python">def localization_errors(method, inputs):
+    """Maximum absolute commutation errors on defined pairs, with support counts."""
+    maxima = {}
+    missing = {}
+    checked = {}
+    n = 0
+
+    def check(key, a, b):
+        left, right = torch.as_tensor(a), torch.as_tensor(b)
+        if left.shape != right.shape:
+            raise ValueError(f"{key} has incompatible shapes")
+        delta = (left.double() - right.to(left.device).double()).abs().max()
+        if not delta.isfinite():
+            raise ValueError(f"nonfinite {key} error")
+        maxima[key] = max(maxima.get(key, 0.0), float(delta.detach()))
+        checked[key] = checked.get(key, 0) + 1
+
+    for x in inputs:
+        n += 1
+        data = explain(method, x, allow_undefined_maps=True)
+        for key in data.undefined_maps:
+            missing[key] = missing.get(key, 0) + 1
+        for native, aggregate in ((True, method.alpha_native), (False, method.alpha)):
+            if aggregate is None:
+                continue
+            maps, values = (
+                ("native_maps", "native_scores") if native else ("concept_maps", "c")
+            )
+            if maps in data and values in data:
+                for i in range(method.k):
+                    check(maps, aggregate(data[maps][..., i]), data[values][i])
+        if method.alpha_attr and "attribution_maps" in data and "phi" in data:
+            check(
+                "attribution_maps",
+                method.alpha_attr(data["attribution_maps"]),
+                data["phi"],
+            )
+        if method.alpha_rel and "relevance_maps" in data and "r" in data:
+            check("relevance_maps", method.alpha_rel(data["relevance_maps"]), data["r"])
+        readout = data.get("r_dec", data.get("r"))
+        if method.tau and "phi" in data and readout is not None:
+            check("tau", method.tau(data["phi"]), readout)
+    if not n:
+        raise ValueError("empty evaluation sample")
+    return dict(inputs=n, max_abs=maxima, checked=checked, undefined=missing)</code></pre>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="cxai.guarantees" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <code class="highlight language-python">guarantees(method, *, assuming=None)</code>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Sufficient structural certificates, assuming the component contracts.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/cxai/evaluation/guarantees.py</code></summary>
+              <pre class="highlight"><code class="language-python">def guarantees(method, *, assuming=None):
+    """Sufficient structural certificates, assuming the component contracts."""
+    from cxai.review import assess
+
+    return assess(method).guarantees(assuming=assuming)</code></pre>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="cxai.explain" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <code class="highlight language-python">explain(method, x, *, allow_undefined_maps=False, concepts_only=False) -&gt; Explanation</code>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Collect all available explanations for one input, reusing intermediate values.</p>
+<p>Missing components produce no entry. If allow_undefined_maps is true, a
+localization undefined on this input is recorded in result.undefined_maps.
+Set concepts_only to skip the prediction, reconstruction and recovery branches.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/cxai/explanation.py</code></summary>
+              <pre class="highlight"><code class="language-python">def explain(
+    method, x, *, allow_undefined_maps=False, concepts_only=False
+) -&gt; Explanation:
+    """Collect all available explanations for one input, reusing intermediate values.
+
+    Missing components produce no entry. If allow_undefined_maps is true, a
+    localization undefined on this input is recorded in result.undefined_maps.
+    Set concepts_only to skip the prediction, reconstruction and recovery branches.
+    """
+    with shared_computations(method, x):
+        result = Explanation()
+        if not concepts_only:
+            result.update(z=method.latent(x), f=method.predict(x))
+        has_representation = method.E is not None or method.pi is not None
+        if has_representation:
+            result["C"] = method.representations(x)
+            if not concepts_only and method.D is not None:
+                result["reconstructed"] = method.reconstruct(x)
+                result["f_A"] = method.induced_predict(x)
+            if method.phi is not None:
+                result["phi"] = method.attributions(x)
+                if not concepts_only and method.rho is not None:
+                    result["recovered"] = method.recover_from_attributions(x)
+            if method.sigma_native is not None:
+                result["native_scores"] = method.native_scores(x)
+            if method.sigma is not None:
+                result["c"] = method.presences(x)
+        original_r = method._original_r
+        if original_r is not None:
+            result["original_relevance"] = original_r(x)
+        if method.r_native is not None:
+            result["native_relevance"] = method.native_relevance(x)
+        if method.r is not None or (
+            "phi" in result and method.tau is not None and method.r_dec is None
+        ):
+            result["r"] = method.relevances(x)
+        if method.r_dec is not None:
+            result["r_dec"] = method.r_dec(x)
+        if method.ell_native is not None:
+            result["native_maps"] = method.native_maps(x)
+        localizations = (
+            (
+                "concept_maps",
+                method.ell is not None,
+                method.concept_localizations,
+            ),
+            ("attribution_maps", method.ell_attr, method.attribution_localization),
+            ("relevance_maps", method.ell_rel, method.relevance_localization),
+        )
+        for key, supplied, localize in localizations:
+            if supplied:
+                try:
+                    result[key] = localize(x)
+                except UndefinedLocalization as error:
+                    if not allow_undefined_maps:
+                        raise
+                    result.undefined_maps[key] = str(error)
+        return result</code></pre>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="cxai.fit" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <code class="highlight language-python">fit(method, model, inputs, **params)</code>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Fit on unbatched training examples. CRAFT takes crops, TCAV needs labels.</p>
+<p>PCA and SAE here are generic dictionary compositions with affine attribution.
+For the unextended residual SAE use 'residual-sae' instead.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/cxai/fitting.py</code></summary>
+              <pre class="highlight"><code class="language-python">def fit(method, model, inputs, **params):
+    """Fit on unbatched training examples. CRAFT takes crops, TCAV needs labels.
+
+    PCA and SAE here are generic dictionary compositions with affine attribution.
+    For the unextended residual SAE use 'residual-sae' instead.
+    """
+    from .methods import CRAFT, ICE, MCD, TCAV, ResidualSAE
+
+    methods = {
+        "ice": ICE,
+        "mcd": MCD,
+        "craft": CRAFT,
+        "tcav": TCAV,
+        "residual-sae": ResidualSAE,
+    }
+    kind = methods.get(method, method)
+    if isinstance(kind, type) and issubclass(kind, (ICE, MCD, CRAFT, TCAV)):
+        return kind.fit(model, inputs, **params)
+    if kind not in ("pca", "sae", ResidualSAE):
+        raise ValueError("expected ice, mcd, craft, tcav, pca, sae or residual-sae")
+
+    def states():
+        for x in inputs:
+            with torch.no_grad():
+                z = model.h(x)
+            yield z
+
+    fitter = fit_pca if kind == "pca" else fit_sparse_autoencoder
+    dictionary = fitter(states(), **params)
+    if kind is ResidualSAE:
+        return kind(model.h, model.g, dictionary)
+    return Realization(
+        model=model, autoencoder=dictionary, recipes=(AffineAttribution(),)
+    )</code></pre>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="cxai.load_fit" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <code class="highlight language-python">load_fit(path, model, *, scope: Scope, device='cpu', expected=None)</code>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Reattach component weights to the externally supplied frozen decomposition.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/cxai/fitting.py</code></summary>
+              <pre class="highlight"><code class="language-python">def load_fit(path, model, *, scope: Scope, device="cpu", expected=None):
+    """Reattach component weights to the externally supplied frozen decomposition."""
+    from .methods import CRAFT, ICE, MCD, TCAV, ResidualSAE
+
+    record = torch.load(path, map_location=device, weights_only=True)
+    if record["version"] != 1 or record["scope"] != asdict(scope):
+        raise ValueError("fit version, model, layer or target mismatch")
+    state, kind = record["state"], record["kind"]
+    if expected is not None and kind != expected:
+        raise ValueError(f"expected {expected}, found {kind}")
+    if kind in {"ice", "mcd", "craft"} and not isinstance(model.g, GAP):
+        raise ValueError("a pooled affine image head is required")
+    if kind == "tcav":
+        return TCAV.from_separators(
+            model, AffineProbes(state["normals"], state["intercepts"]), state["shape"]
+        )
+    if kind == "ice":
+        return ICE(Layer(model.h), model.g, dictionary=NMF(**state))
+    if kind == "mcd":
+        return MCD(Layer(model.h), model.g, Subspaces(**state))
+    if kind == "craft":
+        return CRAFT.from_dictionary(model, NMF(**state))
+    if kind == "residual-sae":
+        return ResidualSAE(model.h, model.g, SparseDictionary(**state))
+    if kind in {"pca", "sae"}:
+        dictionary = PCA(**state) if kind == "pca" else SparseDictionary(**state)
+        return Realization(
+            model=model, autoencoder=dictionary, recipes=(AffineAttribution(),)
+        )
+    raise ValueError(f"unsupported fit {kind!r}")</code></pre>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="cxai.save_fit" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <code class="highlight language-python">save_fit(method, path, *, scope: Scope)</code>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Save base parameters only. Reapply any extension explicitly after loading.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/cxai/fitting.py</code></summary>
+              <pre class="highlight"><code class="language-python">def save_fit(method, path, *, scope: Scope):
+    """Save base parameters only. Reapply any extension explicitly after loading."""
+    from .methods import CRAFT, ICE, MCD, TCAV, ResidualSAE
+
+    if method.extended:
+        raise ValueError("save the base realization before extending it")
+    dictionary = getattr(method, "dictionary", None)
+    if isinstance(method, TCAV):
+        kind = "tcav"
+        state = dict(
+            normals=method.separators.normals,
+            intercepts=method.separators.intercepts,
+            shape=method.state_shape,
+        )
+    elif isinstance(method, (ICE, CRAFT)):
+        kind = "ice" if isinstance(method, ICE) else "craft"
+        state = dict(U=dictionary.U, exact_rays=dictionary.exact_rays)
+    elif isinstance(method, MCD) and isinstance(dictionary, Subspaces):
+        kind = "mcd"
+        state = dict(bases=[b for b, _ in dictionary.factors])
+    elif isinstance(method, ResidualSAE) and type(dictionary) is SparseDictionary:
+        kind = "residual-sae"
+        state = vars(dictionary)
+    elif type(method) is Realization and type(dictionary) in (PCA, SparseDictionary):
+        from .components.attribution import AffineTerms
+
+        if (
+            not isinstance(method.phi, AffineTerms)
+            or method.sigma
+            or method.ell
+            or method.r
+            or method.tau
+        ):
+            raise ValueError(
+                "only the unmodified affine dictionary composition can be saved"
+            )
+        if type(dictionary) is PCA:
+            kind = "pca"
+            state = dict(atoms=dictionary.atoms, offset=dictionary.offset)
+        else:
+            kind = "sae"
+            state = vars(dictionary)
+    else:
+        raise ValueError("unsupported fit, save its component parameters explicitly")
+    torch.save(dict(version=1, scope=asdict(scope), kind=kind, state=state), Path(path))
+    return kind</code></pre>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="cxai.decompose" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <code class="highlight language-python">decompose(model: nn.Module, *, target: int, layer: str | None = None, classifier: nn.Linear | None = None) -&gt; Decomposition</code>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Select one logit following global average pooling.</p>
+<p>Pass a torchvision ResNet with layer="layer4", or a convolutional feature
+extractor and its explicit linear classifier. Inputs are CHW, states HWD.
+The classifier parameters are fixed at decomposition time.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/cxai/integrations/pytorch.py</code></summary>
+              <pre class="highlight"><code class="language-python">def decompose(
+    model: nn.Module,
+    *,
+    target: int,
+    layer: str | None = None,
+    classifier: nn.Linear | None = None,
+) -&gt; Decomposition:
+    """Select one logit following global average pooling.
+
+    Pass a torchvision ResNet with layer="layer4", or a convolutional feature
+    extractor and its explicit linear classifier. Inputs are CHW, states HWD.
+    The classifier parameters are fixed at decomposition time.
+    """
+    if any(m.training for m in model.modules()):
+        raise ValueError("call model.eval() first")
+    if classifier is None:
+        if layer != "layer4" or not all(
+            hasattr(model, n)
+            for n in (
+                "conv1",
+                "bn1",
+                "relu",
+                "maxpool",
+                "layer1",
+                "layer2",
+                "layer3",
+                "layer4",
+                "avgpool",
+                "fc",
+            )
+        ):
+            raise ValueError(
+                "use a ResNet at layer4 or supply a feature extractor and classifier"
+            )
+        if not isinstance(
+            model.avgpool, nn.AdaptiveAvgPool2d
+        ) or model.avgpool.output_size not in (1, (1, 1)):
+            raise ValueError("expected global average pooling")
+        classifier = model.fc
+        features = nn.Sequential(
+            model.conv1,
+            model.bn1,
+            model.relu,
+            model.maxpool,
+            model.layer1,
+            model.layer2,
+            model.layer3,
+            model.layer4,
+        )
+        features.training = False
+    else:
+        if layer is not None:
+            raise ValueError(
+                "supply either a named ResNet layer or explicit features and classifier"
+            )
+        features = model
+    if (
+        not isinstance(classifier, nn.Linear)
+        or not 0 &lt;= target &lt; classifier.out_features
+    ):
+        raise ValueError("expected a linear classifier and a valid target index")
+    weight = classifier.weight[target].detach().clone()
+    bias = (
+        float(classifier.bias[target].detach()) if classifier.bias is not None else 0.0
+    )
+    return Decomposition(ImageFeatures(features), GAP(weight, bias))</code></pre>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="cxai.token_model" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <code class="highlight language-python">token_model(hidden, unembedding: nn.Linear, *, target: int) -&gt; Decomposition</code>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Explain one next-token logit. hidden must include the final normalization.</p>
+<p>Retain the whole prefix in the state. Pass a callable on a single unpadded
+prefix returning the exact tensor immediately before the linear head.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/cxai/integrations/transformers.py</code></summary>
+              <pre class="highlight"><code class="language-python">def token_model(hidden, unembedding: nn.Linear, *, target: int) -&gt; Decomposition:
+    """Explain one next-token logit. hidden must include the final normalization.
+
+    Retain the whole prefix in the state. Pass a callable on a single unpadded
+    prefix returning the exact tensor immediately before the linear head.
+    """
+    if (
+        not isinstance(unembedding, nn.Linear)
+        or not 0 &lt;= target &lt; unembedding.out_features
+    ):
+        raise ValueError("expected a linear unembedding and a valid vocabulary index")
+
+    def h(prefix):
+        z = hidden(prefix)
+        if (
+            z.ndim != 2
+            or not len(z)
+            or len(z) != len(prefix)
+            or z.shape[1] != unembedding.in_features
+        ):
+            raise ValueError(
+                "expected one hidden vector per token in a nonempty prefix"
+            )
+        return z
+
+    bias = (
+        float(unembedding.bias[target].detach())
+        if unembedding.bias is not None
+        else 0.0
+    )
+    return Decomposition(
+        h, LastTokenHead(unembedding.weight[target].detach().clone(), bias)
+    )</code></pre>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="cxai.applicable_extensions" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <code class="highlight language-python">applicable_extensions(method)</code>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>List compatible additions that leave specified components intact.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/cxai/review/theory.py</code></summary>
+              <pre class="highlight"><code class="language-python">def applicable_extensions(method):
+    """List compatible additions that leave specified components intact."""
+    return assess(method).extensions</code></pre>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="cxai.applicable_modifications" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <code class="highlight language-python">applicable_modifications(method)</code>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>List alternative readouts that replace an existing component.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/cxai/review/theory.py</code></summary>
+              <pre class="highlight"><code class="language-python">def applicable_modifications(method):
+    """List alternative readouts that replace an existing component."""
+    return assess(method).modifications</code></pre>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="cxai.compare" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <code class="highlight language-python">compare(*methods)</code>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Compare selected methods, or the entire review when no methods are supplied.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/cxai/review/theory.py</code></summary>
+              <pre class="highlight"><code class="language-python">def compare(*methods):
+    """Compare selected methods, or the entire review when no methods are supplied."""
+    return {specification(m).key: assess(m) for m in methods or specifications()}</code></pre>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="cxai.specification" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <code class="highlight language-python">specification(method)</code>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Return the same declaration given a class, its key or the declaration itself.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/cxai/review/specifications.py</code></summary>
+              <pre class="highlight"><code class="language-python">def specification(method):
+    """Return the same declaration given a class, its key or the declaration itself."""
+    if isinstance(method, MethodSpec):
+        return method
+    if isinstance(method, type) and "specification" in vars(method):
+        return method.specification
+    for s in specifications():
+        if isinstance(method, str) and method == s.key:
+            return s
+    raise KeyError(f"No specification for {method!r}")</code></pre>
+            </details>
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h2 id="cxai.review.specifications.MethodSpec" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <code>cxai.review.specifications.MethodSpec</code>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+</h2>
+
+
+    <div class="doc doc-contents first">
+
+
+
+        <p>A method class and the components it declares.</p>
+<p>Bindings retain the actual shared parameters of the declaration.</p>
+
+
+
+
+
+
+
+
+              <details class="mkdocstrings-source">
+                <summary>Source code in <code>src/cxai/review/specifications.py</code></summary>
+                <pre class="highlight"><code class="language-python">@dataclass(frozen=True)
+class MethodSpec:
+    """A method class and the components it declares.
+
+    Bindings retain the actual shared parameters of the declaration.
+    """
+
+    key: str
+    method: type
+    X: Space | Field | None
+    Y: Space | Field | None
+    Z: Space | Field | None
+    Vi: Space | Field | None
+    components: tuple[tuple[str, Component], ...]
+
+    @property
+    def implementation(self):
+        return f"{self.method.__module__.split('.')[-1]}.{self.method.__name__}"
+
+    def entries(self, slot):
+        return tuple(op for name, op in self.components if name == slot)
+
+    def binding(self, slot):
+        """Keep the operands and wrappers that are omitted from printed labels."""
+        entries = self.entries(slot.removesuffix("_native"))
+        if slot.endswith("_native"):
+            return next((e.binding for e in entries if e.native), None)
+        return entries[-1].binding if entries else None
+
+    def operation(self, slot):
+        """Return the implementing class or function, preferring a bounded readout."""
+        entries = self.entries(slot)
+        return entries[-1].implementation if entries else None
+
+    def native_operation(self, slot):
+        return next((e.implementation for e in self.entries(slot) if e.native), None)
+
+    def native_only(self, slot):
+        entries = self.entries(slot)
+        return bool(entries) and all(e.native for e in entries)
+
+    def check_inventory(self, realization):
+        """Check operations and scales. This cannot verify parameter sharing."""
+        inventory = realization.inventory()
+        for field in SLOTS:
+            entry = inventory[field]
+            actual = []
+            native = getattr(realization, field + "_native", None)
+            if native is not None:
+                actual.append((implementation(native), True))
+            if entry and not entry.native_scale:
+                op = entry.operation
+                if field == "g" and self.operation(field) is channels.AffineHead:
+                    from cxai.components.vector import Suffix
+
+                    if type(op) is Suffix:
+                        op = op.head
+                actual.append((implementation(op), False))
+            expected = [(e.implementation, e.native) for e in self.entries(field)]
+            if actual != expected:
+                raise ValueError(
+                    f"{self.key} {field}: expected {expected}, found {actual}"
+                )
+
+    def validate(self, realization):
+        """Check the base construction, including declared joint constraints."""
+        from cxai.evaluation.guarantees import (
+            exact_pair,
+            reconstructs,
+            recovery_rule,
+        )
+
+        self.check_inventory(realization)
+        declared = recovery_rule(*(self.binding(k) for k in ("g", "D", "phi", "rho")))
+        if (
+            declared
+            and recovery_rule(
+                realization.g, realization.D, realization.phi, realization.rho
+            )
+            != declared
+        ):
+            raise ValueError(
+                f"{self.key}: inconsistent head, decoder or recovery parameters"
+            )
+        if exact_pair(self.binding("E"), self.binding("D")) and not reconstructs(
+            realization
+        ):
+            raise ValueError(f"{self.key}: expected a matched encoder and decoder")</code></pre>
+              </details>
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="cxai.review.specifications.MethodSpec.binding" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python">binding(slot)</code>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Keep the operands and wrappers that are omitted from printed labels.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/cxai/review/specifications.py</code></summary>
+              <pre class="highlight"><code class="language-python">def binding(self, slot):
+    """Keep the operands and wrappers that are omitted from printed labels."""
+    entries = self.entries(slot.removesuffix("_native"))
+    if slot.endswith("_native"):
+        return next((e.binding for e in entries if e.native), None)
+    return entries[-1].binding if entries else None</code></pre>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="cxai.review.specifications.MethodSpec.operation" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python">operation(slot)</code>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Return the implementing class or function, preferring a bounded readout.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/cxai/review/specifications.py</code></summary>
+              <pre class="highlight"><code class="language-python">def operation(self, slot):
+    """Return the implementing class or function, preferring a bounded readout."""
+    entries = self.entries(slot)
+    return entries[-1].implementation if entries else None</code></pre>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="cxai.review.specifications.MethodSpec.check_inventory" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python">check_inventory(realization)</code>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Check operations and scales. This cannot verify parameter sharing.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/cxai/review/specifications.py</code></summary>
+              <pre class="highlight"><code class="language-python">def check_inventory(self, realization):
+    """Check operations and scales. This cannot verify parameter sharing."""
+    inventory = realization.inventory()
+    for field in SLOTS:
+        entry = inventory[field]
+        actual = []
+        native = getattr(realization, field + "_native", None)
+        if native is not None:
+            actual.append((implementation(native), True))
+        if entry and not entry.native_scale:
+            op = entry.operation
+            if field == "g" and self.operation(field) is channels.AffineHead:
+                from cxai.components.vector import Suffix
+
+                if type(op) is Suffix:
+                    op = op.head
+            actual.append((implementation(op), False))
+        expected = [(e.implementation, e.native) for e in self.entries(field)]
+        if actual != expected:
+            raise ValueError(
+                f"{self.key} {field}: expected {expected}, found {actual}"
+            )</code></pre>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="cxai.review.specifications.MethodSpec.validate" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python">validate(realization)</code>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Check the base construction, including declared joint constraints.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/cxai/review/specifications.py</code></summary>
+              <pre class="highlight"><code class="language-python">def validate(self, realization):
+    """Check the base construction, including declared joint constraints."""
+    from cxai.evaluation.guarantees import (
+        exact_pair,
+        reconstructs,
+        recovery_rule,
+    )
+
+    self.check_inventory(realization)
+    declared = recovery_rule(*(self.binding(k) for k in ("g", "D", "phi", "rho")))
+    if (
+        declared
+        and recovery_rule(
+            realization.g, realization.D, realization.phi, realization.rho
+        )
+        != declared
+    ):
+        raise ValueError(
+            f"{self.key}: inconsistent head, decoder or recovery parameters"
+        )
+    if exact_pair(self.binding("E"), self.binding("D")) and not reconstructs(
+        realization
+    ):
+        raise ValueError(f"{self.key}: expected a matched encoder and decoder")</code></pre>
+            </details>
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h2 id="cxai.review.theory.Assessment" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <code>cxai.review.theory.Assessment</code>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+</h2>
+
+
+    <div class="doc doc-contents first">
+
+
+
+
+
+
+
+
+
+
+              <details class="mkdocstrings-source">
+                <summary>Source code in <code>src/cxai/review/theory.py</code></summary>
+                <pre class="highlight"><code class="language-python">@dataclass(frozen=True)
+class Assessment:
+    affine_head: bool
+    affine_decoder: bool
+    exact_state: bool
+    decoder: bool
+    recovery: bool
+    rule: Rule
+    induced: bool
+    conditional_rule: Rule | None
+    condition: Assumption | None
+    lipschitz: str
+    alternative: str
+    presence: str
+    native: bool
+    block_map: str
+    score_from_map: str
+    map_construction: str | None
+    extensions: tuple[str, ...]
+    modifications: tuple[str, ...]
+
+    scope = "reviewed"
+
+    @property
+    def reason(self):
+        return CONDITIONS[self.condition] if self.condition else CONSTRUCTION[self.rule]
+
+    def guarantees(self, *, assuming=None):
+        """Apply one explicitly named additional hypothesis in its changed scope."""
+        if assuming is not None and self.scope == "fitted":
+            raise ValueError("use a method specification for conditional guarantees")
+        if assuming is not None and assuming != self.condition:
+            raise ValueError(f"Expected {self.condition!r} for this scope")
+        exact = self.induced if assuming is None else self.conditional_rule is not None
+
+        def status(available, proved):
+            return "guaranteed" if proved else "unknown" if available else "unavailable"
+
+        return dict(
+            exact_reconstruction=status(self.decoder, self.exact_state),
+            exact_induced_recovery=status(
+                self.recovery and self.decoder or exact, exact
+            ),
+            exact_original_recovery=status(
+                self.recovery or exact, exact and self.exact_state
+            ),
+            rule=self.rule.value,
+            condition=self.condition.value if self.condition else None,
+            reason=self.reason,
+            extensions=list(self.extensions),
+            modifications=list(self.modifications),
+            scope=assuming or self.scope,
+        )</code></pre>
+              </details>
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="cxai.review.theory.Assessment.guarantees" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python">guarantees(*, assuming=None)</code>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Apply one explicitly named additional hypothesis in its changed scope.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/cxai/review/theory.py</code></summary>
+              <pre class="highlight"><code class="language-python">def guarantees(self, *, assuming=None):
+    """Apply one explicitly named additional hypothesis in its changed scope."""
+    if assuming is not None and self.scope == "fitted":
+        raise ValueError("use a method specification for conditional guarantees")
+    if assuming is not None and assuming != self.condition:
+        raise ValueError(f"Expected {self.condition!r} for this scope")
+    exact = self.induced if assuming is None else self.conditional_rule is not None
+
+    def status(available, proved):
+        return "guaranteed" if proved else "unknown" if available else "unavailable"
+
+    return dict(
+        exact_reconstruction=status(self.decoder, self.exact_state),
+        exact_induced_recovery=status(
+            self.recovery and self.decoder or exact, exact
+        ),
+        exact_original_recovery=status(
+            self.recovery or exact, exact and self.exact_state
+        ),
+        rule=self.rule.value,
+        condition=self.condition.value if self.condition else None,
+        reason=self.reason,
+        extensions=list(self.extensions),
+        modifications=list(self.modifications),
+        scope=assuming or self.scope,
+    )</code></pre>
+            </details>
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div></div>
+            </div>
+        </div>
+
+        <footer class="col-md-12">
+            <hr>
+            <p>Documentation built with <a href="https://www.mkdocs.org/">MkDocs</a>.</p>
+        </footer>
+        <script src="js/bootstrap.bundle.min.js"></script>
+        <script>
+            var base_url = ".",
+                shortcuts = {"help": 191, "next": 78, "previous": 80, "search": 83};
+        </script>
+        <script src="js/base.js"></script>
+        <script src="search/main.js"></script>
+
+        <div class="modal" id="mkdocs_search_modal" tabindex="-1" role="dialog" aria-labelledby="searchModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="searchModalLabel">Search</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>From here you can search these documents. Enter your search terms below.</p>
+                <form>
+                    <div class="form-group">
+                        <input type="search" class="form-control" placeholder="Search..." id="mkdocs-search-query" title="Type search term here">
+                    </div>
+                </form>
+                <div id="mkdocs-search-results" data-no-results-text="No results found"></div>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div><div class="modal" id="mkdocs_keyboard_modal" tabindex="-1" role="dialog" aria-labelledby="keyboardModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="keyboardModalLabel">Keyboard Shortcuts</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th style="width: 20%;">Keys</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="help shortcut"><kbd>?</kbd></td>
+                    <td>Open this help</td>
+                  </tr>
+                  <tr>
+                    <td class="next shortcut"><kbd>n</kbd></td>
+                    <td>Next page</td>
+                  </tr>
+                  <tr>
+                    <td class="prev shortcut"><kbd>p</kbd></td>
+                    <td>Previous page</td>
+                  </tr>
+                  <tr>
+                    <td class="search shortcut"><kbd>s</kbd></td>
+                    <td>Search</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div>
+
+    </body>
+</html>
