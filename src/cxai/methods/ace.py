@@ -9,7 +9,7 @@ from cxai.catalogue.detectors import density_sensitivity
 from cxai.catalogue.rules import union
 from cxai.catalogue.vector import Suffix, positive_sensitivity, score_gradient
 from cxai.methods._parts import product
-from cxai.realization import Realization
+from cxai.framework import Realization
 
 X: TypeAlias = Annotated[Tensor, "RGB image (height, width, 3)"]
 Z: TypeAlias = Annotated[Tensor, "whole-image latent vector"]
@@ -32,7 +32,7 @@ class ACE(Realization[X, Z, Y, W]):
                 h,
                 Suffix(head),
                 len(separators.offsets),
-                native_relevance=OnInputs(
+                r_native=OnInputs(
                     density_sensitivity,
                     lambda x: (
                         score_gradient(head, h(x)),

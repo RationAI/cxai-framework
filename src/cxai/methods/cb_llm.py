@@ -11,8 +11,7 @@ from cxai.catalogue.definitions import OnInputs
 from cxai.catalogue.model import Layer
 from cxai.catalogue.positions import identity_readout, last, position_response
 from cxai.catalogue.spatial import stack_concepts
-from cxai.framework import Decomposition
-from cxai.realization import Realization
+from cxai.framework import Decomposition, Realization
 
 Prefix = TypeVar("Prefix")
 X: TypeAlias = Annotated[Prefix, "nonempty token prefix of length T"]
@@ -39,9 +38,9 @@ class GenerativeCBLLM(Realization[X, Z, Y, W]):
             collect=partial(stack_concepts, like=head.weight),
             split=lambda w: w.unbind(-1),
             pi=coordinate,
-            native_activation=identity_readout,
-            native_localization=OnInputs(
+            sigma_native=identity_readout,
+            ell_native=OnInputs(
                 position_response, lambda x, i: (token_states(x), i)
             ),
-            native_aggregation=last,
+            alpha_native=last,
         )

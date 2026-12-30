@@ -4,17 +4,22 @@ from dataclasses import dataclass
 from itertools import product
 
 import torch
-from torch import nn
 from threadpoolctl import threadpool_limits
+from torch import nn
 
 from cxai import decompose
-from cxai.catalogue import magnitude, spatial_mean
+from cxai.catalogue import Layer, magnitude, spatial_mean
 from cxai.catalogue.fitting import fit_subspaces
-from cxai.constructions import FromLocalization
+from cxai.constructions import (
+    CellContributions,
+    FromLocalization,
+    PixelRelevance,
+    RelevanceFromAttribution,
+)
 from cxai.extensions.post_hoc import extend_spatial_dictionary
 from cxai.methods import ICE, MCD
 from cxai_demos.count_crp import counting_crp
-from cxai_demos.kandinsky import SIDE, SHAPES
+from cxai_demos.kandinsky import SHAPES, SIDE
 from cxai_demos.shape_concepts import REGION_METHODS, fit_regions
 
 COLORS = ("red", "blue", "green")
@@ -155,15 +160,16 @@ def fit():
     with torch.no_grad():
         cells = net[0](reference).movedim(1, -1).flatten(0, 2)
     spaces = fit_subspaces([cells.unique(dim=0)], k=3, rank=2, seed=42, max_cells=448)
-    mcd = MCD(cut.h, cut.g, spaces)
+    mcd = MCD(Layer(cut.h), cut.g, spaces)
     size = SIDE, SIDE
     methods = {
         "ice": (
             ice,
             ice.extend(
-                activation=FromLocalization(spatial_mean, size=size),
-                relevance=magnitude,
-                localize=True,
+                FromLocalization(spatial_mean, size=size),
+                RelevanceFromAttribution(magnitude),
+                CellContributions(),
+                PixelRelevance(),
             ),
         ),
         "mcd": (mcd, extend_spatial_dictionary(mcd, kind="mcd", size=size)),

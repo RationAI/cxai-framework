@@ -9,7 +9,7 @@ from cxai.catalogue.detectors import occurrence, relative_display
 from cxai.catalogue.model import reference_sum
 from cxai.catalogue.spatial import field_localizator
 from cxai.methods._parts import bottleneck, term_importance
-from cxai.realization import Realization
+from cxai.framework import Realization
 
 X: TypeAlias = Annotated[Tensor, "RGB image (height, width, 3)"]
 Z: TypeAlias = Annotated[Tensor, "patch by concept response tensor"]
@@ -28,7 +28,7 @@ class PIPNet(Realization[X, Z, Y, W]):
                 h,
                 head,
                 len(head.weight),
-                native_relevance=term_importance(h, head.terms),
+                r_native=term_importance(h, head.terms),
                 ell=ell,
                 sigma=occurrence,
                 phi=head.terms,

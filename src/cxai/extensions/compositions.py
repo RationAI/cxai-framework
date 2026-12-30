@@ -7,7 +7,6 @@ import torch
 from cxai.catalogue.channels import signed_field
 from cxai.catalogue.definitions import OnInputs, realization
 from cxai.catalogue.model import relevance_from_attribution
-from cxai.catalogue.positions import position_response
 from cxai.catalogue.spatial import (
     allocate_relevance,
     capped_sum,
@@ -16,15 +15,6 @@ from cxai.catalogue.spatial import (
     transfer,
 )
 from cxai.catalogue.tokens import scale_tokens
-
-
-@realization(position_response)
-def replicate(field, size):
-    """Replicate latent cells onto the input grid with nearest-cell assignment."""
-    h, w = size
-    rows = torch.arange(h, device=field.device) * field.shape[0] // h
-    cols = torch.arange(w, device=field.device) * field.shape[1] // w
-    return field[rows[:, None], cols]
 
 
 @realization(scale_tokens)

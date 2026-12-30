@@ -27,6 +27,7 @@ explicit = true
 [project.scripts]
 cxai-vehicles = "cxai_demos.vehicle_demo:main"
 cxai-run = "cxai_demos.run:main"
+cxai-study = "cxai_demos.study:main"
 
 [tool.setuptools.packages.find]
 where = ["src", "examples"]
@@ -36,3 +37,6 @@ namespaces = false
 [tool.pytest.ini_options]
 pythonpath = ["src", "examples"]
 testpaths = ["tests"]
+
+[tool.setuptools.package-data]
+"cxai.review" = ["*.csv"]

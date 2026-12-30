@@ -9,7 +9,7 @@ from cxai.catalogue.positions import identity_readout
 from cxai.catalogue.rules import detector_ig
 from cxai.catalogue.vector import Suffix
 from cxai.methods._parts import product
-from cxai.realization import Realization
+from cxai.framework import Realization
 
 X: TypeAlias = Annotated[tuple[str, ...], "nonempty sequence of tokens"]
 Z: TypeAlias = Annotated[
@@ -46,7 +46,7 @@ class ClassifSAE(Realization[X, Z, Y, W]):
                 Suffix(head),
                 len(dictionary.analysis),
                 pi=probe,
-                **({"native_localization": localize} if embeddings is not None else {}),
-                native_activation=identity_readout,
+                **({"ell_native": localize} if embeddings is not None else {}),
+                sigma_native=identity_readout,
             )
         )

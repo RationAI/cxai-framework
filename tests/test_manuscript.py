@@ -117,7 +117,15 @@ def tex():
     configured = os.environ.get("CXAI_MANUSCRIPT")
     if configured is None and not sibling.exists():
         pytest.skip("set CXAI_MANUSCRIPT to check the LaTeX source")
-    return Path(configured or sibling).read_text()
+    path = Path(configured or sibling)
+    source = path.read_text()
+    if r"\cxaiData{" in source:
+        results = path.with_name("results.tex").read_text()
+        bodies = dict(
+            re.findall(r"cxai@([\w-]+)\\endcsname\{%\n(.*?)%\n\}", results, re.S)
+        )
+        source = re.sub(r"\\cxaiData\{([\w-]+)\}", lambda m: bodies[m[1]], source)
+    return source
 
 
 def cells(tex, label, method="ice"):
@@ -196,6 +204,10 @@ def test_full_catalogue(tex):
     defined = set(re.findall(r"\\constructiondef\{([\w-]+)\}", tex))
     defined.update(re.findall(r"\\hypertarget\{catalogue-([\w-]+)\}", tex))
     assert defined <= all_constructions().keys() | SPACES.keys()
+    from cxai.review import specifications
+
+    used = {op.key for s in specifications() for _, op in s.components}
+    assert used <= defined
 
 
 @pytest.mark.parametrize("case", VARIANTS, ids=lambda case: case.id)
@@ -212,7 +224,7 @@ def test_guarantees_and_transfer(case):
         row["exactScore"] == "y"
     )
     if row["exactScore"] == "T":
-        method = method.extend(attribution=AffineAttribution())
+        method = method.extend(AffineAttribution())
         assert guarantees(method)["exact_induced_recovery"] == "guaranteed"
     errors = evaluate(method, [case.sample()])
     if row["exactScore"] in {"y", "T"}:

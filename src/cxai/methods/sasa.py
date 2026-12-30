@@ -8,7 +8,7 @@ from cxai.catalogue.definitions import OnInputs
 from cxai.catalogue.detectors import norm_map
 from cxai.catalogue.vector import Suffix
 from cxai.methods._parts import product
-from cxai.realization import Realization
+from cxai.framework import Realization
 
 X: TypeAlias = Annotated[tuple[str, ...], "nonempty sequence of tokens"]
 Z: TypeAlias = Annotated[Tensor, "residual stream token states"]
@@ -32,6 +32,6 @@ class SASA(Realization[X, Z, Y, W]):
                 pi=probe,
                 E=dictionary.encode,
                 D=dictionary.decode,
-                native_localization=OnInputs(norm_map, lambda x, i: (probe(h(x), i),)),
+                ell_native=OnInputs(norm_map, lambda x, i: (probe(h(x), i),)),
             )
         )

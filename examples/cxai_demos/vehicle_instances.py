@@ -25,6 +25,7 @@ def extend_vehicle_cbm(method: CBMLogits) -> CBMLogits:
     return extend_mean_head(method, cell_logits, grid=None, logit_scale=9, logit_offset=8)
 
 
+from cxai.catalogue import AffineProbes, Layer, Suffix
 from cxai.methods.tcav import TCAV
 
 
@@ -32,7 +33,7 @@ def vehicle_tcav(y: int) -> TCAV:
     model = vehicle_model.pooled_part_model(y)
     # The first three part coordinates stand in for fitted, oriented separators.
     normals = torch.eye(4, dtype=vehicles.DTYPE)[:3]
-    return TCAV(model.h, model.g, normals=normals, intercepts=normals.new_zeros(3))
+    return TCAV(Layer(model.h), Suffix(model.g), AffineProbes(normals, normals.new_zeros(3)))
 
 
 from cxai.catalogue.spatial import RegionReplacement
@@ -61,6 +62,7 @@ def extend_vehicle_tcav(method: TCAV) -> TCAV:
                 replacement=vehicle_regions(), steps=1)
 
 
+from cxai.catalogue import Layer, NMF
 from cxai.methods.ice import ICE
 
 
@@ -80,18 +82,22 @@ def vehicle_ice(y: int) -> ICE:
     order = assignments[parts[:, :3].argmax(dim=0)]
     if order.unique().numel() != 3:
         raise ValueError("Expected distinct fitted directions for wheels, pedals and helmet.")
-    return ICE(model.h, model.g, dictionary=dictionary[order])
+    return ICE(Layer(model.h), model.g, dictionary=NMF(dictionary[order]))
 
 
 from cxai.catalogue import magnitude, spatial_max
-from cxai.constructions import FromLocalization
+from cxai import Realization
+from cxai.constructions import (
+    CellContributions, FromLocalization, PixelRelevance, RelevanceFromAttribution,
+)
 
 
-def extend_vehicle_ice(method: ICE, *, alpha=spatial_max) -> ICE:
+def extend_vehicle_ice(method: ICE, *, alpha=spatial_max) -> Realization:
     return method.extend(
-        activation=FromLocalization(alpha, size=vehicles.IMAGE_SIZE),
-        relevance=magnitude,
-        localize=True,
+        FromLocalization(alpha, size=vehicles.IMAGE_SIZE),
+        RelevanceFromAttribution(magnitude),
+        CellContributions(),
+        PixelRelevance(),
     )
 
 

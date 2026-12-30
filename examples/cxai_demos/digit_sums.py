@@ -8,6 +8,7 @@ from sklearn.model_selection import train_test_split
 from torch import nn
 from torch.nn.functional import one_hot
 
+from cxai.catalogue import Layer
 from cxai.catalogue.channels import AffineHead
 from cxai.catalogue.model import reference_sum
 from cxai.catalogue.spatial import GAP, NMF
@@ -62,7 +63,7 @@ def methods(net, reference, k=6):
     weights = torch.arange(10, dtype=torch.float32)
     head = AffineHead(weights.repeat(2), 0.0)
     cbm = CBMProbabilities(lambda pair: cells(pair).flatten(), head).extend(
-        attribution=partial(class_terms, weights=head.weight), recovery=reference_sum
+        phi=partial(class_terms, weights=head.weight), rho=reference_sum
     )
     # For one-hot features the scatter matrix is diagonal. The leading
     # coordinate axes attain the unconstrained rank-k optimum and are
@@ -70,7 +71,7 @@ def methods(net, reference, k=6):
     counts = net(reference).argmax(-1).bincount(minlength=10)
     axes = counts.argsort(descending=True, stable=True)[:k]
     dictionary = NMF(torch.eye(10)[axes])
-    ice = ICE(cells, GAP(2 * weights, 0.0), dictionary=dictionary)
+    ice = ICE(Layer(cells), GAP(2 * weights, 0.0), dictionary=dictionary)
     return cbm, ice, axes
 
 

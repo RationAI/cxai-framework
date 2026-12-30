@@ -10,7 +10,7 @@ from cxai.catalogue.detectors import component_terms, on_support
 from cxai.catalogue.dictionaries import sum_components
 from cxai.catalogue.model import reference_sum
 from cxai.methods._parts import product
-from cxai.realization import Realization
+from cxai.framework import Realization
 
 X: TypeAlias = Annotated[
     tuple[Tensor, Tensor], "RGB image and a designated segment mask"
@@ -42,8 +42,8 @@ class HUMCD(Realization[X, Z, Y, W]):
                 pi=components.probe,
                 E=components.encode,
                 D=sum_components,
-                native_localization=ell,
-                native_relevance=OnInputs.after(terms, self.representations),
+                ell_native=ell,
+                r_native=OnInputs.after(terms, self.representations),
                 phi=terms,
                 ell_attr=fields,
                 rho=partial(reference_sum, reference=head.bias),

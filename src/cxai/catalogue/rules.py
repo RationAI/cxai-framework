@@ -197,16 +197,12 @@ def sobol(score, w, a, b):
     return torch.stack(result)
 
 
-@construction("rule-relevance", "DCR", "Gated literal truth")
-def rule_terms(rule, w):
-    """Collect gated truth degrees, one per literal."""
-    return rule.literals(w)
-
-
 @construction("recovery-min", "MIN", "DCR score recovery")
-def rule_recovery(terms):
+class Minimum:
     """Take the minimum gated truth degree."""
-    return terms.min()
+
+    def __call__(self, terms):
+        return terms.min()
 
 
 @construction("minimum-indicator", "MIN", "All minimizing literals")
@@ -255,3 +251,11 @@ def max_allocation(fields, terms):
 def union(masks):
     """Take the union along the first (segment) axis."""
     return masks.bool().any(dim=0)
+
+
+@construction("rescale-native", "ATAN", "Bounded native activation")
+def rescale_native(score, v, i):
+    """Apply 1/2 + arctan(t)/π to the native scalar score t of one block.
+    The rescaling is strictly increasing in exact arithmetic.
+    """
+    return 0.5 + torch.atan(score(v, i).double()) / torch.pi

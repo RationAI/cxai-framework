@@ -11,7 +11,7 @@ from cxai_demos.index import VARIANTS
 
 from cxai import attribution_recovery_error, evaluate, explain, methods
 from cxai.catalogue import all_constructions
-from cxai.realization import Realization
+from cxai.framework import Realization
 
 
 def test_index_covers_all_implemented_methods():
@@ -37,31 +37,31 @@ CASES = [
 @pytest.mark.parametrize("case,extended", CASES)
 def test_run_variant(case, extended):
     method, x = case.make(), case.sample()
+    # Tensor layout annotations live on the published method's module.
+    module = getmodule(type(method))
     if extended:
         method = case.extend(method)
     assert method.extended == extended
     catalogue = all_constructions()
     inventory = method.inventory()
     for name in ("X", "Z", "Y", "V", "W"):
-        assert isinstance(get_args(getattr(getmodule(type(method)), name))[-1], str)
+        assert isinstance(get_args(getattr(module, name))[-1], str)
     for entry in inventory.values():
         if entry:
             assert entry.construction == catalogue[entry.key]
 
     row = explain(method, x)
     torch.testing.assert_close(row["f"], method.model(x))
-    if method.autoencoder:
-        torch.testing.assert_close(
-            row["f_A"], method.autoencoder.induced(method.model)(x)
-        )
-    if method.alpha:
-        field, target = (
-            ("native_maps", "native_scores")
-            if inventory["ell"].native_scale
-            else ("concept_maps", "c")
-        )
+    if method.D is not None:
+        torch.testing.assert_close(row["f_A"], method.g(method.D(row["C"])))
+    for readout, field, target in (
+        (method.alpha, "concept_maps", "c"),
+        (method.alpha_native, "native_maps", "native_scores"),
+    ):
+        if readout is None:
+            continue
         for i in range(method.k):
-            actual = method.alpha(row[field][..., i])
+            actual = readout(row[field][..., i])
             torch.testing.assert_close(
                 torch.as_tensor(actual).to(row[target]), row[target][i]
             )
@@ -92,10 +92,8 @@ def test_run_variant(case, extended):
         else:
             torch.testing.assert_close(row["recovered"], target)
     if extended:
-        assert method.attribution is not None
-        torch.testing.assert_close(
-            method.attribution.recover(row["C"]), row["recovered"]
-        )
+        assert has_triplet(method)
+        torch.testing.assert_close(method.rho(method.phi(row["C"])), row["recovered"])
     for key in ("z", "f", "C", "phi", "c", "r", "f_A"):
         if isinstance(row.get(key), torch.Tensor):
             assert torch.isfinite(row[key]).all()
@@ -167,16 +165,20 @@ def test_image_target_switch(case):
         assert original["r"].tolist() == [1, 0, 1]
 
 
+def has_triplet(method):
+    return all(op is not None for op in (method.phi, method.rho, method.tau))
+
+
 def test_triplet_coverage():
     published = {"phi": 0, "rho": 0, "triplet": 0}
     for case in VARIANTS:
         method = case.make()
         published["phi"] += method.phi is not None
         published["rho"] += method.rho is not None
-        published["triplet"] += method.attribution is not None
+        published["triplet"] += has_triplet(method)
         extended = case.extend(method)
-        assert extended.attribution is not None
-        assert method.attribution is None
+        assert has_triplet(extended)
+        assert not has_triplet(method)
     assert published == {"phi": 15, "rho": 14, "triplet": 0}
 
 
@@ -204,4 +206,7 @@ def test_recovery_error_uses_fixed_readout_and_selected_coordinate():
     )
     assert errors["FE"] == pytest.approx(
         float(torch.linalg.vector_norm(method.predict(x) - method.induced_predict(x)))
+    )
+    assert errors["FE_target"] == pytest.approx(
+        float((method.predict(x)[1] - method.induced_predict(x)[1]).abs())
     )

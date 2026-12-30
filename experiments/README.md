@@ -1,6 +1,8 @@
 # Reproducible experiments
 
-Run from the repository root after `uv sync`. Each command prints JSON. The default runs are small checks of the explanation pipeline. They do not measure semantic interpretability or establish a ranking of methods. The seed fixes the data split. Training results may vary slightly across CPU backends and thread counts.
+For a new study, start with the [fixed-output experiment runner](study.md). It saves reusable fitted parameters, split IDs and per-example errors. The [paper build](../paper/README.md) reproduces the separate evaluation of published methods.
+
+The examples below run from the repository root after `uv sync`. The default runs are small checks of the explanation pipeline. They do not measure semantic interpretability or establish a ranking of methods. The seed fixes the data split. Training results may vary slightly across CPU backends and thread counts.
 
 ## Handwritten digits
 

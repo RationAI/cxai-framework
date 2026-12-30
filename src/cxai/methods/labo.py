@@ -6,7 +6,7 @@ from torch import Tensor
 
 from cxai.catalogue.positions import identity_readout
 from cxai.methods._parts import bottleneck
-from cxai.realization import Realization
+from cxai.framework import Realization
 
 X: TypeAlias = Annotated[Tensor, "RGB image (height, width, 3)"]
 Z: TypeAlias = Annotated[Tensor, "vector of image and text embedding dot products"]
@@ -22,5 +22,5 @@ class LaBo(Realization[X, Z, Y, W]):
     def __init__(self, h, head):
         """Supply the fitted concept layer and its affine class head."""
         super().__init__(
-            **bottleneck(h, head, len(head.weight), native_activation=identity_readout)
+            **bottleneck(h, head, len(head.weight), sigma_native=identity_readout)
         )

@@ -27,11 +27,15 @@ from cxai.catalogue import (
     spatial_max,
     spatial_mean,
 )
+from cxai.catalogue.cluster import Occlusion
 from cxai.constructions import (
     AffineAttribution,
     FromLocalization,
     Mask,
-    Occlusion,
+    BlockMap,
+    CellContributions,
+    PixelRelevance,
+    RelevanceFromAttribution,
 )
 from cxai.methods import ICE, MCD, TCAV
 
@@ -58,9 +62,10 @@ def test_fitted_ice_and_two_readouts(images):
     assert "c" not in before and "native_scores" in before
     for aggregator in (spatial_max, spatial_mean):
         extended = ice.extend(
-            activation=FromLocalization(aggregator, size=(5, 4)),
-            relevance=magnitude,
-            localize=True,
+            FromLocalization(aggregator, size=(5, 4)),
+            RelevanceFromAttribution(magnitude),
+            CellContributions(),
+            PixelRelevance(),
         )
         result = explain(extended, x[-1])
         for key in before:
@@ -89,17 +94,18 @@ def test_same_dictionary_custom_method(images):
     method = Realization(
         model=model,
         autoencoder=ae,
-        localization=Mask((5, 4)),
-        activation=FromLocalization(spatial_mean),
-        attribution=Occlusion(),
-        recovery=lambda a: reference_sum(a, reference=model.g.bias),
+        constructions=(BlockMap(Mask((5, 4))), FromLocalization(spatial_mean)),
+        phi=Occlusion(lambda w: model.g(ae.decode(w))),
+        rho=lambda a: reference_sum(a, reference=model.g.bias),
     )
     assert method.components()["D"] == ae.decode
     row = explain(method, x[-1])
     torch.testing.assert_close(row["recovered"], row["f_A"])
     # Correct on one input does not establish a theorem about a user-supplied readout.
     assert guarantees(method)["exact_induced_recovery"] == "unknown"
-    assert explain(method.extend(relevance=magnitude), x[-1])["r"].shape == (2,)
+    assert explain(method.extend(RelevanceFromAttribution(magnitude)), x[-1])[
+        "r"
+    ].shape == (2,)
     assert "r" not in explain(method, x[-1])
 
 
@@ -113,7 +119,7 @@ def test_mcd_retains_residual(images):
     assert guarantees(mcd)["exact_original_recovery"] == "guaranteed"
     assert max(evaluate(mcd, x[8:]).values()) < 1e-4
     with pytest.raises(ValueError, match="one block"):
-        mcd.extend(activation=FromLocalization(spatial_max))
+        mcd.extend(FromLocalization(spatial_max))
 
 
 def test_tcav_fit_orients_normals(images):
@@ -139,9 +145,11 @@ def test_variable_prefix_and_affine_offset():
     fitted = Realization(
         model=model,
         autoencoder=ae,
-        localization=torch.sigmoid,
-        activation=FromLocalization(spatial_max),
-        attribution=AffineAttribution(),
+        constructions=(
+            BlockMap(torch.sigmoid),
+            FromLocalization(spatial_max),
+            AffineAttribution(),
+        ),
     )
     for prefix in prefixes:
         report = explain(fitted, prefix)
@@ -174,12 +182,12 @@ def test_incompatible_components():
         Realization(
             model=Decomposition(linear.h, lambda z: z.square().sum()),
             autoencoder=ae,
-            attribution=AffineAttribution(),
+            constructions=(AffineAttribution(),),
         )
     with pytest.raises(ValueError, match="nonnegative"):
         fit_nmf(-torch.ones_like(data), 2)
     with pytest.raises(ValueError, match="scalar presence"):
-        Realization(model=linear, autoencoder=ae, activation=lambda v: 4.0).presences(
+        Realization(model=linear, autoencoder=ae, sigma=lambda v, i: 4.0).presences(
             data
         )
     with pytest.raises(ValueError, match="disagrees"):
@@ -191,7 +199,9 @@ def test_incompatible_components():
 def test_extension_shares_one_model_pass_per_input(images):
     model, x = images
     ice = ICE.fit(model, x[:8], k=2, seed=3, max_iter=1500)
-    extended = ice.extend(relevance=magnitude).extend(localize=True)
+    extended = ice.extend(RelevanceFromAttribution(magnitude)).extend(
+        CellContributions(), PixelRelevance()
+    )
     calls = []
     with model.h.module.register_forward_hook(lambda *_: calls.append(1)):
         for count, image in enumerate(x[-2:], start=1):
@@ -200,14 +210,12 @@ def test_extension_shares_one_model_pass_per_input(images):
 
 
 def test_reuse_an_attribution_without_a_decoder():
-    from cxai import Attribution
-
-    rule = Attribution(phi=lambda w: w, rho=sum, tau=lambda a: tuple(abs(v) for v in a))
+    rule = dict(phi=lambda w: w, rho=sum, tau=lambda a: tuple(abs(v) for v in a))
     method = Realization(
         model=Decomposition(tuple, sum),
         k=2,
         pi=lambda z, i: z[i],
-        attribution=rule,
+        **rule,
     )
     x = (0.25, -0.5)
     result = explain(method, x)
@@ -220,11 +228,11 @@ def test_reuse_an_attribution_without_a_decoder():
 def test_extension_cannot_shadow_or_overwrite_a_component(images):
     model, x = images
     ice = ICE.fit(model, x[:8], k=2, max_iter=1500)
-    occurrence = ice.extend(activation=FromLocalization(spatial_max, size=(5, 4)))
-    with pytest.raises(AttributeError, match="component"):
+    occurrence = ice.extend(FromLocalization(spatial_max, size=(5, 4)))
+    with pytest.raises(AttributeError):
         occurrence.alpha = spatial_mean
     with pytest.raises(ValueError, match="already specified"):
-        occurrence.extend(activation=torch.mean)
+        occurrence.extend(sigma=lambda v, i: v.mean())
     assert occurrence.alpha is spatial_max
     assert ice.alpha is None
 
@@ -235,8 +243,8 @@ def test_custom_attribution_can_be_evaluated_against_both_predictions():
         k=1,
         E=lambda z: z[:1],
         D=lambda w: (*w, 0.0),
-        attribution=lambda w: w,
-        recovery=sum,
+        phi=lambda w: w,
+        rho=sum,
     )
     x = (2.0, 3.0)
     assert not method.extended
@@ -246,3 +254,19 @@ def test_custom_attribution_can_be_evaluated_against_both_predictions():
     errors = evaluate(method, [x])
     assert errors["ARE_f"] == 3.0
     assert errors["ARE_f_A"] == 0.0
+
+
+def test_exact_ray_does_not_create_phantom_pedals():
+    from cxai_demos.vehicle_instances import vehicle_ice, vehicles
+    from cxai.catalogue import NMF
+
+    from dataclasses import replace
+    from cxai.methods import ICE
+
+    base = vehicle_ice(0)
+    ice = ICE(base.h, base.g, dictionary=replace(base.dictionary, exact_rays=True))
+    rows = [explain(ice, x) for x in vehicles.dataset().values()]
+    assert [row["concept_maps"][..., 1].sum() for row in rows] == [58, 58, 58, 0]
+    dictionary = NMF(torch.eye(2, dtype=torch.float64), exact_rays=True)
+    z = torch.tensor([1.0, 1e-14], dtype=torch.float64)
+    assert dictionary.encode(z)[1] > 0

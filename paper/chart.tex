@@ -1,0 +1,12 @@
+\foreach \row/\name/\num in {{2/Supplied/{before},1/With transfer/{after},0/Conditional/{conditional}}}{{
+  \node[anchor=east] at (-1.6,\row) {{\name}};
+  \draw[black!32,line width=.35pt] (0,\row-.29) rectangle ({total},\row+.29);
+  \fill[CoverageWidespread] (0,\row-.29) rectangle ({before},\row+.29);
+  \node[anchor=west] at ({right},\row) {{\textbf{{\num}}/{total}}};
+}}
+\foreach \row in {{0,1}}{{
+ \fill[CoverageMinority] ({before},\row-.29) rectangle ({after},\row+.29);
+ \node at ({mid},\row) {{$+{added}$}};
+}}
+\draw[CoverageWidespread,densely dashed,line width=.6pt] ({after},-.29) rectangle ({conditional},.29);
+\node at ({midextra},0) {{$+{extra}$}};

@@ -10,7 +10,7 @@ from cxai.catalogue.model import reference_sum
 from cxai.catalogue.positions import identity_readout
 from cxai.catalogue.tokens import class_terms
 from cxai.methods._parts import bottleneck
-from cxai.realization import Realization
+from cxai.framework import Realization
 
 X: TypeAlias = Annotated[Tensor, "RGB image (height, width, 3)"]
 Z: TypeAlias = Annotated[Tensor, "rectified similarity excesses"]
@@ -35,8 +35,8 @@ class SelectiveCBM(Realization[X, Z, Y, W]):
                 h,
                 head,
                 len(head.weight),
-                native_activation=identity_readout,
-                native_relevance=importance,
+                sigma_native=identity_readout,
+                r_native=importance,
                 phi=phi,
                 rho=partial(reference_sum, reference=head.bias),
             )

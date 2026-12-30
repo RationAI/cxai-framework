@@ -9,7 +9,7 @@ from cxai.catalogue.model import reference_sum
 from cxai.catalogue.positions import identity_readout
 from cxai.catalogue.tokens import class_terms
 from cxai.methods._parts import bottleneck, term_importance
-from cxai.realization import Realization
+from cxai.framework import Realization
 
 X: TypeAlias = Annotated[Tensor, "RGB image (height, width, 3)"]
 Z: TypeAlias = Annotated[Tensor, "vector of standardized concept projections"]
@@ -29,8 +29,8 @@ class LFCBM(Realization[X, Z, Y, W]):
                 h,
                 head,
                 len(head.weight),
-                native_activation=identity_readout,
-                native_relevance=term_importance(h, phi, absolute=True),
+                sigma_native=identity_readout,
+                r_native=term_importance(h, phi, absolute=True),
                 phi=phi,
                 rho=partial(reference_sum, reference=head.bias),
             )

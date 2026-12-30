@@ -8,6 +8,7 @@ import numpy as np
 from IPython.display import HTML, display
 from PIL import Image, ImageDraw
 
+from cxai.inventory import compare_components
 from cxai_demos.datasets import graphs, text, vehicles
 from cxai_demos.models.vehicles import spatial_parts
 from cxai_demos.review import concept_names, run_pair, score_name, target_choices
@@ -161,7 +162,6 @@ def _panel(title, content, expand):
 
 
 def _show_inventory(case, original, extended, expand):
-    before = original.inventory()
     rows = ["<table><tr><th>Component</th><th>Original</th><th>Extended</th></tr>"]
 
     def describe(item):
@@ -172,12 +172,9 @@ def _show_inventory(case, original, extended, expand):
             label += " (native)"
         return label
 
-    for slot, entry in extended.inventory().items():
-        previous = before.get(slot)
-        if not entry and not previous:
-            continue
+    for slot, previous, entry, changed in compare_components(original, extended):
         label = describe(entry)
-        if entry is not previous:
+        if changed:
             change = "changed" if previous else "added"
             label = f"<strong>{label}</strong> ({change})"
         rows.append(

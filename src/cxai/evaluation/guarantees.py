@@ -5,35 +5,84 @@ from functools import partial
 import torch
 
 from cxai.catalogue.channels import AffineHead, identity
+from cxai.catalogue.definitions import Attribute, Parameter
 from cxai.catalogue.detectors import (
+    ComponentMeans,
     MaxHead,
     RuleGate,
-    component_means,
     component_terms,
     response_weight_pairs,
     sum_products,
 )
 from cxai.catalogue.dictionaries import LeftInverse, Subspaces, sum_components
-from cxai.catalogue.model import reference_sum
-from cxai.catalogue.rules import rule_recovery, rule_terms
+from cxai.catalogue.model import ReferenceSum, reference_sum
+from cxai.catalogue.rules import Minimum
 from cxai.catalogue.spatial import GAP, NMF, MeanContribution
 from cxai.catalogue.tokens import class_terms
 from cxai.catalogue.vector import Suffix
 from cxai.constructions import AffineTerms, affine_bias
 
 
+def declared_coupling(cls):
+    """Match parameter references, independent of any fitted numbers."""
+    head, phi, rho = cls.g, cls.phi, cls.rho
+    if isinstance(phi, Attribute) and phi.owner.kind is RuleGate:
+        if (
+            phi == phi.owner.literals
+            and head == phi.owner.predict
+            and cls.D is identity
+            and type(rho) is Minimum
+        ):
+            return "gated-minimum"
+        return ""
+
+    if not (
+        isinstance(head, Parameter)
+        and isinstance(rho, ReferenceSum)
+        and rho.reference == head.bias
+        and isinstance(cls.D, Attribute)
+        and cls.D.name == "decode"
+    ):
+        return ""
+    decoder = cls.D.owner
+    if isinstance(phi, AffineTerms):
+        if (
+            head.kind is AffineHead
+            and decoder.kind is NMF
+            and phi.head is head
+            and phi.decoder == cls.D
+        ):
+            return "matched-terms"
+        return ""
+    if head.kind is not GAP:
+        return ""
+    if (
+        decoder.kind is NMF
+        and isinstance(phi, MeanContribution)
+        and phi.dictionary == decoder.U
+        and phi.head is head
+    ):
+        return "matched-terms"
+    if (
+        decoder.kind is Subspaces
+        and isinstance(phi, ComponentMeans)
+        and phi.weight == head.weight
+    ):
+        return "matched-terms"
+    return ""
+
+
 def _recovers_induced(method):
     phi, rho, head, decode = method.phi, method.rho, method.g, method.D
     if phi is None or rho is None or decode is None:
         return False
-    if isinstance(phi, partial) and phi.func is rule_terms:
+    gate = getattr(phi, "__self__", None)
+    if isinstance(gate, RuleGate):
         return (
-            decode is identity
-            and len(phi.args) == 1
-            and isinstance(phi.args[0], RuleGate)
-            and isinstance(head, Suffix)
-            and head.head == phi.args[0].predict
-            and rho is rule_recovery
+            phi == gate.literals
+            and decode is identity
+            and head == gate.predict
+            and type(rho) is Minimum
         )
     if phi is response_weight_pairs:
         return (
@@ -42,9 +91,17 @@ def _recovers_induced(method):
             and head.head is sum_products
             and rho is sum_products
         )
-    if not isinstance(rho, partial) or rho.func is not reference_sum:
+    if isinstance(rho, ReferenceSum):
+        bias = rho.reference
+    elif (
+        isinstance(rho, partial)
+        and rho.func is reference_sum
+        and not rho.args
+        and not rho.keywords.keys() - {"reference"}
+    ):
+        bias = rho.keywords.get("reference", 0)
+    else:
         return False
-    bias = rho.keywords.get("reference", 0)
     if isinstance(phi, AffineTerms):
         return (
             phi.head is head
@@ -75,13 +132,13 @@ def _recovers_induced(method):
             and phi.head is head
         )
     if decode is sum_components:
+        if isinstance(phi, ComponentMeans):
+            return isinstance(head, GAP) and phi.weight is head.weight
         return (
-            isinstance(phi, partial)
+            type(head) is AffineHead
+            and isinstance(phi, partial)
+            and phi.func is component_terms
             and phi.keywords.get("weight") is head.weight
-            and (
-                (type(head) is AffineHead and phi.func is component_terms)
-                or (isinstance(head, GAP) and phi.func is component_means)
-            )
         )
     if decode is identity:
         return (isinstance(head, MaxHead) and phi == head.terms) or (
@@ -93,11 +150,20 @@ def _recovers_induced(method):
     return False
 
 
-def guarantees(method):
-    """Sufficient structural certificates in exact arithmetic, assuming component contracts."""
+def recovery_coupling(method):
+    """Recognize shared parameters on the fitted operations, even after extension."""
+    if not _recovers_induced(method):
+        return ""
+    if type(method.rho) is Minimum:
+        return "gated-minimum"
+    if method.rho is sum_products:
+        return "paired-products"
+    return "matched-terms"
 
+
+def reconstructs(method):
     owner = getattr(method.E, "__self__", None)
-    state = (
+    return (
         (method.E is identity and method.D is identity)
         or (
             isinstance(owner, Subspaces)
@@ -110,14 +176,10 @@ def guarantees(method):
             and method.D == owner.decode
         )
     )
-    induced = _recovers_induced(method)
 
-    def status(available, proved):
-        return "guaranteed" if proved else "unknown" if available else "unavailable"
 
-    recovery = method.phi is not None and method.rho is not None
-    return {
-        "exact_reconstruction": status(method.D is not None, state),
-        "exact_induced_recovery": status(recovery and method.D is not None, induced),
-        "exact_original_recovery": status(recovery, state and induced),
-    }
+def guarantees(method, *, assuming=None):
+    """Sufficient structural certificates in exact arithmetic, assuming component contracts."""
+    from cxai.review import assess
+
+    return assess(method).guarantees(assuming=assuming)

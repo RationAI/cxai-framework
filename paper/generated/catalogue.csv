@@ -1,0 +1,110 @@
+key,abbreviation,meaning,implementation,component_uses
+auxiliary-space,AUX,Product of the inspected state with retained auxiliary context,,
+centered-logit,CLOG,Selected logit minus the mean over the classes,,
+evidence-score,EVD,Nonnegative scalar class evidence,,
+graph-space,GRAPH,Finite graph with the features used by the chosen model,,
+image-space,IM,"RGB image on the input grid with channel values in [0,1]",,
+logit-space,LOG,Real-valued score of a selected class before normalization,,
+masked-image-space,MSK,RGB image paired with a subset of its pixel grid,,
+nonnegative-space,NON,"Nonnegative feature vector, optionally one per latent position",,
+probability-space,PROB,Vector of concept probabilities in the unit cube,,
+text-space,TXT,Nonempty finite sequence of vocabulary tokens,,
+vector-space,VEC,"Real feature vector, optionally one per latent position",,
+activation-from-localization,αᵢ ∘ mᵢ,Activation from localization,cxai.catalogue.localization.ActivationFromLocalization,
+affine-head,AFF,Affine prediction head,cxai.catalogue.channels.AffineHead,cbllm-cls.g cbllm-gen.g cbm-logits.g cbm-prob.g cbm-zero.g dn-cbm.g graph-cbm.g hu-mcd.g labo.g lf-cbm.g pcbm.g pcbm-h.g protgnn.g selective-cbm.g
+allocmax,MAX,Maximum allocation,cxai.catalogue.rules.max_allocation,
+allocmean,MEAN,Mean coefficient contribution,cxai.catalogue.spatial.MeanContribution,ice.r ice.Phi mcd.r mcd.Phi
+attribute-extractor,ATTR,Predicted attributes,cxai.catalogue.detectors.Attributes,cbm-prob.h
+change-coordinates,LIN,Dictionary change of coordinates,cxai.catalogue.dictionaries.LinearDictionary,face.Ei face.A
+class-coefficient,COEF,Input-dependent class coefficient,cxai.catalogue.detectors.coefficient,senn.r
+class-term,TERM,Affine class contribution,cxai.catalogue.tokens.class_terms,cbllm-cls.r cbllm-cls.Phi cbm-zero.r cbm-zero.Phi dn-cbm.r dn-cbm.Phi hu-mcd.r hu-mcd.Phi ibd.r ibd.Phi lf-cbm.r lf-cbm.Phi pipnet.r pipnet.Phi protopnet.r protopnet.Phi protopool.r protopool.Phi selective-cbm.r selective-cbm.Phi
+coalition,GAME,Baseline coalition game,cxai.catalogue.rules.coalition,
+complete,REF,Fixed auxiliary reference,cxai.catalogue.tokens.FixedAuxiliary,
+components,COMP,Direct sum of components,cxai.catalogue.dictionaries.sum_components,hu-mcd.A mcd.A
+concept-cam,CAM,Concept-weighted class field,cxai.catalogue.detectors.concept_cam,ibd.ellAttr mcd.ellAttr
+concept-mask,MASK,Coefficient mask,cxai.catalogue.spatial.mask,ice.ell net2vec.ell network-dissection.ell
+coordinate,CP,Coordinate probe,cxai.catalogue.channels.coordinate,cbllm-cls.Ei cbllm-gen.Ei cbm-logits.Ei cbm-prob.Ei cem.Ei crp.Ei dcr.Ei dn-cbm.Ei graph-cbm.Ei labo.Ei lf-cbm.Ei network-dissection.Ei pcbm.Ei pcbm-h.Ei pipnet.Ei protgnn.Ei protopnet.Ei protopool.Ei prototree.Ei selective-cbm.Ei senn.Ei senn.sigma
+cosine,COS,Cosine probe,cxai.catalogue.rules.cosine,
+coverage,MEAN,Mean presence,cxai.catalogue.rules.coverage,ice.sigma
+dcr-gate,RG,Class-specific relevance gate,cxai.catalogue.detectors.RuleGate,dcr.r
+decision,AFF,Affine decision score,cxai.catalogue.vector.AffineProbes,ace.Ei axbench.Ei ibd.Ei tcav.Ei
+density-sensitivity,SENS,Concept-density sensitivity,cxai.catalogue.detectors.density_sensitivity,ace.r car.r tcav.r
+detector-gradcam,GCAM,Detector Grad-CAM,cxai.catalogue.detectors.detector_cam,craft.ell
+detector-ig,IG,Detector integrated gradients,cxai.catalogue.rules.detector_ig,car.ell classifsae.ell
+fitted-decoder,LS,Least-squares reconstruction from probes,cxai.catalogue.vector.ProbeReconstruction,
+focal-head,FOC,Focal similarity class head,cxai.catalogue.detectors.FocalHead,protopool.g
+focal-score,FOC,Maximum minus mean similarity,cxai.catalogue.rules.focal_score,protopool.sigma
+gradinput,GI,Gradient times input,cxai.catalogue.rules.grad_input,
+group-ae,GROUP,Group sparse autoencoder,cxai.catalogue.dictionaries.GroupDictionary,sasa.Ei sasa.A
+grouped,GRP,Grouped Shapley,cxai.catalogue.rules.grouped_shapley,
+identity-decoder,ID,Identity autoencoder,cxai.catalogue.channels.identity,cbllm-cls.A cbm-logits.A cbm-prob.A cem.A crp.A dcr.A dn-cbm.A graph-cbm.A labo.A lf-cbm.A pcbm.A pipnet.A protgnn.A protopnet.A protopool.A prototree.A selective-cbm.A senn.A
+identity-presence,ID,Identity readout,cxai.catalogue.positions.identity_readout,cbllm-cls.sigma cbllm-gen.sigma cbm-prob.sigma cbm-zero.sigma classifsae.sigma craft.sigma dn-cbm.sigma gcexplainer.sigma graph-cbm.sigma labo.sigma lf-cbm.sigma protgnn.sigma prototree.sigma selective-cbm.sigma
+identity-relevance,ID,Identity relevance,cxai.catalogue.rules.identity_relevance,
+ig,IG,Integrated gradients,cxai.catalogue.vector.IntegratedGradients,
+indicator,THR,Strict positive decision,cxai.catalogue.vector.positive_decision,car.sigma tcav.sigma
+insertion,INS,Single-block insertion,cxai.catalogue.rules.insertion,
+interpolation,INT,Interpolated response,cxai.catalogue.detectors.relative_display,ibd.ell pipnet.ell protopnet.ell protopool.ell prototree.ell
+kernel-score,KER,Kernel decision score,cxai.catalogue.detectors.KernelProbe,car.Ei
+kl-fit,KLF,Distribution-regularized dictionary loss,cxai.catalogue.dictionaries.predictive_dictionary_loss,
+label,LABEL,Label disagreement,cxai.catalogue.empirical.disagreement,
+layer-extractor,LAY,Latent layer,cxai.catalogue.model.Layer,ace.h axbench.h car.h cbllm-cls.h cbllm-gen.h cbm-logits.h cbm-zero.h cem.h classifsae.h conceptshap.h craft.h crp.h dcr.h dn-cbm.h face.h gcexplainer.h graph-cbm.h hu-mcd.h ibd.h ice.h labo.h lf-cbm.h mcd.h mlp-sae.h net2vec.h network-dissection.h pcbm.h pcbm-h.h pipnet.h protgnn.h protopnet.h protopool.h prototree.h residual-sae.h sasa.h selective-cbm.h senn.h tcav.h
+left-inverse-ae,LEFT,Left inverse of an affine encoder,cxai.catalogue.dictionaries.LeftInverse,cbm-zero.Ei cbm-zero.A
+logit-mean,LM,Mean-logit readout,cxai.catalogue.rules.logit_mean,
+lrp,LRP,Channel attribution by relevance propagation,cxai.catalogue.channels.ChannelAttribution,crp.r crp.Phi
+mae,MAE,Mean absolute error,cxai.catalogue.empirical.mae,
+magnitude,MAG,Magnitude activation,cxai.catalogue.spatial.magnitude,
+max-pooled-head,MP,Maximum-pooled class head,cxai.catalogue.detectors.MaxHead,pipnet.g protopnet.g
+maximum-absolute,MAXAE,Maximum absolute error,cxai.catalogue.empirical.max_error,
+minimum-indicator,MIN,All minimizing literals,cxai.catalogue.rules.minimum_indicator,
+nearest,NC,Nearest-centre membership,cxai.catalogue.cluster.NearestCentre,gcexplainer.Ei
+nmf,NMF,Nonnegative matrix factorization,cxai.catalogue.spatial.NMF,craft.Ei craft.A ice.Ei ice.A
+nonzero-contribution,NZ,Nonzero contribution,cxai.catalogue.rules.nonzero_contribution,
+norm-map,NORM,Component magnitude field,cxai.catalogue.detectors.norm_map,mcd.ell sasa.ell
+occlude,OCC,Concept occlusion,cxai.catalogue.cluster.Occlusion,
+occurrence,MAX,Maximum occurrence,cxai.catalogue.detectors.occurrence,pipnet.sigma protopnet.sigma
+paired-contribution,PAIR,Response and coefficient,cxai.catalogue.detectors.response_weight_pairs,senn.Phi
+pca,PCA,Principal component autoencoder,cxai.catalogue.dictionaries.PCA,
+pooled-head,GAP,Pooled affine head,cxai.catalogue.spatial.GAP,ibd.g ice.g mcd.g
+positive-contribution,POS,Positive contribution,cxai.catalogue.rules.positive,
+positive-sensitivity,POS,Positive directional sensitivity,cxai.catalogue.vector.positive_sensitivity,ace.r tcav.r
+probability-head,PAFF,Probability head,cxai.catalogue.detectors.ProbabilityHead,face.g
+recovery-max,MAX,Maximum contribution,cxai.catalogue.model.maximum_recovery,
+recovery-min,MIN,DCR score recovery,cxai.catalogue.rules.Minimum,dcr.rho
+recovery-product,SP,Sum of products,cxai.catalogue.detectors.sum_products,senn.rho
+recovery-sum,RS,Sum of concept contributions with a reference score,cxai.catalogue.model.reference_sum,cbllm-cls.rho cbm-zero.rho crp.rho dn-cbm.rho hu-mcd.rho ice.rho lf-cbm.rho mcd.rho pipnet.rho protopnet.rho protopool.rho selective-cbm.rho
+region,REG,Region Shapley,cxai.catalogue.rules.region_shapley,
+region-replacement-map,RPL,Region replacement allocation,cxai.catalogue.spatial.RegionReplacement,
+relative-magnitude,REL,Relative magnitude,cxai.catalogue.rules.relative,
+relevance-from-attribution,rΦ,Relevance from attribution,cxai.catalogue.model.relevance_from_attribution,
+relmap,MAG,Magnitude allocation,cxai.catalogue.spatial.allocate_relevance,
+replacement-relevance,REP,Change under latent replacement,cxai.catalogue.tokens.replacement_relevance,
+replicate,REP,Response on the native position grid,cxai.catalogue.positions.position_response,axbench.ell cbllm-gen.ell mlp-sae.ell residual-sae.ell
+rescale-native,ATAN,Bounded native activation,cxai.catalogue.rules.rescale_native,
+rmse,RMSE,Root mean square error,cxai.catalogue.empirical.rmse,
+rule-relevance,DCR,Gated literal truth,cxai.catalogue.detectors.RuleGate.literals,dcr.Phi
+saturating-presence,SAT,Saturating nonnegative response,cxai.catalogue.rules.saturate,
+scale-concept,SCALE,Allocation over a token response,cxai.catalogue.tokens.scale_tokens,
+segment-probe,SEG,Thresholded channel segmentation probe,cxai.catalogue.detectors.SegmentProbe,net2vec.Ei
+sensitivity-magnitude,MAG,Magnitude of directional sensitivity,cxai.catalogue.rules.sensitivity,
+shapley,SH,Baseline Shapley,cxai.catalogue.rules.shapley,
+shapley-allocation,SH,Exact coalition allocation,cxai.catalogue.rules.shapley_allocation,
+sigmoid,SIG,Sigmoid activation,cxai.catalogue.channels.sigmoid,cbm-logits.sigma
+sigmoid-gate,GATE,Shared sigmoid gate,cxai.catalogue.detectors.SigmoidGate,cem.sigma
+signed-sum,SIGN,Signed input contributions,cxai.catalogue.channels.signed_field,crp.ell crp.ellAttr
+similarity-ae,SIM,Thresholded normalized similarities,cxai.catalogue.dictionaries.SimilarityDictionary,conceptshap.Ei conceptshap.A
+smoothgrad,SG,Concept SmoothGrad,cxai.catalogue.rules.smoothgrad,
+sobol,SOB,Total Sobol indices,cxai.catalogue.rules.sobol,craft.r
+sparseae,SAE,Rectified sparse autoencoder,cxai.catalogue.dictionaries.SparseDictionary,mlp-sae.Ei residual-sae.Ei residual-sae.A
+spatial-cap,CAP,Capped spatial sum,cxai.catalogue.spatial.capped_sum,
+spatial-last,LAST,Final position response,cxai.catalogue.positions.last,cbllm-gen.alpha
+spatial-max,MAX,Mask occurrence,cxai.catalogue.spatial.spatial_max,axbench.sigma axbench.alpha
+spatial-mean,MEAN,Mask coverage,cxai.catalogue.spatial.spatial_mean,
+spatial-sum,SUM,Spatial sum,cxai.catalogue.spatial.spatial_sum,crp.sigma crp.alpha crp.alphaAttr
+stored-presence,PRES,Stored truth degree,cxai.catalogue.detectors.LastCoordinate,dcr.sigma
+subspace,SUB,Projection onto a direct summand,cxai.catalogue.dictionaries.Subspaces,hu-mcd.Ei mcd.Ei
+suffix-head,SUF,Model suffix,cxai.catalogue.vector.Suffix,ace.g axbench.g car.g cem.g classifsae.g conceptshap.g craft.g crp.g dcr.g gcexplainer.g mlp-sae.g net2vec.g network-dissection.g prototree.g residual-sae.g sasa.g senn.g tcav.g
+support-scores,SUPP,Allocation on a singleton support,cxai.catalogue.cluster.designated_support,graph-cbm.ell hu-mcd.ell hu-mcd.ellAttr
+topk-ae,TOP,Top-k sparse autoencoder,cxai.catalogue.dictionaries.TopKDictionary,classifsae.Ei
+total-variation,TV,Mean total variation,cxai.catalogue.empirical.total_variation,
+transfer,TR,Transfer of cell contributions,cxai.catalogue.spatial.transfer,
+union,UNION,Union of segment supports,cxai.catalogue.rules.union,ace.ell

@@ -25,8 +25,7 @@ The [dataset](../cxai_demos/datasets/vehicles.py) generates the images. The [mod
 
 | Framework component | Executable definition |
 |---|---|
-| Generic types and composition | [framework.py](../../src/cxai/framework.py) |
-| Method assembly and single-input explanation | [realization.py](../../src/cxai/realization.py) · [explanation.py](../../src/cxai/explanation.py) |
+| Realizations and single-input explanations | [framework.py](../../src/cxai/framework.py) · [explanation.py](../../src/cxai/explanation.py) |
 | NMF, GAP, MASK, MEAN, TR, MAG and aggregators | [spatial.py](../../src/cxai/catalogue/spatial.py) |
 | Empirical distances and optimal recovery heads | [empirical.py](../../src/cxai/catalogue/empirical.py) |
 | Published ICE | [ice.py](../../src/cxai/methods/ice.py) |

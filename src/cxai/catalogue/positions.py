@@ -1,8 +1,9 @@
 """Common readouts for ordered input positions."""
 
+import torch
 from torch import Tensor
 
-from cxai.catalogue.definitions import construction
+from cxai.catalogue.definitions import construction, realization
 
 
 @construction("identity-presence", "ID", "Identity readout")
@@ -21,3 +22,12 @@ def position_response(field: Tensor, i: int) -> Tensor:
 def last(field: Tensor) -> Tensor:
     """Read the final position, such as the last token or the designated node in signal order."""
     return field[-1]
+
+
+@realization(position_response)
+def replicate(field, size):
+    """Replicate latent cells onto the input grid with nearest-cell assignment."""
+    h, w = size
+    rows = torch.arange(h, device=field.device) * field.shape[0] // h
+    cols = torch.arange(w, device=field.device) * field.shape[1] // w
+    return field[rows[:, None], cols]

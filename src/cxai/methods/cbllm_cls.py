@@ -9,7 +9,7 @@ from cxai.catalogue.model import reference_sum
 from cxai.catalogue.positions import identity_readout
 from cxai.catalogue.tokens import class_terms
 from cxai.methods._parts import bottleneck, term_importance
-from cxai.realization import Realization
+from cxai.framework import Realization
 
 X: TypeAlias = Annotated[tuple[str, ...], "nonempty sequence of tokens"]
 Z: TypeAlias = Annotated[Tensor, "vector of rectified sequence concept scores"]
@@ -29,8 +29,8 @@ class ClassifierCBLLM(Realization[X, Z, Y, W]):
                 h,
                 head,
                 len(head.weight),
-                native_activation=identity_readout,
-                native_relevance=term_importance(h, phi),
+                sigma_native=identity_readout,
+                r_native=term_importance(h, phi),
                 phi=phi,
                 rho=partial(reference_sum, reference=head.bias),
             )

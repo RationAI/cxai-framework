@@ -1,0 +1,14 @@
+fidelity \hyperref[eq:cg-cce-fidelity-rec]{Fidelity} & $\repcomp\leq\fiderror$
+reconstruction \hyperref[eq:cg-exact-reconstruction]{Exact reconstruction} & $\recerror=\fiderror=\repcomp=0$
+lipschitz \hyperref[eq:cg-fidelity-bound]{Lipschitz bound\textsuperscript{*}} & $\repcomp\leq\fiderror\leq L_g\recerror$
+residual \hyperref[thm:cg-affine-residual]{Affine residual} & $f-f_A=L\circ e$
+residual \hyperref[eq:cg-affine-fidelity]{Affine RMSE bound} & $\fiderror\leq\|L\|_{\mathrm{op}}\recerror$
+\addlinespace[3pt]
+attribution \hyperref[eq:cg-attribution-lower]{Attribution lower bound} & $\repcomp\leq\atrerror_f$
+upper \hyperref[eq:cg-approximate-recovery]{Attribution upper bound} & $\atrerror_f\leq\fiderror+\atrerror_{f_A}$
+recovery \hyperref[eq:cg-attribution-chain]{Exact recovery} & $\begin{aligned}[c]&\atrerror_{f_A}=0\\[-2pt]&\atrerror_f=\fiderror\end{aligned}$
+affine \hyperref[thm:cg-affine-attribution]{Affine class terms} & $\begin{aligned}[c]&\Phi_i(v)=L_i(v_i)\\[-2pt]&\atrerror_{f_A}=0\end{aligned}$
+\addlinespace[3pt]
+presence \hyperref[eq:cg-presence-bound]{Presence} & $\repcomp\leq\prescomp$
+equal \hyperref[eq:cg-presence-equal]{Equal errors} & $\repcomp=\prescomp$
+zero \hyperref[sec:extension-coverage]{Exact from presence} & $\repcomp=\prescomp=0$

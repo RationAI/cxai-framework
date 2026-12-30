@@ -6,7 +6,7 @@ from torch import Tensor
 
 from cxai.catalogue.detectors import Attributes
 from cxai.catalogue.positions import identity_readout
-from cxai.realization import Realization
+from cxai.framework import Realization
 
 from ._parts import bottleneck
 

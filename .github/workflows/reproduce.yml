@@ -1,0 +1,19 @@
+name: Check paper results
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  reproduce:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --frozen --extra test --no-dev
+      - run: uv run --no-sync python paper/build.py --check --verify
+      - run: uv run --no-sync cxai-study --digits --methods ice mcd --ice-presence mean --check-maps --output build/check
+

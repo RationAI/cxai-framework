@@ -3,6 +3,7 @@
 import torch
 from torch.nn.functional import normalize
 
+from cxai.catalogue import NMF, Layer, Suffix
 from cxai.catalogue.channels import AffineHead
 from cxai.catalogue.detectors import (
     FocalHead,
@@ -21,8 +22,6 @@ from cxai.catalogue.dictionaries import (
 )
 from cxai.catalogue.spatial import GAP
 from cxai.catalogue.vector import AffineProbes
-from cxai_demos.models.vehicles import spatial_model, spatial_parts
-from cxai_demos.vehicle_instances import vehicle_ice
 from cxai.methods.ace import ACE
 from cxai.methods.car import CAR
 from cxai.methods.cbm_prob import CBMProbabilities
@@ -48,6 +47,8 @@ from cxai.methods.protopool import ProtoPool
 from cxai.methods.prototree import ProtoTree
 from cxai.methods.selective_cbm import SelectiveCBM
 from cxai.methods.senn import SENN
+from cxai_demos.models.vehicles import spatial_model, spatial_parts
+from cxai_demos.vehicle_instances import vehicle_ice
 
 
 def tensor(values):
@@ -114,7 +115,7 @@ def cem(y=0):
 def dcr(y=0):
     polarity = (1, -1)[y]
     return DCR(
-        rule_blocks,
+        Layer(rule_blocks),
         3,
         RuleGate(
             lambda w: (polarity * w[0]).sigmoid(),
@@ -266,7 +267,7 @@ def mcd(y=0):
     """Use the same three rays as ICE. The residual spans the basket channel."""
     model = spatial_model(y)
     rays = vehicle_ice(y).dictionary.U
-    return MCD(model.h, model.g, Subspaces([v[:, None] for v in rays]))
+    return MCD(Layer(model.h), model.g, Subspaces([v[:, None] for v in rays]))
 
 
 def hu_mcd(y=0):
@@ -278,7 +279,7 @@ def hu_mcd(y=0):
 
 
 def craft(y=0):
-    return CRAFT(field, head(y), DIRECTIONS)
+    return CRAFT(field, Suffix(head(y)), NMF(DIRECTIONS))
 
 
 def face():

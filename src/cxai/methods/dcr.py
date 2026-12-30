@@ -1,37 +1,51 @@
 """DCR at the fitted inference decomposition."""
 
-from functools import partial
 from typing import Annotated, TypeAlias
 
 from torch import Tensor
 
-from cxai.catalogue.definitions import OnInputs
-from cxai.catalogue.detectors import stored_presence
-from cxai.catalogue.rules import rule_recovery, rule_terms
-from cxai.catalogue.vector import Suffix
-from cxai.methods._parts import bottleneck
-from cxai.realization import Realization
+from cxai.catalogue.channels import identity
+from cxai.catalogue.definitions import Compose, Parameter
+from cxai.catalogue.detectors import LastCoordinate, RuleGate
+from cxai.catalogue.model import Layer
+from cxai.catalogue.rules import Minimum
+from cxai.framework import Realization
 
-X: TypeAlias = Annotated[Tensor, "RGB image (height, width, 3)"]
-Z: TypeAlias = Annotated[Tensor, "embeddings and predicted truth degrees (m+1,k)"]
-Y: TypeAlias = Annotated[Tensor, "selected class truth degree in [0,1]"]
-V: TypeAlias = Annotated[Tensor, "embedding followed by truth degree"]
+X: TypeAlias = Annotated[Tensor, "IM", "RGB image (height, width, 3)"]
+Z: TypeAlias = Annotated[Tensor, "W", "embeddings and predicted truth degrees (m+1,k)"]
+Y: TypeAlias = Annotated[Tensor, "I", "selected class truth degree in [0,1]"]
+V: TypeAlias = Annotated[Tensor, "B", "embedding followed by truth degree"]
 W: TypeAlias = Annotated[
-    Tensor, "product of k blocks on the final axis (embedding followed by truth degree)"
+    Tensor,
+    V,
+    "product of k blocks on the final axis (embedding followed by truth degree)",
 ]
 
 
 class DCR(Realization[X, Z, Y, W]):
-    def __init__(self, h, k, rule):
-        self.rule = rule
-        super().__init__(
-            **bottleneck(
-                h,
-                Suffix(rule.predict),
-                k,
-                sigma=stored_presence,
-                r=OnInputs.after(rule, self.latent),
-                phi=partial(rule_terms, rule),
-                rho=rule_recovery,
-            )
-        )
+    r"""Deep Concept Reasoner.
+
+    Reference:
+        https://proceedings.mlr.press/v202/barbiero23a.html
+
+    Family:
+        Supervised ante hoc
+
+    Description:
+        DCR keeps each embedding and its predicted truth degree.
+        Supply a fitted embedding extractor, the concept count and a class-specific rule gate.
+        For literal truth $l_i$ and class gate $q_i$, the inferred terms are
+        $\Phi_i=\max(1-q_i,l_i)$. The same rule predicts $\min_i\Phi_i$.
+        The optional indicator marks all minimizing literals, including ties. It differs from the gate.
+    """
+
+    h = Parameter(Layer)
+    k = Parameter(int)
+    rule = Parameter(RuleGate)
+
+    g = rule.predict
+    E = D = identity
+    sigma = LastCoordinate()
+    r = Compose(rule, h)
+    phi = rule.literals
+    rho = Minimum()

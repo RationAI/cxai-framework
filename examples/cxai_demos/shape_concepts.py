@@ -4,6 +4,7 @@ import torch
 from sklearn.cluster import KMeans
 from torch.nn.functional import one_hot
 
+from cxai.catalogue import Suffix
 from cxai.catalogue.cluster import NearestCentre
 from cxai.catalogue.fitting import fit_nmf, fit_separators
 from cxai.catalogue.spatial import RegionReplacement
@@ -68,7 +69,7 @@ def fit_regions(cuts, reference, method, *, seed, k=4):
         )
         pairs = []
         for target in cuts:
-            original = CRAFT(features, pooled_head(target), dictionary.U)
+            original = CRAFT(features, Suffix(pooled_head(target)), dictionary)
             extended = extend_crop_dictionary(
                 original, example_representation=reference.new_zeros(k)
             )

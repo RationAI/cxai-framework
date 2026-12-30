@@ -6,7 +6,7 @@ from typing import Annotated, TypeAlias
 from torch import Tensor
 
 from cxai.catalogue.channels import AffineHead, sigmoid
-from cxai.realization import Realization
+from cxai.framework import Realization
 
 from ._parts import bottleneck
 

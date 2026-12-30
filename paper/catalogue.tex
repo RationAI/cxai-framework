@@ -1,0 +1,104 @@
+% table models
+$\mathcal X$ & \constructiondef{image-space}{RGB \textbf{IM}ages} & $([0,1]^3)^\Omega$\\
+$\mathcal X$ & \constructiondef{masked-image-space}{Image with \textbf{M}a\textbf{SK}} & $\mathcal I\times2^\Omega$\\
+$\mathcal X$ & \constructiondef{text-space}{\textbf{TXT} token sequences} & $\mathcal T^+$\\
+$\mathcal X$ & \constructiondef{graph-space}{\textbf{GRAPH} inputs} & $\mathfrak G$\\
+$\mathcal Y$ & \constructiondef{logit-space}{Scalar \textbf{LOG}it} & $\mathbb R$\\
+$\mathcal Y$ & \constructiondef{centered-logit}{\textbf{C}entered \textbf{LOG}it} & $\mathbb R$\\
+$\mathcal Y$ & \constructiondef{evidence-score}{\textbf{EV}i\textbf{D}ence score} & $[0,\infty)$\\
+$\mathcal Z$ & \constructiondef{vector-space}{Real \textbf{VEC}tors} & $\mathbb R^d$, or $(\mathbb R^d)^G$ for $\mathrm{VEC}^G$\\
+$\mathcal Z$ & \constructiondef{nonnegative-space}{\textbf{NON}negative vectors} & $[0,\infty)^d$, or $([0,\infty)^d)^G$ for $\mathrm{NON}^G$\\
+$\mathcal Z$ & \constructiondef{probability-space}{Vector of \textbf{PROB}abilities} & $[0,1]^k$\\
+$\mathcal Z$ & \constructiondef{auxiliary-space}{State with \textbf{AUX}iliary data} & $T\times\mathcal U$ for a state space $T$ and auxiliary space $\mathcal U$\\
+$h$ & \constructiondef{layer-extractor}{\textbf{LAY}er output} & $h=F_\ell$\\
+$h$ & \constructiondef{attribute-extractor}{\textbf{ATTR}ibute probabilities} & $h(x)=(p_1(x),\ldots,p_k(x))$\\
+$g$ & \constructiondef{suffix-head}{Prediction head (\textbf{SUF})} & $g=S_\ell$\\
+$g$ & \constructiondef{affine-head}{\textbf{AFF}ine head} & $g=a$ for $\mathcal Z=T$\\
+$g$ & \constructiondef{probability-head}{\textbf{P}robabilities from \textbf{AFF}ine logits} & $g=S\circ a$ for $\mathcal Z=T$\\
+$g$ & \constructiondef{pooled-head}{\textbf{G}lobal \textbf{A}verage \textbf{P}ooling with affine head} & $g(z)=a\bigl(|G|^{-1}\sum_{s\in G}z(s)\bigr)$ for $\mathcal Z=T^G$\\
+$g$ & \constructiondef{max-pooled-head}{\textbf{M}ax \textbf{P}ooling with affine head} & $g(z)=a((m_i(\max_{s\in G}z_i(s)))_i)$\\
+$g$ & \constructiondef{focal-head}{\textbf{FOC}al pooling with affine head} & $g(z)=a((\max_{s\in G}z_i(s)-|G|^{-1}\sum_{s\in G}z_i(s))_i)$\\
+% table probes
+\constructiondef{coordinate}{\textbf{C}oordinate \textbf{P}rojection} & $T\times\mathcal U$ & $\mathcal V_i$ & $v_i$ for $z=(v,u)$ & \methodgroupref{fig:literature-instantiations}{CBM}\textsuperscript{[1]}\\
+\constructiondef{decision}{\textbf{AFF}ine decision score} & $\mathbb R^d$ & $\mathbb R$ & $\langle\mathbf u_i,z\rangle+b_i$ & \instantiationref{tcav}{TCAV}\textsuperscript{[2]}\\
+\constructiondef{kernel-score}{\textbf{KER}nel decision score} & $\mathcal Z$ & $\mathbb R$ & $b+\sum_j a_jK(z_j,z)$ & \instantiationref{car}{CAR}\textsuperscript{[3]}\\
+\constructiondef{subspace}{\textbf{SUB}space projection} & $\mathbb R^d$ & $H$ & $Pz$ & \instantiationref{mcd}{MCD} at a cell\textsuperscript{[4]}\\
+\constructiondef{segment-probe}{\textbf{SEG}mentation probe} & $(\mathbb R^d)^G$ & $[0,1]^G$ & $\sigma_{\rm sig}\circ(\sum_j\beta_j B_j(z))$ & \instantiationref{net2vec}{Net2Vec}\textsuperscript{[5]}\\
+% table activations
+\constructiondef{identity-presence}{\textbf{ID}entity} & $[0,1]$ & $v_i$ & \instantiationref{cbm-prob}{CBM probabilities}\textsuperscript{[1]}\\
+\constructiondef{sigmoid}{\textbf{SIG}moid} & $\mathbb R$ & $(1+\exp(-v_i))^{-1}$ & \instantiationref{cbm-logits}{CBM logits}\textsuperscript{[1]}\\
+\constructiondef{sigmoid-gate}{Sigmoid \textbf{GATE}} & $\mathbb R^{2m}$ & $\sigma_{\rm sig}(a(v_i))$ for affine $a$ & Pair of $m$-dimensional \instantiationref{cem}{CEM} embeddings\textsuperscript{[2]}\\
+\constructiondef{stored-presence}{Stored \textbf{PRES}ence} & $\mathcal U\times[0,1]$ & $p$ for $v_i=(u,p)$ & \instantiationref{dcr}{DCR} embedding and truth degree\textsuperscript{[3]}\\
+\constructiondef{indicator}{\textbf{THR}eshold} & $\mathbb R$ & $\mathbf 1\{v_i>\theta\}$ & \instantiationref{tcav}{TCAV} separator, $\theta=0$\textsuperscript{[4]}\\
+\constructiondef{occurrence}{\textbf{MAX}imum} & $[0,1]^G$ & $\max_{s\in G}v_i(s)$ & \instantiationref{pipnet}{PIP-Net} part responses before weak-match suppression\textsuperscript{[5]}\\
+\constructiondef{coverage}{\textbf{MEAN}} & $[0,1]^G$ & $\frac{1}{|G|}\sum_{s\in G}v_i(s)$ & Coverage of a binary mask\\
+\constructiondef{saturating-presence}{\textbf{SAT}urating response} & $[0,\infty)$ & $v_i/(a+v_i)$, $a>0$ & Fixed-scale component norm (\cref{fig:presence-map-comparison})\\
+% table autoencoders
+\constructiondef{identity-decoder}{\textbf{ID}entity} & $\mathcal V$ & $\subseteq\prod_i\mathcal V_i$ & $z_i$ & $v$ & \methodgroupref{fig:literature-instantiations}{CBM}\textsuperscript{[1]}\\
+\midrule
+\constructiondef{nearest}{\textbf{N}earest \textbf{C}enter} & $\mathbb R^d$ & $H_k$ & $\mathbf1\{j(z)=i\}$\newline $j(z)\in\arg\min_j\|z-\mathbf u_j\|_2$ & $\sum_i v_i \mathbf u_i$ & \instantiationref{ace}{ACE} clustering as dictionary coding\textsuperscript{[2]}\\
+\constructiondef{pca}{\textbf{P}rincipal \textbf{C}omponent \textbf{A}nalysis} & $\mathbb R^d$ & $\mathbb R^k$ & $\langle \mathbf u_i,z-\mu\rangle$ & $\mu+\sum_i v_i \mathbf u_i$ & Rank-one reconstruction in the \hyperref[ex:pca-recovery]{three-point example}\\
+\constructiondef{nmf}{\textbf{N}onnegative \textbf{M}atrix \textbf{F}actorization} & $[0,\infty)^d$ & $[0,\infty)^k$ & $n_i(z)=t_i^\star$ for $t^\star$ in\newline $\displaystyle\arg\min_{t\in\mathcal V}\!\left\|z-\textstyle\sum_j t_j \mathbf u_j\right\|_2^2$ & $\sum_i v_i \mathbf u_i$ & \instantiationref{ice}{ICE}\textsuperscript{[3]}, \instantiationref{craft}{CRAFT}\textsuperscript{[4]}\\
+\constructiondef{sparseae}{Rectified \textbf{S}parse \textbf{A}uto\textbf{E}ncoder} & $\mathbb R^d$ & $[0,\infty)^k$ & $\max(0,a_i(z))$ & $\mathbf b+\sum_i v_i \mathbf u_i$ & \instantiationref{mlp-sae}{MLP SAE}\textsuperscript{[5]}\\
+\constructiondef{topk-ae}{\textbf{TOP}-$K$ dictionary} & $\mathbb R^d$ & $[0,\infty)^k$ & $\mathbf1\{i\in J_K(z)\}\max\{0,a_i(z)\}$ & $\mathbf b+\sum_i v_i \mathbf u_i$ & \instantiationref{classifsae}{ClassifSAE}\textsuperscript{[6]}\\
+\constructiondef{group-ae}{Sparse \textbf{GROUP} dictionary} & $\mathbb R^d$ & $\prod_i\mathbb R^{m_i}$ & $\mathbf1\{i\in J(z)\}a_i(z)$ & $\mathbf b+\sum_i \mathbf U_i v_i$ & \instantiationref{sasa}{SASA}\textsuperscript{[7]}\\
+\constructiondef{similarity-ae}{Normalized \textbf{SIM}ilarity} & $(\mathbb R^d)^G$ & $([0,1]^G)^k$ & $s\mapsto p_i(z(s))$ & $D_\star(v)$ & \instantiationref{conceptshap}{ConceptSHAP}\textsuperscript{[8]}\\
+\midrule
+\constructiondef{change-coordinates}{\textbf{LIN}ear coordinates} & $\mathbb R^d$ & $\mathbb R^k$ & $(L(z-\mu))_i$ & $\mu+L^\dagger v$ & ICA in ConSim\textsuperscript{[9]}\\
+\constructiondef{left-inverse-ae}{Affine \textbf{LEFT} inverse} & $\mathbb R^d$ & $\mathbb R^k$ & $(Az+b_0)_i$ & $A^\dagger(v-b_0)$ & \instantiationref{cbm-zero}{CBM-zero}\textsuperscript{[10]}\\
+\constructiondef{components}{Sum of \textbf{COMP}onents} & $\mathbb R^d$ & $\prod_i H_i$ & $P_i z$ & $\sum_i v_i$ & \instantiationref{mcd}{MCD}\textsuperscript{[11]}\\
+% table relevance
+\constructiondef{replacement-relevance}{Change under latent \textbf{REP}lacement} & Any set & Any model & $\delta(f(x),g(T_i(h(x))))$ & Whether block removal changes the count (\cref{sec:even-triangles})\\
+\constructiondef{density-sensitivity}{Directional \textbf{SENS}itivity} & $\mathbb R$ & $g$ and $p_i$ differentiable & $r_i^\ddagger(x)=\langle\nabla g(h(x)),\nabla p_i(h(x))\rangle$ & \instantiationref{car}{CAR}, \instantiationref{tcav}{TCAV}\textsuperscript{[1]}\\
+\constructiondef{positive-sensitivity}{\textbf{POS}itive directional sensitivity} & $\mathbb R$ & $g$ and $p_i$ differentiable & $\mathbf1\{r_i^\ddagger(x)>0\}$ & \instantiationref{tcav}{TCAV}\textsuperscript{[1]}\\
+\constructiondef{sobol}{Total \textbf{SOB}ol index} & $\mathbb R$ & Scalar score & $\displaystyle\frac{\mathbb E[\operatorname{Var}(Q_v\mid M_{-i})]}{\operatorname{Var}(Q_v)}$ & \instantiationref{craft}{CRAFT}\textsuperscript{[2]}\\
+\constructiondef{dcr-gate}{\textbf{R}ule \textbf{G}ate} & $[0,1]$ & Rule score & $q_i(C(x))$ & \instantiationref{dcr}{DCR}\textsuperscript{[3]}\\
+% table attributions
+\constructiondef{class-term}{Additive class \textbf{TERM}} & $\subseteq\prod_j\mathcal V_j$ & $\mathbb R$ & $t_i(v_i)$ & \instantiationref{protopnet}{ProtoPNet} class score\textsuperscript{[1]}\\
+\constructiondef{paired-contribution}{Response--weight \textbf{PAIR}} & $(\mathbb R^2)^k$ & $\mathbb R^2$ & $(p_i,\beta_i)$ for $v_i=(p_i,\beta_i)$ & Additive \instantiationref{senn}{SENN}\textsuperscript{[2]}\\
+\midrule
+\constructiondef{insertion}{\textbf{INS}ertion} & $\subseteq\prod_j\mathcal V_j$ & $\mathbb R$ & $\gamma(v^{\{i\}})-\gamma(v^0)$ & Score with one active dictionary feature\\
+\constructiondef{occlude}{\textbf{OCC}lusion} & $\subseteq\prod_j\mathcal V_j$ & $\mathbb R$ & $\gamma(v)-\gamma(v^{I\setminus\{i\}})$ & Even triangles (\cref{sec:even-triangles})\\
+\constructiondef{shapley}{Baseline \textbf{SH}apley} & $\subseteq\prod_j\mathcal V_j$ & $\mathbb R$ & $\mathbb E_J[\gamma(v^{J\cup\{i\}})-\gamma(v^J)]$ & Sharing the product $v_1v_2$\textsuperscript{[3]}\\
+\midrule
+\constructiondef{gradinput}{\textbf{G}radient-times-\textbf{I}nput} & $\subseteq\prod_j\mathcal V_j$\newline $\mathcal V_j\subseteq\mathbb R^{m_j}$ & $\mathbb R$ & $\langle\nabla_i\gamma(v),v_i\rangle$ & ConSim\textsuperscript{[4]}\\
+\constructiondef{ig}{\textbf{I}ntegrated \textbf{G}radients} & $\subseteq\prod_j\mathcal V_j$\newline $\mathcal V_j\subseteq\mathbb R^{m_j}$ & $\mathbb R$ & $\displaystyle\int_0^1\langle\nabla_i\gamma(v(t)),v_i-v_i^0\rangle\,dt$\newline $v(t)=v^0+t(v-v^0)$ & Concept-space IG\textsuperscript{[5]}\\
+\constructiondef{lrp}{\textbf{L}ayer-wise \textbf{R}elevance \textbf{P}ropagation} & $\subseteq\prod_j\mathcal V_j$\newline $\mathcal V_j\subseteq\mathbb R^{m_j}$ & $\mathbb R$ & $\sum_{\ell=1}^{m_i}R^{(0)}_{i\ell}(v)$\newline $\displaystyle R_\ell=\sum_j\frac{a_\ell u_{\ell j}R'_j}{z_j+\epsilon\operatorname{sgn}_+(z_j)}$ & Neural classifier score\textsuperscript{[6]}\\
+\midrule
+\constructiondef{rule-relevance}{\textbf{D}eep \textbf{C}oncept \textbf{R}easoner rule} & $(\mathbb R^m\times[0,1])^k$ & $[0,1]$ & $t_i(v)=\max\{1-q_i(v),\delta_i\}$ & Gated literal (\cref{sec:extension-dcr})\\
+% table recovery
+\constructiondef{recovery-sum}{\textbf{R}eference \textbf{S}um} & $\mathbb R$ & $\mathbb R$ & $b+\sum_i a_i$ & \instantiationref{ice}{ICE} \citep{zhang2021invertible}\\
+\constructiondef{recovery-product}{\textbf{S}um of \textbf{P}roducts} & $\mathbb R^2$ & $\mathbb R$ & $\sum_i p_i \beta_i$ & \instantiationref{senn}{SENN}, $a_i=(p_i,\beta_i)$ \citep{alvarez2018senn}\\
+\constructiondef{recovery-max}{\textbf{MAX}imum} & $\mathbb R$ & $\mathbb R$ & $\max_i a_i$ & Even triangles (\cref{sec:even-triangles})\\
+\constructiondef{recovery-min}{\textbf{MIN}imum truth} & $[0,1]$ & $[0,1]$ & $\min_i a_i$ & \instantiationref{dcr}{DCR} \citep{barbiero2023reasoning}\\
+% table relevance-activations
+\constructiondef{minimum-indicator}{\textbf{MIN}imum indicator} & $[0,1]$ & $\mathbf1\{a_i=\min_j a_j\}$ & \instantiationref{dcr}{DCR} (\cref{sec:extension-dcr})\\
+\constructiondef{nonzero-contribution}{\textbf{N}on\textbf{Z}ero contribution} & $\mathbb R$ & $\mathbf1\{a_i\ne0\}$ & Signed vehicle attributions (\cref{fig:adaptation-relevance})\\
+\constructiondef{positive-contribution}{\textbf{POS}itive contribution} & $\mathbb R$ & $\mathbf1\{a_i>0\}$ & Even triangles\\
+\constructiondef{magnitude}{\textbf{MAG}nitude activation} & $\mathbb R$ & $|a_i|/(1+|a_i|)$ & Vehicle class terms (\cref{sec:vehicle-grid-refinement})\\
+% table distances
+\constructiondef{rmse}{\textbf{R}oot \textbf{M}ean \textbf{S}quare \textbf{E}rror} & $\bigl(n^{-1}\sum_{j=1}^n\|u(x_j)-u'(x_j)\|^2\bigr)^{1/2}$ & Logits or latent states\\
+\constructiondef{label}{\textbf{LABEL} disagreement} & $n^{-1}\sum_{j=1}^n\mathbf1\{u(x_j)\ne u'(x_j)\}$ & Fraction of different labels\\
+\constructiondef{total-variation}{\textbf{T}otal \textbf{V}ariation} & $(2n)^{-1}\sum_{j=1}^n\|u(x_j)-u'(x_j)\|_1$ & Predictive distributions\\
+% table concept-localizators
+\constructiondef{replicate}{\textbf{REP}licated response} & $b_i(x)(U_x(\omega))$ & \instantiationref{axbench}{AxBench} token responses\textsuperscript{[1]}\\
+\constructiondef{interpolation}{\textbf{INT}erpolated response} & $\psi_{i,x}(I_x(b_i(x))(\omega))$ & Rescaled feature heatmap\\
+\constructiondef{norm-map}{Component \textbf{NORM}} & $\psi_{i,x}(I_x(n_i)(\omega))$ & \instantiationref{mcd}{MCD} component norms\textsuperscript{[2]}\\
+\constructiondef{concept-mask}{Threshold \textbf{MASK}} & $\mathbf1\{\psi_{i,x}(d_i(x)(\omega))>\theta_i\}$ & \instantiationref{ice}{ICE} min--max heatmap at $0.5$\textsuperscript{[3]}\\
+\constructiondef{union}{\textbf{UNION} of segments} & $\mathbf1\{\omega\in\bigcup\mathcal S_i(x)\}$ & Pixels of segments assigned to an \instantiationref{ace}{ACE} concept\textsuperscript{[4]}\\
+\constructiondef{detector-gradcam}{Detector \textbf{GCAM}} & $\psi_{i,x}(I_x(b_i)(\omega))$ & \instantiationref{craft}{CRAFT} concept response\textsuperscript{[5]}\\
+% table localization
+\multicolumn{4}{@{}l}{\emph{Allocations and signed fields}}\\
+\constructiondef{transfer}{Sum-preserving \textbf{TR}ansfer} & $\mathbb R$ & $\displaystyle\frac{a_i(U_x(\omega))}{|U_x^{-1}(\{U_x(\omega)\})|}$ & Class term allocated on a feature grid\\
+\constructiondef{concept-cam}{Concept \textbf{CAM}} & $\mathbb R$ & $I_x(t_i\circ v_i)(\omega)$ & \instantiationref{mcd}{MCD} relevance heatmap\textsuperscript{[1]}\\
+\constructiondef{signed-sum}{\textbf{SIGN}ed input map} & $\mathbb R$ & $b_i(\omega)$ & \constructionref{lrp}{LRP}/\instantiationref{crp}{CRP} fields or token patch effects\textsuperscript{[2]}\\
+\constructiondef{relmap}{\textbf{MAG}nitude allocation} & $[0,1]$ & $\displaystyle\frac{r_i(x)|b_i(\omega)|}{\sum_{\omega'\in\Omega}|b_i(\omega')|}$ & Relevance distributed over a signed map\\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Score changes}}\\
+\constructiondef{detector-ig}{Detector \textbf{IG}} & $\mathbb R$ & $\operatorname{IG}_\omega(F_i;x,x^0)$ & \instantiationref{car}{CAR} concept density\textsuperscript{[3]}\\
+% table spatial-aggregators
+\constructiondef{spatial-max}{\textbf{MAX}imum} & $I^\Omega$ & $I$ & $\max_{\omega\in\Omega}m(\omega)$ & Peak token score or mask occurrence\\
+\constructiondef{spatial-mean}{\textbf{MEAN}} & $I^\Omega$ & $I$ & $|\Omega|^{-1}\sum_{\omega\in\Omega}m(\omega)$ & Mean token score or mask coverage\\
+\constructiondef{spatial-last}{\textbf{LAST} position} & $T^\Omega$ & $T$ & $m(\omega_{\rm last})$ & Concept score at the final token\\
+\constructiondef{spatial-sum}{Signed \textbf{SUM}} & $\mathbb R^\Omega$ & $\mathbb R$ & $\sum_{\omega\in\Omega}m(\omega)$ & Total signed contribution\\
+\constructiondef{spatial-cap}{\textbf{CAP}ped sum} & $[0,1]^\Omega$ & $[0,1]$ & $\min\{1,\sum_{\omega\in\Omega}m(\omega)\}$ & Total assigned relevance\\

@@ -11,8 +11,7 @@ from cxai.catalogue.model import Layer
 from cxai.catalogue.positions import position_response
 from cxai.catalogue.spatial import spatial_max, stack_concepts
 from cxai.catalogue.vector import AffineProbes, Suffix
-from cxai.framework import Decomposition
-from cxai.realization import Realization
+from cxai.framework import Decomposition, Realization
 
 Prefix = TypeVar("Prefix")
 X: TypeAlias = Annotated[Prefix, "nonempty token prefix of length T"]
@@ -45,9 +44,9 @@ class AxBenchDiM(Realization[X, Z, Y, W]):
             collect=partial(stack_concepts, like=positive),
             split=lambda w: w.unbind(-1),
             pi=self.probes.probe,
-            native_activation=OnInputs(maximum, lambda v, i: (v,)),
-            native_localization=OnInputs(
+            sigma_native=OnInputs(maximum, lambda v, i: (v,)),
+            ell_native=OnInputs(
                 position_response, lambda x, i: (self.representations(x), i)
             ),
-            native_aggregation=maximum,
+            alpha_native=maximum,
         )

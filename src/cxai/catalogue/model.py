@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from functools import partial
 from typing import Generic, TypeVar
 
-from cxai.catalogue.definitions import construction
+from cxai.catalogue.definitions import construction, realization
 
 X = TypeVar("X")
 Z = TypeVar("Z")
@@ -34,6 +34,17 @@ def relevance_from_attribution(w, phi, tau):
 def reference_sum(contributions, *, reference=0):
     """Add the reference score to the sum of scalar concept contributions."""
     return reference + contributions.sum()
+
+
+@realization(reference_sum)
+@dataclass(frozen=True)
+class ReferenceSum:
+    """Recover a scalar by adding the fixed reference exactly once."""
+
+    reference: float
+
+    def __call__(self, contributions):
+        return reference_sum(contributions, reference=self.reference)
 
 
 def reference_sum_at(score, reference):

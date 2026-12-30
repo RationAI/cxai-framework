@@ -14,8 +14,9 @@ from .fitting import (
     fit_sparse_autoencoder,
     fit_subspaces,
 )
-from .model import reference_sum
+from .model import Layer, ReferenceSum, reference_sum
 from .spatial import GAP, NMF, magnitude, spatial_max, spatial_mean
+from .vector import AffineProbes, Suffix
 
 __all__ = [
     "fit_nmf",
@@ -32,6 +33,10 @@ __all__ = [
     "LinearDictionary",
     "SparseDictionary",
     "Subspaces",
+    "Layer",
+    "Suffix",
+    "AffineProbes",
+    "ReferenceSum",
     "reference_sum",
     "all_constructions",
 ]

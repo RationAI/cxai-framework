@@ -41,8 +41,14 @@ class AffineProbes:
             and (lengths > 0).all()
         ):
             raise ValueError("expected finite separators with nonzero normals")
+        self.normals = normals
+        self.intercepts = intercepts
         self.directions = normals / lengths[:, None]
         self.offsets = intercepts / lengths
+
+    @property
+    def k(self):
+        return len(self.directions)
 
     def __call__(self, z: Tensor) -> Tensor:
         return z @ self.directions.T + self.offsets

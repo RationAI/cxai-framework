@@ -7,12 +7,13 @@ import torch
 from torch import nn
 from torch.nn.functional import one_hot
 
+from cxai.catalogue import NMF, Layer
 from cxai.catalogue.channels import AffineHead
 from cxai.catalogue.model import reference_sum
 from cxai.catalogue.spatial import GAP
 from cxai.catalogue.tokens import class_terms
-from cxai.methods.cbm_prob import CBMProbabilities
 from cxai.methods import ICE
+from cxai.methods.cbm_prob import CBMProbabilities
 
 NAMES = (
     "Two red triangles",
@@ -185,7 +186,7 @@ def methods(net, weight, reference):
 
     head = AffineHead(weight, 0.0)
     cbm = CBMProbabilities(lambda x: cells(x).sum((0, 1)), head).extend(
-        attribution=partial(class_terms, weights=weight), recovery=reference_sum
+        phi=partial(class_terms, weights=weight), rho=reference_sum
     )
     # On a one-hot matrix the most frequent axes solve rank-k NMF exactly.
     axes = (
@@ -193,5 +194,5 @@ def methods(net, weight, reference):
         .sum((0, 1))
         .argsort(descending=True, stable=True)[:3]
     )
-    ice = ICE(cells, GAP(2 * weight, 0.0), dictionary=torch.eye(5)[axes])
+    ice = ICE(Layer(cells), GAP(2 * weight, 0.0), dictionary=NMF(torch.eye(5)[axes]))
     return {"cbm": (cbm, torch.arange(5)), "ice": (ice, axes)}

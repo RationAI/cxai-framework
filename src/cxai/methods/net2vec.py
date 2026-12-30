@@ -8,7 +8,7 @@ from cxai.catalogue.definitions import OnInputs
 from cxai.catalogue.detectors import threshold_display
 from cxai.catalogue.vector import Suffix
 from cxai.methods._parts import product
-from cxai.realization import Realization
+from cxai.framework import Realization
 
 X: TypeAlias = Annotated[Tensor, "RGB image (height, width, 3)"]
 Z: TypeAlias = Annotated[Tensor, "spatial feature tensor (H,W,d)"]

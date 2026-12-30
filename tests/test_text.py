@@ -44,7 +44,7 @@ def test_extension_preserves_raw_operations_and_readouts(factory, extend):
         assert "concept_maps" not in raw and "c" not in raw
         assert raw["native_maps"].shape == (len(x), 2)
         torch.testing.assert_close(
-            original.alpha(raw["native_maps"]), raw["native_scores"]
+            original.alpha_native(raw["native_maps"]), raw["native_scores"]
         )
         out = explain(method, x)
         for key in ("native_maps", "native_scores", "C", "f"):

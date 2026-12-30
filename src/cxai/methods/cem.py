@@ -7,7 +7,7 @@ from torch import Tensor
 
 from cxai.catalogue.vector import Suffix
 from cxai.methods._parts import bottleneck
-from cxai.realization import Realization
+from cxai.framework import Realization
 
 X: TypeAlias = Annotated[Tensor, "RGB image (height, width, 3)"]
 Z: TypeAlias = Annotated[Tensor, "positive and negative embedding pairs (2m, k)"]

@@ -10,7 +10,7 @@ from cxai.catalogue.detectors import density_sensitivity
 from cxai.catalogue.rules import detector_ig
 from cxai.catalogue.vector import Suffix, positive_decision, score_gradient
 from cxai.methods._parts import product
-from cxai.realization import Realization
+from cxai.framework import Realization
 
 X: TypeAlias = Annotated[Tensor, "RGB image (height, width, 3)"]
 Z: TypeAlias = Annotated[Tensor, "whole-image latent vector"]
@@ -47,10 +47,10 @@ class CAR(Realization[X, Z, Y, W]):
                 len(positive),
                 pi=probe.probe,
                 sigma=positive_decision,
-                native_localization=realization(detector_ig)(
+                ell_native=realization(detector_ig)(
                     lambda x, i: self.detector_map(x, i, torch.zeros_like(x)).sum(-1)
                 ),
-                native_relevance=OnInputs(density_sensitivity, gradients),
+                r_native=OnInputs(density_sensitivity, gradients),
             )
         )
 

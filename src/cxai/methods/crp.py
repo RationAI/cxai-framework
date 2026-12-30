@@ -17,8 +17,7 @@ from cxai.catalogue.definitions import OnInputs, realization
 from cxai.catalogue.model import Layer, reference_sum
 from cxai.catalogue.spatial import spatial_sum, stack_concepts
 from cxai.catalogue.vector import Suffix
-from cxai.framework import Decomposition
-from cxai.realization import Realization
+from cxai.framework import Decomposition, Realization
 
 X: TypeAlias = Annotated[Tensor, "RGB image (height, width, 3)"]
 Z: TypeAlias = Annotated[Tensor, "selected layer with k channels (H, W, k)"]
@@ -58,10 +57,10 @@ class CRP(Realization[X, Z, Y, W]):
             collect=stack_concepts,
             split=lambda w: w.unbind(-1),
             pi=coordinate,
-            native_activation=realization(spatial_sum)(lambda v, i: v.sum()),
-            native_localization=activation_map,
-            native_aggregation=spatial_sum,
-            native_relevance=OnInputs.after(ChannelAttribution(to_layer), self.latent),
+            sigma_native=realization(spatial_sum)(lambda v, i: v.sum()),
+            ell_native=activation_map,
+            alpha_native=spatial_sum,
+            r_native=OnInputs.after(ChannelAttribution(to_layer), self.latent),
             phi=ChannelAttribution(to_layer),
             rho=partial(reference_sum, reference=reference),
             ell_attr=OnInputs(

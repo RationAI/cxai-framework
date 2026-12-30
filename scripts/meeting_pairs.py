@@ -1,10 +1,6 @@
 """Kandinsky inputs for the meeting. Every layout has a paired diamond swap."""
 
 import torch
-
-from cxai.catalogue.spatial import GAP
-from cxai.methods import ICE
-from cxai.agents.verbalization import additive_reference
 from cxai_demos.kandinsky_pairs import (
     PALETTE,
     TILE,
@@ -12,11 +8,16 @@ from cxai_demos.kandinsky_pairs import (
     localizations,
     predict_parts,
     scenes,
+    tiles,
 )
 from cxai_demos.spatial_agent import CORNERS, spatial_evidence
 from cxai_demos.visual_naming import image_data
+
 from cxai.agents import Reference, contrast
-from cxai_demos.kandinsky_pairs import tiles
+from cxai.agents.verbalization import additive_reference
+from cxai.catalogue import NMF, Layer
+from cxai.catalogue.spatial import GAP
+from cxai.methods import ICE
 
 # One prompt for every unnamed visual concept. Named concepts keep their labels.
 NAME = "The first image shows the detected shapes from three positive examples (presence 1). The second image shows negative examples (presence 0) for contrast. Look only at the FIRST image. What shape repeats there? Answer with only its colors followed by its singular shape name. For example, green square or pink and green square. Omit counts."
@@ -170,7 +171,9 @@ def assemble(net, heads, train):
     # The classifier sums the pair and diamond features. GAP averages two cells.
     models = {
         model: {
-            k: ICE(cells, GAP(2 * weight, 0.0), dictionary=torch.eye(5)[axes])
+            k: ICE(
+                Layer(cells), GAP(2 * weight, 0.0), dictionary=NMF(torch.eye(5)[axes])
+            )
             for k, axes in dictionaries.items()
         }
         for model, weight in heads.items()

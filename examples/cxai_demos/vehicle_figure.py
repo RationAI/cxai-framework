@@ -6,7 +6,7 @@ from torch import Tensor
 from cxai.catalogue.empirical import disagreement, optimal_predictions, rmse
 from cxai.catalogue.spatial import allocate_relevance
 from cxai_demos.models.vehicles import part_field
-from cxai.framework import Attribution, ConceptAutoencoder, Decomposition
+from cxai.framework import Decomposition, Realization
 
 
 def latent(x: Tensor) -> Tensor:
@@ -19,7 +19,6 @@ def scores(z: Tensor) -> Tensor:
 
 
 FIGURE_MODEL = Decomposition(latent, scores)
-FIGURE_A = ConceptAutoencoder(lambda z: z[:3], lambda w: torch.cat((w, w.new_zeros(1))))
 
 
 def figure_phi(w: Tensor) -> Tensor:
@@ -31,15 +30,23 @@ def motorcycle_relevance(a: Tensor) -> Tensor:
     return weights / weights.sum() if weights.sum() > 0 else torch.zeros_like(weights)
 
 
+FIGURE = Realization(
+    model=FIGURE_MODEL,
+    k=3,
+    E=lambda z: z[:3],
+    D=lambda w: torch.cat((w, w.new_zeros(1))),
+    phi=figure_phi,
+    rho=lambda terms: terms.sum(dim=0),
+    tau=motorcycle_relevance,
+)
+
+
 def figure_explanation(x: Tensor) -> dict[str, Tensor]:
     z = FIGURE_MODEL.h(x)
-    w = FIGURE_A.E(z)
-    decoded = FIGURE_A.D(w)
-    explanation = Attribution(
-        figure_phi, lambda terms: terms.sum(dim=0), motorcycle_relevance
-    )
-    a = explanation.phi(w)
-    r = explanation.tau(a)
+    w = FIGURE.E(z)
+    decoded = FIGURE.D(w)
+    a = FIGURE.phi(w)
+    r = FIGURE.tau(a)
     support = part_field(x)[..., :3]
     counts = support.sum(dim=(0, 1))
     shares = support / counts.clamp(min=1)
@@ -51,7 +58,7 @@ def figure_explanation(x: Tensor) -> dict[str, Tensor]:
         C=w,
         c=(w >= 1).to(w.dtype),
         phi=a,
-        recovered=explanation.rho(a),
+        recovered=FIGURE.rho(a),
         r=r,
         concept_maps=support * w.clamp(max=1),
         attribution_maps=shares[..., None] * a,

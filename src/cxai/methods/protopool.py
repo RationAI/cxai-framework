@@ -10,7 +10,7 @@ from cxai.catalogue.model import reference_sum
 from cxai.catalogue.rules import focal_score
 from cxai.catalogue.spatial import field_localizator
 from cxai.methods._parts import bottleneck, term_importance
-from cxai.realization import Realization
+from cxai.framework import Realization
 
 X: TypeAlias = Annotated[Tensor, "RGB image (height, width, 3)"]
 Z: TypeAlias = Annotated[Tensor, "patch by concept response tensor"]
@@ -29,8 +29,8 @@ class ProtoPool(Realization[X, Z, Y, W]):
                 h,
                 head,
                 len(head.weight),
-                native_activation=focal_score,
-                native_relevance=term_importance(h, head.terms),
+                sigma_native=focal_score,
+                r_native=term_importance(h, head.terms),
                 ell=ell,
                 phi=head.terms,
                 rho=partial(reference_sum, reference=head.bias),

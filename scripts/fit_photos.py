@@ -9,8 +9,13 @@ from sklearn.datasets import load_sample_images
 from threadpoolctl import threadpool_limits
 
 from cxai import decompose, explain
-from cxai.catalogue import magnitude, spatial_mean
-from cxai.constructions import FromLocalization
+from cxai.catalogue import Layer, magnitude, spatial_mean
+from cxai.constructions import (
+    CellContributions,
+    FromLocalization,
+    PixelRelevance,
+    RelevanceFromAttribution,
+)
 from cxai.methods import ICE
 
 
@@ -29,7 +34,7 @@ def photo_models():
     }
     # One shared, class-independent dictionary makes the blocks comparable.
     model = decompose(network, layer="layer4", target=0)
-    dictionary = ICE.fit(model, inputs.values(), k=4).dictionary.U
+    dictionary = ICE.fit(model, inputs.values(), k=4).dictionary
     rgb = {
         key: (
             x.movedim(0, -1) * torch.tensor(transform.std)
@@ -45,11 +50,12 @@ def photo_models():
             target = weights.meta["categories"][y]
             predictions[key][target] = logits[y]
             head = decompose(network, layer="layer4", target=y).g
-            ice = ICE(model.h, head, dictionary=dictionary)
+            ice = ICE(Layer(model.h), head, dictionary=dictionary)
             extended = ice.extend(
-                activation=FromLocalization(spatial_mean, size=tuple(x.shape[-2:])),
-                relevance=magnitude,
-                localize=True,
+                FromLocalization(spatial_mean, size=tuple(x.shape[-2:])),
+                RelevanceFromAttribution(magnitude),
+                CellContributions(),
+                PixelRelevance(),
             )
             models[target] = (ice, extended)
     return inputs, rgb, models, predictions

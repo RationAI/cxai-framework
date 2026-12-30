@@ -8,7 +8,7 @@ from cxai.catalogue.definitions import OnInputs
 from cxai.catalogue.positions import position_response
 from cxai.catalogue.vector import Suffix
 from cxai.methods._parts import product
-from cxai.realization import Realization
+from cxai.framework import Realization
 
 X: TypeAlias = Annotated[tuple[str, ...], "nonempty sequence of tokens"]
 Z: TypeAlias = Annotated[Tensor, "residual stream token states"]
@@ -31,7 +31,7 @@ class ResidualSAE(Realization[X, Z, Y, W]):
                 pi=probe,
                 E=dictionary.encode,
                 D=dictionary.decode,
-                native_localization=OnInputs(
+                ell_native=OnInputs(
                     position_response, lambda x, i: (dictionary.encode(h(x)), i)
                 ),
             )

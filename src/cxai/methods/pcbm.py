@@ -5,7 +5,7 @@ from typing import Annotated, TypeAlias
 from torch import Tensor
 
 from cxai.methods._parts import bottleneck
-from cxai.realization import Realization
+from cxai.framework import Realization
 
 X: TypeAlias = Annotated[Tensor, "RGB image (height, width, 3)"]
 Z: TypeAlias = Annotated[Tensor, "vector of concept direction projections"]

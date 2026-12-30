@@ -12,6 +12,7 @@ from .definitions import construction, realization
 from .model import Layer
 from .spatial import MeanContribution, mask
 from .tokens import class_terms
+from .vector import Suffix
 
 
 @construction("attribute-extractor", "ATTR", "Predicted attributes")
@@ -32,9 +33,11 @@ class SigmoidGate:
 
 
 @construction("stored-presence", "PRES", "Stored truth degree")
-def stored_presence(v, i):
+class LastCoordinate:
     """Read the truth degree appended to an embedding."""
-    return v[-1]
+
+    def __call__(self, v, i):
+        return v[-1]
 
 
 @construction("dcr-gate", "RG", "Class-specific relevance gate")
@@ -48,11 +51,14 @@ class RuleGate:
     def __call__(self, w):
         return self.relevance(w)
 
+    @realization(Suffix)
     def predict(self, w):
         """Conjoin the gated literal truth degrees using the minimum."""
         return self.literals(w).min()
 
+    @construction("rule-relevance", "DCR", "Gated literal truth")
     def literals(self, w):
+        """Collect gated truth degrees, one per literal."""
         p, b, q = w[-1], self.polarity(w), self(w)
         literal = torch.minimum(torch.maximum(1 - b, p), torch.maximum(1 - p, b))
         return torch.maximum(1 - q, literal)
@@ -205,9 +211,14 @@ def component_terms(w, *, weight):
 
 
 @realization(MeanContribution)
-def component_means(w, weight):
-    """Mean class-weighted component at each concept, with features on the penultimate axis."""
-    return component_terms(w, weight=weight).mean((0, 1))
+@dataclass(frozen=True)
+class ComponentMeans:
+    """Average each class-weighted component over the spatial grid."""
+
+    weight: Tensor
+
+    def __call__(self, w):
+        return component_terms(w, weight=self.weight).mean((0, 1))
 
 
 @construction("paired-contribution", "PAIR", "Response and coefficient")

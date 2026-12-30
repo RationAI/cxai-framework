@@ -9,7 +9,7 @@ from cxai.catalogue.definitions import OnInputs, realization
 from cxai.catalogue.detectors import norm_map, on_support, threshold_display
 from cxai.catalogue.localization import ActivationFromLocalization
 from cxai.catalogue.model import Layer, reference_sum, reference_sum_at
-from cxai.catalogue.positions import last, position_response
+from cxai.catalogue.positions import last, position_response, replicate
 from cxai.catalogue.rules import grad_input, saturate
 from cxai.catalogue.spatial import (
     capped_sum,
@@ -20,6 +20,7 @@ from cxai.catalogue.spatial import (
 )
 from cxai.catalogue.tokens import FixedAuxiliary
 from cxai.catalogue.vector import IntegratedGradients, ProbeReconstruction, Suffix
+from cxai.framework import Decomposition
 from cxai.extensions import extension
 
 from .ante_hoc import block_integrals
@@ -27,7 +28,6 @@ from .compositions import (
     allocate,
     integrated_attribution,
     relevance,
-    replicate,
     scaled_maps,
     token_maps,
     transferred_maps,
@@ -126,8 +126,9 @@ def extend_spatial_dictionary(
         dictionary = method.dictionary
         original_head = method.g
         extras.update(
-            h=Layer(method.features),
-            g=Suffix(lambda z: original_head(z.mean((0, 1)))),
+            model=Decomposition(
+                Layer(method.features), Suffix(lambda z: original_head(z.mean((0, 1))))
+            ),
             E=dictionary.encode,
             D=dictionary.decode,
             pi=dictionary.probe,
@@ -194,7 +195,7 @@ def extend_spatial_dictionary(
     extras.update(relevance(method, phi, dims=(0, 1)))
     method._install(
         extras,
-        alternatives=("h", "g", "pi", "E", "D", "ell_attr")
+        alternatives=("model", "pi", "E", "D", "ell_attr")
         if kind == "face"
         else ("ell_attr",),
     )

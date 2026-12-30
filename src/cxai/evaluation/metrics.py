@@ -9,7 +9,7 @@ import torch
 from cxai.framework import W, X, Y, Z
 
 if TYPE_CHECKING:
-    from cxai.realization import Realization
+    from cxai.framework import Realization
 
 Error = TypeVar("Error")
 
@@ -54,7 +54,7 @@ def evaluate(method, inputs, *, output_index: int | None = None):
 
     RE uses the full latent signal. FE uses the whole selected model output.
     For scalar recovery from a vector output, select the same coordinate of
-    each prediction with output_index. This choice affects only ARE.
+    each prediction with output_index. FE_target uses that same coordinate.
     """
     totals = {}
     n = 0
@@ -72,6 +72,8 @@ def evaluate(method, inputs, *, output_index: int | None = None):
             induced = method.g(reconstructed)
             record("RE", z, reconstructed)
             record("FE", f, induced)
+            if output_index is not None:
+                record("FE_target", f[output_index], induced[output_index])
         if method.rho is not None and method.phi is not None:
             recovered = method.rho(method.phi(w))
             if (

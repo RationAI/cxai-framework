@@ -84,19 +84,19 @@ Evaluate the selected class logit on a vector of concept logits. [Python](../src
 
 ### MAX · Maximum allocation
 
-Split a pooled term equally over its maximizing positions. [Python](../src/cxai/catalogue/rules.py#L247)
+Split a pooled term equally over its maximizing positions. [Python](../src/cxai/catalogue/rules.py#L243)
 
 <a id="allocmean"></a>
 
 ### MEAN · Mean coefficient contribution
 
-Multiply each concept’s mean coefficient by its class weight. Adding the intercept to the resulting contributions recovers the decoded logit. [Python](../src/cxai/catalogue/spatial.py#L109)
+Multiply each concept’s mean coefficient by its class weight. Adding the intercept to the resulting contributions recovers the decoded logit. [Python](../src/cxai/catalogue/spatial.py#L123)
 
 <a id="attribute-extractor"></a>
 
 ### ATTR · Predicted attributes
 
-Return all predicted attribute probabilities. [Python](../src/cxai/catalogue/detectors.py#L17)
+Return all predicted attribute probabilities. [Python](../src/cxai/catalogue/detectors.py#L18)
 
 <a id="change-coordinates"></a>
 
@@ -108,7 +108,7 @@ Minimum-norm coefficients of a synthesis dictionary with row atoms. [Python](../
 
 ### COEF · Input-dependent class coefficient
 
-Read the multiplier in each (response, coefficient) block. [Python](../src/cxai/catalogue/detectors.py#L61)
+Read the multiplier in each (response, coefficient) block. [Python](../src/cxai/catalogue/detectors.py#L67)
 
 <a id="class-term"></a>
 
@@ -138,13 +138,13 @@ Sum ambient component vectors, including the residual block. [Python](../src/cxa
 
 ### CAM · Concept-weighted class field
 
-Bilinearly align signed class-weighted cell values to the input image. [Python](../src/cxai/catalogue/detectors.py#L180)
+Bilinearly align signed class-weighted cell values to the input image. [Python](../src/cxai/catalogue/detectors.py#L186)
 
 <a id="concept-mask"></a>
 
 ### MASK · Coefficient mask
 
-Bilinearly resize one field to the image grid and mark values strictly above the midpoint of its range. A constant field gives an empty mask. [Python](../src/cxai/catalogue/spatial.py#L141)
+Bilinearly resize one field to the image grid and mark values strictly above the midpoint of its range. A constant field gives an empty mask. [Python](../src/cxai/catalogue/spatial.py#L158)
 
 <a id="coordinate"></a>
 
@@ -168,7 +168,7 @@ Average a coefficient field on its native scale or a bounded mask for coverage. 
 
 ### RG · Class-specific relevance gate
 
-Read gated literal truth and relevance for the selected class. [Python](../src/cxai/catalogue/detectors.py#L40)
+Read gated literal truth and relevance for the selected class. [Python](../src/cxai/catalogue/detectors.py#L43)
 
 <a id="decision"></a>
 
@@ -180,13 +180,13 @@ Return signed distances to concept separators oriented toward the positive examp
 
 ### SENS · Concept-density sensitivity
 
-Inner product of task-score and concept-density gradients. [Python](../src/cxai/catalogue/detectors.py#L168)
+Inner product of task-score and concept-density gradients. [Python](../src/cxai/catalogue/detectors.py#L174)
 
 <a id="detector-gradcam"></a>
 
 ### GCAM · Detector Grad-CAM
 
-Weight each feature channel by mean detector gradient and align the positive part. [Python](../src/cxai/catalogue/detectors.py#L186)
+Weight each feature channel by mean detector gradient and align the positive part. [Python](../src/cxai/catalogue/detectors.py#L192)
 
 <a id="detector-ig"></a>
 
@@ -198,19 +198,19 @@ Input contributions for the detector difference relative to a supplied reference
 
 ### LS · Least-squares reconstruction from probes
 
-Keep the probe bank fixed and fit the minimum-norm affine decoder on calibration states. [Python](../src/cxai/catalogue/vector.py#L80)
+Keep the probe bank fixed and fit the minimum-norm affine decoder on calibration states. [Python](../src/cxai/catalogue/vector.py#L86)
 
 <a id="focal-head"></a>
 
 ### FOC · Focal similarity class head
 
-Fixed slot assignments give one effective weight per prototype on max minus mean. [Python](../src/cxai/catalogue/detectors.py#L94)
+Fixed slot assignments give one effective weight per prototype on max minus mean. [Python](../src/cxai/catalogue/detectors.py#L100)
 
 <a id="focal-score"></a>
 
 ### FOC · Maximum minus mean similarity
 
-Read the strongest response minus the spatial mean. [Python](../src/cxai/catalogue/rules.py#L224)
+Read the strongest response minus the spatial mean. [Python](../src/cxai/catalogue/rules.py#L220)
 
 <a id="gradinput"></a>
 
@@ -240,7 +240,7 @@ Retain the entire tuple of concept blocks. [Python](../src/cxai/catalogue/channe
 
 ### ID · Identity readout
 
-Report a coordinate on its native scale. [Python](../src/cxai/catalogue/positions.py#L8)
+Report a coordinate on its native scale. [Python](../src/cxai/catalogue/positions.py#L9)
 
 <a id="identity-relevance"></a>
 
@@ -252,13 +252,13 @@ Retain bounded attribution values as relevances. [Python](../src/cxai/catalogue/
 
 ### IG · Integrated gradients
 
-Integrate gradients along the straight path from the reference by Gauss–Legendre quadrature. [Python](../src/cxai/catalogue/vector.py#L103)
+Integrate gradients along the straight path from the reference by Gauss–Legendre quadrature. [Python](../src/cxai/catalogue/vector.py#L109)
 
 <a id="indicator"></a>
 
 ### THR · Strict positive decision
 
-Read presence when the signed separator distance is strictly positive. [Python](../src/cxai/catalogue/vector.py#L54)
+Read presence when the signed separator distance is strictly positive. [Python](../src/cxai/catalogue/vector.py#L60)
 
 <a id="insertion"></a>
 
@@ -270,13 +270,13 @@ Change in score when each concept alone takes its observed value. [Python](../sr
 
 ### INT · Interpolated response
 
-Bicubic patch alignment followed by within-image min–max normalization. [Python](../src/cxai/catalogue/detectors.py#L124)
+Bicubic patch alignment followed by within-image min–max normalization. [Python](../src/cxai/catalogue/detectors.py#L130)
 
 <a id="kernel-score"></a>
 
 ### KER · Kernel decision score
 
-Kernel SVM with signed dual coefficients and intercepts for each concept. [Python](../src/cxai/catalogue/detectors.py#L154)
+Kernel SVM with signed dual coefficients and intercepts for each concept. [Python](../src/cxai/catalogue/detectors.py#L160)
 
 <a id="kl-fit"></a>
 
@@ -306,7 +306,7 @@ A full-column-rank probe bank permits exact reconstruction of its source. [Pytho
 
 ### LM · Mean-logit readout
 
-Average cell logits and undo any affine calibration used to display them. [Python](../src/cxai/catalogue/rules.py#L230)
+Average cell logits and undo any affine calibration used to display them. [Python](../src/cxai/catalogue/rules.py#L226)
 
 <a id="lrp"></a>
 
@@ -324,13 +324,13 @@ Mean absolute difference between scalar predictions. [Python](../src/cxai/catalo
 
 ### MAG · Magnitude activation
 
-Convert each signed attribution a to bounded relevance 1 − exp(−|a|). [Python](../src/cxai/catalogue/spatial.py#L173)
+Convert each signed attribution a to bounded relevance 1 − exp(−|a|). [Python](../src/cxai/catalogue/spatial.py#L190)
 
 <a id="max-pooled-head"></a>
 
 ### MP · Maximum-pooled class head
 
-Weight per-concept spatial maxima after optional suppression. [Python](../src/cxai/catalogue/detectors.py#L73)
+Weight per-concept spatial maxima after optional suppression. [Python](../src/cxai/catalogue/detectors.py#L79)
 
 <a id="maximum-absolute"></a>
 
@@ -342,7 +342,7 @@ Largest absolute difference between scalar predictions. [Python](../src/cxai/cat
 
 ### MIN · All minimizing literals
 
-Mark every minimizing literal, including all ties. [Python](../src/cxai/catalogue/rules.py#L212)
+Mark every minimizing literal, including all ties. [Python](../src/cxai/catalogue/rules.py#L208)
 
 <a id="nearest"></a>
 
@@ -360,13 +360,13 @@ With dictionary rows fixed, encode each cell by nonnegative least squares. Decod
 
 ### NZ · Nonzero contribution
 
-Mark concepts with a nonzero signed contribution. [Python](../src/cxai/catalogue/rules.py#L218)
+Mark concepts with a nonzero signed contribution. [Python](../src/cxai/catalogue/rules.py#L214)
 
 <a id="norm-map"></a>
 
 ### NORM · Component magnitude field
 
-Return one Euclidean norm per position of a vector-valued component. [Python](../src/cxai/catalogue/detectors.py#L174)
+Return one Euclidean norm per position of a vector-valued component. [Python](../src/cxai/catalogue/detectors.py#L180)
 
 <a id="occlude"></a>
 
@@ -378,13 +378,13 @@ Replace each block by the reference in turn and return the resulting decrease in
 
 ### MAX · Maximum occurrence
 
-Read the strongest bounded patch response. [Python](../src/cxai/catalogue/detectors.py#L114)
+Read the strongest bounded patch response. [Python](../src/cxai/catalogue/detectors.py#L120)
 
 <a id="paired-contribution"></a>
 
 ### PAIR · Response and coefficient
 
-Retain the response and local weight of each concept, with concepts on the last axis. [Python](../src/cxai/catalogue/detectors.py#L213)
+Retain the response and local weight of each concept, with concepts on the last axis. [Python](../src/cxai/catalogue/detectors.py#L224)
 
 <a id="pca"></a>
 
@@ -396,7 +396,7 @@ Center features and project onto the leading right singular vectors. [Python](..
 
 ### GAP · Pooled affine head
 
-Mean over cells followed by the selected affine class functional. [Python](../src/cxai/catalogue/spatial.py#L89)
+Mean over cells followed by the selected affine class functional. [Python](../src/cxai/catalogue/spatial.py#L103)
 
 <a id="positive-contribution"></a>
 
@@ -408,31 +408,31 @@ Mark strictly positive signed contributions. [Python](../src/cxai/catalogue/rule
 
 ### POS · Positive directional sensitivity
 
-Test whether the original logit increases along each oriented concept direction. [Python](../src/cxai/catalogue/vector.py#L74)
+Test whether the original logit increases along each oriented concept direction. [Python](../src/cxai/catalogue/vector.py#L80)
 
 <a id="probability-head"></a>
 
 ### PAFF · Probability head
 
-Apply a fitted affine multiclass classifier and return its softmax distribution. [Python](../src/cxai/catalogue/detectors.py#L102)
+Apply a fitted affine multiclass classifier and return its softmax distribution. [Python](../src/cxai/catalogue/detectors.py#L108)
 
 <a id="recovery-max"></a>
 
 ### MAX · Maximum contribution
 
-Recover a scalar by taking the maximum over concept contributions. [Python](../src/cxai/catalogue/model.py#L44)
+Recover a scalar by taking the maximum over concept contributions. [Python](../src/cxai/catalogue/model.py#L55)
 
 <a id="recovery-min"></a>
 
 ### MIN · DCR score recovery
 
-Take the minimum gated truth degree. [Python](../src/cxai/catalogue/rules.py#L206)
+Take the minimum gated truth degree. [Python](../src/cxai/catalogue/rules.py#L200)
 
 <a id="recovery-product"></a>
 
 ### SP · Sum of products
 
-Sum the products of the paired responses and coefficients in additive SENN. [Python](../src/cxai/catalogue/detectors.py#L219)
+Sum the products of the paired responses and coefficients in additive SENN. [Python](../src/cxai/catalogue/detectors.py#L230)
 
 <a id="recovery-sum"></a>
 
@@ -450,7 +450,7 @@ Split each exact region value equally over pixels belonging to that region. [Pyt
 
 ### RPL · Region replacement allocation
 
-Replace each region with reference pixels. Allocate each target over regions in proportion to detector drops or absolute attribution changes, uniformly within a region. With include_insertion, also count the response to inserting the region into the reference. A nonzero target requires a nonzero response. [Python](../src/cxai/catalogue/spatial.py#L216)
+Replace each region with reference pixels. Allocate each target over regions in proportion to detector drops or absolute attribution changes, uniformly within a region. With include_insertion, also count the response to inserting the region into the reference. A nonzero target requires a nonzero response. [Python](../src/cxai/catalogue/spatial.py#L233)
 
 <a id="relative-magnitude"></a>
 
@@ -468,7 +468,7 @@ Apply the relevance activation to the attribution for the given concept represen
 
 ### MAG · Magnitude allocation
 
-Distribute each concept’s relevance in proportion to absolute pixel contributions. A zero field with zero relevance receives a zero allocation. [Python](../src/cxai/catalogue/spatial.py#L181)
+Distribute each concept’s relevance in proportion to absolute pixel contributions. A zero field with zero relevance receives a zero allocation. [Python](../src/cxai/catalogue/spatial.py#L198)
 
 <a id="replacement-relevance"></a>
 
@@ -480,7 +480,13 @@ Zero each named coordinate with the auxiliary state held at its observed value. 
 
 ### REP · Response on the native position grid
 
-Read the response of concept i at each input position in signal order. [Python](../src/cxai/catalogue/positions.py#L14)
+Read the response of concept i at each input position in signal order. [Python](../src/cxai/catalogue/positions.py#L15)
+
+<a id="rescale-native"></a>
+
+### ATAN · Bounded native activation
+
+Apply 1/2 + arctan(t)/π to the native scalar score t of one block. The rescaling is strictly increasing in exact arithmetic. [Python](../src/cxai/catalogue/rules.py#L256)
 
 <a id="rmse"></a>
 
@@ -492,7 +498,7 @@ Root mean squared Euclidean distance across the supplied observations. [Python](
 
 ### DCR · Gated literal truth
 
-Collect gated truth degrees, one per literal. [Python](../src/cxai/catalogue/rules.py#L200)
+Collect gated truth degrees, one per literal. [Python](../src/cxai/catalogue/detectors.py#L59)
 
 <a id="saturating-presence"></a>
 
@@ -510,7 +516,7 @@ Distribute each signed or bounded target in proportion to its nonnegative token 
 
 ### SEG · Thresholded channel segmentation probe
 
-Logistic readout of thresholded feature channels at each cell. [Python](../src/cxai/catalogue/detectors.py#L132)
+Logistic readout of thresholded feature channels at each cell. [Python](../src/cxai/catalogue/detectors.py#L138)
 
 <a id="sensitivity-magnitude"></a>
 
@@ -540,7 +546,7 @@ Read estimated concept presence from its logit. [Python](../src/cxai/catalogue/c
 
 ### GATE · Shared sigmoid gate
 
-Apply the shared affine scorer to a pair of concept embeddings. [Python](../src/cxai/catalogue/detectors.py#L22)
+Apply the shared affine scorer to a pair of concept embeddings. [Python](../src/cxai/catalogue/detectors.py#L23)
 
 <a id="signed-sum"></a>
 
@@ -576,37 +582,37 @@ Rectify affine analysis coefficients and synthesize with a fitted affine decoder
 
 ### CAP · Capped spatial sum
 
-Sum bounded pixel allocations per concept and cap at one. [Python](../src/cxai/catalogue/spatial.py#L198)
+Sum bounded pixel allocations per concept and cap at one. [Python](../src/cxai/catalogue/spatial.py#L215)
 
 <a id="spatial-last"></a>
 
 ### LAST · Final position response
 
-Read the final position, such as the last token or the designated node in signal order. [Python](../src/cxai/catalogue/positions.py#L20)
+Read the final position, such as the last token or the designated node in signal order. [Python](../src/cxai/catalogue/positions.py#L21)
 
 <a id="spatial-max"></a>
 
 ### MAX · Mask occurrence
 
-Take the strongest field response over the selected positions. [Python](../src/cxai/catalogue/spatial.py#L204)
+Take the strongest field response over the selected positions. [Python](../src/cxai/catalogue/spatial.py#L221)
 
 <a id="spatial-mean"></a>
 
 ### MEAN · Mask coverage
 
-Take the mean of a binary mask to report the fraction of marked pixels. [Python](../src/cxai/catalogue/spatial.py#L210)
+Take the mean of a binary mask to report the fraction of marked pixels. [Python](../src/cxai/catalogue/spatial.py#L227)
 
 <a id="spatial-sum"></a>
 
 ### SUM · Spatial sum
 
-Sum pixel contributions separately for each concept. [Python](../src/cxai/catalogue/spatial.py#L192)
+Sum pixel contributions separately for each concept. [Python](../src/cxai/catalogue/spatial.py#L209)
 
 <a id="stored-presence"></a>
 
 ### PRES · Stored truth degree
 
-Read the truth degree appended to an embedding. [Python](../src/cxai/catalogue/detectors.py#L34)
+Read the truth degree appended to an embedding. [Python](../src/cxai/catalogue/detectors.py#L35)
 
 <a id="subspace"></a>
 
@@ -642,10 +648,10 @@ Empirical mean of half the L1 distance between categorical distributions. [Pytho
 
 ### TR · Transfer of cell contributions
 
-Divide each latent cell’s signed contribution equally among its assigned input pixels. Summing over the pixels preserves the contribution. [Python](../src/cxai/catalogue/spatial.py#L157)
+Divide each latent cell’s signed contribution equally among its assigned input pixels. Summing over the pixels preserves the contribution. [Python](../src/cxai/catalogue/spatial.py#L174)
 
 <a id="union"></a>
 
 ### UNION · Union of segment supports
 
-Take the union along the first (segment) axis. [Python](../src/cxai/catalogue/rules.py#L254)
+Take the union along the first (segment) axis. [Python](../src/cxai/catalogue/rules.py#L250)

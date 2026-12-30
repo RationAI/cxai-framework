@@ -1,4 +1,4 @@
-"""Inspect component operations and their numeric scales."""
+"""Project realization fields into the catalogue view used by the paper and demos."""
 
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -20,83 +20,60 @@ class Entry:
         return self.construction.key
 
 
-class Inventory:
-    slots = (
-        "h",
-        "g",
-        "pi",
-        "sigma",
-        "E",
-        "D",
-        "r",
-        "phi",
-        "rho",
-        "tau",
-        "ell",
-        "alpha",
-        "ell_attr",
-        "alpha_attr",
-        "ell_rel",
-        "alpha_rel",
-    )
-    names = frozenset((*slots, "r_dec", "r_native"))
+SLOTS = (
+    "h",
+    "g",
+    "pi",
+    "sigma",
+    "E",
+    "D",
+    "r",
+    "phi",
+    "rho",
+    "tau",
+    "ell",
+    "alpha",
+    "ell_attr",
+    "alpha_attr",
+    "ell_rel",
+    "alpha_rel",
+)
 
-    def __init__(
-        self,
-        *,
-        native_activation=None,
-        native_relevance=None,
-        native_localization=None,
-        native_aggregation=None,
-        **operations: Callable,
-    ):
-        entries = {slot: Entry(op) for slot, op in operations.items()}
-        for slot, op in (
-            ("sigma", native_activation),
-            ("r_native" if "r" in entries else "r", native_relevance),
-            ("ell", native_localization),
-            ("alpha", native_aggregation),
-        ):
-            if op is not None:
-                if slot in entries:
-                    raise ValueError(f"{slot} is already specified")
-                entries[slot] = Entry(op, native_scale=True)
-        self._validate(entries)
-        self._entries = entries
-        self._native = {
-            slot: entry for slot, entry in entries.items() if entry.native_scale
-        }
-        self.original_relevance = entries.get("r")
+NATIVE = ("sigma", "r", "ell", "alpha")
+COMPONENTS = (*SLOTS, "r_dec", *(name + "_native" for name in NATIVE))
 
-    @classmethod
-    def _validate(cls, entries):
-        unknown = entries.keys() - cls.names
-        if unknown:
-            raise ValueError(f"unknown framework slots: {sorted(unknown)}")
-        for slot, entry in entries.items():
-            if not callable(entry.operation):
-                raise TypeError(f"{slot} must be callable")
 
-    def add(self, *groups, alternatives=()):
-        additions = {}
-        for group in groups:
-            for slot, operation in group.items():
-                if slot in additions:
-                    raise ValueError(f"duplicate component: {slot}")
-                current = self.get(slot)
-                if current and not current.native_scale and slot not in alternatives:
-                    raise ValueError(f"component already specified: {slot}")
-                additions[slot] = Entry(operation)
-        updated = self._entries | additions
-        self._validate(updated)
-        self._entries = updated
+def inventory(method):
+    result = dict.fromkeys(SLOTS)
+    for name, op in method.components().items():
+        if name.endswith("_native"):
+            slot = name.removesuffix("_native")
+            if result[slot] is None:
+                result[slot] = Entry(op, native_scale=True)
+            else:
+                result[name] = Entry(op, native_scale=True)
+        else:
+            result[name] = Entry(op)
+    return result
 
-    def native(self, slot):
-        entry = self._native.get(slot + "_native", self._native.get(slot))
-        return entry.operation if entry else None
 
-    def get(self, slot):
-        return self._entries.get(slot)
-
-    def entries(self):
-        return dict.fromkeys(self.slots) | self._entries
+def compare_components(original, extended):
+    """Compare fitted operations, including changes in scale, in component order."""
+    before = original.inventory()
+    for slot, current in extended.inventory().items():
+        previous = before.get(slot)
+        if previous is None and current is None:
+            continue
+        if slot.endswith("_native") and previous is None:
+            # When a bounded readout is added, the original column already shows
+            # the native score. Avoid listing the same function as a new addition.
+            old = before.get(slot.removesuffix("_native"))
+            if old and old.native_scale and old.operation is current.operation:
+                continue
+        changed = (
+            previous is None
+            or current is None
+            or previous.operation is not current.operation
+            or previous.native_scale != current.native_scale
+        )
+        yield slot, previous, current, changed

@@ -43,6 +43,21 @@ def definition_of(operation: Callable) -> Construction:
 
 
 @dataclass(frozen=True)
+class Compose:
+    """Apply outer to the result of inner."""
+
+    outer: Callable
+    inner: Callable
+
+    @property
+    def __construction__(self):
+        return definition_of(self.outer)
+
+    def __call__(self, x):
+        return self.outer(self.inner(x))
+
+
+@dataclass(frozen=True)
 class OnInputs:
     """Apply a catalogue rule to arguments computed from the framework slot's inputs.
 
@@ -78,3 +93,32 @@ def realization(rule):
         return operation
 
     return decorate
+
+
+@dataclass(frozen=True, eq=False)
+class Parameter:
+    """One typed constructor argument, shared wherever the declaration uses it."""
+
+    kind: type
+
+    def __getattr__(self, name):
+        if name.startswith("_"):
+            raise AttributeError(name)
+        return Attribute(self, name)
+
+    @property
+    def __construction__(self):
+        return definition_of(self.kind)
+
+
+@dataclass(frozen=True)
+class Attribute:
+    """A member of one specific parameter, e.g. the selected head's bias."""
+
+    owner: Parameter
+    name: str
+
+    @property
+    def __construction__(self):
+        member = getattr(self.owner.kind, self.name)
+        return getattr(member, "__construction__", None) or definition_of(self.owner)

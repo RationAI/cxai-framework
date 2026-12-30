@@ -3,9 +3,11 @@
 from copy import deepcopy
 
 import torch
+from meeting_birds import png
 from torch.nn import functional as F
 from torchvision import transforms
 
+from cxai.catalogue import Layer, Suffix
 from cxai.catalogue.channels import AffineHead, ChannelAttribution
 from cxai.catalogue.detectors import component_terms
 from cxai.catalogue.dictionaries import Subspaces
@@ -16,10 +18,10 @@ from cxai.catalogue.spatial import (
     allocate_relevance,
     magnitude,
 )
+from cxai.methods.craft import CRAFT
 from cxai.methods.ice import ICE
 from cxai.methods.mcd import MCD
-from cxai.methods.craft import CRAFT
-from meeting_birds import png
+
 from .discovery import ARCHIVE, bank_for, examples
 from .vision import backbone
 
@@ -80,8 +82,8 @@ def bank_exemplars(root, bank, method):
 
 def conditioned(root, image, layer, selected):
     """Channel-conditioned epsilon-plus LRP, summed in input tiles for display."""
-    from zennit.torchvision import ResNetCanonizer
     from zennit.composites import EpsilonPlus
+    from zennit.torchvision import ResNetCanonizer
 
     model, preprocess = backbone(root, "resnet50")
     # Canonization mutates modules. Never install hooks on the shared backbone.
@@ -140,7 +142,7 @@ def explain_grid(root, method, image, grid, w, bias, info, extended):
         info.update(references=bank["references"])
         if method == "ice":
             dictionary = bank["ice"]
-            method_obj = ICE(identity, head, dictionary=dictionary)
+            method_obj = ICE(Layer(identity), head, dictionary=NMF(dictionary))
             activations = method_obj.representations(grid)
             response = activations.mean((0, 1))
             linear = MeanContribution(dictionary, head)
@@ -151,7 +153,7 @@ def explain_grid(root, method, image, grid, w, bias, info, extended):
             names = [f"ICE {i+1}" for i in range(len(response))]
         elif method == "mcd":
             spaces = Subspaces(bank["mcd"])
-            method_obj = MCD(identity, head, spaces)
+            method_obj = MCD(Layer(identity), head, spaces)
             blocks = method_obj.representations(grid)
             response = blocks.norm(dim=-2).mean((0, 1))
             terms = method_obj.attributions(grid)
@@ -160,7 +162,7 @@ def explain_grid(root, method, image, grid, w, bias, info, extended):
             names = [f"Subspace {i+1}" for i in range(len(response) - 1)] + ["Residual"]
         elif method == "craft":
             dictionary = bank["craft"]
-            method_obj = CRAFT(identity, AffineHead(w, bias), dictionary)
+            method_obj = CRAFT(identity, Suffix(AffineHead(w, bias)), NMF(dictionary))
             response = method_obj.representations(grid)
             maps = method_obj.concept_localizations(grid)
             names = [f"CRAFT {i+1}" for i in range(len(response))]

@@ -4,7 +4,7 @@ import pytest
 import torch
 from cxai_demos.datasets.vehicles import DTYPE, dataset
 from cxai_demos.vehicle_figure import (
-    FIGURE_A,
+    FIGURE,
     FIGURE_MODEL,
     figure_errors,
     figure_explanation,
@@ -12,6 +12,7 @@ from cxai_demos.vehicle_figure import (
 from cxai_demos.vehicle_instances import extend_vehicle_ice, vehicle_ice
 
 from cxai import explain
+from cxai.catalogue import Layer
 from cxai.catalogue.definitions import definition_of
 from cxai.catalogue.spatial import (
     GAP,
@@ -45,7 +46,7 @@ def test_figure_from_pixels():
     same(rows[1]["attribution_maps"][2, 0, 0], [1.5, 0.5])
     same(rows[1]["relevance_maps"][2, 2, 0], 0.125)
     for x, row in zip(images.values(), rows):
-        same(FIGURE_A.induced(FIGURE_MODEL)(x), row["F_A"])
+        same(FIGURE.induced_predict(x), row["F_A"])
         same(row["concept_maps"].amax(dim=(0, 1)) >= 1, row["c"].bool())
         same(spatial_sum(row["attribution_maps"]), row["phi"])
         same(capped_sum(row["relevance_maps"]), row["r"])
@@ -53,7 +54,7 @@ def test_figure_from_pixels():
     edited = images["x1"].clone()
     edited[24:48, :24] = images["x3"][24:48, :24]
     same(FIGURE_MODEL(edited), [5, 1])
-    same(FIGURE_A.induced(FIGURE_MODEL)(edited), [3, 1])
+    same(FIGURE.induced_predict(edited), [3, 1])
 
 
 def test_empirical_completeness_and_fixed_recovery_errors():
@@ -88,7 +89,7 @@ def test_ice_and_extension(y, alpha):
             same(result[key], original[key])
         same(ice.rho(result["phi"]), result["f_A"])
         same(result["f"], FIGURE_MODEL(x)[y])
-        same(result["f_A"], FIGURE_A.induced(FIGURE_MODEL)(x)[y])
+        same(result["f_A"], FIGURE.induced_predict(x)[y])
         for i in range(3):
             assert ice.sigma(ice.pi(result["z"], i), i) == pytest.approx(
                 ice.alpha(ice.ell(x, i))
@@ -193,7 +194,7 @@ def test_nonnegative_fit_and_affine_intercept():
     same(dictionary.encode(z), [[[0, 0.5]]])
     with pytest.raises(ValueError, match="independent"):
         NMF(torch.ones((2, 2), dtype=DTYPE))
-    negative = ICE(ice.h, GAP(-ice.g.weight, 2.0), dictionary=ice.phi.dictionary)
+    negative = ICE(ice.h, GAP(-ice.g.weight, 2.0), dictionary=ice.dictionary)
     negative = extend_vehicle_ice(negative)
     result = explain(negative, dataset()["x3"])
     same(result["phi"], [-3, 0, 0])
@@ -269,7 +270,7 @@ def test_empirical_ice_guarantees_for_original_and_induced_scores():
 
 
 def test_configured_ice_and_shared_operations():
-    from cxai.realization import Realization
+    from cxai.framework import Realization
 
     x = dataset()["x3"]
     template = vehicle_ice(0)
@@ -279,7 +280,7 @@ def test_configured_ice_and_shared_operations():
         calls.append(None)
         return template.h(image)
 
-    method = ICE(extract, template.g, dictionary=template.phi.dictionary)
+    method = ICE(Layer(extract), template.g, dictionary=template.dictionary)
     assert type(method) is ICE and isinstance(method, Realization)
     with pytest.raises(ValueError, match="native_scores"):
         method.presences(x)
@@ -309,12 +310,11 @@ def test_configured_ice_and_shared_operations():
         method.presences(x[:36])
     assert original.inventory() == before
     with pytest.raises(ValueError, match="feature channels"):
-        ICE(extract, template.g, dictionary=torch.eye(2, dtype=DTYPE))
+        ICE(Layer(extract), template.g, dictionary=NMF(torch.eye(2, dtype=DTYPE)))
 
 
 def test_assembly_with_probes_and_no_decoder():
-    from cxai.framework import Decomposition
-    from cxai.realization import Realization
+    from cxai.framework import Decomposition, Realization
 
     # Plain Python functions are sufficient to assemble an executable explanation.
     indexed_calls = []
@@ -332,6 +332,6 @@ def test_assembly_with_probes_and_no_decoder():
     x = (2, 0)
     assert explain(method, x) == {"z": x, "f": 2, "C": x, "c": (1.0, 0.0)}
     assert indexed_calls == [0, 1]
-    assert method.autoencoder is None
+    assert method.D is None
     with pytest.raises(ValueError, match="D unspecified"):
         method.induced_predict(x)

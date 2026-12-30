@@ -11,8 +11,7 @@ from cxai.catalogue.model import Layer
 from cxai.catalogue.positions import identity_readout
 from cxai.catalogue.spatial import stack_concepts
 from cxai.catalogue.vector import Suffix
-from cxai.framework import Decomposition
-from cxai.realization import Realization
+from cxai.framework import Decomposition, Realization
 
 PointedGraph = TypeVar("PointedGraph")
 X: TypeAlias = Annotated[PointedGraph, "graph with a designated node"]

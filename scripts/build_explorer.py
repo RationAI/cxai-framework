@@ -87,16 +87,11 @@ def inventory(original, extended):
                 " (native)" if entry.native_scale else ""
             )
 
-    before = original.inventory()
+    from cxai.inventory import compare_components
+
     return [
-        [
-            slot,
-            describe(before.get(slot)),
-            describe(entry),
-            entry is not before.get(slot),
-        ]
-        for slot, entry in extended.inventory().items()
-        if entry or before.get(slot)
+        [slot, describe(previous), describe(current), changed]
+        for slot, previous, current, changed in compare_components(original, extended)
     ]
 
 

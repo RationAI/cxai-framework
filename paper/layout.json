@@ -1,0 +1,215 @@
+{
+  "spaces": {
+    "X": {
+      "IM": "\\constructionref{image-space}{IM}",
+      "GRAPH": "\\constructionref{graph-space}{GRAPH}",
+      "TXT": "\\constructionref{text-space}{TXT}",
+      "MSK": "\\constructionref{masked-image-space}{MSK}"
+    },
+    "Y": {
+      "LOG": "\\constructionref{logit-space}{LOG}",
+      "I": "$[0,1]$",
+      "EVD": "\\constructionref{evidence-score}{EVD}",
+      "CLOG": "\\constructionref{centered-logit}{CLOG}",
+      "simplex": "$\\Delta^{m-1}$"
+    },
+    "Z": {
+      "W": "$\\mathcal V$",
+      "AUX": "\\constructionref{auxiliary-space}{AUX}",
+      "VEC": "\\constructionref{vector-space}{VEC}",
+      "VECG": "\\constructionref{vector-space}{$\\mathrm{VEC}^G$}",
+      "NONG": "\\constructionref{nonnegative-space}{$\\mathrm{NON}^G$}",
+      "NON": "\\constructionref{nonnegative-space}{NON}"
+    },
+    "Vi": {
+      "I": "$[0,1]$",
+      "R": "$\\mathbb R$",
+      "R2m": "$\\mathbb R^{2m}$",
+      "B": "$B$",
+      "N": "$\\mathbb R_+$",
+      "R2": "$\\mathbb R^2$",
+      "NG": "$\\mathbb R_+^G$",
+      "IG": "$[0,1]^G$",
+      "RG": "$\\mathbb R^G$",
+      "HiG": "$H_i^G$",
+      "bit": "$\\{0,1\\}$",
+      "Hi": "$H_i$",
+      "BiG": "$B_i^G$"
+    }
+  },
+  "methods": {
+    "cbm-prob": {
+      "name": "CBM (prob.)"
+    },
+    "cbm-logits": {
+      "name": "CBM (logits)"
+    },
+    "cem": {
+      "name": "CEM",
+      "alternate": "mixed embeddings"
+    },
+    "dcr": {
+      "name": "DCR"
+    },
+    "pcbm": {
+      "name": "PCBM"
+    },
+    "pcbm-h": {
+      "name": "PCBM-h"
+    },
+    "lf-cbm": {
+      "name": "LF-CBM"
+    },
+    "labo": {
+      "name": "LaBo"
+    },
+    "graph-cbm": {
+      "name": "Graph CBM",
+      "stars": [
+        "ell"
+      ]
+    },
+    "cbllm-cls": {
+      "name": "CB-LLM (cls.)"
+    },
+    "cbllm-gen": {
+      "name": "CB-LLM (gen.)"
+    },
+    "dn-cbm": {
+      "name": "DN-CBM"
+    },
+    "selective-cbm": {
+      "name": "Selective CBM"
+    },
+    "senn": {
+      "name": "SENN"
+    },
+    "protopnet": {
+      "name": "ProtoPNet",
+      "stars": [
+        "ell"
+      ],
+      "alternate": "maxima"
+    },
+    "protopool": {
+      "name": "ProtoPool",
+      "stars": [
+        "ell"
+      ],
+      "alternate": "focal pooling"
+    },
+    "prototree": {
+      "name": "ProtoTree",
+      "stars": [
+        "ell"
+      ]
+    },
+    "pipnet": {
+      "name": "PIP-Net",
+      "stars": [
+        "ell"
+      ],
+      "alternate": "retained evidence"
+    },
+    "protgnn": {
+      "name": "ProtGNN"
+    },
+    "tcav": {
+      "name": "TCAV"
+    },
+    "car": {
+      "name": "CAR",
+      "stars": [
+        "r",
+        "ell"
+      ]
+    },
+    "net2vec": {
+      "name": "Net2Vec"
+    },
+    "network-dissection": {
+      "name": "Net. Dissection"
+    },
+    "ibd": {
+      "name": "IBD",
+      "stars": [
+        "ell",
+        "ellAttr"
+      ]
+    },
+    "cbm-zero": {
+      "name": "CBM-zero"
+    },
+    "axbench": {
+      "name": "AxBench (DiM)"
+    },
+    "ace": {
+      "name": "ACE",
+      "stars": [
+        "ell"
+      ]
+    },
+    "ice": {
+      "name": "ICE"
+    },
+    "mcd": {
+      "name": "MCD",
+      "stars": [
+        "ell",
+        "ellAttr"
+      ]
+    },
+    "craft": {
+      "name": "CRAFT",
+      "stars": [
+        "sigma",
+        "r",
+        "ell"
+      ]
+    },
+    "face": {
+      "name": "FACE",
+      "fit": "kl-fit",
+      "stars": [
+        "Ei",
+        "A"
+      ],
+      "alternate": "class logit"
+    },
+    "conceptshap": {
+      "name": "ConceptSHAP"
+    },
+    "gcexplainer": {
+      "name": "GCExplainer"
+    },
+    "hu-mcd": {
+      "name": "HU-MCD",
+      "stars": [
+        "ell",
+        "ellAttr"
+      ]
+    },
+    "crp": {
+      "name": "CRP",
+      "stars": [
+        "sigma",
+        "ell"
+      ]
+    },
+    "mlp-sae": {
+      "name": "MLP SAE"
+    },
+    "residual-sae": {
+      "name": "Residual SAE"
+    },
+    "classifsae": {
+      "name": "ClassifSAE",
+      "stars": [
+        "ell"
+      ]
+    },
+    "sasa": {
+      "name": "SASA"
+    }
+  }
+}

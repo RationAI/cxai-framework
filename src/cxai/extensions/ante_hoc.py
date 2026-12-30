@@ -9,7 +9,7 @@ from cxai.catalogue.definitions import OnInputs, realization
 from cxai.catalogue.detectors import block_terms
 from cxai.catalogue.localization import ActivationFromLocalization
 from cxai.catalogue.model import reference_sum
-from cxai.catalogue.positions import last, position_response
+from cxai.catalogue.positions import last, position_response, replicate
 from cxai.catalogue.rules import (
     logit_mean,
     max_allocation,
@@ -25,7 +25,6 @@ from .compositions import (
     allocate,
     integrated_attribution,
     relevance,
-    replicate,
     scaled_maps,
     transferred_maps,
 )
@@ -59,7 +58,7 @@ def extend_mean_head(
     maps = OnInputs(replicate, display_cell)
     readout = partial(logit_mean, grid=grid, scale=logit_scale, offset=logit_offset)
     extras = dict(ell=maps, alpha=readout)
-    if method.sigma is None or method.inventory()["sigma"].native_scale:
+    if method.sigma is None:
         extras.update(sigma=sigmoid)
     if hybrid:
         ae = FixedAuxiliary(method.k, method.g.weight[method.k :] * 0)
@@ -141,7 +140,7 @@ def extend_replacement(
                 reference_sum, reference=0 if coefficient_pair else method.g.bias
             ),
         )
-    second = method.r is not None
+    second = method.r is not None or method.r_native is not None
     extras.update(relevance(method, phi, dims=dims, second=second))
 
     def detectors(x):
@@ -176,11 +175,11 @@ def extend_prototypes(
     """Retain pre-pooling similarities and distribute pooled terms back to contributing cells."""
     tree = tree_fields is not None
     h = tree_fields if tree else method.latent
-    bounded = method.sigma and not method.inventory()["sigma"].native_scale
+    bounded = method.sigma is not None
     display = (lambda v: v) if bounded else (lambda v: saturate(v.relu()))
     ell = OnInputs(replicate, lambda x, i: (display(h(x)[..., i]), x.shape[:2]))
     extras = dict(ell=ell, alpha=spatial_max)
-    if method.sigma is None or method.inventory()["sigma"].native_scale:
+    if method.sigma is None:
         extras.update(
             sigma=ActivationFromLocalization(display, spatial_max),
         )

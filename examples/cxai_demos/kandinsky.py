@@ -4,16 +4,21 @@ from dataclasses import dataclass
 from itertools import product
 
 import torch
-from torch import nn
 from threadpoolctl import threadpool_limits
+from torch import nn
 
-from cxai_demos.shape_concepts import REGION_METHODS, fit_regions
 from cxai import decompose
-from cxai.catalogue import magnitude, spatial_mean
+from cxai.catalogue import Layer, magnitude, spatial_mean
 from cxai.catalogue.fitting import fit_subspaces
-from cxai.constructions import FromLocalization
+from cxai.constructions import (
+    CellContributions,
+    FromLocalization,
+    PixelRelevance,
+    RelevanceFromAttribution,
+)
 from cxai.extensions.post_hoc import extend_spatial_dictionary
 from cxai.methods import ICE, MCD
+from cxai_demos.shape_concepts import REGION_METHODS, fit_regions
 
 SIDE = 48
 TARGETS = ("Red triangle", "Blue square")
@@ -114,16 +119,17 @@ def fit(seed=17, *, method="ice"):
         models = {}
         for target, cut in zip(TARGETS, cuts, strict=True):
             if method == "mcd":
-                original = MCD(cut.h, cut.g, dictionary)
+                original = MCD(Layer(cut.h), cut.g, dictionary)
                 extended = extend_spatial_dictionary(
                     original, kind="mcd", size=(SIDE, SIDE)
                 )
             else:
-                original = ICE(cut.h, cut.g, dictionary=dictionary)
+                original = ICE(Layer(cut.h), cut.g, dictionary=dictionary)
                 extended = original.extend(
-                    activation=FromLocalization(spatial_mean, size=(SIDE, SIDE)),
-                    relevance=magnitude,
-                    localize=True,
+                    FromLocalization(spatial_mean, size=(SIDE, SIDE)),
+                    RelevanceFromAttribution(magnitude),
+                    CellContributions(),
+                    PixelRelevance(),
                 )
             models[target] = (original, extended)
         return net, models

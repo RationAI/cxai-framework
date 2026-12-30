@@ -9,7 +9,7 @@ from cxai.catalogue.definitions import OnInputs, realization
 from cxai.catalogue.detectors import coefficient, response_weight_pairs, sum_products
 from cxai.catalogue.vector import Suffix
 from cxai.methods._parts import bottleneck
-from cxai.realization import Realization
+from cxai.framework import Realization
 
 X: TypeAlias = Annotated[Tensor, "RGB image (height, width, 3)"]
 Z: TypeAlias = Annotated[Tensor, "response and coefficient pairs (2,k)"]
@@ -29,8 +29,8 @@ class SENN(Realization[X, Z, Y, W]):
                 h,
                 head,
                 k,
-                native_activation=realization(coordinate)(lambda v, i: v[0]),
-                native_relevance=OnInputs.after(coefficient, h),
+                sigma_native=realization(coordinate)(lambda v, i: v[0]),
+                r_native=OnInputs.after(coefficient, h),
                 phi=response_weight_pairs,
                 rho=sum_products,
             )

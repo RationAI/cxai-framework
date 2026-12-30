@@ -8,6 +8,7 @@ from cxai_demos.vehicle_instances import (
 )
 
 from cxai import explain
+from cxai.catalogue import AffineProbes, Layer, Suffix
 from cxai.catalogue.spatial import RegionReplacement
 from cxai.catalogue.vector import IntegratedGradients, ProbeReconstruction
 from cxai.methods.tcav import TCAV
@@ -15,10 +16,11 @@ from cxai.methods.tcav import TCAV
 
 def test_tcav_uses_oriented_unit_normals_and_original_target():
     model = TCAV(
-        lambda x: x,
-        lambda z: z[0] ** 2 - z[1],
-        normals=torch.tensor([[2.0, 0.0], [0.0, -3.0]]),
-        intercepts=torch.tensor([-2.0, 3.0]),
+        Layer(lambda x: x),
+        Suffix(lambda z: z[0] ** 2 - z[1]),
+        AffineProbes(
+            torch.tensor([[2.0, 0.0], [0.0, -3.0]]), torch.tensor([-2.0, 3.0])
+        ),
     )
     x = torch.tensor([1.0, 2.0])
     row = explain(model, x)

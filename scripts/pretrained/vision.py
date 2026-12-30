@@ -4,7 +4,6 @@ import hashlib
 from functools import lru_cache
 
 import torch
-from torchvision import models, transforms
 
 from cxai.catalogue.channels import AffineHead
 from cxai.methods.lf_cbm import LFCBM
@@ -18,6 +17,7 @@ def load(path):
 
 @lru_cache(maxsize=1)
 def backbone(root, name):
+    from torchvision import models, transforms
     if name == "clip_RN50":
         import clip
 
@@ -74,6 +74,7 @@ def attention_cells(pool, patches):
 
 @lru_cache(maxsize=1)
 def features(root, name, image_bytes):
+    from torchvision import transforms
     from PIL import Image
 
     image = Image.frombytes("RGB", (224, 224), image_bytes)
@@ -107,6 +108,8 @@ def imagenet_head(root):
 def classify(
     root, dataset, model, image, labels, extended, method="terms", target=None
 ):
+    from torchvision import transforms
+
     clip = dataset.startswith("cifar")
     name = "clip_RN50" if clip else "resnet18_cub" if dataset == "cub" else "resnet50"
     resize = transforms.Resize(

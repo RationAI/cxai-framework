@@ -8,7 +8,7 @@ from scipy.optimize import nnls
 from torch import Tensor
 from torch.nn.functional import interpolate
 
-from cxai.catalogue.definitions import OnInputs, construction
+from cxai.catalogue.definitions import Attribute, OnInputs, Parameter, construction
 from cxai.explanation import UndefinedLocalization
 
 
@@ -39,6 +39,7 @@ class NMF:
     """
 
     U: Tensor
+    exact_rays: bool = False
 
     @property
     def k(self):
@@ -75,7 +76,20 @@ class NMF:
             )
         matrix = self.U.detach().cpu().double().T.contiguous().numpy()
         cells = z.detach().cpu().double().reshape(-1, z.shape[-1]).numpy()
-        coefficients = [torch.from_numpy(nnls(matrix, cell)[0]) for cell in cells]
+        # A cell exactly on a dictionary ray has a unique one-sparse solution.
+        # NNLS roundoff in other coefficients can otherwise become a whole
+        # spurious map after min-max scaling. Only accept exact equality.
+        peaks = matrix.argmax(axis=0)
+        coefficients = []
+        for cell in cells:
+            solution = nnls(matrix, cell)[0]
+            if self.exact_rays and (solution > 0).sum() > 1:
+                j = solution.argmax()
+                scale = cell[peaks[j]] / matrix[peaks[j], j]
+                if (cell == scale * matrix[:, j]).all():
+                    solution.fill(0)
+                    solution[j] = scale
+            coefficients.append(torch.from_numpy(solution))
         return torch.stack(coefficients).to(z).reshape(*z.shape[:-1], len(self.U))
 
     def probe(self, z: Tensor, i: int) -> Tensor:
@@ -117,6 +131,9 @@ class MeanContribution:
     head: GAP
 
     def __post_init__(self):
+        # Check dimensions when the method binds both parameters.
+        if isinstance(self.dictionary, Attribute) or isinstance(self.head, Parameter):
+            return
         if self.dictionary.shape[1] != len(self.head.weight):
             raise ValueError(
                 "dictionary and head must use the same number of feature channels"

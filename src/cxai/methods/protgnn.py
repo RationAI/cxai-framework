@@ -6,7 +6,7 @@ from torch import Tensor
 
 from cxai.catalogue.positions import identity_readout
 from cxai.methods._parts import bottleneck
-from cxai.realization import Realization
+from cxai.framework import Realization
 
 Graph = TypeVar("Graph")
 X: TypeAlias = Annotated[Graph, "finite labelled graph"]
@@ -22,5 +22,5 @@ class ProtGNN(Realization[X, Z, Y, W]):
     def __init__(self, h, head):
         """Supply the fitted concept layer and its affine class head."""
         super().__init__(
-            **bottleneck(h, head, len(head.weight), native_activation=identity_readout)
+            **bottleneck(h, head, len(head.weight), sigma_native=identity_readout)
         )

@@ -4,7 +4,9 @@ from collections.abc import Callable
 from dataclasses import dataclass, replace
 from functools import partial
 
-from cxai.realization import Realization
+from cxai.framework import Realization
+from cxai.methods import CRAFT, DCR, ICE, MCD, TCAV
+from cxai.review.specifications import publication
 from cxai_demos.datasets import graphs, text, vehicles
 from cxai_demos import graph_review, image_review, sequence_review
 from cxai_demos.graph_instances import extend_graph_gcexplainer, graph_gcexplainer
@@ -98,6 +100,14 @@ def node():
     return graphs.NodeQuery(graphs.dataset()["Marked endpoint"], 1)
 
 
+def vehicle_case(cls, make, extend=None):
+    """Use the same reference and family as the method documentation."""
+    url, family, _ = publication(cls)
+    return Variant(cls.specification.key, cls.__name__, url,
+                   family.lower().removesuffix(" hoc").replace(" ", "-"),
+                   "vehicles", make, image, extend)
+
+
 VARIANTS = (
     Variant(
         "cbm-logits",
@@ -109,26 +119,8 @@ VARIANTS = (
         image,
         extend_vehicle_cbm,
     ),
-    Variant(
-        "tcav",
-        "TCAV",
-        "https://proceedings.mlr.press/v80/kim18d.html",
-        "supervised-post",
-        "vehicles",
-        partial(vehicle_tcav, y=0),
-        image,
-        extend_vehicle_tcav,
-    ),
-    Variant(
-        "ice",
-        "ICE",
-        "https://doi.org/10.1609/aaai.v35i13.17389",
-        "unsupervised-post",
-        "vehicles",
-        partial(vehicle_ice, y=0),
-        image,
-        extend_vehicle_ice,
-    ),
+    vehicle_case(TCAV, partial(vehicle_tcav, y=0), extend_vehicle_tcav),
+    vehicle_case(ICE, partial(vehicle_ice, y=0), extend_vehicle_ice),
     Variant(
         "crp",
         "CRP",
@@ -202,15 +194,7 @@ VARIANTS += (
         image_review.cem,
         image,
     ),
-    Variant(
-        "dcr",
-        "DCR",
-        "https://proceedings.mlr.press/v202/barbiero23a.html",
-        "supervised-ante",
-        "vehicles",
-        image_review.dcr,
-        image,
-    ),
+    vehicle_case(DCR, image_review.dcr),
     Variant(
         "pcbm",
         "PCBM",
@@ -391,24 +375,8 @@ VARIANTS += (
         image_review.ace,
         image,
     ),
-    Variant(
-        "mcd",
-        "MCD",
-        "https://openreview.net/forum?id=KxBQPz7HKh",
-        "unsupervised-post",
-        "vehicles",
-        image_review.mcd,
-        image,
-    ),
-    Variant(
-        "craft",
-        "CRAFT",
-        "https://arxiv.org/abs/2211.10154",
-        "unsupervised-post",
-        "vehicles",
-        image_review.craft,
-        image,
-    ),
+    vehicle_case(MCD, image_review.mcd),
+    vehicle_case(CRAFT, image_review.craft),
     Variant(
         "face",
         "FACE",

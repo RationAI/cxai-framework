@@ -8,7 +8,7 @@ from sys import float_info
 
 import torch
 
-from ..catalogue.model import reference_sum
+from ..catalogue.model import ReferenceSum, reference_sum
 from ..catalogue.rules import relative
 from ..explanation import explain
 from .exemplars import ExemplarName, block_name
@@ -74,6 +74,8 @@ RELATIVE = "Relative magnitude"
 def additive_reference(method):
     """Recognize the catalogue sum without evaluating any model or recovery."""
     rho = method.rho
+    if isinstance(rho, ReferenceSum):
+        return float(rho.reference)
     if rho is reference_sum:
         return 0.0
     if isinstance(rho, partial) and rho.func is reference_sum and not rho.args:

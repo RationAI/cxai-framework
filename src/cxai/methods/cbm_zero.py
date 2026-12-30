@@ -10,7 +10,7 @@ from cxai.catalogue.model import reference_sum
 from cxai.catalogue.positions import identity_readout
 from cxai.catalogue.tokens import class_terms
 from cxai.methods._parts import product, term_importance
-from cxai.realization import Realization
+from cxai.framework import Realization
 
 X: TypeAlias = Annotated[Tensor, "RGB image (height, width, 3)"]
 Z: TypeAlias = Annotated[Tensor, "original feature vector"]
@@ -34,8 +34,8 @@ class CBMZero(Realization[X, Z, Y, W]):
                 head,
                 len(weights),
                 pi=encoder.probe,
-                native_activation=identity_readout,
-                native_relevance=term_importance(
+                sigma_native=identity_readout,
+                r_native=term_importance(
                     lambda x: encoder.encode(h(x)),
                     partial(class_terms, weights=weights),
                 ),

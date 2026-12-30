@@ -20,6 +20,15 @@ uv sync
 
 Select the project's `.venv` kernel in VS Code, or run `uv run python -m jupyterlab examples/compose.ipynb`.
 
+## Reproduce the paper or run a study
+
+```sh
+uv run python paper/build.py --check --verify
+uv run cxai-study --digits --ice-presence mean --check-maps --output build/digits
+```
+
+Compare [the five method classes and their guarantees](docs/methods.md). [Reproduce the ICML tables](paper/README.md) from the reviewed component specifications and theorem checks. [Run your own experiment](experiments/study.md) on photographs or a custom model, save the fitted components and export per-input measurements and LaTeX tables. Use a fresh output directory for each run.
+
 ## Start here
 
 - [Build an explanation](examples/compose.ipynb) trains a small classifier on handwritten digits. Fit ICE, MCD and TCAV, build a PCA explanation, and change how a concept mask is read.
@@ -30,24 +39,20 @@ Select the project's `.venv` kernel in VS Code, or run `uv run python -m jupyter
 
 ```python
 from cxai import Realization, evaluate, explain, guarantees
-from cxai.catalogue import fit_pca, magnitude, spatial_mean
+from cxai.catalogue import fit_pca, spatial_mean
 from cxai.constructions import AffineAttribution, FromLocalization
 from cxai.methods import ICE
 from cxai_demos.training import train_digits
 
 run = train_digits(target=3)
 ice = ICE.fit(run.model, run.target_images, k=3)
-coverage = ice.extend(
-    activation=FromLocalization(spatial_mean, size=(8, 8)),
-    relevance=magnitude,
-    localize=True,
-)
+coverage = ice.extend(FromLocalization(spatial_mean, size=(8, 8)))
 print(explain(coverage, run.test[0])["c"])
 
 pca = Realization(
     model=run.model,
     autoencoder=fit_pca(run.model.latent(run.target_images), k=3),
-    attribution=AffineAttribution(),
+    constructions=(AffineAttribution(),),
 )
 for method in (ice, pca):
     print(method.components().keys())
@@ -61,6 +66,6 @@ for method in (ice, pca):
 
 [Vehicle classification](examples/vehicles/worked_instances.ipynb) · [Next-token prediction](examples/text/worked_instances.ipynb) · [Graph classification](examples/graphs/worked_instances.ipynb)
 
-The demo combines toy examples with trained classifiers. Rebuild it with `uv run python scripts/meeting.py`. The training API currently covers ICE, MCD, TCAV, PCA and a sparse autoencoder. The demo's optional extensions include additional demonstration choices beyond the paper's constructions.
+The demo combines toy examples with trained classifiers. Rebuild it with `uv run python scripts/meeting.py`. The fitting API covers ICE, MCD, TCAV, CRAFT, PCA and sparse autoencoders. The demo's optional extensions include additional demonstration choices beyond the paper's constructions.
 
 Run `uv run cxai-run mcd` to print one example or add `--extended` for its extension. Run `uv run pytest -q` for the tests and `uv run python scripts/build_docs.py` to refresh the generated tables and exported notebook configurations.

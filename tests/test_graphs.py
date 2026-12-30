@@ -16,7 +16,7 @@ def test_node_membership_and_exemplars():
         assert m.predict(x) == score
         assert m.presences(x).tolist() == [0, 1]
         assert "attribution_maps" not in explain(m, x)
-        assert m.autoencoder is None
+        assert m.D is None
         torch.testing.assert_close(
             graph_model.neighbor_terms(x).sum() + graph_model.node_head().bias,
             m.predict(x),

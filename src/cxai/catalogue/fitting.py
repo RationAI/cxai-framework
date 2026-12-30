@@ -34,7 +34,7 @@ def fit_nmf(states, k, *, seed=0, max_iter=500):
         n_components=k, init="nndsvda", random_state=seed, max_iter=max_iter
     )
     solver.fit(data.cpu().double().numpy())
-    return NMF(torch.as_tensor(solver.components_).to(data))
+    return NMF(torch.as_tensor(solver.components_).to(data), exact_rays=True)
 
 
 def fit_pca(states, k):

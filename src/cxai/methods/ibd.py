@@ -10,7 +10,7 @@ from cxai.catalogue.definitions import OnInputs, realization
 from cxai.catalogue.detectors import concept_cam, relative_display, resize
 from cxai.catalogue.tokens import class_terms
 from cxai.methods._parts import product, term_importance
-from cxai.realization import Realization
+from cxai.framework import Realization
 
 X: TypeAlias = Annotated[Tensor, "RGB image (height, width, 3)"]
 Z: TypeAlias = Annotated[Tensor, "spatial feature tensor"]
@@ -42,8 +42,8 @@ class IBD(Realization[X, Z, Y, W]):
                 head,
                 len(coefficients),
                 pi=directions.probe,
-                native_relevance=term_importance(self.representations, phi),
-                native_localization=realization(relative_display)(
+                r_native=term_importance(self.representations, phi),
+                ell_native=realization(relative_display)(
                     lambda x, i: resize(self.representations(x)[..., i], x.shape[:2])
                 ),
                 phi=phi,
