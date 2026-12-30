@@ -42,6 +42,11 @@ def test_scope_and_claims_on_example(case):
     m, x = case.make(), case.sample()
     s = specification(type(m))
     assert s.key == case.id
+    assert s is type(m).specification
+    assert (
+        s.implementation == type(m).__module__.split(".")[-1] + "." + type(m).__name__
+    )
+    assert assess(s) == assess(specification(case.id))
     s.check_inventory(m)
     for i, block in enumerate(m._blocks(x)):
         torch.testing.assert_close(m.C_i(x, i), block)

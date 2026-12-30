@@ -39,7 +39,7 @@ class PooledLayer:
 
 
 class CRAFT(Realization[X, Z, Y, W]):
-    r"""Concept Recursive Activation FacTorization.
+    r"""CRAFT.
 
     Reference:
         https://arxiv.org/abs/2211.10154

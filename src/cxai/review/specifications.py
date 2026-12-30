@@ -1,14 +1,11 @@
 """Evidence for the reviewed scope. No theorem outcomes are input columns."""
 
-import csv
 import inspect
 import re
 from dataclasses import dataclass, replace
 from functools import lru_cache
-from importlib.resources import files
 from typing import get_args
 
-from cxai.catalogue import all_constructions
 from cxai.catalogue.definitions import definition_of
 
 # Paper notation -> executable component slot.
@@ -38,15 +35,6 @@ class Component:
     inferred: bool = False
     grid: bool = False
     absolute: bool = False
-
-    @classmethod
-    def parse(cls, value, catalogue):
-        match = re.fullmatch(r"(\|?)([a-z0-9-]+)\1(\^?)(\+?)(~?)", value)
-        if not match or match[2] not in catalogue:
-            raise ValueError(f"Unknown construction or qualifier {value!r}")
-        return cls(
-            match[2], bool(match[5]), bool(match[4]), bool(match[3]), bool(match[1])
-        )
 
     def code(self, catalogue):
         label = catalogue[self.key].abbreviation
@@ -169,16 +157,37 @@ def project(cls):
     from cxai.evaluation.guarantees import declared_coupling
 
     x, z, y, block = _space_codes(cls)
-    key = cls.__name__.lower()
+    module = cls.__module__.split(".")[-1]
+    if cls.__module__.startswith("cxai.methods."):
+        key = {"cbm": "cbm-logits", "cb_llm": "cbllm-gen"}.get(
+            module, module.replace("_", "-")
+        )
+    else:
+        key = cls.__name__
+    from cxai.catalogue.definitions import Compose
+    from cxai.catalogue.tokens import absolute_terms
+
     fields = vars(cls)
     components = []
     for field, slot in SLOTS.items():
         for name in (slot + "_native", slot):
             if name in fields:
-                op = component(
-                    fields[name],
+                operation = fields[name]
+                code = definition_of(operation).key
+                # A positionwise lift is explicit only when the underlying
+                # catalogue operation acts on an individual vector or cell.
+                grid = (
+                    field in {"Ei", "A"}
+                    and block.endswith("G")
+                    and z != "W"
+                    and code not in {"segment-probe", "similarity-ae"}
+                )
+                op = Component(
+                    code,
                     native=name != slot,
-                    grid=field in ("Ei", "A") and block.endswith("G"),
+                    grid=grid,
+                    absolute=isinstance(operation, Compose)
+                    and operation.outer is absolute_terms,
                 )
                 components.append((field, op))
     if not {"h", "g", "pi", "k"} <= fields.keys():
@@ -194,6 +203,14 @@ def project(cls):
             raise ValueError("the dictionary must supply k, pi, E and D together")
     if ("E" in fields) != ("D" in fields):
         raise TypeError("declare E and D together or supply only the probes")
+    head = definition_of(cls.g).key
+    alternative = ""
+    if head in {"max-pooled-head", "focal-head"}:
+        alternative = "pooled"
+    elif head == "probability-head":
+        alternative = "pre-softmax"
+    elif cls.sigma is not None and definition_of(cls.sigma).key == "sigmoid-gate":
+        alternative = "mixed-embeddings"
     return MethodSpec(
         id="",
         key=key,
@@ -206,7 +223,7 @@ def project(cls):
         Vi=block,
         components=tuple(components),
         coupling=declared_coupling(cls),
-        alternative="",
+        alternative=alternative,
         source="",
         publication=key,
     )
@@ -231,21 +248,45 @@ def changes(scope, recipe, *, modify):
     return outputs
 
 
+@lru_cache(maxsize=1)
 def declared_methods():
-    """Methods whose reviewed scope lives on the executable class."""
-    from cxai.methods import CRAFT, DCR, ICE, MCD, TCAV
+    """The public method classes in stable review order."""
+    from cxai import methods
 
-    return (CRAFT, DCR, ICE, MCD, TCAV)
+    return tuple(
+        sorted(
+            (getattr(methods, name) for name in methods.__all__),
+            key=lambda cls: cls.specification.key,
+        )
+    )
 
 
-# Editorial decisions belong to the comparison, never to the executable method.
 # The '+' marks are our reading of what the publication leaves implicit.
-_REVIEW = {
-    "craft": ("12", ()),
-    "dcr": ("14", ("D", "phi", "rho")),
-    "ice": ("21", ("r_native",)),
-    "mcd": ("24", ()),
-    "tcav": ("39", ("sigma",)),
+_INFERRED = {
+    "ace": ("ell",),
+    "cbllm-cls": ("D", "r_native"),
+    "cbllm-gen": ("sigma_native", "alpha_native"),
+    "cbm-logits": ("D",),
+    "cbm-prob": ("D",),
+    "cbm-zero": ("r_native",),
+    "cem": ("D",),
+    "crp": ("D", "alpha_native", "alpha_attr"),
+    "dn-cbm": ("D", "r_native"),
+    "graph-cbm": ("D",),
+    "ibd": ("pi", "r_native"),
+    "labo": ("D",),
+    "lf-cbm": ("D", "r_native"),
+    "pcbm": ("D",),
+    "pipnet": ("D", "r_native"),
+    "protgnn": ("D",),
+    "protopnet": ("D", "r_native"),
+    "protopool": ("g", "D", "r_native"),
+    "prototree": ("D",),
+    "selective-cbm": ("D",),
+    "senn": ("D",),
+    "dcr": ("D", "phi", "rho"),
+    "ice": ("r_native",),
+    "tcav": ("sigma",),
 }
 
 
@@ -267,7 +308,8 @@ def publication(cls):
 def reviewed(cls):
     """Enrich an executable specification only when building the literature review."""
     spec = cls.specification
-    row, inferred = _REVIEW[spec.key]
+    row = f"{declared_methods().index(cls)+1:02d}"
+    inferred = _INFERRED.get(spec.key, ())
     source, family, _ = publication(cls)
     code = {
         "Supervised ante hoc": "AS",
@@ -282,7 +324,14 @@ def reviewed(cls):
         id=row,
         family=code,
         source=source,
-        method="ICE NMF" if spec.key == "ice" else spec.method,
+        method=inspect.getdoc(cls).splitlines()[0].rstrip("."),
+        publication={
+            "cbm-logits": "cbm",
+            "cbm-prob": "cbm",
+            "cbllm-cls": "cbllm",
+            "cbllm-gen": "cbllm",
+            "pcbm-h": "pcbm",
+        }.get(spec.key, spec.key),
         components=tuple(
             (
                 field,
@@ -295,23 +344,7 @@ def reviewed(cls):
 
 @lru_cache(maxsize=1)
 def specifications():
-    catalogue = all_constructions()
     result = [reviewed(cls) for cls in declared_methods()]
-    with (
-        files(__package__)
-        .joinpath("methods.csv")
-        .open(encoding="utf-8", newline="") as stream
-    ):
-        for record in csv.DictReader(stream):
-            components = tuple(
-                (slot, Component.parse(value, catalogue))
-                for slot in SLOTS
-                for value in record.pop(slot, "").split("/")
-                if value
-            )
-            spec = MethodSpec(**record, components=components)
-            result.append(spec)
-    result.sort(key=lambda s: s.id)
     for spec in result:
         if spec.family not in {"AS", "AU", "PS", "PU"} or not all(
             spec.operation(s) for s in ("h", "g", "Ei")
@@ -331,11 +364,5 @@ def specification(method):
         return method.specification
     for s in specifications():
         if isinstance(method, str) and method == s.key:
-            return s
-        if (
-            isinstance(method, type)
-            and f"{method.__module__}.{method.__name__}"
-            == "cxai.methods." + s.implementation
-        ):
             return s
     raise KeyError(f"No reviewed specification for {method!r}")

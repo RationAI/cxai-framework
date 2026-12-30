@@ -27,7 +27,7 @@ W: TypeAlias = Annotated[Tensor, V, "all k concept fields (H, W, k)"]
 
 
 class ICE(Realization[X, Z, Y, W]):
-    r"""Invertible Concept-based Explanations.
+    r"""ICE NMF.
 
     Reference:
         https://doi.org/10.1609/aaai.v35i13.17389

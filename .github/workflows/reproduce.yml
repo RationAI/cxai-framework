@@ -16,4 +16,3 @@ jobs:
       - run: uv sync --frozen --extra test --no-dev
       - run: uv run --no-sync python paper/build.py --check --verify
       - run: uv run --no-sync cxai-study --digits --methods ice mcd --ice-presence mean --check-maps --output build/check
-

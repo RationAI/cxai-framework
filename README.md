@@ -27,7 +27,7 @@ uv run python paper/build.py --check --verify
 uv run cxai-study --digits --ice-presence mean --check-maps --output build/digits
 ```
 
-Compare [the five method classes and their guarantees](docs/methods.md). [Reproduce the ICML tables](paper/README.md) from the reviewed component specifications and theorem checks. [Run your own experiment](experiments/study.md) on photographs or a custom model, save the fitted components and export per-input measurements and LaTeX tables. Use a fresh output directory for each run.
+Compare [all 39 method classes and their guarantees](docs/methods.md). [Reproduce the ICML tables](paper/README.md) from executable method declarations and theorem checks. [Run your own experiment](experiments/study.md) on photographs or a custom model, save the fitted components and export per-input measurements and LaTeX tables. Use a fresh output directory for each run.
 
 ## Start here
 

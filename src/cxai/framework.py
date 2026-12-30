@@ -202,6 +202,10 @@ class Realization(Generic[X, Z, Y, W]):
                     if name == "r" and self._original_r is None:
                         object.__setattr__(self, "_original_r", current)
                 object.__setattr__(self, name, operation)
+                if name == "model" and self._base_spec is not None:
+                    # Moving the cut also changes the two bound class fields.
+                    object.__setattr__(self, "h", operation.h)
+                    object.__setattr__(self, "g", operation.g)
         if validate_input is not None:
             object.__setattr__(self, "_validate_input", validate_input)
 

@@ -29,7 +29,7 @@ W: TypeAlias = Annotated[Tensor, V, "k signed separator distances (k,)"]
 
 
 class TCAV(Realization[X, Z, Y, W]):
-    r"""Testing with Concept Activation Vectors.
+    r"""TCAV.
 
     Reference:
         https://proceedings.mlr.press/v80/kim18d.html

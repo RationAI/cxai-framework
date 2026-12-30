@@ -250,7 +250,7 @@ def ibd(y=0):
 
 def cbm_zero(y=0):
     normals = torch.cat((DIRECTIONS, tensor([[1.0, 1.0, 0.0]])))
-    return CBMZero(
+    return CBMZero.from_classifier(
         pooled,
         LeftInverse(normals, tensor([0.1, 0.2, 0.0, 0.05])),
         torch.stack((WEIGHTS[0], -0.3 * WEIGHTS[0])),

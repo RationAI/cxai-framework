@@ -183,7 +183,9 @@ def method_contracts():
     from cxai.review.specifications import declared_methods, publication, reviewed
 
     catalogue = all_constructions()
-    methods = sorted(declared_methods(), key=lambda cls: cls.__name__)
+    methods = sorted(
+        declared_methods(), key=lambda cls: (reviewed(cls).family, cls.__name__.lower())
+    )
     columns = (
         "exact_reconstruction",
         "exact_induced_recovery",
@@ -213,7 +215,13 @@ def method_contracts():
         _, family, description = publication(cls)
         result = assess(cls)
         claims = result.guarantees()
-        rows.append([f"[{spec.method}](#{spec.key})", *(claims[c] for c in columns)])
+        rows.append(
+            [
+                family,
+                f"[{spec.method}](#{cls.__name__.lower()})",
+                *(claims[c] for c in columns),
+            ]
+        )
         parts = []
         for field, op in spec.components:
             item = catalogue[op.key]
@@ -288,6 +296,7 @@ def method_contracts():
                 r"$\rho(\Phi(C(x)))=g(D(C(x)))$. Original recovery compares the same recovered value with $f(x)$.",
                 table(
                     [
+                        "Family",
                         "Method",
                         "Reconstruction",
                         "Induced recovery",

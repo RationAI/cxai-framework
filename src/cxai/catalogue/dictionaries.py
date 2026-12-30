@@ -7,7 +7,10 @@ import torch
 from torch import Tensor
 from torch.nn.functional import normalize
 
+from .channels import AffineHead
 from .definitions import construction, realization
+from .model import reference_sum
+from .tokens import class_terms
 
 
 @construction("change-coordinates", "LIN", "Dictionary change of coordinates")
@@ -37,6 +40,7 @@ class LeftInverse:
         if torch.linalg.matrix_rank(normals) != normals.shape[1]:
             raise ValueError("the encoder must have full column rank")
         self.normals, self.bias = normals, bias
+        self.k = len(normals)
         self.inverse = torch.linalg.pinv(normals.T)
 
     def encode(self, z):
@@ -47,6 +51,33 @@ class LeftInverse:
 
     def probe(self, z, i):
         return self.encode(z)[..., i]
+
+
+@realization(class_terms)
+@dataclass(frozen=True)
+class InverseTerms:
+    """Pull the selected affine row back through the left inverse."""
+
+    encoder: LeftInverse
+    head: AffineHead
+
+    def __call__(self, w):
+        return class_terms(w, weights=self.encoder.inverse @ self.head.weight)
+
+
+@realization(reference_sum)
+@dataclass(frozen=True)
+class InverseSum:
+    """Correct the intercept for the encoder's translation."""
+
+    encoder: LeftInverse
+    head: AffineHead
+
+    def __call__(self, terms):
+        offset = self.head.bias - self.encoder.bias @ (
+            self.encoder.inverse @ self.head.weight
+        )
+        return reference_sum(terms, reference=offset)
 
 
 @construction("components", "COMP", "Direct sum of components")
@@ -182,6 +213,10 @@ class GroupDictionary:
             offset,
         )
 
+    @property
+    def k(self):
+        return len(self.analysis)
+
     def encode(self, z):
         w = torch.einsum("...d,kmd->...mk", z, self.analysis) + self.bias
         norm = w.norm(dim=-2)
@@ -203,6 +238,10 @@ class SimilarityDictionary:
     directions: Tensor
     threshold: float
     decode_network: Callable
+
+    @property
+    def k(self):
+        return len(self.directions)
 
     def encode(self, z):
         directions = normalize(self.directions, dim=-1)

@@ -62,13 +62,13 @@ assert guarantees(ICE)["exact_original_recovery"] == "unknown"
 
 To define a method, subclass `Realization` and declare its parameters and fields
 in dependency order. A fitting procedure is optional. Only methods included in
-the paper need publication metadata. Their `Reference` and `Family` docstring fields
+the paper need publication metadata. The `Reference` and `Family` docstring fields
 are used for reporting. Neither affects construction or guarantee checks. For a single fitted object, the ordinary
 `Realization(...)` constructor works without any declarations.
 
 ## Change a fitted realization or define a reusable method
 
-The [generated comparison](methods.md) shows the five class declarations, nine derived
+The [generated comparison](methods.md) shows all 39 class declarations, nine derived
 methods and their guarantees. Here is how to add mask coverage on a
 fixed 72 × 72 input grid.
 

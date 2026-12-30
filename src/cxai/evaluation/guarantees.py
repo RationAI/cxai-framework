@@ -4,8 +4,8 @@ from functools import partial
 
 import torch
 
-from cxai.catalogue.channels import AffineHead, identity
-from cxai.catalogue.definitions import Attribute, Parameter
+from cxai.catalogue.channels import AffineHead, ChannelAttribution, identity
+from cxai.catalogue.definitions import Attribute, OnInputs, Parameter
 from cxai.catalogue.detectors import (
     ComponentMeans,
     MaxHead,
@@ -14,7 +14,13 @@ from cxai.catalogue.detectors import (
     response_weight_pairs,
     sum_products,
 )
-from cxai.catalogue.dictionaries import LeftInverse, Subspaces, sum_components
+from cxai.catalogue.dictionaries import (
+    InverseSum,
+    InverseTerms,
+    LeftInverse,
+    Subspaces,
+    sum_components,
+)
 from cxai.catalogue.model import ReferenceSum, reference_sum
 from cxai.catalogue.rules import Minimum
 from cxai.catalogue.spatial import GAP, NMF, MeanContribution
@@ -26,6 +32,67 @@ from cxai.constructions import AffineTerms, affine_bias
 def declared_coupling(cls):
     """Match parameter references, independent of any fitted numbers."""
     head, phi, rho = cls.g, cls.phi, cls.rho
+    if (
+        phi is response_weight_pairs
+        and rho is sum_products
+        and cls.D is identity
+        and isinstance(head, Suffix)
+        and head.head is sum_products
+    ):
+        return "paired-products"
+    if (
+        isinstance(phi, ChannelAttribution)
+        and cls.D is identity
+        and isinstance(rho, ReferenceSum)
+    ):
+        return "propagation"
+    if (
+        isinstance(phi, OnInputs)
+        and isinstance(phi.apply, partial)
+        and phi.apply.func is class_terms
+        and cls.D is None
+        and rho is None
+    ):
+        return "omitted-residual"
+    if (
+        isinstance(phi, InverseTerms)
+        and isinstance(rho, InverseSum)
+        and isinstance(cls.D, Attribute)
+    ):
+        if (
+            phi.head is rho.head is head
+            and head.kind is AffineHead
+            and phi.encoder is rho.encoder is cls.D.owner
+            and cls.D.owner.kind is LeftInverse
+        ):
+            return "matched-terms"
+        return ""
+    if (
+        isinstance(head, Parameter)
+        and isinstance(rho, ReferenceSum)
+        and rho.reference == head.bias
+    ):
+        if cls.D is identity:
+            if issubclass(head.kind, MaxHead) and phi == head.terms:
+                return "matched-terms"
+            if (
+                head.kind is AffineHead
+                and isinstance(phi, partial)
+                and phi.func is class_terms
+                and not phi.args
+                and phi.keywords == {"weights": head.weight}
+            ):
+                return "matched-terms"
+        if (
+            head.kind is AffineHead
+            and isinstance(cls.D, Attribute)
+            and cls.D.owner.kind is Subspaces
+            and isinstance(phi, partial)
+            and phi.func is component_terms
+            and not phi.args
+            and phi.keywords == {"weight": head.weight}
+        ):
+            return "matched-terms"
     if isinstance(phi, Attribute) and phi.owner.kind is RuleGate:
         if (
             phi == phi.owner.literals
@@ -91,6 +158,14 @@ def _recovers_induced(method):
             and head.head is sum_products
             and rho is sum_products
         )
+    if isinstance(phi, InverseTerms) and isinstance(rho, InverseSum):
+        return (
+            type(head) is AffineHead
+            and phi.head is rho.head is head
+            and phi.encoder is rho.encoder
+            and type(phi.encoder) is LeftInverse
+            and decode == phi.encoder.decode
+        )
     if isinstance(rho, ReferenceSum):
         bias = rho.reference
     elif (
@@ -152,6 +227,20 @@ def _recovers_induced(method):
 
 def recovery_coupling(method):
     """Recognize shared parameters on the fitted operations, even after extension."""
+    if (
+        isinstance(method.phi, ChannelAttribution)
+        and method.D is identity
+        and isinstance(method.rho, ReferenceSum)
+    ):
+        return "propagation"
+    if (
+        isinstance(method.phi, OnInputs)
+        and isinstance(method.phi.apply, partial)
+        and method.phi.apply.func is class_terms
+        and method.D is None
+        and method.rho is None
+    ):
+        return "omitted-residual"
     if not _recovers_induced(method):
         return ""
     if type(method.rho) is Minimum:

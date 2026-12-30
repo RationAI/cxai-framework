@@ -6,7 +6,7 @@ from dataclasses import dataclass
 import torch
 from torch import Tensor
 
-from cxai.catalogue.definitions import OnInputs, construction
+from cxai.catalogue.definitions import OnInputs, construction, realization
 from cxai.catalogue.positions import position_response
 from cxai.catalogue.spatial import magnitude
 
@@ -64,3 +64,9 @@ def minmax_scores(scores: Tensor) -> Tensor:
 def bounded_token_localizator(native_maps: Callable):
     """Apply the same sigmoid display to every native token response."""
     return OnInputs(position_response, lambda x, i: (native_maps(x).sigmoid(), i))
+
+
+@realization(class_terms)
+def absolute_terms(terms):
+    """Report the magnitude of signed class terms as native relevance."""
+    return terms.abs()

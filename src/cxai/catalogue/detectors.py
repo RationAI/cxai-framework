@@ -85,6 +85,10 @@ class MaxHead:
     bias: float = 0.0
     threshold: float = 0.0
 
+    @property
+    def k(self):
+        return len(self.weight)
+
     def pooled(self, w):
         v = w.amax(dim=(0, 1))
         return torch.where(v >= self.threshold, v, 0)

@@ -23,7 +23,7 @@ W: TypeAlias = Annotated[
 
 
 class DCR(Realization[X, Z, Y, W]):
-    r"""Deep Concept Reasoner.
+    r"""DCR.
 
     Reference:
         https://proceedings.mlr.press/v202/barbiero23a.html

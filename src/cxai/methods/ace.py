@@ -1,50 +1,65 @@
 """ACE at the fitted inference decomposition."""
 
+from collections.abc import Callable
 from typing import Annotated, TypeAlias
 
 from torch import Tensor
 
-from cxai.catalogue.definitions import OnInputs
+from cxai.catalogue.definitions import OnInputs, Parameter
 from cxai.catalogue.detectors import density_sensitivity
+from cxai.catalogue.model import Layer
 from cxai.catalogue.rules import union
-from cxai.catalogue.vector import Suffix, positive_sensitivity, score_gradient
-from cxai.methods._parts import product
+from cxai.catalogue.vector import (
+    AffineProbes,
+    Suffix,
+    positive_sensitivity,
+    score_gradient,
+)
 from cxai.framework import Realization
 
-X: TypeAlias = Annotated[Tensor, "RGB image (height, width, 3)"]
-Z: TypeAlias = Annotated[Tensor, "whole-image latent vector"]
-Y: TypeAlias = Annotated[Tensor, "selected class logit, scalar ()"]
-V: TypeAlias = Annotated[Tensor, "signed separator score"]
+X: TypeAlias = Annotated[Tensor, "IM", "RGB image (height, width, 3)"]
+Z: TypeAlias = Annotated[Tensor, "VEC", "whole-image latent vector"]
+Y: TypeAlias = Annotated[Tensor, "LOG", "selected class logit, scalar ()"]
+V: TypeAlias = Annotated[Tensor, "R", "signed separator score"]
 W: TypeAlias = Annotated[
-    Tensor, "product of k blocks on the final axis (signed separator score)"
+    Tensor, V, "product of k blocks on the final axis (signed separator score)"
 ]
 
 
 class ACE(Realization[X, Z, Y, W]):
-    def __init__(self, h, head, separators, *, segments=None):
-        self.separators = separators
-        test = OnInputs(
-            positive_sensitivity,
-            lambda x: (separators.directions @ score_gradient(head, h(x)),),
-        )
-        super().__init__(
-            **product(
-                h,
-                Suffix(head),
-                len(separators.offsets),
-                r_native=OnInputs(
-                    density_sensitivity,
-                    lambda x: (
-                        score_gradient(head, h(x)),
-                        self.separators.directions,
-                    ),
-                ),
-                pi=separators.probe,
-                **(
-                    dict(ell=OnInputs.after(union, segments))
-                    if segments is not None
-                    else {}
-                ),
-                r=test,
-            )
-        )
+    """ACE.
+
+    Reference:
+        https://proceedings.neurips.cc/paper/2019/hash/77d2afcb31f6493e350fca61764efb9a-Abstract.html
+
+    Family:
+        Unsupervised post hoc
+
+    Description:
+        Use fitted segment separators to measure class sensitivity. The reviewed
+        localization requires a segment assignment function for each input.
+    """
+
+    extractor = Parameter(Callable)
+    head = Parameter(Callable)
+    separators = Parameter(AffineProbes)
+    segments = Parameter(Callable)
+    h = Layer(extractor)
+    g = Suffix(head)
+
+    k = separators.k
+    pi = separators.probe
+    r_native = OnInputs(
+        density_sensitivity,
+        lambda self, x: (
+            score_gradient(self.g, self.latent(x)),
+            self.separators.directions,
+        ),
+    )
+    r = OnInputs(
+        positive_sensitivity,
+        lambda self, x: (
+            self.separators.directions @ score_gradient(self.g, self.latent(x)),
+        ),
+    )
+    ell = OnInputs(union, lambda self, x, i: (self.segments(x, i),))

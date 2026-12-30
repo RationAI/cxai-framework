@@ -1,37 +1,48 @@
 """DNCBM at the fitted inference decomposition."""
 
+from collections.abc import Callable
 from functools import partial
 from typing import Annotated, TypeAlias
 
 from torch import Tensor
 
-from cxai.catalogue.model import reference_sum
+from cxai.catalogue.channels import AffineHead, identity
+from cxai.catalogue.definitions import Compose, Parameter
+from cxai.catalogue.model import Layer, ReferenceSum
 from cxai.catalogue.positions import identity_readout
 from cxai.catalogue.tokens import class_terms
-from cxai.methods._parts import bottleneck, term_importance
 from cxai.framework import Realization
 
-X: TypeAlias = Annotated[Tensor, "RGB image (height, width, 3)"]
-Z: TypeAlias = Annotated[Tensor, "vector of rectified sparse coefficients"]
-Y: TypeAlias = Annotated[Tensor, "selected class logit, scalar ()"]
-V: TypeAlias = Annotated[Tensor, "rectified sparse coefficient"]
+X: TypeAlias = Annotated[Tensor, "IM", "RGB image (height, width, 3)"]
+Z: TypeAlias = Annotated[Tensor, "W", "vector of rectified sparse coefficients"]
+Y: TypeAlias = Annotated[Tensor, "LOG", "selected class logit, scalar ()"]
+V: TypeAlias = Annotated[Tensor, "N", "rectified sparse coefficient"]
 W: TypeAlias = Annotated[
-    Tensor, "product of k blocks on the final axis (rectified sparse coefficient)"
+    Tensor, V, "product of k blocks on the final axis (rectified sparse coefficient)"
 ]
 
 
 class DNCBM(Realization[X, Z, Y, W]):
-    def __init__(self, h, head):
-        """Supply the fitted concept layer and its affine class head."""
-        phi = partial(class_terms, weights=head.weight)
-        super().__init__(
-            **bottleneck(
-                h,
-                head,
-                len(head.weight),
-                sigma_native=identity_readout,
-                r_native=term_importance(h, phi),
-                phi=phi,
-                rho=partial(reference_sum, reference=head.bias),
-            )
-        )
+    """DN-CBM.
+
+    Reference:
+        https://www.ecva.net/papers/eccv_2024/papers_ECCV/papers/09973.pdf
+
+    Family:
+        Unsupervised ante hoc
+
+    Description:
+        Each concept is a rectified sparse coefficient. The selected class row weights
+        these coefficients and adds its intercept once.
+    """
+
+    extractor = Parameter(Callable)
+    g = Parameter(AffineHead)
+
+    h = Layer(extractor)
+    k = g.k
+    E = D = identity
+    sigma_native = identity_readout
+    phi = partial(class_terms, weights=g.weight)
+    rho = ReferenceSum(g.bias)
+    r_native = Compose(phi, h)

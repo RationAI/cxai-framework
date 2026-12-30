@@ -3,6 +3,7 @@
 from collections.abc import Callable
 from dataclasses import dataclass
 from functools import partial
+from inspect import Parameter as Argument
 
 
 @dataclass(frozen=True)
@@ -100,6 +101,7 @@ class Parameter:
     """One typed constructor argument, shared wherever the declaration uses it."""
 
     kind: type
+    default: object = Argument.empty
 
     def __getattr__(self, name):
         if name.startswith("_"):

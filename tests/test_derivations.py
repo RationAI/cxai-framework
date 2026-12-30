@@ -55,6 +55,7 @@ from cxai.constructions import (
 )
 from cxai.methods import CRAFT, DCR, ICE, MCD, TCAV
 from cxai.review import assess
+from cxai.review.specifications import declared_methods
 from cxai.study import measure
 
 
@@ -425,12 +426,12 @@ def test_explicit_constructor_rejects_untyped_inputs():
             E = dictionary.encode
 
 
-@pytest.mark.parametrize("cls", [ICE, MCD, TCAV, CRAFT, DCR])
+@pytest.mark.parametrize("cls", declared_methods())
 def test_reporting_metadata_is_separate_from_guarantees(cls, monkeypatch):
     from cxai.review.specifications import reviewed
 
     row = reviewed(cls)
-    assert row.source.startswith("https://") and row.family
+    assert row.source.startswith(("https://", "http://")) and row.family
     assert row.components and all((row.X, row.Y, row.Z, row.Vi))
     assert assess(row) == assess(cls)
     assert not hasattr(cls, "paper")

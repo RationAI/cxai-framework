@@ -37,6 +37,3 @@ namespaces = false
 [tool.pytest.ini_options]
 pythonpath = ["src", "examples"]
 testpaths = ["tests"]
-
-[tool.setuptools.package-data]
-"cxai.review" = ["*.csv"]

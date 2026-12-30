@@ -32,7 +32,7 @@ W: TypeAlias = Annotated[
 
 
 class MCD(Realization[X, Z, Y, W]):
-    r"""Multi-dimensional Concept Discovery.
+    r"""MCD.
 
     Reference:
         https://openreview.net/forum?id=KxBQPz7HKh

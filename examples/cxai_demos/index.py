@@ -5,10 +5,9 @@ from dataclasses import dataclass, replace
 from functools import partial
 
 from cxai.framework import Realization
-from cxai.methods import CRAFT, DCR, ICE, MCD, TCAV
-from cxai.review.specifications import publication
-from cxai_demos.datasets import graphs, text, vehicles
+from cxai.review.specifications import specification
 from cxai_demos import graph_review, image_review, sequence_review
+from cxai_demos.datasets import graphs, text, vehicles
 from cxai_demos.graph_instances import extend_graph_gcexplainer, graph_gcexplainer
 from cxai_demos.review_extensions import extended
 from cxai_demos.text_instances import (
@@ -32,14 +31,25 @@ from cxai_demos.vehicle_instances import (
 class Variant:
     id: str
     name: str
-    paper: str
-    family: str
     domain: str
     make: Callable[[], Realization]
     sample: Callable
     extend: Callable[[Realization], Realization] | None = None
     image_class: str | None = None
     text_target: str | None = None
+
+    @property
+    def paper(self):
+        return specification(self.id).source
+
+    @property
+    def family(self):
+        return {
+            "AS": "supervised-ante",
+            "AU": "unsupervised-ante",
+            "PS": "supervised-post",
+            "PU": "unsupervised-post",
+        }[specification(self.id).family]
 
     def for_image_class(self, name: str):
         if self.domain != "vehicles":
@@ -100,32 +110,29 @@ def node():
     return graphs.NodeQuery(graphs.dataset()["Marked endpoint"], 1)
 
 
-def vehicle_case(cls, make, extend=None):
-    """Use the same reference and family as the method documentation."""
-    url, family, _ = publication(cls)
-    return Variant(cls.specification.key, cls.__name__, url,
-                   family.lower().removesuffix(" hoc").replace(" ", "-"),
-                   "vehicles", make, image, extend)
-
-
 VARIANTS = (
     Variant(
         "cbm-logits",
         "CBM logits",
-        "https://proceedings.mlr.press/v119/koh20a.html",
-        "supervised-ante",
         "vehicles",
         partial(vehicle_cbm, y=0),
         image,
         extend_vehicle_cbm,
     ),
-    vehicle_case(TCAV, partial(vehicle_tcav, y=0), extend_vehicle_tcav),
-    vehicle_case(ICE, partial(vehicle_ice, y=0), extend_vehicle_ice),
+    Variant(
+        "tcav",
+        "TCAV",
+        "vehicles",
+        partial(vehicle_tcav, y=0),
+        image,
+        extend_vehicle_tcav,
+    ),
+    Variant(
+        "ice", "ICE", "vehicles", partial(vehicle_ice, y=0), image, extend_vehicle_ice
+    ),
     Variant(
         "crp",
         "CRP",
-        "https://doi.org/10.1038/s42256-023-00711-8",
-        "unsupervised-post",
         "vehicles",
         partial(vehicle_crp, y=0),
         image,
@@ -133,8 +140,6 @@ VARIANTS = (
     Variant(
         "cbllm-gen",
         "Generative CB-LLM",
-        "https://openreview.net/forum?id=db1WNQ79wx",
-        "supervised-ante",
         "text",
         text_cbllm,
         prefix,
@@ -143,8 +148,6 @@ VARIANTS = (
     Variant(
         "axbench",
         "AxBench DiM",
-        "https://arxiv.org/abs/2501.17148",
-        "supervised-post",
         "text",
         text_axbench,
         prefix,
@@ -153,8 +156,6 @@ VARIANTS = (
     Variant(
         "gcexplainer",
         "GCExplainer",
-        "https://arxiv.org/abs/2107.11889",
-        "unsupervised-post",
         "graphs",
         graph_gcexplainer,
         node,
@@ -179,8 +180,6 @@ VARIANTS += (
     Variant(
         "cbm-prob",
         "CBM (prob.)",
-        "https://proceedings.mlr.press/v119/koh20a.html",
-        "supervised-ante",
         "vehicles",
         image_review.cbm_prob,
         image,
@@ -188,18 +187,14 @@ VARIANTS += (
     Variant(
         "cem",
         "CEM",
-        "https://arxiv.org/abs/2209.09056",
-        "supervised-ante",
         "vehicles",
         image_review.cem,
         image,
     ),
-    vehicle_case(DCR, image_review.dcr),
+    Variant("dcr", "DCR", "vehicles", image_review.dcr, image),
     Variant(
         "pcbm",
         "PCBM",
-        "https://openreview.net/forum?id=nA5AZ8CEyow",
-        "supervised-ante",
         "vehicles",
         image_review.pcbm,
         image,
@@ -207,8 +202,6 @@ VARIANTS += (
     Variant(
         "pcbm-h",
         "PCBM-h",
-        "https://openreview.net/forum?id=nA5AZ8CEyow",
-        "supervised-ante",
         "vehicles",
         image_review.pcbm_h,
         image,
@@ -216,8 +209,6 @@ VARIANTS += (
     Variant(
         "lf-cbm",
         "LF-CBM",
-        "https://arxiv.org/abs/2304.06129",
-        "supervised-ante",
         "vehicles",
         image_review.lf_cbm,
         image,
@@ -225,8 +216,6 @@ VARIANTS += (
     Variant(
         "labo",
         "LaBo",
-        "https://arxiv.org/abs/2211.11158",
-        "supervised-ante",
         "vehicles",
         image_review.labo,
         image,
@@ -234,8 +223,6 @@ VARIANTS += (
     Variant(
         "graph-cbm",
         "Graph CBM",
-        "https://arxiv.org/abs/2603.02025v1",
-        "supervised-ante",
         "graphs",
         graph_review.graph_cbm,
         graph,
@@ -243,8 +230,6 @@ VARIANTS += (
     Variant(
         "cbllm-cls",
         "CB-LLM (cls.)",
-        "https://proceedings.iclr.cc/paper_files/paper/2025/hash/de4ce91dfe56b919ee1c228d6a78f866-Abstract-Conference.html",
-        "supervised-ante",
         "text",
         sequence_review.cbllm_cls,
         prefix,
@@ -252,8 +237,6 @@ VARIANTS += (
     Variant(
         "dn-cbm",
         "DN-CBM",
-        "https://www.ecva.net/papers/eccv_2024/papers_ECCV/papers/09973.pdf",
-        "unsupervised-ante",
         "vehicles",
         image_review.dn_cbm,
         image,
@@ -261,8 +244,6 @@ VARIANTS += (
     Variant(
         "selective-cbm",
         "Selective CBM",
-        "https://openreview.net/forum?id=PMO30TLI4l",
-        "unsupervised-ante",
         "vehicles",
         image_review.selective_cbm,
         image,
@@ -270,8 +251,6 @@ VARIANTS += (
     Variant(
         "senn",
         "SENN",
-        "https://proceedings.neurips.cc/paper_files/paper/2018/file/3e9f0fc9b2f89e043bc6233994dfcf76-Paper.pdf",
-        "unsupervised-ante",
         "vehicles",
         image_review.senn,
         image,
@@ -279,8 +258,6 @@ VARIANTS += (
     Variant(
         "protopnet",
         "ProtoPNet",
-        "https://proceedings.neurips.cc/paper/2019/hash/adf7ee2dcf142b0e11888e72b43fcb75-Abstract.html",
-        "unsupervised-ante",
         "vehicles",
         image_review.protopnet,
         image,
@@ -288,8 +265,6 @@ VARIANTS += (
     Variant(
         "protopool",
         "ProtoPool",
-        "https://www.ecva.net/papers/eccv_2022/papers_ECCV/html/3240_ECCV_2022_paper.php",
-        "unsupervised-ante",
         "vehicles",
         image_review.protopool,
         image,
@@ -297,8 +272,6 @@ VARIANTS += (
     Variant(
         "prototree",
         "ProtoTree",
-        "https://arxiv.org/abs/2012.02046",
-        "unsupervised-ante",
         "vehicles",
         image_review.prototree,
         image,
@@ -306,8 +279,6 @@ VARIANTS += (
     Variant(
         "pipnet",
         "PIP-Net",
-        "https://openaccess.thecvf.com/content/CVPR2023/html/Nauta_PIP-Net_Patch-Based_Intuitive_Prototypes_for_Interpretable_Image_Classification_CVPR_2023_paper.html",
-        "unsupervised-ante",
         "vehicles",
         image_review.pipnet,
         image,
@@ -315,8 +286,6 @@ VARIANTS += (
     Variant(
         "protgnn",
         "ProtGNN",
-        "https://ojs.aaai.org/index.php/AAAI/article/view/20898",
-        "unsupervised-ante",
         "graphs",
         graph_review.protgnn,
         graph,
@@ -324,8 +293,6 @@ VARIANTS += (
     Variant(
         "car",
         "CAR",
-        "http://www.proceedings.com/068431-0188.html",
-        "supervised-post",
         "vehicles",
         image_review.car,
         image,
@@ -333,8 +300,6 @@ VARIANTS += (
     Variant(
         "net2vec",
         "Net2Vec",
-        "https://arxiv.org/abs/1801.03454",
-        "supervised-post",
         "vehicles",
         image_review.net2vec,
         image,
@@ -342,8 +307,6 @@ VARIANTS += (
     Variant(
         "network-dissection",
         "Net. Dissection",
-        "https://arxiv.org/abs/1704.05796",
-        "supervised-post",
         "vehicles",
         image_review.network_dissection,
         image,
@@ -351,8 +314,6 @@ VARIANTS += (
     Variant(
         "ibd",
         "IBD",
-        "https://www.ecva.net/papers/eccv_2018/papers_ECCV/papers/Antonio_Torralba_Interpretable_Basis_Decomposition_ECCV_2018_paper.pdf",
-        "supervised-post",
         "vehicles",
         image_review.ibd,
         image,
@@ -360,8 +321,6 @@ VARIANTS += (
     Variant(
         "cbm-zero",
         "CBM-zero",
-        "https://proceedings.mlr.press/v280/wang25b.html",
-        "supervised-post",
         "vehicles",
         image_review.cbm_zero,
         image,
@@ -369,19 +328,15 @@ VARIANTS += (
     Variant(
         "ace",
         "ACE",
-        "https://proceedings.neurips.cc/paper/2019/hash/77d2afcb31f6493e350fca61764efb9a-Abstract.html",
-        "unsupervised-post",
         "vehicles",
         image_review.ace,
         image,
     ),
-    vehicle_case(MCD, image_review.mcd),
-    vehicle_case(CRAFT, image_review.craft),
+    Variant("mcd", "MCD", "vehicles", image_review.mcd, image),
+    Variant("craft", "CRAFT", "vehicles", image_review.craft, image),
     Variant(
         "face",
         "FACE",
-        "https://proceedings.neurips.cc/paper_files/paper/2025/hash/3e59c3d09840b4e40a21a1f2ea771f89-Abstract-Conference.html",
-        "unsupervised-post",
         "vehicles",
         image_review.face,
         image,
@@ -389,8 +344,6 @@ VARIANTS += (
     Variant(
         "conceptshap",
         "ConceptSHAP",
-        "https://papers.nips.cc/paper_files/paper/2020/file/ecb287ff763c169694f682af52c1f309-Paper.pdf",
-        "unsupervised-post",
         "vehicles",
         image_review.conceptshap,
         image,
@@ -398,8 +351,6 @@ VARIANTS += (
     Variant(
         "hu-mcd",
         "HU-MCD",
-        "https://arxiv.org/abs/2503.18629",
-        "unsupervised-post",
         "vehicles",
         image_review.hu_mcd,
         masked_image,
@@ -407,8 +358,6 @@ VARIANTS += (
     Variant(
         "mlp-sae",
         "MLP SAE",
-        "https://transformer-circuits.pub/2023/monosemantic-features/index.html",
-        "unsupervised-post",
         "text",
         sequence_review.mlp_sae,
         prefix,
@@ -416,8 +365,6 @@ VARIANTS += (
     Variant(
         "residual-sae",
         "Residual SAE",
-        "https://transformer-circuits.pub/2024/scaling-monosemanticity/index.html",
-        "unsupervised-post",
         "text",
         sequence_review.residual_sae,
         prefix,
@@ -425,8 +372,6 @@ VARIANTS += (
     Variant(
         "classifsae",
         "ClassifSAE",
-        "https://aclanthology.org/2026.findings-eacl.129/",
-        "unsupervised-post",
         "text",
         sequence_review.classifsae,
         prefix,
@@ -434,8 +379,6 @@ VARIANTS += (
     Variant(
         "sasa",
         "SASA",
-        "https://arxiv.org/abs/2606.06333",
-        "unsupervised-post",
         "text",
         sequence_review.sasa,
         prefix,

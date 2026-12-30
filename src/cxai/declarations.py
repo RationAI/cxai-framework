@@ -24,6 +24,12 @@ def binder(self, values):
             return getattr(values[op.owner], op.name)
         if isinstance(op, Compose) and op.inner is type(self).h:
             return Compose(resolve(op.outer), self.latent)
+        if isinstance(op, partial):
+            return partial(
+                op.func,
+                *(resolve(a) for a in op.args),
+                **{key: resolve(v) for key, v in op.keywords.items()},
+            )
         if isinstance(op, OnInputs):
             return OnInputs(resolve(op.apply), partial(op.arguments, self))
         if is_dataclass(op) and not isinstance(op, type):
@@ -59,7 +65,10 @@ def declare(cls):
         raise TypeError("Parameter fields already define the constructor")
     parameters = [
         inspect.Parameter(
-            name, inspect.Parameter.POSITIONAL_OR_KEYWORD, annotation=op.kind
+            name,
+            inspect.Parameter.POSITIONAL_OR_KEYWORD,
+            annotation=op.kind,
+            default=op.default,
         )
         for name, op in members.items()
         if isinstance(op, Parameter)
@@ -73,10 +82,11 @@ def declare(cls):
     }
 
     def __init__(self, *args, **kwargs):
-        supplied = type(self).__signature__.bind(*args, **kwargs).arguments
+        supplied = type(self).__signature__.bind(*args, **kwargs)
+        supplied.apply_defaults()
         values = {}
         components = {}
-        for name, value in supplied.items():
+        for name, value in supplied.arguments.items():
             kind = getattr(type(self), name).kind
             if not isinstance(value, kind):
                 raise TypeError(f"{name} requires {kind.__name__}")
@@ -89,6 +99,8 @@ def declare(cls):
                 and op.__qualname__ == f"{cls.__qualname__}.{name}"
             ):
                 value = op.__get__(self)
+                if name == "k":
+                    value = value()
             else:
                 value = resolve(op)
             if name in slots and name not in ("h", "g"):
@@ -96,12 +108,11 @@ def declare(cls):
             else:
                 object.__setattr__(self, name, value)
 
-        if "E" in components:
-            components.setdefault("split", lambda w: w.unbind(-1))
-            components.setdefault("collect", stack_concepts)
+        components.setdefault("split", lambda w: w.unbind(-1))
+        components.setdefault("collect", stack_concepts)
+        Realization.__init__(self, model=Decomposition(self.h, self.g), **components)
         if "validate_parameters" in members:
             self.validate_parameters()
-        Realization.__init__(self, model=Decomposition(self.h, self.g), **components)
 
     cls.__signature__ = signature
     cls.__init__ = __init__

@@ -102,7 +102,7 @@ Return all predicted attribute probabilities. [Python](../src/cxai/catalogue/det
 
 ### LIN · Dictionary change of coordinates
 
-Minimum-norm coefficients of a synthesis dictionary with row atoms. [Python](../src/cxai/catalogue/dictionaries.py#L13)
+Minimum-norm coefficients of a synthesis dictionary with row atoms. [Python](../src/cxai/catalogue/dictionaries.py#L16)
 
 <a id="class-coefficient"></a>
 
@@ -132,13 +132,13 @@ Keep the named coordinates and fill the auxiliary branch with a fixed reference.
 
 ### COMP · Direct sum of components
 
-Sum ambient component vectors, including the residual block. [Python](../src/cxai/catalogue/dictionaries.py#L52)
+Sum ambient component vectors, including the residual block. [Python](../src/cxai/catalogue/dictionaries.py#L83)
 
 <a id="concept-cam"></a>
 
 ### CAM · Concept-weighted class field
 
-Bilinearly align signed class-weighted cell values to the input image. [Python](../src/cxai/catalogue/detectors.py#L186)
+Bilinearly align signed class-weighted cell values to the input image. [Python](../src/cxai/catalogue/detectors.py#L190)
 
 <a id="concept-mask"></a>
 
@@ -180,13 +180,13 @@ Return signed distances to concept separators oriented toward the positive examp
 
 ### SENS · Concept-density sensitivity
 
-Inner product of task-score and concept-density gradients. [Python](../src/cxai/catalogue/detectors.py#L174)
+Inner product of task-score and concept-density gradients. [Python](../src/cxai/catalogue/detectors.py#L178)
 
 <a id="detector-gradcam"></a>
 
 ### GCAM · Detector Grad-CAM
 
-Weight each feature channel by mean detector gradient and align the positive part. [Python](../src/cxai/catalogue/detectors.py#L192)
+Weight each feature channel by mean detector gradient and align the positive part. [Python](../src/cxai/catalogue/detectors.py#L196)
 
 <a id="detector-ig"></a>
 
@@ -204,7 +204,7 @@ Keep the probe bank fixed and fit the minimum-norm affine decoder on calibration
 
 ### FOC · Focal similarity class head
 
-Fixed slot assignments give one effective weight per prototype on max minus mean. [Python](../src/cxai/catalogue/detectors.py#L100)
+Fixed slot assignments give one effective weight per prototype on max minus mean. [Python](../src/cxai/catalogue/detectors.py#L104)
 
 <a id="focal-score"></a>
 
@@ -222,7 +222,7 @@ Coordinate contributions at the observed representation for a scalar score. [Pyt
 
 ### GROUP · Group sparse autoencoder
 
-Keep the highest-norm concept blocks and linearly decode the retained vectors. [Python](../src/cxai/catalogue/dictionaries.py#L150)
+Keep the highest-norm concept blocks and linearly decode the retained vectors. [Python](../src/cxai/catalogue/dictionaries.py#L181)
 
 <a id="grouped"></a>
 
@@ -270,19 +270,19 @@ Change in score when each concept alone takes its observed value. [Python](../sr
 
 ### INT · Interpolated response
 
-Bicubic patch alignment followed by within-image min–max normalization. [Python](../src/cxai/catalogue/detectors.py#L130)
+Bicubic patch alignment followed by within-image min–max normalization. [Python](../src/cxai/catalogue/detectors.py#L134)
 
 <a id="kernel-score"></a>
 
 ### KER · Kernel decision score
 
-Kernel SVM with signed dual coefficients and intercepts for each concept. [Python](../src/cxai/catalogue/detectors.py#L160)
+Kernel SVM with signed dual coefficients and intercepts for each concept. [Python](../src/cxai/catalogue/detectors.py#L164)
 
 <a id="kl-fit"></a>
 
 ### KLF · Distribution-regularized dictionary loss
 
-Half the squared reconstruction loss plus forward KL at each observation. [Python](../src/cxai/catalogue/dictionaries.py#L232)
+Half the squared reconstruction loss plus forward KL at each observation. [Python](../src/cxai/catalogue/dictionaries.py#L271)
 
 <a id="label"></a>
 
@@ -300,7 +300,7 @@ Read the selected layer of a supplied model. [Python](../src/cxai/catalogue/mode
 
 ### LEFT · Left inverse of an affine encoder
 
-A full-column-rank probe bank permits exact reconstruction of its source. [Python](../src/cxai/catalogue/dictionaries.py#L32)
+A full-column-rank probe bank permits exact reconstruction of its source. [Python](../src/cxai/catalogue/dictionaries.py#L35)
 
 <a id="logit-mean"></a>
 
@@ -312,7 +312,7 @@ Average cell logits and undo any affine calibration used to display them. [Pytho
 
 ### LRP · Channel attribution by relevance propagation
 
-Propagate the selected logit to the layer, then sum each channel over space. [Python](../src/cxai/catalogue/channels.py#L42)
+Propagate the selected logit to the layer, then sum each channel over space. [Python](../src/cxai/catalogue/channels.py#L46)
 
 <a id="mae"></a>
 
@@ -366,7 +366,7 @@ Mark concepts with a nonzero signed contribution. [Python](../src/cxai/catalogue
 
 ### NORM · Component magnitude field
 
-Return one Euclidean norm per position of a vector-valued component. [Python](../src/cxai/catalogue/detectors.py#L180)
+Return one Euclidean norm per position of a vector-valued component. [Python](../src/cxai/catalogue/detectors.py#L184)
 
 <a id="occlude"></a>
 
@@ -378,19 +378,19 @@ Replace each block by the reference in turn and return the resulting decrease in
 
 ### MAX · Maximum occurrence
 
-Read the strongest bounded patch response. [Python](../src/cxai/catalogue/detectors.py#L120)
+Read the strongest bounded patch response. [Python](../src/cxai/catalogue/detectors.py#L124)
 
 <a id="paired-contribution"></a>
 
 ### PAIR · Response and coefficient
 
-Retain the response and local weight of each concept, with concepts on the last axis. [Python](../src/cxai/catalogue/detectors.py#L224)
+Retain the response and local weight of each concept, with concepts on the last axis. [Python](../src/cxai/catalogue/detectors.py#L228)
 
 <a id="pca"></a>
 
 ### PCA · Principal component autoencoder
 
-Center features and project onto the leading right singular vectors. [Python](../src/cxai/catalogue/dictionaries.py#L220)
+Center features and project onto the leading right singular vectors. [Python](../src/cxai/catalogue/dictionaries.py#L259)
 
 <a id="pooled-head"></a>
 
@@ -414,7 +414,7 @@ Test whether the original logit increases along each oriented concept direction.
 
 ### PAFF · Probability head
 
-Apply a fitted affine multiclass classifier and return its softmax distribution. [Python](../src/cxai/catalogue/detectors.py#L108)
+Apply a fitted affine multiclass classifier and return its softmax distribution. [Python](../src/cxai/catalogue/detectors.py#L112)
 
 <a id="recovery-max"></a>
 
@@ -432,7 +432,7 @@ Take the minimum gated truth degree. [Python](../src/cxai/catalogue/rules.py#L20
 
 ### SP · Sum of products
 
-Sum the products of the paired responses and coefficients in additive SENN. [Python](../src/cxai/catalogue/detectors.py#L230)
+Sum the products of the paired responses and coefficients in additive SENN. [Python](../src/cxai/catalogue/detectors.py#L234)
 
 <a id="recovery-sum"></a>
 
@@ -516,7 +516,7 @@ Distribute each signed or bounded target in proportion to its nonnegative token 
 
 ### SEG · Thresholded channel segmentation probe
 
-Logistic readout of thresholded feature channels at each cell. [Python](../src/cxai/catalogue/detectors.py#L138)
+Logistic readout of thresholded feature channels at each cell. [Python](../src/cxai/catalogue/detectors.py#L142)
 
 <a id="sensitivity-magnitude"></a>
 
@@ -552,13 +552,13 @@ Apply the shared affine scorer to a pair of concept embeddings. [Python](../src/
 
 ### SIGN · Signed input contributions
 
-Retain the signed contributions already indexed by input position and concept. [Python](../src/cxai/catalogue/channels.py#L53)
+Retain the signed contributions already indexed by input position and concept. [Python](../src/cxai/catalogue/channels.py#L57)
 
 <a id="similarity-ae"></a>
 
 ### SIM · Thresholded normalized similarities
 
-Threshold cosine similarities, L2-normalize retained scores and apply a fitted decoder. [Python](../src/cxai/catalogue/dictionaries.py#L198)
+Threshold cosine similarities, L2-normalize retained scores and apply a fitted decoder. [Python](../src/cxai/catalogue/dictionaries.py#L233)
 
 <a id="smoothgrad"></a>
 
@@ -576,7 +576,7 @@ Jansen estimate with two independent samples of concept masks, one per row. [Pyt
 
 ### SAE · Rectified sparse autoencoder
 
-Rectify affine analysis coefficients and synthesize with a fitted affine decoder. [Python](../src/cxai/catalogue/dictionaries.py#L106)
+Rectify affine analysis coefficients and synthesize with a fitted affine decoder. [Python](../src/cxai/catalogue/dictionaries.py#L137)
 
 <a id="spatial-cap"></a>
 
@@ -618,7 +618,7 @@ Read the truth degree appended to an embedding. [Python](../src/cxai/catalogue/d
 
 ### SUB · Projection onto a direct summand
 
-Oblique components in the supplied column bases plus the orthogonal residual. [Python](../src/cxai/catalogue/dictionaries.py#L58)
+Oblique components in the supplied column bases plus the orthogonal residual. [Python](../src/cxai/catalogue/dictionaries.py#L89)
 
 <a id="suffix-head"></a>
 
@@ -636,7 +636,7 @@ Place each concept term on the designated (last) node in localization order. [Py
 
 ### TOP · Top-k sparse autoencoder
 
-Keep the largest positive coefficients at each position. [Python](../src/cxai/catalogue/dictionaries.py#L137)
+Keep the largest positive coefficients at each position. [Python](../src/cxai/catalogue/dictionaries.py#L168)
 
 <a id="total-variation"></a>
 

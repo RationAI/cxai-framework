@@ -35,6 +35,10 @@ class AffineHead:
     weight: Tensor
     bias: float
 
+    @property
+    def k(self):
+        return len(self.weight)
+
     def __call__(self, w: Tensor) -> Tensor:
         return w @ self.weight + self.bias
 

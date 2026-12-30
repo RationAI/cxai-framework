@@ -1,26 +1,44 @@
 """ProtGNN at the fitted inference decomposition."""
 
+from collections.abc import Callable
 from typing import Annotated, TypeAlias, TypeVar
 
 from torch import Tensor
 
+from cxai.catalogue.channels import AffineHead, identity
+from cxai.catalogue.definitions import Parameter
+from cxai.catalogue.model import Layer
 from cxai.catalogue.positions import identity_readout
-from cxai.methods._parts import bottleneck
 from cxai.framework import Realization
 
 Graph = TypeVar("Graph")
-X: TypeAlias = Annotated[Graph, "finite labelled graph"]
-Z: TypeAlias = Annotated[Tensor, "vector of graph to prototype similarities"]
-Y: TypeAlias = Annotated[Tensor, "selected class logit, scalar ()"]
-V: TypeAlias = Annotated[Tensor, "graph to prototype similarity"]
+X: TypeAlias = Annotated[Graph, "GRAPH", "finite labelled graph"]
+Z: TypeAlias = Annotated[Tensor, "W", "vector of graph to prototype similarities"]
+Y: TypeAlias = Annotated[Tensor, "LOG", "selected class logit, scalar ()"]
+V: TypeAlias = Annotated[Tensor, "R", "graph to prototype similarity"]
 W: TypeAlias = Annotated[
-    Tensor, "product of k blocks on the final axis (graph to prototype similarity)"
+    Tensor, V, "product of k blocks on the final axis (graph to prototype similarity)"
 ]
 
 
 class ProtGNN(Realization[X, Z, Y, W]):
-    def __init__(self, h, head):
-        """Supply the fitted concept layer and its affine class head."""
-        super().__init__(
-            **bottleneck(h, head, len(head.weight), sigma_native=identity_readout)
-        )
+    """ProtGNN.
+
+    Reference:
+        https://ojs.aaai.org/index.php/AAAI/article/view/20898
+
+    Family:
+        Unsupervised ante hoc
+
+    Description:
+        The classifier reads graph similarities to learned prototypes. Each similarity
+        forms one concept block.
+    """
+
+    extractor = Parameter(Callable)
+    g = Parameter(AffineHead)
+
+    h = Layer(extractor)
+    k = g.k
+    E = D = identity
+    sigma_native = identity_readout
