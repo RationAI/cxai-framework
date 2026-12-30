@@ -5,7 +5,6 @@ from IPython.display import Markdown, display
 from vehicle_view import map_panel, rgb
 
 from cxai import explain
-from cxai.catalogue.definitions import definition_of
 
 
 def show_ice(ice, x, label):
@@ -20,11 +19,14 @@ def show_ice(ice, x, label):
     )
     columns = ["Concept", "Coefficient mean", "Class weight", "Contribution"]
     data = zip(
-        CONCEPTS, result["C"].mean(dim=(0, 1)), ice.phi.class_weights, result["phi"]
+        CONCEPTS,
+        result["C"].mean(dim=(0, 1)),
+        ice.dictionary.pullback(ice.g.weight),
+        result["phi"],
     )
     rows = [[name, f"{v:g}", f"{weight:g}", f"{a:g}"] for name, v, weight, a in data]
     if "c" in result:
-        columns += [f"Presence ({definition_of(ice.alpha).abbreviation})", "Relevance"]
+        columns += [f"Presence ({ice.alpha.__name__})", "Relevance"]
         for row, c, r in zip(rows, result["c"], result["r"]):
             row += [f"{c:.3f}", f"{r:.3f}"]
     display(

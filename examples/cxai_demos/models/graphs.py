@@ -4,7 +4,7 @@ import torch
 from torch import Tensor
 
 from cxai_demos.datasets.graphs import DTYPE, Graph, NodeQuery
-from cxai.catalogue.channels import AffineHead
+from cxai.components.channels import AffineHead
 
 
 def node_states(graph: Graph) -> Tensor:

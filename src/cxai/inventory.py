@@ -1,9 +1,9 @@
-"""Project realization fields into the catalogue view used by the paper and demos."""
+"""Inspect the components of a fitted realization."""
 
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from cxai.catalogue.definitions import Construction, definition_of
+from cxai.components.definitions import implementation
 
 
 @dataclass(frozen=True)
@@ -12,12 +12,8 @@ class Entry:
     native_scale: bool = False
 
     @property
-    def construction(self) -> Construction:
-        return definition_of(self.operation)
-
-    @property
-    def key(self) -> str:
-        return self.construction.key
+    def implementation(self):
+        return implementation(self.operation)
 
 
 SLOTS = (

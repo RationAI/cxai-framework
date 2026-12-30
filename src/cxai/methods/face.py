@@ -5,18 +5,20 @@ from typing import Annotated, TypeAlias
 
 from torch import Tensor
 
-from cxai.catalogue.definitions import Parameter, realization
-from cxai.catalogue.detectors import (
+from cxai.components.definitions import Parameter
+from cxai.components.detectors import (
     ProbabilityHead,
 )
-from cxai.catalogue.dictionaries import LinearDictionary
-from cxai.catalogue.model import Layer
+from cxai.components.dictionaries import LinearDictionary
 from cxai.framework import Realization
+from cxai.spaces import Space
 
-X: TypeAlias = Annotated[Tensor, "IM", "RGB image (height, width, 3)"]
-Z: TypeAlias = Annotated[Tensor, "VEC", "globally pooled feature vector"]
-Y: TypeAlias = Annotated[Tensor, "simplex", "full predicted class distribution"]
-V: TypeAlias = Annotated[Tensor, "R", "signed least-squares coefficient"]
+X: TypeAlias = Annotated[Tensor, Space.IMAGE, "RGB image (height, width, 3)"]
+Z: TypeAlias = Annotated[Tensor, Space.VECTOR, "globally pooled feature vector"]
+Y: TypeAlias = Annotated[
+    Tensor, Space.DISTRIBUTION, "full predicted class distribution"
+]
+V: TypeAlias = Annotated[Tensor, Space.REAL, "signed least-squares coefficient"]
 W: TypeAlias = Annotated[
     Tensor,
     V,
@@ -27,22 +29,18 @@ W: TypeAlias = Annotated[
 class FACE(Realization[X, Z, Y, W]):
     """FACE.
 
-    Reference:
-        https://proceedings.neurips.cc/paper_files/paper/2025/hash/3e59c3d09840b4e40a21a1f2ea771f89-Abstract-Conference.html
+    Pool the spatial features before changing coordinates. The head returns the
+    entire probability distribution.
 
-    Family:
-        Unsupervised post hoc
+    Family: Unsupervised post hoc
 
-    Description:
-        Pool the spatial features before changing coordinates. The head returns the
-        entire probability distribution.
+    Citation: <https://proceedings.neurips.cc/paper_files/paper/2025/hash/3e59c3d09840b4e40a21a1f2ea771f89-Abstract-Conference.html>
     """
 
     features = Parameter(Callable)
     g = Parameter(ProbabilityHead)
     dictionary = Parameter(LinearDictionary)
 
-    @realization(Layer)
     def h(self, x):
         return self.features(x).mean((0, 1))
 

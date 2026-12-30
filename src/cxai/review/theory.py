@@ -1,32 +1,52 @@
-"""Sufficient conditions for the paper's reviewed families, in exact arithmetic.
-
-Each rule assumes the joint construction contracts in the specification. A dash
-means no conclusion. Tests against the adjudicated results are outside this module.
-"""
+"""Sufficient conditions on component contracts in exact arithmetic."""
 
 from dataclasses import dataclass
+from enum import Enum
+from functools import partial
 
+from cxai.components import (
+    channels,
+    detectors,
+    dictionaries,
+    positions,
+    rules,
+    spatial,
+    vector,
+)
+from cxai.components.attribution import unwrap
+from cxai.components.contracts import InjectiveActivation
+from cxai.components.definitions import (
+    OnInputs,
+    Parameter,
+    kind,
+    owner,
+    same,
+)
+from cxai.components.localization import Aggregate, AlignedDisplay, BlockDisplay
+from cxai.components.model import ReferenceSum
+from cxai.evaluation.guarantees import (
+    Rule,
+    exact_pair,
+    is_affine_decoder,
+    is_affine_head,
+    recovery_rule,
+)
+from cxai.extensions.recipes import AffineAttribution, FixedScaleNorm, Mask
 from cxai.framework import Realization
+from cxai.spaces import Space
 
-from .specifications import SLOTS, specification, specifications
+from .specifications import specification, specifications
 
-AFFINE_HEADS = {"affine-head", "pooled-head"}
-AFFINE_DECODERS = {
-    "pca",
-    "identity-decoder",
-    "left-inverse-ae",
-    "components",
-    "nmf",
-    "change-coordinates",
-    "sparseae",
-    "group-ae",
-    "fitted-decoder",
-}
-EXACT_PAIRS = {
-    ("coordinate", "identity-decoder"),
-    ("left-inverse-ae", "left-inverse-ae"),
-    ("subspace", "components"),
-}
+
+class Assumption(str, Enum):
+    __str__ = str.__str__
+
+    CONSERVATION = "conservative"
+    MIXTURE = "mixed-embeddings"
+    LOGIT = "pre-softmax"
+    AFFINE = "affine-head"
+
+
 CONDITIONS = {
     "conservative": "Propagation from the selected output to the channel partition conserves the score up to its offset.",
     "mixed-embeddings": "Use the mixed embeddings as the representation and their affine label head, then add the affine terms.",
@@ -34,6 +54,7 @@ CONDITIONS = {
     "affine-head": "Require an affine scalar head on the decoded state and add the affine terms.",
 }
 CONSTRUCTION = {
+    "factored": "The head applies recovery to exactly the supplied terms.",
     "affine": "Apply the linear part of the induced head to each block and add the shared offset once.",
     "pooled": "The head uses pooled responses with the same weights and reference sum.",
     "paired": "The score sums the products of the paired factors.",
@@ -51,8 +72,10 @@ class Assessment:
     exact_state: bool
     decoder: bool
     recovery: bool
-    rule: str
-    condition: str | None
+    rule: Rule
+    induced: bool
+    conditional_rule: Rule | None
+    condition: Assumption | None
     lipschitz: str
     alternative: str
     presence: str
@@ -66,45 +89,8 @@ class Assessment:
     scope = "reviewed"
 
     @property
-    def induced(self):
-        return self.rule in ("affine", "pooled", "paired", "minimum")
-
-    @property
     def reason(self):
         return CONDITIONS[self.condition] if self.condition else CONSTRUCTION[self.rule]
-
-    def coding(self):
-        """Translate results into the marks used in Appendix D."""
-
-        def mark(established):
-            return "y" if established else "-"
-
-        transfer = self.rule == "transfer"
-        lower = "T" if transfer else mark(self.recovery)
-        exact = "T" if transfer else mark(self.induced)
-        affine = mark(self.affine_head and self.affine_decoder)
-        if self.condition:
-            exact = {"conservative": "S", "affine-head": "H"}.get(self.condition, "A")
-        if self.alternative:
-            affine = "A"
-        elif self.condition == "affine-head":
-            affine = "H"
-        if self.rule == "residual":
-            exact = "-r"
-        suffix = "*" if self.native else ""
-        leakage = {"-": "-", "y": "B", "=": "B_0", "0": "B_0"}[self.presence]
-        return dict(
-            fidelity=mark(self.decoder),
-            exactState=mark(self.exact_state),
-            lipschitz=self.lipschitz,
-            affineResidual=mark(self.decoder and self.affine_head),
-            lower=lower,
-            upper=lower if self.decoder else "-",
-            exactScore=exact,
-            affineRule=affine,
-            presence=self.presence + suffix,
-            leakage=leakage + suffix,
-        )
 
     def guarantees(self, *, assuming=None):
         """Apply one explicitly named additional hypothesis in its changed scope."""
@@ -112,7 +98,7 @@ class Assessment:
             raise ValueError("use a method specification for conditional guarantees")
         if assuming is not None and assuming != self.condition:
             raise ValueError(f"Expected {self.condition!r} for this scope")
-        exact = self.induced or assuming is not None
+        exact = self.induced if assuming is None else self.conditional_rule is not None
 
         def status(available, proved):
             return "guaranteed" if proved else "unknown" if available else "unavailable"
@@ -125,8 +111,8 @@ class Assessment:
             exact_original_recovery=status(
                 self.recovery or exact, exact and self.exact_state
             ),
-            rule=self.rule,
-            condition=self.condition,
+            rule=self.rule.value,
+            condition=self.condition.value if self.condition else None,
             reason=self.reason,
             extensions=list(self.extensions),
             modifications=list(self.modifications),
@@ -141,204 +127,210 @@ class FittedAssessment(Assessment):
 class FittedContract:
     """Inspect active bindings. A fitted object need not have a reviewed class."""
 
-    alternative = ""
-
     def __init__(self, method):
-        from cxai.evaluation.guarantees import reconstructs, recovery_coupling
-
         self.inventory = method.inventory()
         self.method = method
-        self.block_display = getattr(method.ell, "display", None)
-        self.coupling = recovery_coupling(method)
-        self.exact_state = reconstructs(method)
-        declaration = vars(type(method)).get("specification")
-        self.Y = declaration.Y if declaration else ""
-        self.Vi = declaration.Vi if declaration else ""
 
-    def operation(self, field):
-        from cxai.catalogue.channels import AffineHead
-        from cxai.catalogue.vector import Suffix
-
-        entry = self.inventory[SLOTS[field]]
-        if entry is None:
-            return None
-        op = entry.operation
-        if field == "g" and type(op) is Suffix and type(op.head) is AffineHead:
-            return "affine-head"
-        try:
-            return entry.key
-        except TypeError:
-            # Opaque functions are present but carry no catalogue contract.
-            return "custom"
-
-    def native_operation(self, field):
-        from cxai.catalogue.definitions import definition_of
-
-        op = getattr(self.method, SLOTS[field] + "_native", None)
-        if op is None:
-            return None
-        try:
-            return definition_of(op).key
-        except TypeError:
-            return "custom"
+    def binding(self, slot):
+        if slot.endswith("_native"):
+            return getattr(self.method, slot, None)
+        entry = self.inventory[slot]
+        return entry.operation if entry else None
 
     def native_only(self, field):
-        entry = self.inventory[SLOTS[field]]
+        entry = self.inventory[field]
         return bool(entry and entry.native_scale)
+
+
+def _conditional(scope, head, decoder, phi, rho):
+    """Check the changed target or representation before reporting a conditional result."""
+
+    if (
+        isinstance(phi, channels.ChannelAttribution)
+        and isinstance(rho, ReferenceSum)
+        and decoder is channels.identity
+    ):
+        # Conservation is an explicit hypothesis about this propagation and reference.
+        return Assumption.CONSERVATION, Rule.CONSERVED
+    if phi is not None or rho is not None or not is_affine_decoder(decoder):
+        return None, None
+    if isinstance(head, detectors.MixedHead) and decoder is channels.identity:
+        assumption = Assumption.MIXTURE
+    elif issubclass(kind(head), detectors.ProbabilityHead):
+        assumption = Assumption.LOGIT
+    elif kind(head) is vector.Suffix and scope.Y is Space.LOGIT:
+        assumption = Assumption.AFFINE
+    else:
+        return None, None
+    restricted = Parameter(channels.AffineHead)
+    proof = recovery_rule(
+        restricted, decoder, **AffineAttribution.terms(restricted, decoder)
+    )
+    return (assumption, proof) if proof else (None, None)
+
+
+def _presence(scope, head, state):
+    sigma = scope.binding("sigma")
+    if sigma is None:
+        return "-"
+    if (
+        isinstance(sigma, partial)
+        and sigma.func is rules.rescale_native
+        and len(sigma.args) == 1
+        and not sigma.keywords
+    ):
+        sigma = sigma.args[0]
+    if (
+        state
+        and issubclass(kind(head), detectors.PooledHead)
+        and sigma is kind(head).activation
+    ):
+        return "0"
+    if issubclass(kind(sigma), InjectiveActivation):
+        return "0" if state else "="
+    return "y"
+
+
+def _localization(scope, extensions):
+    ell = scope.binding("ell")
+    sigma = scope.binding("sigma_native")
+    alpha = scope.binding("alpha_native")
+    block = "unknown" if ell is not None else "unavailable"
+    if isinstance(ell, AlignedDisplay):
+        block = "conditional"
+    elif isinstance(ell, (BlockDisplay, FixedScaleNorm)):
+        block = "direct"
+        if (
+            scope.binding("sigma") is None or scope.native_only("sigma")
+        ) and scope.binding("alpha") is None:
+            extensions.append("activation-from-map")
+
+    score = "unavailable" if sigma is None or ell is None else "unknown"
+    construction = None
+    same_reduction = isinstance(sigma, Aggregate) and same(alpha, sigma.apply)
+    if isinstance(ell, BlockDisplay):
+        if ell.apply is channels.identity and same_reduction:
+            score = "direct"
+        if (
+            ell.apply is spatial.mask or isinstance(ell.apply, Mask)
+        ) and sigma is rules.coverage:
+            # Positive scaling preserves the relative mask but changes the mean.
+            score = "counterexample"
+    if isinstance(ell, OnInputs) and ell.apply is detectors.relative_norm:
+        construction = "fixed-scale-norm"
+    if (
+        isinstance(ell, channels.ChannelMap)
+        and same(ell.layer, scope.binding("h"))
+        and scope.binding("E") is channels.identity
+    ):
+        construction = "channel-field"
+        if same_reduction and alpha is spatial.spatial_sum:
+            score = "conditional"
+    if isinstance(ell, positions.CoordinateHistory):
+        # Taking the final position and selecting a coordinate commute.
+        h = scope.binding("h")
+        if (
+            isinstance(h, positions.FinalState)
+            and same(h.states, ell.states)
+            and scope.binding("pi") is channels.coordinate
+            and alpha is positions.last
+            and sigma is positions.identity_readout
+        ):
+            score = "direct"
+    if ell is None and issubclass(
+        kind(owner(scope.binding("pi"), "probe")), dictionaries.SimilarityDictionary
+    ):
+        construction = "cell-similarities"
+    if construction:
+        extensions.append(construction)
+    return block, score, construction
 
 
 def assess(method):
     """Apply the same implications to class contracts or concrete bindings."""
+
     fitted = isinstance(method, Realization)
     s = FittedContract(method) if fitted else specification(method)
-    g, e, d, sigma, phi, rho, ell, alpha = (
-        s.operation(k) for k in ("g", "Ei", "A", "sigma", "Phi", "rho", "ell", "alpha")
+    g, e, d, sigma, phi, rho = (
+        s.binding(k) for k in ("g", "pi", "D", "sigma", "phi", "rho")
     )
-    affine = g in AFFINE_HEADS
-    linear_decode = d in AFFINE_DECODERS
-    state = s.exact_state if fitted else (e, d) in EXACT_PAIRS
-    recovery = bool(phi and rho)
+    affine = is_affine_head(g)
+    affine_decode = is_affine_decoder(d)
+    state = exact_pair(s.binding("E"), d)
     bound = "-"
-    if d and not state:
-        bound = "R" if affine or g == "probability-head" else "L"
-    rule, condition = "unknown", None
+    if d is not None and not state:
+        bound = "R" if affine or issubclass(kind(g), detectors.ProbabilityHead) else "L"
+    proof = recovery_rule(g, d, phi, rho)
+    rule = proof or Rule.UNKNOWN
+    condition, conditional_rule = (
+        (None, None) if fitted else _conditional(s, g, d, phi, rho)
+    )
     extensions = []
     modifications = []
-    if d and s.coupling == "matched-terms" and rho == "recovery-sum":
-        if fitted and phi == "gradinput":
-            # The concrete AffineTerms binding includes a checked affine offset.
-            affine = linear_decode = True
-            rule = "affine"
-        elif (
-            affine and linear_decode and phi in {"class-term", "allocmean", "gradinput"}
-        ):
-            rule = "affine"
-        elif g in {"max-pooled-head", "focal-head"} and phi == "class-term" and state:
-            rule = "pooled"
-    elif state and (s.coupling, phi, rho) == (
-        "paired-products",
-        "paired-contribution",
-        "recovery-product",
-    ):
-        rule = "paired"
-    elif state and (s.coupling, phi, rho) == (
-        "gated-minimum",
-        "rule-relevance",
-        "recovery-min",
-    ):
-        rule = "minimum"
-        if not s.operation("tau"):
-            modifications.append("minimum-indicator")
-    elif state and (s.coupling, phi, rho) == ("propagation", "lrp", "recovery-sum"):
-        condition = "conservative"
-    elif not phi and not rho and linear_decode:
-        if affine:
-            rule = "transfer"
+    if rule is Rule.MINIMUM and s.binding("tau") is None:
+        modifications.append("minimum-indicator")
+    if phi is None and rho is None and affine and affine_decode:
+        if recovery_rule(g, d, **AffineAttribution.terms(g, d)):
+            rule = Rule.TRANSFER
             extensions.append("affine-attribution")
-        elif s.alternative in {"mixed-embeddings", "pre-softmax"}:
-            condition = s.alternative
-        elif not fitted and g == "suffix-head" and s.Y == "LOG":
-            condition = "affine-head"
-    elif phi == "class-term" and not d and not rho and s.coupling == "omitted-residual":
-        rule = "residual"
+    if isinstance(phi, detectors.ProjectedTerms) and d is None and rho is None:
+        rule = Rule.RESIDUAL
+    alternative = ""
+    if rule is Rule.POOLED:
+        alternative = "pooled"
+    elif condition in (Assumption.MIXTURE, Assumption.LOGIT):
+        alternative = condition.value
 
-    if e == "decision":
-        if not d:
+    if issubclass(kind(owner(e, "probe")), vector.AffineProbes):
+        if d is None:
             extensions.append("fitted-decoder")
-        if sigma == "indicator":
+        if sigma is vector.positive_decision:
             modifications.append("sigmoid")
-    if phi and (not s.operation("r") or s.native_only("r")) and not s.operation("tau"):
-        extensions.append("relevance-from-attribution")
-    if (g, e, phi) == ("pooled-head", "nmf", "allocmean") and not s.operation(
-        "ellAttr"
-    ):
-        extensions.append("cell-contributions")
-
-    # Presence determines C for injective scalar activations. It can also
-    # suffice for f directly, even when it discards patch locations.
-    native = s.native_only("sigma")
-    presence = "-"
-    if sigma:
-        if native:
-            extensions.append("invertible-rescaling")
-        source = s.native_operation("sigma") if sigma == "rescale-native" else sigma
-        injective = source in {"sigmoid", "identity-presence"}
-        pooled = state and (g, sigma) in {
-            ("max-pooled-head", "occurrence"),
-            ("focal-head", "focal-score"),
-        }
-        presence = "0" if pooled or (injective and state) else "=" if injective else "y"
-
-    # All spatial statements hold at fixed alignment. A supplied score may
-    # be readable from a display even when the reverse implication fails.
-    block = "unknown" if ell else "unavailable"
-    fixed_norm = e == "subspace" and ell == "norm-map" and not s.native_only("ell")
     if (
-        fixed_norm
-        or (ell, e)
-        in {
-            ("concept-mask", "nmf"),
-            ("concept-mask", "coordinate"),
-            ("concept-mask", "segment-probe"),
-            ("norm-map", "group-ae"),
-        }
-        or (ell == "replicate" and s.Vi.endswith("G"))
+        phi is not None
+        and (s.binding("r") is None or s.native_only("r"))
+        and s.binding("tau") is None
     ):
-        block = "direct"
-        if (not sigma or native) and not alpha:
-            extensions.append("activation-from-map")
-    elif ell == "interpolation" and s.Vi.endswith("G"):
-        block = "conditional"
-    construction = None
-    if e == "subspace" and ell == "norm-map" and not fixed_norm:
-        construction = "fixed-scale-norm"
-    elif ell == "signed-sum" and e == "coordinate":
-        construction = "channel-field"
-    elif not ell and e == "similarity-ae":
-        construction = "cell-similarities"
-    if construction:
-        extensions.append(construction)
-    score = "unavailable"
-    if s.native_operation("sigma") and ell:
-        sigma = s.native_operation("sigma")
-        score = "unknown"
-        if (ell, alpha, sigma) in {
-            ("replicate", "spatial-max", "spatial-max"),
-            ("replicate", "spatial-last", "identity-presence"),
-        }:
-            score = "direct"
-        if (ell, alpha, sigma) == ("signed-sum", "spatial-sum", "spatial-sum"):
-            score = "conditional"
-        if ell == "concept-mask" and sigma == "coverage":
-            score = "counterexample"
+        extensions.append("relevance-from-attribution")
+    if callable(getattr(phi, "per_cell", None)) and s.binding("ell_attr") is None:
+        extensions.append("cell-contributions")
+    native = s.native_only("sigma")
+    if native:
+        extensions.append("invertible-rescaling")
+    block, score, construction = _localization(s, extensions)
     cls = FittedAssessment if fitted else Assessment
     return cls(
-        affine,
-        linear_decode,
-        state,
-        bool(d),
-        recovery,
-        rule,
-        condition,
-        bound,
-        s.alternative,
-        presence,
-        native,
-        block,
-        score,
-        construction,
-        tuple(extensions),
-        tuple(modifications),
+        affine_head=affine,
+        affine_decoder=affine_decode,
+        exact_state=state,
+        decoder=d is not None,
+        recovery=phi is not None and rho is not None,
+        rule=rule,
+        induced=proof is not None,
+        conditional_rule=conditional_rule,
+        condition=condition,
+        lipschitz=bound,
+        alternative=alternative,
+        presence=_presence(s, unwrap(g), state),
+        native=native,
+        block_map=block,
+        score_from_map=score,
+        map_construction=construction,
+        extensions=tuple(extensions),
+        modifications=tuple(modifications),
     )
 
 
 def applicable_extensions(method):
+    """List compatible additions that leave specified components intact."""
     return assess(method).extensions
 
 
 def applicable_modifications(method):
+    """List alternative readouts that replace an existing component."""
     return assess(method).modifications
 
 
 def compare(*methods):
+    """Compare selected methods, or the entire review when no methods are supplied."""
     return {specification(m).key: assess(m) for m in methods or specifications()}

@@ -5,15 +5,18 @@ from typing import Annotated, TypeAlias
 
 from torch import Tensor
 
-from cxai.catalogue.channels import AffineHead, identity
-from cxai.catalogue.definitions import Parameter
-from cxai.catalogue.model import Layer
+from cxai.components.channels import AffineHead, identity
+from cxai.components.definitions import Parameter
+from cxai.components.model import Layer
 from cxai.framework import Realization
+from cxai.spaces import Space
 
-X: TypeAlias = Annotated[Tensor, "IM", "RGB image (height, width, 3)"]
-Z: TypeAlias = Annotated[Tensor, "W", "vector of concept direction projections"]
-Y: TypeAlias = Annotated[Tensor, "LOG", "selected class logit, scalar ()"]
-V: TypeAlias = Annotated[Tensor, "R", "concept direction projection"]
+X: TypeAlias = Annotated[Tensor, Space.IMAGE, "RGB image (height, width, 3)"]
+Z: TypeAlias = Annotated[
+    Tensor, Space.CONCEPTS, "vector of concept direction projections"
+]
+Y: TypeAlias = Annotated[Tensor, Space.LOGIT, "selected class logit, scalar ()"]
+V: TypeAlias = Annotated[Tensor, Space.REAL, "concept direction projection"]
 W: TypeAlias = Annotated[
     Tensor, V, "product of k blocks on the final axis (concept direction projection)"
 ]
@@ -22,15 +25,12 @@ W: TypeAlias = Annotated[
 class PCBM(Realization[X, Z, Y, W]):
     """PCBM.
 
-    Reference:
-        https://openreview.net/forum?id=nA5AZ8CEyow
+    An affine classifier reads all concept projections. No bounded presence readout
+    is specified.
 
-    Family:
-        Supervised ante hoc
+    Family: Supervised ante hoc
 
-    Description:
-        An affine classifier reads all concept projections. No bounded presence readout
-        is specified.
+    Citation: <https://openreview.net/forum?id=nA5AZ8CEyow>
     """
 
     extractor = Parameter(Callable)

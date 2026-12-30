@@ -31,7 +31,7 @@ def direction_pair(target):
         return model.h((word,))[-1]
 
     neutral = state("she")
-    original = AxBenchDiM(
+    original = AxBenchDiM.from_means(
         model.h,
         model.g,
         positive=torch.stack(

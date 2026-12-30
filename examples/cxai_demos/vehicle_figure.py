@@ -3,8 +3,8 @@
 import torch
 from torch import Tensor
 
-from cxai.catalogue.empirical import disagreement, optimal_predictions, rmse
-from cxai.catalogue.spatial import allocate_relevance
+from cxai.components.empirical import disagreement, optimal_predictions, rmse
+from cxai.components.spatial import allocate_relevance
 from cxai_demos.models.vehicles import part_field
 from cxai.framework import Decomposition, Realization
 

@@ -5,7 +5,7 @@ from typing import Annotated, TypeAlias
 import torch
 from torch import Tensor
 
-from cxai.catalogue.channels import AffineHead
+from cxai.components.channels import AffineHead
 from cxai_demos.datasets.text import DTYPE, VOCABULARY, X
 from cxai.framework import Decomposition
 

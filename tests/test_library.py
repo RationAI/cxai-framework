@@ -17,7 +17,7 @@ from cxai import (
     guarantees,
     token_model,
 )
-from cxai.catalogue import (
+from cxai.components import (
     GAP,
     fit_nmf,
     fit_pca,
@@ -27,13 +27,13 @@ from cxai.catalogue import (
     spatial_max,
     spatial_mean,
 )
-from cxai.catalogue.cluster import Occlusion
-from cxai.constructions import (
+from cxai.components.cluster import Occlusion
+from cxai.extensions.recipes import (
     AffineAttribution,
-    FromLocalization,
-    Mask,
     BlockMap,
     CellContributions,
+    FromLocalization,
+    Mask,
     PixelRelevance,
     RelevanceFromAttribution,
 )
@@ -94,7 +94,7 @@ def test_same_dictionary_custom_method(images):
     method = Realization(
         model=model,
         autoencoder=ae,
-        constructions=(BlockMap(Mask((5, 4))), FromLocalization(spatial_mean)),
+        recipes=(BlockMap(Mask((5, 4))), FromLocalization(spatial_mean)),
         phi=Occlusion(lambda w: model.g(ae.decode(w))),
         rho=lambda a: reference_sum(a, reference=model.g.bias),
     )
@@ -145,7 +145,7 @@ def test_variable_prefix_and_affine_offset():
     fitted = Realization(
         model=model,
         autoencoder=ae,
-        constructions=(
+        recipes=(
             BlockMap(torch.sigmoid),
             FromLocalization(spatial_max),
             AffineAttribution(),
@@ -182,7 +182,7 @@ def test_incompatible_components():
         Realization(
             model=Decomposition(linear.h, lambda z: z.square().sum()),
             autoencoder=ae,
-            constructions=(AffineAttribution(),),
+            recipes=(AffineAttribution(),),
         )
     with pytest.raises(ValueError, match="nonnegative"):
         fit_nmf(-torch.ones_like(data), 2)
@@ -257,10 +257,11 @@ def test_custom_attribution_can_be_evaluated_against_both_predictions():
 
 
 def test_exact_ray_does_not_create_phantom_pedals():
-    from cxai_demos.vehicle_instances import vehicle_ice, vehicles
-    from cxai.catalogue import NMF
-
     from dataclasses import replace
+
+    from cxai_demos.vehicle_instances import vehicle_ice, vehicles
+
+    from cxai.components import NMF
     from cxai.methods import ICE
 
     base = vehicle_ice(0)

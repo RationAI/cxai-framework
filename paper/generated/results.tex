@@ -43,218 +43,102 @@ Agreement $\delta_i$ & 0.8 & 0.6 & 0.9\\\midrule
 \expandafter\def\csname cxai@minimum\endcsname{%
 0.6%
 }
-\expandafter\def\csname cxai@catalogue-models\endcsname{%
-$\mathcal X$ & \constructiondef{image-space}{RGB \textbf{IM}ages} & $([0,1]^3)^\Omega$\\
-$\mathcal X$ & \constructiondef{masked-image-space}{Image with \textbf{M}a\textbf{SK}} & $\mathcal I\times2^\Omega$\\
-$\mathcal X$ & \constructiondef{text-space}{\textbf{TXT} token sequences} & $\mathcal T^+$\\
-$\mathcal X$ & \constructiondef{graph-space}{\textbf{GRAPH} inputs} & $\mathfrak G$\\
-$\mathcal Y$ & \constructiondef{logit-space}{Scalar \textbf{LOG}it} & $\mathbb R$\\
-$\mathcal Y$ & \constructiondef{centered-logit}{\textbf{C}entered \textbf{LOG}it} & $\mathbb R$\\
-$\mathcal Y$ & \constructiondef{evidence-score}{\textbf{EV}i\textbf{D}ence score} & $[0,\infty)$\\
-$\mathcal Z$ & \constructiondef{vector-space}{Real \textbf{VEC}tors} & $\mathbb R^d$, or $(\mathbb R^d)^G$ for $\mathrm{VEC}^G$\\
-$\mathcal Z$ & \constructiondef{nonnegative-space}{\textbf{NON}negative vectors} & $[0,\infty)^d$, or $([0,\infty)^d)^G$ for $\mathrm{NON}^G$\\
-$\mathcal Z$ & \constructiondef{probability-space}{Vector of \textbf{PROB}abilities} & $[0,1]^k$\\
-$\mathcal Z$ & \constructiondef{auxiliary-space}{State with \textbf{AUX}iliary data} & $T\times\mathcal U$ for a state space $T$ and auxiliary space $\mathcal U$\\
-$h$ & \constructiondef{layer-extractor}{\textbf{LAY}er output} & $h=F_\ell$\\
-$h$ & \constructiondef{attribute-extractor}{\textbf{ATTR}ibute probabilities} & $h(x)=(p_1(x),\ldots,p_k(x))$\\
-$g$ & \constructiondef{suffix-head}{Prediction head (\textbf{SUF})} & $g=S_\ell$\\
-$g$ & \constructiondef{affine-head}{\textbf{AFF}ine head} & $g=a$ for $\mathcal Z=T$\\
-$g$ & \constructiondef{probability-head}{\textbf{P}robabilities from \textbf{AFF}ine logits} & $g=S\circ a$ for $\mathcal Z=T$\\
-$g$ & \constructiondef{pooled-head}{\textbf{G}lobal \textbf{A}verage \textbf{P}ooling with affine head} & $g(z)=a\bigl(|G|^{-1}\sum_{s\in G}z(s)\bigr)$ for $\mathcal Z=T^G$\\
-$g$ & \constructiondef{max-pooled-head}{\textbf{M}ax \textbf{P}ooling with affine head} & $g(z)=a((m_i(\max_{s\in G}z_i(s)))_i)$\\
-$g$ & \constructiondef{focal-head}{\textbf{FOC}al pooling with affine head} & $g(z)=a((\max_{s\in G}z_i(s)-|G|^{-1}\sum_{s\in G}z_i(s))_i)$\\%
-}
-\expandafter\def\csname cxai@catalogue-probes\endcsname{%
-\constructiondef{coordinate}{\textbf{C}oordinate \textbf{P}rojection} & $T\times\mathcal U$ & $\mathcal V_i$ & $v_i$ for $z=(v,u)$ & \methodgroupref{fig:literature-instantiations}{CBM}\textsuperscript{[1]}\\
-\constructiondef{decision}{\textbf{AFF}ine decision score} & $\mathbb R^d$ & $\mathbb R$ & $\langle\mathbf u_i,z\rangle+b_i$ & \instantiationref{tcav}{TCAV}\textsuperscript{[2]}\\
-\constructiondef{kernel-score}{\textbf{KER}nel decision score} & $\mathcal Z$ & $\mathbb R$ & $b+\sum_j a_jK(z_j,z)$ & \instantiationref{car}{CAR}\textsuperscript{[3]}\\
-\constructiondef{subspace}{\textbf{SUB}space projection} & $\mathbb R^d$ & $H$ & $Pz$ & \instantiationref{mcd}{MCD} at a cell\textsuperscript{[4]}\\
-\constructiondef{segment-probe}{\textbf{SEG}mentation probe} & $(\mathbb R^d)^G$ & $[0,1]^G$ & $\sigma_{\rm sig}\circ(\sum_j\beta_j B_j(z))$ & \instantiationref{net2vec}{Net2Vec}\textsuperscript{[5]}\\%
-}
-\expandafter\def\csname cxai@catalogue-activations\endcsname{%
-\constructiondef{identity-presence}{\textbf{ID}entity} & $[0,1]$ & $v_i$ & \instantiationref{cbm-prob}{CBM probabilities}\textsuperscript{[1]}\\
-\constructiondef{sigmoid}{\textbf{SIG}moid} & $\mathbb R$ & $(1+\exp(-v_i))^{-1}$ & \instantiationref{cbm-logits}{CBM logits}\textsuperscript{[1]}\\
-\constructiondef{sigmoid-gate}{Sigmoid \textbf{GATE}} & $\mathbb R^{2m}$ & $\sigma_{\rm sig}(a(v_i))$ for affine $a$ & Pair of $m$-dimensional \instantiationref{cem}{CEM} embeddings\textsuperscript{[2]}\\
-\constructiondef{stored-presence}{Stored \textbf{PRES}ence} & $\mathcal U\times[0,1]$ & $p$ for $v_i=(u,p)$ & \instantiationref{dcr}{DCR} embedding and truth degree\textsuperscript{[3]}\\
-\constructiondef{indicator}{\textbf{THR}eshold} & $\mathbb R$ & $\mathbf 1\{v_i>\theta\}$ & \instantiationref{tcav}{TCAV} separator, $\theta=0$\textsuperscript{[4]}\\
-\constructiondef{occurrence}{\textbf{MAX}imum} & $[0,1]^G$ & $\max_{s\in G}v_i(s)$ & \instantiationref{pipnet}{PIP-Net} part responses before weak-match suppression\textsuperscript{[5]}\\
-\constructiondef{coverage}{\textbf{MEAN}} & $[0,1]^G$ & $\frac{1}{|G|}\sum_{s\in G}v_i(s)$ & Coverage of a binary mask\\
-\constructiondef{saturating-presence}{\textbf{SAT}urating response} & $[0,\infty)$ & $v_i/(a+v_i)$, $a>0$ & Fixed-scale component norm (\cref{fig:presence-map-comparison})\\%
-}
-\expandafter\def\csname cxai@catalogue-autoencoders\endcsname{%
-\constructiondef{identity-decoder}{\textbf{ID}entity} & $\mathcal V$ & $\subseteq\prod_i\mathcal V_i$ & $z_i$ & $v$ & \methodgroupref{fig:literature-instantiations}{CBM}\textsuperscript{[1]}\\
-\midrule
-\constructiondef{nearest}{\textbf{N}earest \textbf{C}enter} & $\mathbb R^d$ & $H_k$ & $\mathbf1\{j(z)=i\}$\newline $j(z)\in\arg\min_j\|z-\mathbf u_j\|_2$ & $\sum_i v_i \mathbf u_i$ & \instantiationref{ace}{ACE} clustering as dictionary coding\textsuperscript{[2]}\\
-\constructiondef{pca}{\textbf{P}rincipal \textbf{C}omponent \textbf{A}nalysis} & $\mathbb R^d$ & $\mathbb R^k$ & $\langle \mathbf u_i,z-\mu\rangle$ & $\mu+\sum_i v_i \mathbf u_i$ & Rank-one reconstruction in the \hyperref[ex:pca-recovery]{three-point example}\\
-\constructiondef{nmf}{\textbf{N}onnegative \textbf{M}atrix \textbf{F}actorization} & $[0,\infty)^d$ & $[0,\infty)^k$ & $n_i(z)=t_i^\star$ for $t^\star$ in\newline $\displaystyle\arg\min_{t\in\mathcal V}\!\left\|z-\textstyle\sum_j t_j \mathbf u_j\right\|_2^2$ & $\sum_i v_i \mathbf u_i$ & \instantiationref{ice}{ICE}\textsuperscript{[3]}, \instantiationref{craft}{CRAFT}\textsuperscript{[4]}\\
-\constructiondef{sparseae}{Rectified \textbf{S}parse \textbf{A}uto\textbf{E}ncoder} & $\mathbb R^d$ & $[0,\infty)^k$ & $\max(0,a_i(z))$ & $\mathbf b+\sum_i v_i \mathbf u_i$ & \instantiationref{mlp-sae}{MLP SAE}\textsuperscript{[5]}\\
-\constructiondef{topk-ae}{\textbf{TOP}-$K$ dictionary} & $\mathbb R^d$ & $[0,\infty)^k$ & $\mathbf1\{i\in J_K(z)\}\max\{0,a_i(z)\}$ & $\mathbf b+\sum_i v_i \mathbf u_i$ & \instantiationref{classifsae}{ClassifSAE}\textsuperscript{[6]}\\
-\constructiondef{group-ae}{Sparse \textbf{GROUP} dictionary} & $\mathbb R^d$ & $\prod_i\mathbb R^{m_i}$ & $\mathbf1\{i\in J(z)\}a_i(z)$ & $\mathbf b+\sum_i \mathbf U_i v_i$ & \instantiationref{sasa}{SASA}\textsuperscript{[7]}\\
-\constructiondef{similarity-ae}{Normalized \textbf{SIM}ilarity} & $(\mathbb R^d)^G$ & $([0,1]^G)^k$ & $s\mapsto p_i(z(s))$ & $D_\star(v)$ & \instantiationref{conceptshap}{ConceptSHAP}\textsuperscript{[8]}\\
-\midrule
-\constructiondef{change-coordinates}{\textbf{LIN}ear coordinates} & $\mathbb R^d$ & $\mathbb R^k$ & $(L(z-\mu))_i$ & $\mu+L^\dagger v$ & ICA in ConSim\textsuperscript{[9]}\\
-\constructiondef{left-inverse-ae}{Affine \textbf{LEFT} inverse} & $\mathbb R^d$ & $\mathbb R^k$ & $(Az+b_0)_i$ & $A^\dagger(v-b_0)$ & \instantiationref{cbm-zero}{CBM-zero}\textsuperscript{[10]}\\
-\constructiondef{components}{Sum of \textbf{COMP}onents} & $\mathbb R^d$ & $\prod_i H_i$ & $P_i z$ & $\sum_i v_i$ & \instantiationref{mcd}{MCD}\textsuperscript{[11]}\\%
-}
-\expandafter\def\csname cxai@catalogue-relevance\endcsname{%
-\constructiondef{replacement-relevance}{Change under latent \textbf{REP}lacement} & Any set & Any model & $\delta(f(x),g(T_i(h(x))))$ & Whether block removal changes the count (\cref{sec:even-triangles})\\
-\constructiondef{density-sensitivity}{Directional \textbf{SENS}itivity} & $\mathbb R$ & $g$ and $p_i$ differentiable & $r_i^\ddagger(x)=\langle\nabla g(h(x)),\nabla p_i(h(x))\rangle$ & \instantiationref{car}{CAR}, \instantiationref{tcav}{TCAV}\textsuperscript{[1]}\\
-\constructiondef{positive-sensitivity}{\textbf{POS}itive directional sensitivity} & $\mathbb R$ & $g$ and $p_i$ differentiable & $\mathbf1\{r_i^\ddagger(x)>0\}$ & \instantiationref{tcav}{TCAV}\textsuperscript{[1]}\\
-\constructiondef{sobol}{Total \textbf{SOB}ol index} & $\mathbb R$ & Scalar score & $\displaystyle\frac{\mathbb E[\operatorname{Var}(Q_v\mid M_{-i})]}{\operatorname{Var}(Q_v)}$ & \instantiationref{craft}{CRAFT}\textsuperscript{[2]}\\
-\constructiondef{dcr-gate}{\textbf{R}ule \textbf{G}ate} & $[0,1]$ & Rule score & $q_i(C(x))$ & \instantiationref{dcr}{DCR}\textsuperscript{[3]}\\%
-}
-\expandafter\def\csname cxai@catalogue-attributions\endcsname{%
-\constructiondef{class-term}{Additive class \textbf{TERM}} & $\subseteq\prod_j\mathcal V_j$ & $\mathbb R$ & $t_i(v_i)$ & \instantiationref{protopnet}{ProtoPNet} class score\textsuperscript{[1]}\\
-\constructiondef{paired-contribution}{Response--weight \textbf{PAIR}} & $(\mathbb R^2)^k$ & $\mathbb R^2$ & $(p_i,\beta_i)$ for $v_i=(p_i,\beta_i)$ & Additive \instantiationref{senn}{SENN}\textsuperscript{[2]}\\
-\midrule
-\constructiondef{insertion}{\textbf{INS}ertion} & $\subseteq\prod_j\mathcal V_j$ & $\mathbb R$ & $\gamma(v^{\{i\}})-\gamma(v^0)$ & Score with one active dictionary feature\\
-\constructiondef{occlude}{\textbf{OCC}lusion} & $\subseteq\prod_j\mathcal V_j$ & $\mathbb R$ & $\gamma(v)-\gamma(v^{I\setminus\{i\}})$ & Even triangles (\cref{sec:even-triangles})\\
-\constructiondef{shapley}{Baseline \textbf{SH}apley} & $\subseteq\prod_j\mathcal V_j$ & $\mathbb R$ & $\mathbb E_J[\gamma(v^{J\cup\{i\}})-\gamma(v^J)]$ & Sharing the product $v_1v_2$\textsuperscript{[3]}\\
-\midrule
-\constructiondef{gradinput}{\textbf{G}radient-times-\textbf{I}nput} & $\subseteq\prod_j\mathcal V_j$\newline $\mathcal V_j\subseteq\mathbb R^{m_j}$ & $\mathbb R$ & $\langle\nabla_i\gamma(v),v_i\rangle$ & ConSim\textsuperscript{[4]}\\
-\constructiondef{ig}{\textbf{I}ntegrated \textbf{G}radients} & $\subseteq\prod_j\mathcal V_j$\newline $\mathcal V_j\subseteq\mathbb R^{m_j}$ & $\mathbb R$ & $\displaystyle\int_0^1\langle\nabla_i\gamma(v(t)),v_i-v_i^0\rangle\,dt$\newline $v(t)=v^0+t(v-v^0)$ & Concept-space IG\textsuperscript{[5]}\\
-\constructiondef{lrp}{\textbf{L}ayer-wise \textbf{R}elevance \textbf{P}ropagation} & $\subseteq\prod_j\mathcal V_j$\newline $\mathcal V_j\subseteq\mathbb R^{m_j}$ & $\mathbb R$ & $\sum_{\ell=1}^{m_i}R^{(0)}_{i\ell}(v)$\newline $\displaystyle R_\ell=\sum_j\frac{a_\ell u_{\ell j}R'_j}{z_j+\epsilon\operatorname{sgn}_+(z_j)}$ & Neural classifier score\textsuperscript{[6]}\\
-\midrule
-\constructiondef{rule-relevance}{\textbf{D}eep \textbf{C}oncept \textbf{R}easoner rule} & $(\mathbb R^m\times[0,1])^k$ & $[0,1]$ & $t_i(v)=\max\{1-q_i(v),\delta_i\}$ & Gated literal (\cref{sec:extension-dcr})\\%
-}
-\expandafter\def\csname cxai@catalogue-recovery\endcsname{%
-\constructiondef{recovery-sum}{\textbf{R}eference \textbf{S}um} & $\mathbb R$ & $\mathbb R$ & $b+\sum_i a_i$ & \instantiationref{ice}{ICE} \citep{zhang2021invertible}\\
-\constructiondef{recovery-product}{\textbf{S}um of \textbf{P}roducts} & $\mathbb R^2$ & $\mathbb R$ & $\sum_i p_i \beta_i$ & \instantiationref{senn}{SENN}, $a_i=(p_i,\beta_i)$ \citep{alvarez2018senn}\\
-\constructiondef{recovery-max}{\textbf{MAX}imum} & $\mathbb R$ & $\mathbb R$ & $\max_i a_i$ & Even triangles (\cref{sec:even-triangles})\\
-\constructiondef{recovery-min}{\textbf{MIN}imum truth} & $[0,1]$ & $[0,1]$ & $\min_i a_i$ & \instantiationref{dcr}{DCR} \citep{barbiero2023reasoning}\\%
-}
-\expandafter\def\csname cxai@catalogue-relevance-activations\endcsname{%
-\constructiondef{minimum-indicator}{\textbf{MIN}imum indicator} & $[0,1]$ & $\mathbf1\{a_i=\min_j a_j\}$ & \instantiationref{dcr}{DCR} (\cref{sec:extension-dcr})\\
-\constructiondef{nonzero-contribution}{\textbf{N}on\textbf{Z}ero contribution} & $\mathbb R$ & $\mathbf1\{a_i\ne0\}$ & Signed vehicle attributions (\cref{fig:adaptation-relevance})\\
-\constructiondef{positive-contribution}{\textbf{POS}itive contribution} & $\mathbb R$ & $\mathbf1\{a_i>0\}$ & Even triangles\\
-\constructiondef{magnitude}{\textbf{MAG}nitude activation} & $\mathbb R$ & $|a_i|/(1+|a_i|)$ & Vehicle class terms (\cref{sec:vehicle-grid-refinement})\\%
-}
-\expandafter\def\csname cxai@catalogue-distances\endcsname{%
-\constructiondef{rmse}{\textbf{R}oot \textbf{M}ean \textbf{S}quare \textbf{E}rror} & $\bigl(n^{-1}\sum_{j=1}^n\|u(x_j)-u'(x_j)\|^2\bigr)^{1/2}$ & Logits or latent states\\
-\constructiondef{label}{\textbf{LABEL} disagreement} & $n^{-1}\sum_{j=1}^n\mathbf1\{u(x_j)\ne u'(x_j)\}$ & Fraction of different labels\\
-\constructiondef{total-variation}{\textbf{T}otal \textbf{V}ariation} & $(2n)^{-1}\sum_{j=1}^n\|u(x_j)-u'(x_j)\|_1$ & Predictive distributions\\%
-}
-\expandafter\def\csname cxai@catalogue-concept-localizators\endcsname{%
-\constructiondef{replicate}{\textbf{REP}licated response} & $b_i(x)(U_x(\omega))$ & \instantiationref{axbench}{AxBench} token responses\textsuperscript{[1]}\\
-\constructiondef{interpolation}{\textbf{INT}erpolated response} & $\psi_{i,x}(I_x(b_i(x))(\omega))$ & Rescaled feature heatmap\\
-\constructiondef{norm-map}{Component \textbf{NORM}} & $\psi_{i,x}(I_x(n_i)(\omega))$ & \instantiationref{mcd}{MCD} component norms\textsuperscript{[2]}\\
-\constructiondef{concept-mask}{Threshold \textbf{MASK}} & $\mathbf1\{\psi_{i,x}(d_i(x)(\omega))>\theta_i\}$ & \instantiationref{ice}{ICE} min--max heatmap at $0.5$\textsuperscript{[3]}\\
-\constructiondef{union}{\textbf{UNION} of segments} & $\mathbf1\{\omega\in\bigcup\mathcal S_i(x)\}$ & Pixels of segments assigned to an \instantiationref{ace}{ACE} concept\textsuperscript{[4]}\\
-\constructiondef{detector-gradcam}{Detector \textbf{GCAM}} & $\psi_{i,x}(I_x(b_i)(\omega))$ & \instantiationref{craft}{CRAFT} concept response\textsuperscript{[5]}\\%
-}
-\expandafter\def\csname cxai@catalogue-localization\endcsname{%
-\multicolumn{4}{@{}l}{\emph{Allocations and signed fields}}\\
-\constructiondef{transfer}{Sum-preserving \textbf{TR}ansfer} & $\mathbb R$ & $\displaystyle\frac{a_i(U_x(\omega))}{|U_x^{-1}(\{U_x(\omega)\})|}$ & Class term allocated on a feature grid\\
-\constructiondef{concept-cam}{Concept \textbf{CAM}} & $\mathbb R$ & $I_x(t_i\circ v_i)(\omega)$ & \instantiationref{mcd}{MCD} relevance heatmap\textsuperscript{[1]}\\
-\constructiondef{signed-sum}{\textbf{SIGN}ed input map} & $\mathbb R$ & $b_i(\omega)$ & \constructionref{lrp}{LRP}/\instantiationref{crp}{CRP} fields or token patch effects\textsuperscript{[2]}\\
-\constructiondef{relmap}{\textbf{MAG}nitude allocation} & $[0,1]$ & $\displaystyle\frac{r_i(x)|b_i(\omega)|}{\sum_{\omega'\in\Omega}|b_i(\omega')|}$ & Relevance distributed over a signed map\\
-\midrule
-\multicolumn{4}{@{}l}{\emph{Score changes}}\\
-\constructiondef{detector-ig}{Detector \textbf{IG}} & $\mathbb R$ & $\operatorname{IG}_\omega(F_i;x,x^0)$ & \instantiationref{car}{CAR} concept density\textsuperscript{[3]}\\%
-}
-\expandafter\def\csname cxai@catalogue-spatial-aggregators\endcsname{%
-\constructiondef{spatial-max}{\textbf{MAX}imum} & $I^\Omega$ & $I$ & $\max_{\omega\in\Omega}m(\omega)$ & Peak token score or mask occurrence\\
-\constructiondef{spatial-mean}{\textbf{MEAN}} & $I^\Omega$ & $I$ & $|\Omega|^{-1}\sum_{\omega\in\Omega}m(\omega)$ & Mean token score or mask coverage\\
-\constructiondef{spatial-last}{\textbf{LAST} position} & $T^\Omega$ & $T$ & $m(\omega_{\rm last})$ & Concept score at the final token\\
-\constructiondef{spatial-sum}{Signed \textbf{SUM}} & $\mathbb R^\Omega$ & $\mathbb R$ & $\sum_{\omega\in\Omega}m(\omega)$ & Total signed contribution\\
-\constructiondef{spatial-cap}{\textbf{CAP}ped sum} & $[0,1]^\Omega$ & $[0,1]$ & $\min\{1,\sum_{\omega\in\Omega}m(\omega)\}$ & Total assigned relevance\\%
-}
 \expandafter\def\csname cxai@components-AS\endcsname{%
-\instantiationref{cbm-prob}{CBM (prob.)} & \constructionref{image-space}{IM} & \constructionref{logit-space}{LOG} & $\mathcal V$ & \constructionref{attribute-extractor}{ATTR} & \constructionref{affine-head}{AFF} & $[0,1]$ & \constructionref{coordinate}{CP}, \constructionref{identity-presence}{ID} & \constructionref{identity-decoder}{ID}$^{\dagger}$ & \textemdash & \textemdash & \textemdash\\
-\instantiationref{cbm-logits}{CBM (logits)} & \constructionref{image-space}{IM} & \constructionref{logit-space}{LOG} & $\mathcal V$ & \constructionref{layer-extractor}{LAY} & \constructionref{affine-head}{AFF} & $\mathbb R$ & \constructionref{coordinate}{CP}, \constructionref{sigmoid}{SIG} & \constructionref{identity-decoder}{ID}$^{\dagger}$ & \textemdash & \textemdash & \textemdash\\
-\instantiationref{cem}{CEM} & \constructionref{image-space}{IM} & \constructionref{logit-space}{LOG} & $\mathcal V$ & \constructionref{layer-extractor}{LAY} & \constructionref{suffix-head}{SUF} & $\mathbb R^{2m}$ & \constructionref{coordinate}{CP}, \constructionref{sigmoid-gate}{GATE} & \constructionref{identity-decoder}{ID}$^{\dagger}$ & \textemdash & \textemdash & \textemdash\\
-\instantiationref{dcr}{DCR} & \constructionref{image-space}{IM} & $[0,1]$ & $\mathcal V$ & \constructionref{layer-extractor}{LAY} & \constructionref{suffix-head}{SUF} & $B$ & \constructionref{coordinate}{CP}, \constructionref{stored-presence}{PRES} & \constructionref{identity-decoder}{ID}$^{\dagger}$ & \constructionref{dcr-gate}{RG} & \constructionref{rule-relevance}{DCR}$^{\dagger}$, \constructionref{recovery-min}{MIN}$^{\dagger}$, \textemdash & \textemdash\\
-\instantiationref{pcbm}{PCBM} & \constructionref{image-space}{IM} & \constructionref{logit-space}{LOG} & $\mathcal V$ & \constructionref{layer-extractor}{LAY} & \constructionref{affine-head}{AFF} & $\mathbb R$ & \constructionref{coordinate}{CP}, \textemdash & \constructionref{identity-decoder}{ID}$^{\dagger}$ & \textemdash & \textemdash & \textemdash\\
-\instantiationref{pcbm-h}{PCBM-h} & \constructionref{image-space}{IM} & \constructionref{logit-space}{LOG} & \constructionref{auxiliary-space}{AUX} & \constructionref{layer-extractor}{LAY} & \constructionref{affine-head}{AFF} & $\mathbb R$ & \constructionref{coordinate}{CP}, \textemdash & \textemdash & \textemdash & \textemdash & \textemdash\\
-\instantiationref{lf-cbm}{LF-CBM} & \constructionref{image-space}{IM} & \constructionref{logit-space}{LOG} & $\mathcal V$ & \constructionref{layer-extractor}{LAY} & \constructionref{affine-head}{AFF} & $\mathbb R$ & \constructionref{coordinate}{CP}, \constructionref{identity-presence}{ID}$^{\ddagger}$ & \constructionref{identity-decoder}{ID}$^{\dagger}$ & $|\constructionref{class-term}{\mathrm{TERM}}|^{\dagger\ddagger}$ & \constructionref{class-term}{TERM}, \constructionref{recovery-sum}{RS}, \textemdash & \textemdash\\
-\instantiationref{labo}{LaBo} & \constructionref{image-space}{IM} & \constructionref{logit-space}{LOG} & $\mathcal V$ & \constructionref{layer-extractor}{LAY} & \constructionref{affine-head}{AFF} & $\mathbb R$ & \constructionref{coordinate}{CP}, \constructionref{identity-presence}{ID}$^{\ddagger}$ & \constructionref{identity-decoder}{ID}$^{\dagger}$ & \textemdash & \textemdash & \textemdash\\
-\instantiationref{graph-cbm}{Graph CBM} & \constructionref{graph-space}{GRAPH} & \constructionref{logit-space}{LOG} & $\mathcal V$ & \constructionref{layer-extractor}{LAY} & \constructionref{affine-head}{AFF} & $\mathbb R$ & \constructionref{coordinate}{CP}, \constructionref{identity-presence}{ID}$^{\ddagger}$ & \constructionref{identity-decoder}{ID}$^{\dagger}$ & \textemdash & \textemdash & \constructionref{support-scores}{SUPP}$^{*}$, \textemdash\\
-\instantiationref{cbllm-cls}{CB-LLM (cls.)} & \constructionref{text-space}{TXT} & \constructionref{logit-space}{LOG} & $\mathcal V$ & \constructionref{layer-extractor}{LAY} & \constructionref{affine-head}{AFF} & $\mathbb R_+$ & \constructionref{coordinate}{CP}, \constructionref{identity-presence}{ID}$^{\ddagger}$ & \constructionref{identity-decoder}{ID}$^{\dagger}$ & \constructionref{class-term}{TERM}$^{\dagger\ddagger}$ & \constructionref{class-term}{TERM}, \constructionref{recovery-sum}{RS}, \textemdash & \textemdash\\
-\instantiationref{cbllm-gen}{CB-LLM (gen.)} & \constructionref{text-space}{TXT} & \constructionref{logit-space}{LOG} & \constructionref{auxiliary-space}{AUX} & \constructionref{layer-extractor}{LAY} & \constructionref{affine-head}{AFF} & $\mathbb R_+$ & \constructionref{coordinate}{CP}, \constructionref{identity-presence}{ID}$^{\dagger\ddagger}$ & \textemdash & \textemdash & \textemdash & \constructionref{replicate}{REP}$^{\ddagger}$, \constructionref{spatial-last}{LAST}$^{\dagger\ddagger}$\\%
+\instantiationref{cbllm-cls}{CB-LLM classification} & TXT & LOG & $\mathcal V$ & LAY & AFF & $\mathbb R_+$ & CP, ID$^{\ddagger}$ & ID & TERM$^{\ddagger}$ & TERM, RS, \textemdash & \textemdash\\
+\instantiationref{cbllm-gen}{CB-LLM generation} & TXT & LOG & AUX & LAY & AFF & $\mathbb R_+$ & CP, ID$^{\ddagger}$ & \textemdash & \textemdash & \textemdash & REP$^{\ddagger}$, LAST$^{\ddagger}$\\
+\instantiationref{cbm-logits}{CBM joint} & IM & LOG & $\mathcal V$ & LAY & AFF & $\mathbb R$ & CP, SIG & ID & \textemdash & \textemdash & \textemdash\\
+\instantiationref{cbm-prob}{CBM independent} & IM & LOG & $\mathcal V$ & ATTR & AFF & $[0,1]$ & CP, ID & ID & \textemdash & \textemdash & \textemdash\\
+\instantiationref{cem}{CEM} & IM & LOG & $\mathcal V$ & LAY & SUF & $\mathbb R^{2m}$ & CP, GATE & ID & \textemdash & \textemdash & \textemdash\\
+\instantiationref{dcr}{DCR} & IM & $[0,1]$ & $\mathcal V$ & LAY & SUF & $B$ & CP, PRES & ID & RG & DCR, MIN, \textemdash & \textemdash\\
+\instantiationref{graph-cbm}{Graph CBM} & GRAPH & LOG & $\mathcal V$ & LAY & AFF & $\mathbb R$ & CP, ID$^{\ddagger}$ & ID & \textemdash & \textemdash & SUPP, \textemdash\\
+\instantiationref{labo}{LaBo} & IM & LOG & $\mathcal V$ & LAY & AFF & $\mathbb R$ & CP, ID$^{\ddagger}$ & ID & \textemdash & \textemdash & \textemdash\\
+\instantiationref{lf-cbm}{LF-CBM} & IM & LOG & $\mathcal V$ & LAY & AFF & $\mathbb R$ & CP, ID$^{\ddagger}$ & ID & |TERM|$^{\ddagger}$ & TERM, RS, \textemdash & \textemdash\\
+\instantiationref{pcbm}{PCBM} & IM & LOG & $\mathcal V$ & LAY & AFF & $\mathbb R$ & CP, \textemdash & ID & \textemdash & \textemdash & \textemdash\\
+\instantiationref{pcbm-h}{PCBM-h} & IM & LOG & AUX & LAY & AFF & $\mathbb R$ & CP, \textemdash & \textemdash & \textemdash & \textemdash & \textemdash\\%
 }
 \expandafter\def\csname cxai@checks-AS\endcsname{%
-\instantiationref{cbm-prob}{CBM (prob.)} & $\checkmark$ & $\checkmark$ & \textemdash & $\checkmark$ & $\mathsf T$ & $\mathsf T$ & $\mathsf T$ & $\checkmark$ & $0$ & $\mathsf B_0$\\
-\instantiationref{cbm-logits}{CBM (logits)} & $\checkmark$ & $\checkmark$ & \textemdash & $\checkmark$ & $\mathsf T$ & $\mathsf T$ & $\mathsf T$ & $\checkmark$ & $0$ & $\mathsf B_0$\\
+\instantiationref{cbllm-cls}{CB-LLM classification} & $\checkmark$ & $\checkmark$ & \textemdash & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & $0^{+}$ & $\mathsf B_0^{+}$\\
+\instantiationref{cbllm-gen}{CB-LLM generation} & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & ${=}^{+}$ & $\mathsf B_0^{+}$\\
+\instantiationref{cbm-logits}{CBM joint} & $\checkmark$ & $\checkmark$ & \textemdash & $\checkmark$ & $\mathsf T$ & $\mathsf T$ & $\mathsf T$ & $\checkmark$ & $0$ & $\mathsf B_0$\\
+\instantiationref{cbm-prob}{CBM independent} & $\checkmark$ & $\checkmark$ & \textemdash & $\checkmark$ & $\mathsf T$ & $\mathsf T$ & $\mathsf T$ & $\checkmark$ & $0$ & $\mathsf B_0$\\
 \instantiationref{cem}{CEM} & $\checkmark$ & $\checkmark$ & \textemdash & \textemdash & \textemdash & \textemdash & $\mathsf A$ & $\mathsf A$ & $\checkmark$ & $\mathsf B$\\
 \instantiationref{dcr}{DCR} & $\checkmark$ & $\checkmark$ & \textemdash & \textemdash & $\checkmark$ & $\checkmark$ & $\checkmark$ & \textemdash & $\checkmark$ & $\mathsf B$\\
-\instantiationref{pcbm}{PCBM} & $\checkmark$ & $\checkmark$ & \textemdash & $\checkmark$ & $\mathsf T$ & $\mathsf T$ & $\mathsf T$ & $\checkmark$ & \textemdash & \textemdash\\
-\instantiationref{pcbm-h}{PCBM-h} & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash\\
-\instantiationref{lf-cbm}{LF-CBM} & $\checkmark$ & $\checkmark$ & \textemdash & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & $0^{+}$ & $\mathsf B_0^{+}$\\
-\instantiationref{labo}{LaBo} & $\checkmark$ & $\checkmark$ & \textemdash & $\checkmark$ & $\mathsf T$ & $\mathsf T$ & $\mathsf T$ & $\checkmark$ & $0^{+}$ & $\mathsf B_0^{+}$\\
 \instantiationref{graph-cbm}{Graph CBM} & $\checkmark$ & $\checkmark$ & \textemdash & $\checkmark$ & $\mathsf T$ & $\mathsf T$ & $\mathsf T$ & $\checkmark$ & $0^{+}$ & $\mathsf B_0^{+}$\\
-\instantiationref{cbllm-cls}{CB-LLM (cls.)} & $\checkmark$ & $\checkmark$ & \textemdash & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & $0^{+}$ & $\mathsf B_0^{+}$\\
-\instantiationref{cbllm-gen}{CB-LLM (gen.)} & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & ${=}^{+}$ & $\mathsf B_0^{+}$\\%
+\instantiationref{labo}{LaBo} & $\checkmark$ & $\checkmark$ & \textemdash & $\checkmark$ & $\mathsf T$ & $\mathsf T$ & $\mathsf T$ & $\checkmark$ & $0^{+}$ & $\mathsf B_0^{+}$\\
+\instantiationref{lf-cbm}{LF-CBM} & $\checkmark$ & $\checkmark$ & \textemdash & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & $0^{+}$ & $\mathsf B_0^{+}$\\
+\instantiationref{pcbm}{PCBM} & $\checkmark$ & $\checkmark$ & \textemdash & $\checkmark$ & $\mathsf T$ & $\mathsf T$ & $\mathsf T$ & $\checkmark$ & \textemdash & \textemdash\\
+\instantiationref{pcbm-h}{PCBM-h} & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash\\%
 }
 \expandafter\def\csname cxai@components-AU\endcsname{%
-\instantiationref{dn-cbm}{DN-CBM} & \constructionref{image-space}{IM} & \constructionref{logit-space}{LOG} & $\mathcal V$ & \constructionref{layer-extractor}{LAY} & \constructionref{affine-head}{AFF} & $\mathbb R_+$ & \constructionref{coordinate}{CP}, \constructionref{identity-presence}{ID}$^{\ddagger}$ & \constructionref{identity-decoder}{ID}$^{\dagger}$ & \constructionref{class-term}{TERM}$^{\dagger\ddagger}$ & \constructionref{class-term}{TERM}, \constructionref{recovery-sum}{RS}, \textemdash & \textemdash\\
-\instantiationref{selective-cbm}{Selective CBM} & \constructionref{image-space}{IM} & \constructionref{logit-space}{LOG} & $\mathcal V$ & \constructionref{layer-extractor}{LAY} & \constructionref{affine-head}{AFF} & $\mathbb R_+$ & \constructionref{coordinate}{CP}, \constructionref{identity-presence}{ID}$^{\ddagger}$ & \constructionref{identity-decoder}{ID}$^{\dagger}$ & $|\constructionref{class-term}{\mathrm{TERM}}|^{\ddagger}$ & \constructionref{class-term}{TERM}, \constructionref{recovery-sum}{RS}, \textemdash & \textemdash\\
-\instantiationref{senn}{SENN} & \constructionref{image-space}{IM} & \constructionref{logit-space}{LOG} & $\mathcal V$ & \constructionref{layer-extractor}{LAY} & \constructionref{suffix-head}{SUF} & $\mathbb R^2$ & \constructionref{coordinate}{CP}, \constructionref{coordinate}{CP}$^{\ddagger}$ & \constructionref{identity-decoder}{ID}$^{\dagger}$ & \constructionref{class-coefficient}{COEF}$^{\ddagger}$ & \constructionref{paired-contribution}{PAIR}, \constructionref{recovery-product}{SP}, \textemdash & \textemdash\\
-\instantiationref{protopnet}{ProtoPNet} & \constructionref{image-space}{IM} & \constructionref{logit-space}{LOG} & $\mathcal V$ & \constructionref{layer-extractor}{LAY} & \constructionref{max-pooled-head}{MP} & $\mathbb R_+^G$ & \constructionref{coordinate}{CP}, \constructionref{occurrence}{MAX}$^{\ddagger}$ & \constructionref{identity-decoder}{ID}$^{\dagger}$ & \constructionref{class-term}{TERM}$^{\dagger\ddagger}$ & \constructionref{class-term}{TERM}, \constructionref{recovery-sum}{RS}, \textemdash & \constructionref{interpolation}{INT}$^{*}$, \textemdash\\
-\instantiationref{protopool}{ProtoPool} & \constructionref{image-space}{IM} & \constructionref{logit-space}{LOG} & $\mathcal V$ & \constructionref{layer-extractor}{LAY} & \constructionref{focal-head}{FOC}$^{\dagger}$ & $\mathbb R_+^G$ & \constructionref{coordinate}{CP}, \constructionref{focal-score}{FOC}$^{\ddagger}$ & \constructionref{identity-decoder}{ID}$^{\dagger}$ & \constructionref{class-term}{TERM}$^{\dagger\ddagger}$ & \constructionref{class-term}{TERM}, \constructionref{recovery-sum}{RS}, \textemdash & \constructionref{interpolation}{INT}$^{*}$, \textemdash\\
-\instantiationref{prototree}{ProtoTree} & \constructionref{image-space}{IM} & $[0,1]$ & $\mathcal V$ & \constructionref{layer-extractor}{LAY} & \constructionref{suffix-head}{SUF} & $[0,1]$ & \constructionref{coordinate}{CP}, \constructionref{identity-presence}{ID} & \constructionref{identity-decoder}{ID}$^{\dagger}$ & \textemdash & \textemdash & \constructionref{interpolation}{INT}$^{*}$, \textemdash\\
-\instantiationref{pipnet}{PIP-Net} & \constructionref{image-space}{IM} & \constructionref{evidence-score}{EVD} & $\mathcal V$ & \constructionref{layer-extractor}{LAY} & \constructionref{max-pooled-head}{MP} & $[0,1]^G$ & \constructionref{coordinate}{CP}, \constructionref{occurrence}{MAX} & \constructionref{identity-decoder}{ID}$^{\dagger}$ & \constructionref{class-term}{TERM}$^{\dagger\ddagger}$ & \constructionref{class-term}{TERM}, \constructionref{recovery-sum}{RS}, \textemdash & \constructionref{interpolation}{INT}$^{*}$, \textemdash\\
-\instantiationref{protgnn}{ProtGNN} & \constructionref{graph-space}{GRAPH} & \constructionref{logit-space}{LOG} & $\mathcal V$ & \constructionref{layer-extractor}{LAY} & \constructionref{affine-head}{AFF} & $\mathbb R$ & \constructionref{coordinate}{CP}, \constructionref{identity-presence}{ID}$^{\ddagger}$ & \constructionref{identity-decoder}{ID}$^{\dagger}$ & \textemdash & \textemdash & \textemdash\\%
+\instantiationref{dn-cbm}{DN-CBM} & IM & LOG & $\mathcal V$ & LAY & AFF & $\mathbb R_+$ & CP, ID$^{\ddagger}$ & ID & TERM$^{\ddagger}$ & TERM, RS, \textemdash & \textemdash\\
+\instantiationref{pipnet}{PIP-Net} & IM & EVD & $\mathcal V$ & LAY & MP & $[0,1]^G$ & CP, MAX & ID & TERM$^{\ddagger}$ & TERM, RS, \textemdash & INT, \textemdash\\
+\instantiationref{protgnn}{ProtGNN} & GRAPH & LOG & $\mathcal V$ & LAY & AFF & $\mathbb R$ & CP, ID$^{\ddagger}$ & ID & \textemdash & \textemdash & \textemdash\\
+\instantiationref{protopnet}{ProtoPNet} & IM & LOG & $\mathcal V$ & LAY & MP & $\mathbb R_+^G$ & CP, MAX$^{\ddagger}$ & ID & TERM$^{\ddagger}$ & TERM, RS, \textemdash & INT, \textemdash\\
+\instantiationref{protopool}{ProtoPool} & IM & LOG & $\mathcal V$ & LAY & FOC & $\mathbb R_+^G$ & CP, FOC$^{\ddagger}$ & ID & TERM$^{\ddagger}$ & TERM, RS, \textemdash & INT, \textemdash\\
+\instantiationref{prototree}{ProtoTree} & IM & $[0,1]$ & $\mathcal V$ & LAY & SUF & $[0,1]$ & CP, ID & ID & \textemdash & \textemdash & INT, \textemdash\\
+\instantiationref{selective-cbm}{Selective CBM} & IM & LOG & $\mathcal V$ & LAY & AFF & $\mathbb R_+$ & CP, ID$^{\ddagger}$ & ID & |TERM|$^{\ddagger}$ & TERM, RS, \textemdash & \textemdash\\
+\instantiationref{senn}{SENN} & IM & LOG & $\mathcal V$ & LAY & SUF & $\mathbb R^2$ & CP, CP$^{\ddagger}$ & ID & COEF$^{\ddagger}$ & PAIR, SP, \textemdash & \textemdash\\%
 }
 \expandafter\def\csname cxai@checks-AU\endcsname{%
 \instantiationref{dn-cbm}{DN-CBM} & $\checkmark$ & $\checkmark$ & \textemdash & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & $0^{+}$ & $\mathsf B_0^{+}$\\
-\instantiationref{selective-cbm}{Selective CBM} & $\checkmark$ & $\checkmark$ & \textemdash & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & $0^{+}$ & $\mathsf B_0^{+}$\\
-\instantiationref{senn}{SENN} & $\checkmark$ & $\checkmark$ & \textemdash & \textemdash & $\checkmark$ & $\checkmark$ & $\checkmark$ & \textemdash & $\checkmark^{+}$ & $\mathsf B^{+}$\\
+\instantiationref{pipnet}{PIP-Net} & $\checkmark$ & $\checkmark$ & \textemdash & \textemdash & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\mathsf A$ & $0$ & $\mathsf B_0$\\
+\instantiationref{protgnn}{ProtGNN} & $\checkmark$ & $\checkmark$ & \textemdash & $\checkmark$ & $\mathsf T$ & $\mathsf T$ & $\mathsf T$ & $\checkmark$ & $0^{+}$ & $\mathsf B_0^{+}$\\
 \instantiationref{protopnet}{ProtoPNet} & $\checkmark$ & $\checkmark$ & \textemdash & \textemdash & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\mathsf A$ & $0^{+}$ & $\mathsf B_0^{+}$\\
 \instantiationref{protopool}{ProtoPool} & $\checkmark$ & $\checkmark$ & \textemdash & \textemdash & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\mathsf A$ & $0^{+}$ & $\mathsf B_0^{+}$\\
 \instantiationref{prototree}{ProtoTree} & $\checkmark$ & $\checkmark$ & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & $0$ & $\mathsf B_0$\\
-\instantiationref{pipnet}{PIP-Net} & $\checkmark$ & $\checkmark$ & \textemdash & \textemdash & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\mathsf A$ & $0$ & $\mathsf B_0$\\
-\instantiationref{protgnn}{ProtGNN} & $\checkmark$ & $\checkmark$ & \textemdash & $\checkmark$ & $\mathsf T$ & $\mathsf T$ & $\mathsf T$ & $\checkmark$ & $0^{+}$ & $\mathsf B_0^{+}$\\%
+\instantiationref{selective-cbm}{Selective CBM} & $\checkmark$ & $\checkmark$ & \textemdash & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & $0^{+}$ & $\mathsf B_0^{+}$\\
+\instantiationref{senn}{SENN} & $\checkmark$ & $\checkmark$ & \textemdash & \textemdash & $\checkmark$ & $\checkmark$ & $\checkmark$ & \textemdash & $\checkmark^{+}$ & $\mathsf B^{+}$\\%
 }
 \expandafter\def\csname cxai@components-PS\endcsname{%
-\instantiationref{tcav}{TCAV} & \constructionref{image-space}{IM} & \constructionref{logit-space}{LOG} & \constructionref{vector-space}{VEC} & \constructionref{layer-extractor}{LAY} & \constructionref{suffix-head}{SUF} & $\mathbb R$ & \constructionref{decision}{AFF}, \constructionref{indicator}{THR}$^{\dagger}$ & \textemdash & \constructionref{density-sensitivity}{SENS}$^{\ddagger}$, \constructionref{positive-sensitivity}{POS} & \textemdash & \textemdash & \textemdash\\
-\instantiationref{car}{CAR} & \constructionref{image-space}{IM} & \constructionref{logit-space}{LOG} & \constructionref{vector-space}{VEC} & \constructionref{layer-extractor}{LAY} & \constructionref{suffix-head}{SUF} & $\mathbb R$ & \constructionref{kernel-score}{KER}, \constructionref{indicator}{THR} & \textemdash & \constructionref{density-sensitivity}{SENS}$^{*\ddagger}$ & \textemdash & \constructionref{detector-ig}{IG}$^{*\ddagger}$, \textemdash & \textemdash\\
-\instantiationref{net2vec}{Net2Vec} & \constructionref{image-space}{IM} & \constructionref{logit-space}{LOG} & \constructionref{vector-space}{$\mathrm{VEC}^G$} & \constructionref{layer-extractor}{LAY} & \constructionref{suffix-head}{SUF} & $[0,1]^G$ & \constructionref{segment-probe}{SEG}, \textemdash & \textemdash & \textemdash & \textemdash & \constructionref{concept-mask}{MASK}, \textemdash & \textemdash\\
-\instantiationref{network-dissection}{Net. Dissection} & \constructionref{image-space}{IM} & \constructionref{logit-space}{LOG} & \constructionref{vector-space}{$\mathrm{VEC}^G$} & \constructionref{layer-extractor}{LAY} & \constructionref{suffix-head}{SUF} & $\mathbb R^G$ & \constructionref{coordinate}{$\mathrm{CP}^G$}, \textemdash & \textemdash & \textemdash & \textemdash & \constructionref{concept-mask}{MASK}, \textemdash & \textemdash\\
-\instantiationref{ibd}{IBD} & \constructionref{image-space}{IM} & \constructionref{logit-space}{LOG} & \constructionref{vector-space}{$\mathrm{VEC}^G$} & \constructionref{layer-extractor}{LAY} & \constructionref{pooled-head}{GAP} & $\mathbb R^G$ & \constructionref{decision}{$\mathrm{AFF}^G$}$^{\dagger}$, \textemdash & \textemdash & \constructionref{class-term}{TERM}$^{\dagger\ddagger}$ & \constructionref{class-term}{TERM}, \textemdash, \textemdash & \constructionref{interpolation}{INT}$^{*\ddagger}$, \textemdash & \constructionref{concept-cam}{CAM}$^{*}$, \textemdash\\
-\instantiationref{cbm-zero}{CBM-zero} & \constructionref{image-space}{IM} & \constructionref{centered-logit}{CLOG} & \constructionref{vector-space}{VEC} & \constructionref{layer-extractor}{LAY} & \constructionref{affine-head}{AFF} & $\mathbb R$ & \constructionref{left-inverse-ae}{LEFT}, \constructionref{identity-presence}{ID}$^{\ddagger}$ & \constructionref{left-inverse-ae}{LEFT} & \constructionref{class-term}{TERM}$^{\dagger\ddagger}$ & \constructionref{class-term}{TERM}, \constructionref{recovery-sum}{RS}, \textemdash & \textemdash & \textemdash\\
-\instantiationref{axbench}{AxBench (DiM)} & \constructionref{text-space}{TXT} & \constructionref{logit-space}{LOG} & \constructionref{vector-space}{$\mathrm{VEC}^G$} & \constructionref{layer-extractor}{LAY} & \constructionref{suffix-head}{SUF} & $\mathbb R^G$ & \constructionref{decision}{$\mathrm{AFF}^G$}, \constructionref{spatial-max}{MAX}$^{\ddagger}$ & \textemdash & \textemdash & \textemdash & \constructionref{replicate}{REP}$^{\ddagger}$, \constructionref{spatial-max}{MAX}$^{\ddagger}$ & \textemdash\\%
+\instantiationref{axbench}{AxBench DiM} & TXT & LOG & $\mathrm{VEC}^G$ & LAY & SUF & $\mathbb R^G$ & AFF$^{G}$, MAX$^{\ddagger}$ & \textemdash & \textemdash & \textemdash & REP$^{\ddagger}$, MAX$^{\ddagger}$ & \textemdash\\
+\instantiationref{car}{CAR} & IM & LOG & VEC & LAY & SUF & $\mathbb R$ & KER, THR & \textemdash & SENS$^{\ddagger}$ & \textemdash & IG$^{\ddagger}$, \textemdash & \textemdash\\
+\instantiationref{cbm-zero}{CBM-zero} & IM & CLOG & VEC & LAY & AFF & $\mathbb R$ & LEFT, ID$^{\ddagger}$ & LEFT & TERM$^{\ddagger}$ & TERM, RS, \textemdash & \textemdash & \textemdash\\
+\instantiationref{ibd}{IBD} & IM & LOG & $\mathrm{VEC}^G$ & LAY & GAP & $\mathbb R^G$ & AFF$^{G}$, \textemdash & \textemdash & TERM$^{\ddagger}$ & TERM, \textemdash, \textemdash & INT$^{\ddagger}$, \textemdash & CAM, \textemdash\\
+\instantiationref{net2vec}{Net2Vec} & IM & LOG & $\mathrm{VEC}^G$ & LAY & SUF & $[0,1]^G$ & SEG, \textemdash & \textemdash & \textemdash & \textemdash & MASK, \textemdash & \textemdash\\
+\instantiationref{network-dissection}{Network Dissection} & IM & LOG & $\mathrm{VEC}^G$ & LAY & SUF & $\mathbb R^G$ & CP$^{G}$, \textemdash & \textemdash & \textemdash & \textemdash & MASK, \textemdash & \textemdash\\
+\instantiationref{tcav}{TCAV} & IM & LOG & VEC & LAY & SUF & $\mathbb R$ & AFF, THR & \textemdash & SENS$^{\ddagger}$, POS & \textemdash & \textemdash & \textemdash\\%
 }
 \expandafter\def\csname cxai@checks-PS\endcsname{%
-\instantiationref{tcav}{TCAV} & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & $\checkmark$ & $\mathsf B$\\
+\instantiationref{axbench}{AxBench DiM} & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & $\checkmark^{+}$ & $\mathsf B^{+}$\\
 \instantiationref{car}{CAR} & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & $\checkmark$ & $\mathsf B$\\
-\instantiationref{net2vec}{Net2Vec} & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash\\
-\instantiationref{network-dissection}{Net. Dissection} & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash\\
-\instantiationref{ibd}{IBD} & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash${}^{r}$ & \textemdash & \textemdash & \textemdash\\
 \instantiationref{cbm-zero}{CBM-zero} & $\checkmark$ & $\checkmark$ & \textemdash & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & $0^{+}$ & $\mathsf B_0^{+}$\\
-\instantiationref{axbench}{AxBench (DiM)} & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & $\checkmark^{+}$ & $\mathsf B^{+}$\\%
+\instantiationref{ibd}{IBD} & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash${}^{r}$ & \textemdash & \textemdash & \textemdash\\
+\instantiationref{net2vec}{Net2Vec} & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash\\
+\instantiationref{network-dissection}{Network Dissection} & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash\\
+\instantiationref{tcav}{TCAV} & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & $\checkmark$ & $\mathsf B$\\%
 }
 \expandafter\def\csname cxai@components-PU\endcsname{%
-\instantiationref{ace}{ACE} & \constructionref{image-space}{IM} & \constructionref{logit-space}{LOG} & \constructionref{vector-space}{VEC} & \constructionref{layer-extractor}{LAY} & \constructionref{suffix-head}{SUF} & $\mathbb R$ & \constructionref{decision}{AFF}, \textemdash & \textemdash & \constructionref{density-sensitivity}{SENS}$^{\ddagger}$, \constructionref{positive-sensitivity}{POS} & \textemdash & \constructionref{union}{UNION}$^{*\dagger}$, \textemdash & \textemdash\\
-\instantiationref{ice}{ICE} & \constructionref{image-space}{IM} & \constructionref{logit-space}{LOG} & \constructionref{nonnegative-space}{$\mathrm{NON}^G$} & \constructionref{layer-extractor}{LAY} & \constructionref{pooled-head}{GAP} & $\mathbb R_+^G$ & \constructionref{nmf}{$\mathrm{NMF}^G$}, \constructionref{coverage}{MEAN}$^{\ddagger}$ & \constructionref{nmf}{$\mathrm{NMF}^G$} & \constructionref{allocmean}{MEAN}$^{\dagger\ddagger}$ & \constructionref{allocmean}{MEAN}, \constructionref{recovery-sum}{RS}, \textemdash & \constructionref{concept-mask}{MASK}, \textemdash & \textemdash\\
-\instantiationref{mcd}{MCD} & \constructionref{image-space}{IM} & \constructionref{logit-space}{LOG} & \constructionref{vector-space}{$\mathrm{VEC}^G$} & \constructionref{layer-extractor}{LAY} & \constructionref{pooled-head}{GAP} & $H_i^G$ & \constructionref{subspace}{$\mathrm{SUB}^G$}, \textemdash & \constructionref{components}{$\mathrm{COMP}^G$} & \constructionref{allocmean}{MEAN}$^{\ddagger}$ & \constructionref{allocmean}{MEAN}, \constructionref{recovery-sum}{RS}, \textemdash & \constructionref{norm-map}{NORM}$^{*\ddagger}$, \textemdash & \constructionref{concept-cam}{CAM}$^{*}$, \textemdash\\
-\instantiationref{craft}{CRAFT} & \constructionref{image-space}{IM} & \constructionref{logit-space}{LOG} & \constructionref{nonnegative-space}{NON} & \constructionref{layer-extractor}{LAY} & \constructionref{suffix-head}{SUF} & $\mathbb R_+$ & \constructionref{nmf}{NMF}, \constructionref{identity-presence}{ID}$^{*\ddagger}$ & \constructionref{nmf}{NMF} & \constructionref{sobol}{SOB}$^{*\ddagger}$ & \textemdash & \constructionref{detector-gradcam}{GCAM}$^{*}$, \textemdash & \textemdash\\
-\instantiationref{face}{FACE} \constructionref{kl-fit}{(KLF)} & \constructionref{image-space}{IM} & $\Delta^{m-1}$ & \constructionref{vector-space}{VEC} & \constructionref{layer-extractor}{LAY} & \constructionref{probability-head}{PAFF} & $\mathbb R$ & \constructionref{change-coordinates}{LIN}$^{*}$, \textemdash & \constructionref{change-coordinates}{LIN}$^{*}$ & \textemdash & \textemdash & \textemdash & \textemdash\\
-\instantiationref{conceptshap}{ConceptSHAP} & \constructionref{image-space}{IM} & \constructionref{logit-space}{LOG} & \constructionref{vector-space}{$\mathrm{VEC}^G$} & \constructionref{layer-extractor}{LAY} & \constructionref{suffix-head}{SUF} & $[0,1]^G$ & \constructionref{similarity-ae}{SIM}, \textemdash & \constructionref{similarity-ae}{SIM} & \textemdash & \textemdash & \textemdash & \textemdash\\
-\instantiationref{gcexplainer}{GCExplainer} & \constructionref{graph-space}{GRAPH} & \constructionref{logit-space}{LOG} & \constructionref{vector-space}{VEC} & \constructionref{layer-extractor}{LAY} & \constructionref{suffix-head}{SUF} & $\{0,1\}$ & \constructionref{nearest}{NC}, \constructionref{identity-presence}{ID} & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash\\
-\instantiationref{hu-mcd}{HU-MCD} & \constructionref{masked-image-space}{MSK} & \constructionref{logit-space}{LOG} & \constructionref{vector-space}{VEC} & \constructionref{layer-extractor}{LAY} & \constructionref{affine-head}{AFF} & $H_i$ & \constructionref{subspace}{SUB}, \textemdash & \constructionref{components}{COMP} & \constructionref{class-term}{TERM}$^{\ddagger}$ & \constructionref{class-term}{TERM}, \constructionref{recovery-sum}{RS}, \textemdash & \constructionref{support-scores}{SUPP}$^{*\ddagger}$, \textemdash & \constructionref{support-scores}{SUPP}$^{*}$, \textemdash\\
-\instantiationref{crp}{CRP} & \constructionref{image-space}{IM} & \constructionref{logit-space}{LOG} & $\mathcal V$ & \constructionref{layer-extractor}{LAY} & \constructionref{suffix-head}{SUF} & $\mathbb R^G$ & \constructionref{coordinate}{CP}, \constructionref{spatial-sum}{SUM}$^{*\ddagger}$ & \constructionref{identity-decoder}{ID}$^{\dagger}$ & \constructionref{lrp}{LRP}$^{\ddagger}$ & \constructionref{lrp}{LRP}, \constructionref{recovery-sum}{RS}, \textemdash & \constructionref{signed-sum}{SIGN}$^{*\ddagger}$, \constructionref{spatial-sum}{SUM}$^{\dagger\ddagger}$ & \constructionref{signed-sum}{SIGN}, \constructionref{spatial-sum}{SUM}$^{\dagger}$\\
-\instantiationref{mlp-sae}{MLP SAE} & \constructionref{text-space}{TXT} & \constructionref{logit-space}{LOG} & \constructionref{auxiliary-space}{AUX} & \constructionref{layer-extractor}{LAY} & \constructionref{suffix-head}{SUF} & $\mathbb R_+^G$ & \constructionref{sparseae}{$\mathrm{SAE}^G$}, \textemdash & \textemdash & \textemdash & \textemdash & \constructionref{replicate}{REP}$^{\ddagger}$, \textemdash & \textemdash\\
-\instantiationref{residual-sae}{Residual SAE} & \constructionref{text-space}{TXT} & \constructionref{logit-space}{LOG} & \constructionref{vector-space}{$\mathrm{VEC}^G$} & \constructionref{layer-extractor}{LAY} & \constructionref{suffix-head}{SUF} & $\mathbb R_+^G$ & \constructionref{sparseae}{$\mathrm{SAE}^G$}, \textemdash & \constructionref{sparseae}{$\mathrm{SAE}^G$} & \textemdash & \textemdash & \constructionref{replicate}{REP}$^{\ddagger}$, \textemdash & \textemdash\\
-\instantiationref{classifsae}{ClassifSAE} & \constructionref{text-space}{TXT} & \constructionref{logit-space}{LOG} & \constructionref{auxiliary-space}{AUX} & \constructionref{layer-extractor}{LAY} & \constructionref{suffix-head}{SUF} & $\mathbb R_+$ & \constructionref{topk-ae}{TOP}, \constructionref{identity-presence}{ID}$^{\ddagger}$ & \textemdash & \textemdash & \textemdash & \constructionref{detector-ig}{IG}$^{*\ddagger}$, \textemdash & \textemdash\\
-\instantiationref{sasa}{SASA} & \constructionref{text-space}{TXT} & \constructionref{logit-space}{LOG} & \constructionref{vector-space}{$\mathrm{VEC}^G$} & \constructionref{layer-extractor}{LAY} & \constructionref{suffix-head}{SUF} & $B_i^G$ & \constructionref{group-ae}{$\mathrm{GROUP}^G$}, \textemdash & \constructionref{group-ae}{$\mathrm{GROUP}^G$} & \textemdash & \textemdash & \constructionref{norm-map}{NORM}$^{\ddagger}$, \textemdash & \textemdash\\%
+\instantiationref{ace}{ACE} & IM & LOG & VEC & LAY & SUF & $\mathbb R$ & AFF, \textemdash & \textemdash & SENS$^{\ddagger}$, POS & \textemdash & UNION, \textemdash & \textemdash\\
+\instantiationref{classifsae}{ClassifSAE} & TXT & LOG & AUX & LAY & SUF & $\mathbb R_+$ & TOP, ID$^{\ddagger}$ & \textemdash & \textemdash & \textemdash & IG$^{\ddagger}$, \textemdash & \textemdash\\
+\instantiationref{conceptshap}{ConceptSHAP} & IM & LOG & $\mathrm{VEC}^G$ & LAY & SUF & $[0,1]^G$ & SIM, \textemdash & SIM & \textemdash & \textemdash & \textemdash & \textemdash\\
+\instantiationref{craft}{CRAFT} & IM & LOG & NON & LAY & SUF & $\mathbb R_+$ & NMF, ID$^{\ddagger}$ & NMF & SOB$^{\ddagger}$ & \textemdash & GCAM, \textemdash & \textemdash\\
+\instantiationref{crp}{CRP} & IM & LOG & $\mathcal V$ & LAY & SUF & $\mathbb R^G$ & CP, SUM$^{\ddagger}$ & ID & LRP$^{\ddagger}$ & LRP, RS, \textemdash & SIGN$^{\ddagger}$, SUM$^{\ddagger}$ & SIGN, SUM\\
+\instantiationref{face}{FACE} & IM & $\Delta^{m-1}$ & VEC & LAY & PAFF & $\mathbb R$ & LIN, \textemdash & LIN & \textemdash & \textemdash & \textemdash & \textemdash\\
+\instantiationref{gcexplainer}{GCExplainer} & GRAPH & LOG & VEC & LAY & SUF & $\{0,1\}$ & NC, ID & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash\\
+\instantiationref{hu-mcd}{HU-MCD} & MSK & LOG & VEC & LAY & AFF & $H_i$ & SUB, \textemdash & COMP & TERM$^{\ddagger}$ & TERM, RS, \textemdash & SUPP$^{\ddagger}$, \textemdash & SUPP, \textemdash\\
+\instantiationref{ice}{ICE NMF} & IM & LOG & $\mathrm{NON}^G$ & LAY & GAP & $\mathbb R_+^G$ & NMF$^{G}$, MEAN$^{\ddagger}$ & NMF$^{G}$ & MEAN$^{\ddagger}$ & MEAN, RS, \textemdash & MASK, \textemdash & \textemdash\\
+\instantiationref{mcd}{MCD} & IM & LOG & $\mathrm{VEC}^G$ & LAY & GAP & $H_i^G$ & SUB$^{G}$, \textemdash & COMP$^{G}$ & MEAN$^{\ddagger}$ & MEAN, RS, \textemdash & NORM$^{\ddagger}$, \textemdash & CAM, \textemdash\\
+\instantiationref{mlp-sae}{MLP SAE} & TXT & LOG & AUX & LAY & SUF & $\mathbb R_+^G$ & SAE$^{G}$, \textemdash & \textemdash & \textemdash & \textemdash & REP$^{\ddagger}$, \textemdash & \textemdash\\
+\instantiationref{residual-sae}{Residual SAE} & TXT & LOG & $\mathrm{VEC}^G$ & LAY & SUF & $\mathbb R_+^G$ & SAE$^{G}$, \textemdash & SAE$^{G}$ & \textemdash & \textemdash & REP$^{\ddagger}$, \textemdash & \textemdash\\
+\instantiationref{sasa}{SASA} & TXT & LOG & $\mathrm{VEC}^G$ & LAY & SUF & $B_i^G$ & GROUP$^{G}$, \textemdash & GROUP$^{G}$ & \textemdash & \textemdash & NORM$^{\ddagger}$, \textemdash & \textemdash\\%
 }
 \expandafter\def\csname cxai@checks-PU\endcsname{%
 \instantiationref{ace}{ACE} & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash\\
-\instantiationref{ice}{ICE} & $\checkmark$ & \textemdash & $\mathsf R$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark^{+}$ & $\mathsf B^{+}$\\
-\instantiationref{mcd}{MCD} & $\checkmark$ & $\checkmark$ & \textemdash & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & \textemdash & \textemdash\\
-\instantiationref{craft}{CRAFT} & $\checkmark$ & \textemdash & $\mathsf L$ & \textemdash & \textemdash & \textemdash & $\mathsf H$ & $\mathsf H$ & ${=}^{+}$ & $\mathsf B_0^{+}$\\
-\instantiationref{face}{FACE} & $\checkmark$ & \textemdash & $\mathsf R$ & \textemdash & \textemdash & \textemdash & $\mathsf A$ & $\mathsf A$ & \textemdash & \textemdash\\
+\instantiationref{classifsae}{ClassifSAE} & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & ${=}^{+}$ & $\mathsf B_0^{+}$\\
 \instantiationref{conceptshap}{ConceptSHAP} & $\checkmark$ & \textemdash & $\mathsf L$ & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash\\
+\instantiationref{craft}{CRAFT} & $\checkmark$ & \textemdash & $\mathsf L$ & \textemdash & \textemdash & \textemdash & $\mathsf H$ & $\mathsf H$ & ${=}^{+}$ & $\mathsf B_0^{+}$\\
+\instantiationref{crp}{CRP} & $\checkmark$ & $\checkmark$ & \textemdash & \textemdash & $\checkmark$ & $\checkmark$ & $\mathsf S$ & \textemdash & $\checkmark^{+}$ & $\mathsf B^{+}$\\
+\instantiationref{face}{FACE} & $\checkmark$ & \textemdash & $\mathsf R$ & \textemdash & \textemdash & \textemdash & $\mathsf A$ & $\mathsf A$ & \textemdash & \textemdash\\
 \instantiationref{gcexplainer}{GCExplainer} & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & $=$ & $\mathsf B_0$\\
 \instantiationref{hu-mcd}{HU-MCD} & $\checkmark$ & $\checkmark$ & \textemdash & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & \textemdash & \textemdash\\
-\instantiationref{crp}{CRP} & $\checkmark$ & $\checkmark$ & \textemdash & \textemdash & $\checkmark$ & $\checkmark$ & $\mathsf S$ & \textemdash & $\checkmark^{+}$ & $\mathsf B^{+}$\\
+\instantiationref{ice}{ICE NMF} & $\checkmark$ & \textemdash & $\mathsf R$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark^{+}$ & $\mathsf B^{+}$\\
+\instantiationref{mcd}{MCD} & $\checkmark$ & $\checkmark$ & \textemdash & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & \textemdash & \textemdash\\
 \instantiationref{mlp-sae}{MLP SAE} & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash\\
 \instantiationref{residual-sae}{Residual SAE} & $\checkmark$ & \textemdash & $\mathsf L$ & \textemdash & \textemdash & \textemdash & $\mathsf H$ & $\mathsf H$ & \textemdash & \textemdash\\
-\instantiationref{classifsae}{ClassifSAE} & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & \textemdash & ${=}^{+}$ & $\mathsf B_0^{+}$\\
 \instantiationref{sasa}{SASA} & $\checkmark$ & \textemdash & $\mathsf L$ & \textemdash & \textemdash & \textemdash & $\mathsf H$ & $\mathsf H$ & \textemdash & \textemdash\\%
 }
 \expandafter\def\csname cxai@example-ice\endcsname{%
-\instantiationref{ice}{ICE} & \constructionref{image-space}{IM} & \constructionref{pooled-head}{GAP} & \constructionref{nmf}{$\mathrm{NMF}^G$}, \constructionref{coverage}{MEAN}$^{\ddagger}$ & \constructionref{nmf}{$\mathrm{NMF}^G$} & \constructionref{allocmean}{MEAN}$^{\dagger\ddagger}$ & \constructionref{allocmean}{MEAN}, \constructionref{recovery-sum}{RS}, \textemdash & \constructionref{concept-mask}{MASK}, \textemdash\\%
+\instantiationref{ice}{ICE NMF} & IM & GAP & NMF$^{G}$, MEAN$^{\ddagger}$ & NMF$^{G}$ & MEAN$^{\ddagger}$ & MEAN, RS, \textemdash & MASK, \textemdash\\%
 }
 \expandafter\def\csname cxai@coverage\endcsname{%
 & \multicolumn{2}{c}{Ante-hoc (19)} & \multicolumn{2}{c}{Post-hoc (20)} & All\\
@@ -294,48 +178,48 @@ Relevance pair $(\ell_{\rm rel},\alpha_{\rm rel})$ & \profilecell{0}{11} & \prof
 \hyperref[sec:extension-coverage]{Exact from presence} & $\repcomp=\prescomp=0$ & 4 & \textbf{14}\\%
 }
 \expandafter\def\csname cxai@architecture\endcsname{%
-\hyperref[fig:literature-instantiations]{Supervised ante-hoc} & 9 & 9 & 9 & 7 & \instantiationref{dcr}{DCR}, \instantiationref{lf-cbm}{LF-CBM}, \instantiationref{cbllm-cls}{CB-LLM (cls.)}\\
-\hyperref[fig:literature-learned]{Unsupervised ante-hoc} & 8 & 3 & 8 & 3 & \instantiationref{dn-cbm}{DN-CBM}, \instantiationref{selective-cbm}{Selective CBM}, \instantiationref{senn}{SENN}, \instantiationref{protopnet}{ProtoPNet}, \instantiationref{protopool}{ProtoPool}, \instantiationref{pipnet}{PIP-Net}\\
-\hyperref[fig:literature-detection]{Supervised post-hoc} & 0 & 2 & 1 & 1 & \instantiationref{ibd}{IBD}, \instantiationref{cbm-zero}{CBM-zero}\\
-\hyperref[fig:literature-discovery]{Unsupervised post-hoc} & 1 & 3 & 8 & 3 & \instantiationref{ice}{ICE}, \instantiationref{mcd}{MCD}, \instantiationref{hu-mcd}{HU-MCD}, \instantiationref{crp}{CRP}\\
+\hyperref[fig:literature-instantiations]{Supervised ante-hoc} & 9 & 9 & 9 & 7 & \instantiationref{cbllm-cls}{CB-LLM classification}, \instantiationref{dcr}{DCR}, \instantiationref{lf-cbm}{LF-CBM}\\
+\hyperref[fig:literature-learned]{Unsupervised ante-hoc} & 8 & 3 & 8 & 3 & \instantiationref{dn-cbm}{DN-CBM}, \instantiationref{pipnet}{PIP-Net}, \instantiationref{protopnet}{ProtoPNet}, \instantiationref{protopool}{ProtoPool}, \instantiationref{selective-cbm}{Selective CBM}, \instantiationref{senn}{SENN}\\
+\hyperref[fig:literature-detection]{Supervised post-hoc} & 0 & 2 & 1 & 1 & \instantiationref{cbm-zero}{CBM-zero}, \instantiationref{ibd}{IBD}\\
+\hyperref[fig:literature-discovery]{Unsupervised post-hoc} & 1 & 3 & 8 & 3 & \instantiationref{crp}{CRP}, \instantiationref{hu-mcd}{HU-MCD}, \instantiationref{ice}{ICE NMF}, \instantiationref{mcd}{MCD}\\
 \midrule All methods & 18 & 17 & 26 & 14 & 15 methods\\\bottomrule%
 }
 \expandafter\def\csname cxai@patterns\endcsname{%
-\instantiationref{lf-cbm}{LF-CBM}, \instantiationref{cbllm-cls}{CB-LLM (cls.)}, \instantiationref{dn-cbm}{DN-CBM}, \instantiationref{selective-cbm}{Selective CBM}\newline \instantiationref{protopnet}{ProtoPNet}$^{*}$ (maxima), \instantiationref{protopool}{ProtoPool}$^{*}$ (focal pooling), \instantiationref{pipnet}{PIP-Net}$^{*}$ (retained evidence) & 7 & \constructionref{affine-head}{AFF} & \constructionref{identity-decoder}{ID}$^{\dagger}$ & \constructionref{class-term}{TERM} & \constructionref{recovery-sum}{RS} & 0 & 0 & 0 & 0\\
-\instantiationref{cbm-prob}{CBM (prob.)}, \instantiationref{cbm-logits}{CBM (logits)}, \instantiationref{pcbm}{PCBM}, \instantiationref{labo}{LaBo}, \instantiationref{graph-cbm}{Graph CBM}, \instantiationref{protgnn}{ProtGNN}\newline \instantiationref{cem}{CEM}$^{*}$ (mixed embeddings) & 7 & \constructionref{affine-head}{AFF} & \constructionref{identity-decoder}{ID}$^{\dagger}$ & \constructionref{class-term}{TERM}$^+$ & \constructionref{recovery-sum}{RS}$^+$ & 0 & 0 & 0 & 0\\
-\instantiationref{protopool}{ProtoPool} & 1 & \constructionref{focal-head}{FOC}$^{\dagger}$ & \constructionref{identity-decoder}{ID}$^{\dagger}$ & \constructionref{class-term}{TERM} & \constructionref{recovery-sum}{RS} & 0 & 0 & 0 & 0\\
-\instantiationref{protopnet}{ProtoPNet}, \instantiationref{pipnet}{PIP-Net} & 2 & \constructionref{max-pooled-head}{MP} & \constructionref{identity-decoder}{ID}$^{\dagger}$ & \constructionref{class-term}{TERM} & \constructionref{recovery-sum}{RS} & 0 & 0 & 0 & 0\\
-\instantiationref{senn}{SENN} & 1 & \constructionref{suffix-head}{SUF} & \constructionref{identity-decoder}{ID}$^{\dagger}$ & \constructionref{paired-contribution}{PAIR} & \constructionref{recovery-product}{SP} & 0 & 0 & 0 & 0\\
-\instantiationref{dcr}{DCR} & 1 & \constructionref{suffix-head}{SUF} & \constructionref{identity-decoder}{ID}$^{\dagger}$ & \constructionref{rule-relevance}{DCR}$^{\dagger}$ & \constructionref{recovery-min}{MIN}$^{\dagger}$ & 0 & 0 & 0 & 0\\
-\instantiationref{hu-mcd}{HU-MCD} & 1 & \constructionref{affine-head}{AFF} & \constructionref{components}{COMP} & \constructionref{class-term}{TERM} & \constructionref{recovery-sum}{RS} & 0 & 0 & 0 & 0\\
-\instantiationref{cbm-zero}{CBM-zero} & 1 & \constructionref{affine-head}{AFF} & \constructionref{left-inverse-ae}{LEFT} & \constructionref{class-term}{TERM} & \constructionref{recovery-sum}{RS} & 0 & 0 & 0 & 0\\
-\instantiationref{mcd}{MCD} & 1 & \constructionref{pooled-head}{GAP} & \constructionref{components}{$\mathrm{COMP}^G$} & \constructionref{allocmean}{MEAN} & \constructionref{recovery-sum}{RS} & 0 & 0 & 0 & 0\\
-\instantiationref{ice}{ICE} & 1 & \constructionref{pooled-head}{GAP} & \constructionref{nmf}{$\mathrm{NMF}^G$} & \constructionref{allocmean}{MEAN} & \constructionref{recovery-sum}{RS} & $\geq0$ & $\leq L_g\recerror$ & $\fiderror$ & 0\\
+\instantiationref{cbllm-cls}{CB-LLM classification}, \instantiationref{dn-cbm}{DN-CBM}, \instantiationref{lf-cbm}{LF-CBM}, \instantiationref{selective-cbm}{Selective CBM}\newline \instantiationref{pipnet}{PIP-Net}$^{*}$ (pooled), \instantiationref{protopnet}{ProtoPNet}$^{*}$ (pooled), \instantiationref{protopool}{ProtoPool}$^{*}$ (pooled) & 7 & AFF & ID & TERM & RS & 0 & 0 & 0 & 0\\
+\instantiationref{cbm-logits}{CBM joint}, \instantiationref{cbm-prob}{CBM independent}, \instantiationref{graph-cbm}{Graph CBM}, \instantiationref{labo}{LaBo}, \instantiationref{pcbm}{PCBM}, \instantiationref{protgnn}{ProtGNN}\newline \instantiationref{cem}{CEM}$^{*}$ (mixed embeddings) & 7 & AFF & ID & TERM$^+$ & RS$^+$ & 0 & 0 & 0 & 0\\
+\instantiationref{protopool}{ProtoPool} & 1 & FOC & ID & TERM & RS & 0 & 0 & 0 & 0\\
+\instantiationref{pipnet}{PIP-Net}, \instantiationref{protopnet}{ProtoPNet} & 2 & MP & ID & TERM & RS & 0 & 0 & 0 & 0\\
+\instantiationref{senn}{SENN} & 1 & SUF & ID & PAIR & SP & 0 & 0 & 0 & 0\\
+\instantiationref{dcr}{DCR} & 1 & SUF & ID & DCR & MIN & 0 & 0 & 0 & 0\\
+\instantiationref{hu-mcd}{HU-MCD} & 1 & AFF & COMP & TERM & RS & 0 & 0 & 0 & 0\\
+\instantiationref{cbm-zero}{CBM-zero} & 1 & AFF & LEFT & TERM & RS & 0 & 0 & 0 & 0\\
+\instantiationref{mcd}{MCD} & 1 & GAP & COMP$^{G}$ & MEAN & RS & 0 & 0 & 0 & 0\\
+\instantiationref{ice}{ICE NMF} & 1 & GAP & NMF$^{G}$ & MEAN & RS & $\geq0$ & $\leq L_g\recerror$ & $\fiderror$ & 0\\
 \midrule
 \multicolumn{10}{@{}l}{\emph{Additional patterns under an affine head}}\\
-\instantiationref{face}{FACE}$^{*}$ (class logit) & 1 & \constructionref{affine-head}{AFF} & \constructionref{change-coordinates}{LIN} & \constructionref{class-term}{TERM}$^+$ & \constructionref{recovery-sum}{RS}$^+$ & $\geq0$ & $\leq L_g\recerror$ & $\fiderror$ & 0\\
-\instantiationref{sasa}{SASA}$^{*}$ & 1 & \constructionref{affine-head}{AFF} & \constructionref{group-ae}{$\mathrm{GROUP}^G$} & \constructionref{class-term}{TERM}$^+$ & \constructionref{recovery-sum}{RS}$^+$ & $\geq0$ & $\leq L_g\recerror$ & $\fiderror$ & 0\\
-\instantiationref{craft}{CRAFT}$^{*}$ & 1 & \constructionref{affine-head}{AFF} & \constructionref{nmf}{NMF} & \constructionref{class-term}{TERM}$^+$ & \constructionref{recovery-sum}{RS}$^+$ & $\geq0$ & $\leq L_g\recerror$ & $\fiderror$ & 0\\
-\instantiationref{residual-sae}{Residual SAE}$^{*}$ & 1 & \constructionref{affine-head}{AFF} & \constructionref{sparseae}{$\mathrm{SAE}^G$} & \constructionref{class-term}{TERM}$^+$ & \constructionref{recovery-sum}{RS}$^+$ & $\geq0$ & $\leq L_g\recerror$ & $\fiderror$ & 0\\%
+\instantiationref{face}{FACE}$^{*}$ (pre softmax) & 1 & AFF & LIN & TERM$^+$ & RS$^+$ & $\geq0$ & $\leq L_g\recerror$ & $\fiderror$ & 0\\
+\instantiationref{sasa}{SASA}$^{*}$ & 1 & AFF & GROUP$^{G}$ & TERM$^+$ & RS$^+$ & $\geq0$ & $\leq L_g\recerror$ & $\fiderror$ & 0\\
+\instantiationref{craft}{CRAFT}$^{*}$ & 1 & AFF & NMF & TERM$^+$ & RS$^+$ & $\geq0$ & $\leq L_g\recerror$ & $\fiderror$ & 0\\
+\instantiationref{residual-sae}{Residual SAE}$^{*}$ & 1 & AFF & SAE$^{G}$ & TERM$^+$ & RS$^+$ & $\geq0$ & $\leq L_g\recerror$ & $\fiderror$ & 0\\%
 }
 \expandafter\def\csname cxai@transfer\endcsname{%
-\constructionref{class-term}{Affine block terms} & \instantiationref{lf-cbm}{LF-CBM}, \instantiationref{cbllm-cls}{CB-LLM (cls.)}, \instantiationref{dn-cbm}{DN-CBM}, \instantiationref{selective-cbm}{Selective CBM}, \instantiationref{cbm-zero}{CBM-zero}, \instantiationref{ice}{ICE}, \instantiationref{mcd}{MCD}, \instantiationref{hu-mcd}{HU-MCD} & 8\\
-\constructionref{class-term}{Pooled prototype terms} & \instantiationref{protopnet}{ProtoPNet}, \instantiationref{protopool}{ProtoPool}, \instantiationref{pipnet}{PIP-Net} & 3\\
-\constructionref{recovery-product}{Sum of products} & \instantiationref{senn}{SENN} (response times coefficient) & 1\\
-\constructionref{recovery-min}{Minimum} & \instantiationref{dcr}{DCR} (gated literal truths) & 1\\
+Affine block terms & \instantiationref{cbllm-cls}{CB-LLM classification}, \instantiationref{cbm-zero}{CBM-zero}, \instantiationref{dn-cbm}{DN-CBM}, \instantiationref{hu-mcd}{HU-MCD}, \instantiationref{ice}{ICE NMF}, \instantiationref{lf-cbm}{LF-CBM}, \instantiationref{mcd}{MCD}, \instantiationref{selective-cbm}{Selective CBM} & 8\\
+Pooled prototype terms & \instantiationref{pipnet}{PIP-Net}, \instantiationref{protopnet}{ProtoPNet}, \instantiationref{protopool}{ProtoPool} & 3\\
+Sum of products & \instantiationref{senn}{SENN} (response times coefficient) & 1\\
+Minimum & \instantiationref{dcr}{DCR} (gated literal truths) & 1\\
 \midrule
-\constructionref{class-term}{Added affine terms} & \instantiationref{cbm-prob}{CBM (prob.)}, \instantiationref{cbm-logits}{CBM (logits)}, \instantiationref{pcbm}{PCBM}, \instantiationref{labo}{LaBo}, \instantiationref{graph-cbm}{Graph CBM}, \instantiationref{protgnn}{ProtGNN} & 6\\%
+Added affine terms & \instantiationref{cbm-logits}{CBM joint}, \instantiationref{cbm-prob}{CBM independent}, \instantiationref{graph-cbm}{Graph CBM}, \instantiationref{labo}{LaBo}, \instantiationref{pcbm}{PCBM}, \instantiationref{protgnn}{ProtGNN} & 6\\%
 }
 \expandafter\def\csname cxai@native-scores\endcsname{%
-Direct & 2 & \instantiationref{cbllm-gen}{CB-LLM (gen.)} (last token), \instantiationref{axbench}{AxBench (DiM)} (maximum)\\
+Direct & 2 & \instantiationref{axbench}{AxBench DiM} (maximum), \instantiationref{cbllm-gen}{CB-LLM generation} (last token)\\
 Conditional & 1 & \instantiationref{crp}{CRP} (sum under conservation)\\
-Not established & 6 & \instantiationref{graph-cbm}{Graph CBM}, \instantiationref{protopnet}{ProtoPNet}, \instantiationref{protopool}{ProtoPool}, \instantiationref{ice}{ICE}, \instantiationref{craft}{CRAFT}, \instantiationref{classifsae}{ClassifSAE}\\%
+Not established & 6 & \instantiationref{classifsae}{ClassifSAE}, \instantiationref{craft}{CRAFT}, \instantiationref{graph-cbm}{Graph CBM}, \instantiationref{ice}{ICE NMF}, \instantiationref{protopnet}{ProtoPNet}, \instantiationref{protopool}{ProtoPool}\\%
 }
 \expandafter\def\csname cxai@block-maps\endcsname{%
-Direct & 7 & \instantiationref{net2vec}{Net2Vec}, \instantiationref{network-dissection}{Net. Dissection}, \instantiationref{axbench}{AxBench (DiM)}, \instantiationref{ice}{ICE}, \instantiationref{mlp-sae}{MLP SAE}, \instantiationref{residual-sae}{Residual SAE}, \instantiationref{sasa}{SASA}\\
-Conditional & 4 & \instantiationref{protopnet}{ProtoPNet}, \instantiationref{protopool}{ProtoPool}, \instantiationref{pipnet}{PIP-Net}, \instantiationref{ibd}{IBD}\\
+Direct & 7 & \instantiationref{axbench}{AxBench DiM}, \instantiationref{ice}{ICE NMF}, \instantiationref{mlp-sae}{MLP SAE}, \instantiationref{net2vec}{Net2Vec}, \instantiationref{network-dissection}{Network Dissection}, \instantiationref{residual-sae}{Residual SAE}, \instantiationref{sasa}{SASA}\\
+Conditional & 4 & \instantiationref{ibd}{IBD}, \instantiationref{pipnet}{PIP-Net}, \instantiationref{protopnet}{ProtoPNet}, \instantiationref{protopool}{ProtoPool}\\
 \midrule
-Alternative map & 2 & \instantiationref{mcd}{MCD} (fixed scale), \instantiationref{crp}{CRP} (channel activations)\\
+Alternative map & 2 & \instantiationref{crp}{CRP} (channel activations), \instantiationref{mcd}{MCD} (fixed scale)\\
 New map & 1 & \instantiationref{conceptshap}{ConceptSHAP} (cell similarities)\\%
 }
 \expandafter\def\csname cxai@transfer-chart\endcsname{%

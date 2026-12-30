@@ -11,8 +11,8 @@ from threadpoolctl import threadpool_limits
 from torch import nn
 
 from cxai import Realization, evaluate, explain, token_model
-from cxai.catalogue import fit_sparse_autoencoder, magnitude, spatial_max
-from cxai.constructions import AffineAttribution, FromLocalization
+from cxai.components import fit_sparse_autoencoder, magnitude, spatial_max
+from cxai.extensions.recipes import AffineAttribution, FromLocalization
 
 
 def run(text, k, seed):

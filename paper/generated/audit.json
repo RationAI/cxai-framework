@@ -57,6 +57,8 @@
       "decoder": false,
       "recovery": false,
       "rule": "unknown",
+      "induced": false,
+      "conditional_rule": null,
       "condition": null,
       "lipschitz": "-",
       "alternative": "",
@@ -71,15 +73,12 @@
       "modifications": [],
       "reason": "No sufficient recovery rule established.",
       "source": "https://proceedings.neurips.cc/paper/2019/hash/77d2afcb31f6493e350fca61764efb9a-Abstract.html",
-      "publication": "ace",
       "implementation": "ace.ACE",
-      "coupling": "",
       "components": {
         "h": [
           {
             "key": "layer-extractor",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -88,7 +87,6 @@
           {
             "key": "suffix-head",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -97,7 +95,6 @@
           {
             "key": "decision",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -106,14 +103,12 @@
           {
             "key": "density-sensitivity",
             "native": true,
-            "inferred": false,
             "grid": false,
             "absolute": false
           },
           {
             "key": "positive-sensitivity",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -122,7 +117,6 @@
           {
             "key": "union",
             "native": false,
-            "inferred": true,
             "grid": false,
             "absolute": false
           }
@@ -148,6 +142,8 @@
       "decoder": false,
       "recovery": false,
       "rule": "unknown",
+      "induced": false,
+      "conditional_rule": null,
       "condition": null,
       "lipschitz": "-",
       "alternative": "",
@@ -163,15 +159,12 @@
       "modifications": [],
       "reason": "No sufficient recovery rule established.",
       "source": "https://arxiv.org/abs/2501.17148",
-      "publication": "axbench",
       "implementation": "axbench.AxBenchDiM",
-      "coupling": "",
       "components": {
         "h": [
           {
             "key": "layer-extractor",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -180,7 +173,6 @@
           {
             "key": "suffix-head",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -189,7 +181,6 @@
           {
             "key": "decision",
             "native": false,
-            "inferred": false,
             "grid": true,
             "absolute": false
           }
@@ -198,7 +189,6 @@
           {
             "key": "spatial-max",
             "native": true,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -207,7 +197,6 @@
           {
             "key": "replicate",
             "native": true,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -216,7 +205,6 @@
           {
             "key": "spatial-max",
             "native": true,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -242,6 +230,8 @@
       "decoder": false,
       "recovery": false,
       "rule": "unknown",
+      "induced": false,
+      "conditional_rule": null,
       "condition": null,
       "lipschitz": "-",
       "alternative": "",
@@ -254,15 +244,12 @@
       "modifications": [],
       "reason": "No sufficient recovery rule established.",
       "source": "http://www.proceedings.com/068431-0188.html",
-      "publication": "car",
       "implementation": "car.CAR",
-      "coupling": "",
       "components": {
         "h": [
           {
             "key": "layer-extractor",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -271,7 +258,6 @@
           {
             "key": "suffix-head",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -280,7 +266,6 @@
           {
             "key": "kernel-score",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -289,7 +274,6 @@
           {
             "key": "indicator",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -298,7 +282,6 @@
           {
             "key": "density-sensitivity",
             "native": true,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -307,7 +290,6 @@
           {
             "key": "detector-ig",
             "native": true,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -333,6 +315,8 @@
       "decoder": true,
       "recovery": true,
       "rule": "affine",
+      "induced": true,
+      "conditional_rule": null,
       "condition": null,
       "lipschitz": "-",
       "alternative": "",
@@ -348,15 +332,12 @@
       "modifications": [],
       "reason": "Apply the linear part of the induced head to each block and add the shared offset once.",
       "source": "https://proceedings.iclr.cc/paper_files/paper/2025/hash/de4ce91dfe56b919ee1c228d6a78f866-Abstract-Conference.html",
-      "publication": "cbllm",
       "implementation": "cbllm_cls.ClassifierCBLLM",
-      "coupling": "matched-terms",
       "components": {
         "h": [
           {
             "key": "layer-extractor",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -365,7 +346,6 @@
           {
             "key": "affine-head",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -374,7 +354,6 @@
           {
             "key": "coordinate",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -383,7 +362,6 @@
           {
             "key": "identity-presence",
             "native": true,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -392,7 +370,6 @@
           {
             "key": "identity-decoder",
             "native": false,
-            "inferred": true,
             "grid": false,
             "absolute": false
           }
@@ -401,7 +378,6 @@
           {
             "key": "class-term",
             "native": true,
-            "inferred": true,
             "grid": false,
             "absolute": false
           }
@@ -410,7 +386,6 @@
           {
             "key": "class-term",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -419,7 +394,6 @@
           {
             "key": "recovery-sum",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -445,6 +419,8 @@
       "decoder": false,
       "recovery": false,
       "rule": "unknown",
+      "induced": false,
+      "conditional_rule": null,
       "condition": null,
       "lipschitz": "-",
       "alternative": "",
@@ -458,16 +434,13 @@
       ],
       "modifications": [],
       "reason": "No sufficient recovery rule established.",
-      "source": "https://openreview.net/forum?id=db1WNQ79wx",
-      "publication": "cbllm",
-      "implementation": "cb_llm.GenerativeCBLLM",
-      "coupling": "",
+      "source": "https://proceedings.iclr.cc/paper_files/paper/2025/hash/de4ce91dfe56b919ee1c228d6a78f866-Abstract-Conference.html",
+      "implementation": "cbllm_gen.GenerativeCBLLM",
       "components": {
         "h": [
           {
             "key": "layer-extractor",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -476,7 +449,6 @@
           {
             "key": "affine-head",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -485,7 +457,6 @@
           {
             "key": "coordinate",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -494,7 +465,6 @@
           {
             "key": "identity-presence",
             "native": true,
-            "inferred": true,
             "grid": false,
             "absolute": false
           }
@@ -503,7 +473,6 @@
           {
             "key": "replicate",
             "native": true,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -512,7 +481,6 @@
           {
             "key": "spatial-last",
             "native": true,
-            "inferred": true,
             "grid": false,
             "absolute": false
           }
@@ -538,6 +506,8 @@
       "decoder": true,
       "recovery": false,
       "rule": "transfer",
+      "induced": false,
+      "conditional_rule": null,
       "condition": null,
       "lipschitz": "-",
       "alternative": "",
@@ -552,15 +522,12 @@
       "modifications": [],
       "reason": "The affine induced head permits adding block terms and a reference sum.",
       "source": "https://proceedings.mlr.press/v119/koh20a.html",
-      "publication": "cbm",
-      "implementation": "cbm.CBMLogits",
-      "coupling": "",
+      "implementation": "cbm_logits.CBMLogits",
       "components": {
         "h": [
           {
             "key": "layer-extractor",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -569,7 +536,6 @@
           {
             "key": "affine-head",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -578,7 +544,6 @@
           {
             "key": "coordinate",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -587,7 +552,6 @@
           {
             "key": "sigmoid",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -596,7 +560,6 @@
           {
             "key": "identity-decoder",
             "native": false,
-            "inferred": true,
             "grid": false,
             "absolute": false
           }
@@ -622,6 +585,8 @@
       "decoder": true,
       "recovery": false,
       "rule": "transfer",
+      "induced": false,
+      "conditional_rule": null,
       "condition": null,
       "lipschitz": "-",
       "alternative": "",
@@ -636,15 +601,12 @@
       "modifications": [],
       "reason": "The affine induced head permits adding block terms and a reference sum.",
       "source": "https://proceedings.mlr.press/v119/koh20a.html",
-      "publication": "cbm",
       "implementation": "cbm_prob.CBMProbabilities",
-      "coupling": "",
       "components": {
         "h": [
           {
             "key": "attribute-extractor",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -653,7 +615,6 @@
           {
             "key": "affine-head",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -662,7 +623,6 @@
           {
             "key": "coordinate",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -671,7 +631,6 @@
           {
             "key": "identity-presence",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -680,7 +639,6 @@
           {
             "key": "identity-decoder",
             "native": false,
-            "inferred": true,
             "grid": false,
             "absolute": false
           }
@@ -706,6 +664,8 @@
       "decoder": true,
       "recovery": true,
       "rule": "affine",
+      "induced": true,
+      "conditional_rule": null,
       "condition": null,
       "lipschitz": "-",
       "alternative": "",
@@ -721,15 +681,12 @@
       "modifications": [],
       "reason": "Apply the linear part of the induced head to each block and add the shared offset once.",
       "source": "https://proceedings.mlr.press/v280/wang25b.html",
-      "publication": "cbm-zero",
       "implementation": "cbm_zero.CBMZero",
-      "coupling": "matched-terms",
       "components": {
         "h": [
           {
             "key": "layer-extractor",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -738,7 +695,6 @@
           {
             "key": "affine-head",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -747,7 +703,6 @@
           {
             "key": "left-inverse-ae",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -756,7 +711,6 @@
           {
             "key": "identity-presence",
             "native": true,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -765,7 +719,6 @@
           {
             "key": "left-inverse-ae",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -774,7 +727,6 @@
           {
             "key": "class-term",
             "native": true,
-            "inferred": true,
             "grid": false,
             "absolute": false
           }
@@ -783,7 +735,6 @@
           {
             "key": "class-term",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -792,7 +743,6 @@
           {
             "key": "recovery-sum",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -818,6 +768,8 @@
       "decoder": true,
       "recovery": false,
       "rule": "unknown",
+      "induced": false,
+      "conditional_rule": "affine",
       "condition": "mixed-embeddings",
       "lipschitz": "-",
       "alternative": "mixed-embeddings",
@@ -830,15 +782,12 @@
       "modifications": [],
       "reason": "Use the mixed embeddings as the representation and their affine label head, then add the affine terms.",
       "source": "https://arxiv.org/abs/2209.09056",
-      "publication": "cem",
       "implementation": "cem.CEM",
-      "coupling": "",
       "components": {
         "h": [
           {
             "key": "layer-extractor",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -847,7 +796,6 @@
           {
             "key": "suffix-head",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -856,7 +804,6 @@
           {
             "key": "coordinate",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -865,7 +812,6 @@
           {
             "key": "sigmoid-gate",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -874,7 +820,6 @@
           {
             "key": "identity-decoder",
             "native": false,
-            "inferred": true,
             "grid": false,
             "absolute": false
           }
@@ -900,6 +845,8 @@
       "decoder": false,
       "recovery": false,
       "rule": "unknown",
+      "induced": false,
+      "conditional_rule": null,
       "condition": null,
       "lipschitz": "-",
       "alternative": "",
@@ -914,15 +861,12 @@
       "modifications": [],
       "reason": "No sufficient recovery rule established.",
       "source": "https://aclanthology.org/2026.findings-eacl.129/",
-      "publication": "classifsae",
       "implementation": "classifsae.ClassifSAE",
-      "coupling": "",
       "components": {
         "h": [
           {
             "key": "layer-extractor",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -931,7 +875,6 @@
           {
             "key": "suffix-head",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -940,7 +883,6 @@
           {
             "key": "topk-ae",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -949,7 +891,6 @@
           {
             "key": "identity-presence",
             "native": true,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -958,7 +899,6 @@
           {
             "key": "detector-ig",
             "native": true,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -984,6 +924,8 @@
       "decoder": true,
       "recovery": false,
       "rule": "unknown",
+      "induced": false,
+      "conditional_rule": null,
       "condition": null,
       "lipschitz": "L",
       "alternative": "",
@@ -998,15 +940,12 @@
       "modifications": [],
       "reason": "No sufficient recovery rule established.",
       "source": "https://papers.nips.cc/paper_files/paper/2020/file/ecb287ff763c169694f682af52c1f309-Paper.pdf",
-      "publication": "conceptshap",
       "implementation": "conceptshap.ConceptSHAP",
-      "coupling": "",
       "components": {
         "h": [
           {
             "key": "layer-extractor",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -1015,7 +954,6 @@
           {
             "key": "suffix-head",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -1024,7 +962,6 @@
           {
             "key": "similarity-ae",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -1033,7 +970,6 @@
           {
             "key": "similarity-ae",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -1059,6 +995,8 @@
       "decoder": true,
       "recovery": false,
       "rule": "unknown",
+      "induced": false,
+      "conditional_rule": "affine",
       "condition": "affine-head",
       "lipschitz": "L",
       "alternative": "",
@@ -1073,15 +1011,12 @@
       "modifications": [],
       "reason": "Require an affine scalar head on the decoded state and add the affine terms.",
       "source": "https://arxiv.org/abs/2211.10154",
-      "publication": "craft",
       "implementation": "craft.CRAFT",
-      "coupling": "",
       "components": {
         "h": [
           {
             "key": "layer-extractor",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -1090,7 +1025,6 @@
           {
             "key": "suffix-head",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -1099,7 +1033,6 @@
           {
             "key": "nmf",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -1108,7 +1041,6 @@
           {
             "key": "identity-presence",
             "native": true,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -1117,7 +1049,6 @@
           {
             "key": "nmf",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -1126,7 +1057,6 @@
           {
             "key": "sobol",
             "native": true,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -1135,7 +1065,6 @@
           {
             "key": "detector-gradcam",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -1161,6 +1090,8 @@
       "decoder": true,
       "recovery": true,
       "rule": "unknown",
+      "induced": false,
+      "conditional_rule": "conserved",
       "condition": "conservative",
       "lipschitz": "-",
       "alternative": "",
@@ -1177,15 +1108,12 @@
       "modifications": [],
       "reason": "Propagation from the selected output to the channel partition conserves the score up to its offset.",
       "source": "https://doi.org/10.1038/s42256-023-00711-8",
-      "publication": "crp",
       "implementation": "crp.CRP",
-      "coupling": "propagation",
       "components": {
         "h": [
           {
             "key": "layer-extractor",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -1194,7 +1122,6 @@
           {
             "key": "suffix-head",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -1203,7 +1130,6 @@
           {
             "key": "coordinate",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -1212,7 +1138,6 @@
           {
             "key": "spatial-sum",
             "native": true,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -1221,7 +1146,6 @@
           {
             "key": "identity-decoder",
             "native": false,
-            "inferred": true,
             "grid": false,
             "absolute": false
           }
@@ -1230,7 +1154,6 @@
           {
             "key": "lrp",
             "native": true,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -1239,7 +1162,6 @@
           {
             "key": "lrp",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -1248,7 +1170,6 @@
           {
             "key": "recovery-sum",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -1257,7 +1178,6 @@
           {
             "key": "signed-sum",
             "native": true,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -1266,7 +1186,6 @@
           {
             "key": "spatial-sum",
             "native": true,
-            "inferred": true,
             "grid": false,
             "absolute": false
           }
@@ -1275,7 +1194,6 @@
           {
             "key": "signed-sum",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -1284,7 +1202,6 @@
           {
             "key": "spatial-sum",
             "native": false,
-            "inferred": true,
             "grid": false,
             "absolute": false
           }
@@ -1310,6 +1227,8 @@
       "decoder": true,
       "recovery": true,
       "rule": "minimum",
+      "induced": true,
+      "conditional_rule": null,
       "condition": null,
       "lipschitz": "-",
       "alternative": "",
@@ -1324,15 +1243,12 @@
       ],
       "reason": "The minimum of the gated literal truths is the class score.",
       "source": "https://proceedings.mlr.press/v202/barbiero23a.html",
-      "publication": "dcr",
       "implementation": "dcr.DCR",
-      "coupling": "gated-minimum",
       "components": {
         "h": [
           {
             "key": "layer-extractor",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -1341,7 +1257,6 @@
           {
             "key": "suffix-head",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -1350,7 +1265,6 @@
           {
             "key": "coordinate",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -1359,7 +1273,6 @@
           {
             "key": "stored-presence",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -1368,7 +1281,6 @@
           {
             "key": "identity-decoder",
             "native": false,
-            "inferred": true,
             "grid": false,
             "absolute": false
           }
@@ -1377,7 +1289,6 @@
           {
             "key": "dcr-gate",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -1386,7 +1297,6 @@
           {
             "key": "rule-relevance",
             "native": false,
-            "inferred": true,
             "grid": false,
             "absolute": false
           }
@@ -1395,7 +1305,6 @@
           {
             "key": "recovery-min",
             "native": false,
-            "inferred": true,
             "grid": false,
             "absolute": false
           }
@@ -1421,6 +1330,8 @@
       "decoder": true,
       "recovery": true,
       "rule": "affine",
+      "induced": true,
+      "conditional_rule": null,
       "condition": null,
       "lipschitz": "-",
       "alternative": "",
@@ -1436,15 +1347,12 @@
       "modifications": [],
       "reason": "Apply the linear part of the induced head to each block and add the shared offset once.",
       "source": "https://www.ecva.net/papers/eccv_2024/papers_ECCV/papers/09973.pdf",
-      "publication": "dn-cbm",
       "implementation": "dn_cbm.DNCBM",
-      "coupling": "matched-terms",
       "components": {
         "h": [
           {
             "key": "layer-extractor",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -1453,7 +1361,6 @@
           {
             "key": "affine-head",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -1462,7 +1369,6 @@
           {
             "key": "coordinate",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -1471,7 +1377,6 @@
           {
             "key": "identity-presence",
             "native": true,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -1480,7 +1385,6 @@
           {
             "key": "identity-decoder",
             "native": false,
-            "inferred": true,
             "grid": false,
             "absolute": false
           }
@@ -1489,7 +1393,6 @@
           {
             "key": "class-term",
             "native": true,
-            "inferred": true,
             "grid": false,
             "absolute": false
           }
@@ -1498,7 +1401,6 @@
           {
             "key": "class-term",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -1507,7 +1409,6 @@
           {
             "key": "recovery-sum",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -1533,6 +1434,8 @@
       "decoder": true,
       "recovery": false,
       "rule": "unknown",
+      "induced": false,
+      "conditional_rule": "affine",
       "condition": "pre-softmax",
       "lipschitz": "R",
       "alternative": "pre-softmax",
@@ -1545,15 +1448,12 @@
       "modifications": [],
       "reason": "Select a scalar linear logit before softmax and add the affine terms.",
       "source": "https://proceedings.neurips.cc/paper_files/paper/2025/hash/3e59c3d09840b4e40a21a1f2ea771f89-Abstract-Conference.html",
-      "publication": "face",
       "implementation": "face.FACE",
-      "coupling": "",
       "components": {
         "h": [
           {
             "key": "layer-extractor",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -1562,7 +1462,6 @@
           {
             "key": "probability-head",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -1571,7 +1470,6 @@
           {
             "key": "change-coordinates",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -1580,7 +1478,6 @@
           {
             "key": "change-coordinates",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -1606,6 +1503,8 @@
       "decoder": false,
       "recovery": false,
       "rule": "unknown",
+      "induced": false,
+      "conditional_rule": null,
       "condition": null,
       "lipschitz": "-",
       "alternative": "",
@@ -1618,15 +1517,12 @@
       "modifications": [],
       "reason": "No sufficient recovery rule established.",
       "source": "https://arxiv.org/abs/2107.11889",
-      "publication": "gcexplainer",
       "implementation": "gcexplainer.GCExplainer",
-      "coupling": "",
       "components": {
         "h": [
           {
             "key": "layer-extractor",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -1635,7 +1531,6 @@
           {
             "key": "suffix-head",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -1644,7 +1539,6 @@
           {
             "key": "nearest",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -1653,7 +1547,6 @@
           {
             "key": "identity-presence",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -1679,6 +1572,8 @@
       "decoder": true,
       "recovery": false,
       "rule": "transfer",
+      "induced": false,
+      "conditional_rule": null,
       "condition": null,
       "lipschitz": "-",
       "alternative": "",
@@ -1694,15 +1589,12 @@
       "modifications": [],
       "reason": "The affine induced head permits adding block terms and a reference sum.",
       "source": "https://arxiv.org/abs/2603.02025v1",
-      "publication": "graph-cbm",
       "implementation": "graph_cbm.GraphCBM",
-      "coupling": "",
       "components": {
         "h": [
           {
             "key": "layer-extractor",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -1711,7 +1603,6 @@
           {
             "key": "affine-head",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -1720,7 +1611,6 @@
           {
             "key": "coordinate",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -1729,7 +1619,6 @@
           {
             "key": "identity-presence",
             "native": true,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -1738,7 +1627,6 @@
           {
             "key": "identity-decoder",
             "native": false,
-            "inferred": true,
             "grid": false,
             "absolute": false
           }
@@ -1747,7 +1635,6 @@
           {
             "key": "support-scores",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -1773,6 +1660,8 @@
       "decoder": true,
       "recovery": true,
       "rule": "affine",
+      "induced": true,
+      "conditional_rule": null,
       "condition": null,
       "lipschitz": "-",
       "alternative": "",
@@ -1787,15 +1676,12 @@
       "modifications": [],
       "reason": "Apply the linear part of the induced head to each block and add the shared offset once.",
       "source": "https://arxiv.org/abs/2503.18629",
-      "publication": "hu-mcd",
       "implementation": "hu_mcd.HUMCD",
-      "coupling": "matched-terms",
       "components": {
         "h": [
           {
             "key": "layer-extractor",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -1804,7 +1690,6 @@
           {
             "key": "affine-head",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -1813,7 +1698,6 @@
           {
             "key": "subspace",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -1822,7 +1706,6 @@
           {
             "key": "components",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -1831,7 +1714,6 @@
           {
             "key": "class-term",
             "native": true,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -1840,7 +1722,6 @@
           {
             "key": "class-term",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -1849,7 +1730,6 @@
           {
             "key": "recovery-sum",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -1858,7 +1738,6 @@
           {
             "key": "support-scores",
             "native": true,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -1867,7 +1746,6 @@
           {
             "key": "support-scores",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -1893,6 +1771,8 @@
       "decoder": false,
       "recovery": false,
       "rule": "residual",
+      "induced": false,
+      "conditional_rule": null,
       "condition": null,
       "lipschitz": "-",
       "alternative": "",
@@ -1908,15 +1788,12 @@
       "modifications": [],
       "reason": "The published recovery also requires an input-dependent residual.",
       "source": "https://www.ecva.net/papers/eccv_2018/papers_ECCV/papers/Antonio_Torralba_Interpretable_Basis_Decomposition_ECCV_2018_paper.pdf",
-      "publication": "ibd",
       "implementation": "ibd.IBD",
-      "coupling": "omitted-residual",
       "components": {
         "h": [
           {
             "key": "layer-extractor",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -1925,7 +1802,6 @@
           {
             "key": "pooled-head",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -1934,7 +1810,6 @@
           {
             "key": "decision",
             "native": false,
-            "inferred": true,
             "grid": true,
             "absolute": false
           }
@@ -1943,7 +1818,6 @@
           {
             "key": "class-term",
             "native": true,
-            "inferred": true,
             "grid": false,
             "absolute": false
           }
@@ -1952,7 +1826,6 @@
           {
             "key": "class-term",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -1961,7 +1834,6 @@
           {
             "key": "interpolation",
             "native": true,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -1970,7 +1842,6 @@
           {
             "key": "concept-cam",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -1996,6 +1867,8 @@
       "decoder": true,
       "recovery": true,
       "rule": "affine",
+      "induced": true,
+      "conditional_rule": null,
       "condition": null,
       "lipschitz": "R",
       "alternative": "",
@@ -2013,15 +1886,12 @@
       "modifications": [],
       "reason": "Apply the linear part of the induced head to each block and add the shared offset once.",
       "source": "https://doi.org/10.1609/aaai.v35i13.17389",
-      "publication": "ice",
       "implementation": "ice.ICE",
-      "coupling": "matched-terms",
       "components": {
         "h": [
           {
             "key": "layer-extractor",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -2030,7 +1900,6 @@
           {
             "key": "pooled-head",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -2039,7 +1908,6 @@
           {
             "key": "nmf",
             "native": false,
-            "inferred": false,
             "grid": true,
             "absolute": false
           }
@@ -2048,7 +1916,6 @@
           {
             "key": "coverage",
             "native": true,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -2057,7 +1924,6 @@
           {
             "key": "nmf",
             "native": false,
-            "inferred": false,
             "grid": true,
             "absolute": false
           }
@@ -2066,7 +1932,6 @@
           {
             "key": "allocmean",
             "native": true,
-            "inferred": true,
             "grid": false,
             "absolute": false
           }
@@ -2075,7 +1940,6 @@
           {
             "key": "allocmean",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -2084,7 +1948,6 @@
           {
             "key": "recovery-sum",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -2093,7 +1956,6 @@
           {
             "key": "concept-mask",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -2119,6 +1981,8 @@
       "decoder": true,
       "recovery": false,
       "rule": "transfer",
+      "induced": false,
+      "conditional_rule": null,
       "condition": null,
       "lipschitz": "-",
       "alternative": "",
@@ -2134,15 +1998,12 @@
       "modifications": [],
       "reason": "The affine induced head permits adding block terms and a reference sum.",
       "source": "https://arxiv.org/abs/2211.11158",
-      "publication": "labo",
       "implementation": "labo.LaBo",
-      "coupling": "",
       "components": {
         "h": [
           {
             "key": "layer-extractor",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -2151,7 +2012,6 @@
           {
             "key": "affine-head",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -2160,7 +2020,6 @@
           {
             "key": "coordinate",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -2169,7 +2028,6 @@
           {
             "key": "identity-presence",
             "native": true,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -2178,7 +2036,6 @@
           {
             "key": "identity-decoder",
             "native": false,
-            "inferred": true,
             "grid": false,
             "absolute": false
           }
@@ -2204,6 +2061,8 @@
       "decoder": true,
       "recovery": true,
       "rule": "affine",
+      "induced": true,
+      "conditional_rule": null,
       "condition": null,
       "lipschitz": "-",
       "alternative": "",
@@ -2219,15 +2078,12 @@
       "modifications": [],
       "reason": "Apply the linear part of the induced head to each block and add the shared offset once.",
       "source": "https://arxiv.org/abs/2304.06129",
-      "publication": "lf-cbm",
       "implementation": "lf_cbm.LFCBM",
-      "coupling": "matched-terms",
       "components": {
         "h": [
           {
             "key": "layer-extractor",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -2236,7 +2092,6 @@
           {
             "key": "affine-head",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -2245,7 +2100,6 @@
           {
             "key": "coordinate",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -2254,7 +2108,6 @@
           {
             "key": "identity-presence",
             "native": true,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -2263,7 +2116,6 @@
           {
             "key": "identity-decoder",
             "native": false,
-            "inferred": true,
             "grid": false,
             "absolute": false
           }
@@ -2272,7 +2124,6 @@
           {
             "key": "class-term",
             "native": true,
-            "inferred": true,
             "grid": false,
             "absolute": true
           }
@@ -2281,7 +2132,6 @@
           {
             "key": "class-term",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -2290,7 +2140,6 @@
           {
             "key": "recovery-sum",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -2316,6 +2165,8 @@
       "decoder": true,
       "recovery": true,
       "rule": "affine",
+      "induced": true,
+      "conditional_rule": null,
       "condition": null,
       "lipschitz": "-",
       "alternative": "",
@@ -2331,15 +2182,12 @@
       "modifications": [],
       "reason": "Apply the linear part of the induced head to each block and add the shared offset once.",
       "source": "https://openreview.net/forum?id=KxBQPz7HKh",
-      "publication": "mcd",
       "implementation": "mcd.MCD",
-      "coupling": "matched-terms",
       "components": {
         "h": [
           {
             "key": "layer-extractor",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -2348,7 +2196,6 @@
           {
             "key": "pooled-head",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -2357,7 +2204,6 @@
           {
             "key": "subspace",
             "native": false,
-            "inferred": false,
             "grid": true,
             "absolute": false
           }
@@ -2366,7 +2212,6 @@
           {
             "key": "components",
             "native": false,
-            "inferred": false,
             "grid": true,
             "absolute": false
           }
@@ -2375,7 +2220,6 @@
           {
             "key": "allocmean",
             "native": true,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -2384,7 +2228,6 @@
           {
             "key": "allocmean",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -2393,7 +2236,6 @@
           {
             "key": "recovery-sum",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -2402,7 +2244,6 @@
           {
             "key": "norm-map",
             "native": true,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -2411,7 +2252,6 @@
           {
             "key": "concept-cam",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -2437,6 +2277,8 @@
       "decoder": false,
       "recovery": false,
       "rule": "unknown",
+      "induced": false,
+      "conditional_rule": null,
       "condition": null,
       "lipschitz": "-",
       "alternative": "",
@@ -2451,15 +2293,12 @@
       "modifications": [],
       "reason": "No sufficient recovery rule established.",
       "source": "https://transformer-circuits.pub/2023/monosemantic-features/index.html",
-      "publication": "mlp-sae",
       "implementation": "mlp_sae.MLPSAE",
-      "coupling": "",
       "components": {
         "h": [
           {
             "key": "layer-extractor",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -2468,7 +2307,6 @@
           {
             "key": "suffix-head",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -2477,7 +2315,6 @@
           {
             "key": "sparseae",
             "native": false,
-            "inferred": false,
             "grid": true,
             "absolute": false
           }
@@ -2486,7 +2323,6 @@
           {
             "key": "replicate",
             "native": true,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -2512,6 +2348,8 @@
       "decoder": false,
       "recovery": false,
       "rule": "unknown",
+      "induced": false,
+      "conditional_rule": null,
       "condition": null,
       "lipschitz": "-",
       "alternative": "",
@@ -2526,15 +2364,12 @@
       "modifications": [],
       "reason": "No sufficient recovery rule established.",
       "source": "https://arxiv.org/abs/1801.03454",
-      "publication": "net2vec",
       "implementation": "net2vec.Net2Vec",
-      "coupling": "",
       "components": {
         "h": [
           {
             "key": "layer-extractor",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -2543,7 +2378,6 @@
           {
             "key": "suffix-head",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -2552,7 +2386,6 @@
           {
             "key": "segment-probe",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -2561,7 +2394,6 @@
           {
             "key": "concept-mask",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -2587,6 +2419,8 @@
       "decoder": false,
       "recovery": false,
       "rule": "unknown",
+      "induced": false,
+      "conditional_rule": null,
       "condition": null,
       "lipschitz": "-",
       "alternative": "",
@@ -2601,15 +2435,12 @@
       "modifications": [],
       "reason": "No sufficient recovery rule established.",
       "source": "https://arxiv.org/abs/1704.05796",
-      "publication": "network-dissection",
       "implementation": "network_dissection.NetworkDissection",
-      "coupling": "",
       "components": {
         "h": [
           {
             "key": "layer-extractor",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -2618,7 +2449,6 @@
           {
             "key": "suffix-head",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -2627,7 +2457,6 @@
           {
             "key": "coordinate",
             "native": false,
-            "inferred": false,
             "grid": true,
             "absolute": false
           }
@@ -2636,7 +2465,6 @@
           {
             "key": "concept-mask",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -2662,6 +2490,8 @@
       "decoder": true,
       "recovery": false,
       "rule": "transfer",
+      "induced": false,
+      "conditional_rule": null,
       "condition": null,
       "lipschitz": "-",
       "alternative": "",
@@ -2676,15 +2506,12 @@
       "modifications": [],
       "reason": "The affine induced head permits adding block terms and a reference sum.",
       "source": "https://openreview.net/forum?id=nA5AZ8CEyow",
-      "publication": "pcbm",
       "implementation": "pcbm.PCBM",
-      "coupling": "",
       "components": {
         "h": [
           {
             "key": "layer-extractor",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -2693,7 +2520,6 @@
           {
             "key": "affine-head",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -2702,7 +2528,6 @@
           {
             "key": "coordinate",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -2711,7 +2536,6 @@
           {
             "key": "identity-decoder",
             "native": false,
-            "inferred": true,
             "grid": false,
             "absolute": false
           }
@@ -2737,6 +2561,8 @@
       "decoder": false,
       "recovery": false,
       "rule": "unknown",
+      "induced": false,
+      "conditional_rule": null,
       "condition": null,
       "lipschitz": "-",
       "alternative": "",
@@ -2749,15 +2575,12 @@
       "modifications": [],
       "reason": "No sufficient recovery rule established.",
       "source": "https://openreview.net/forum?id=nA5AZ8CEyow",
-      "publication": "pcbm",
       "implementation": "pcbm_h.HybridPCBM",
-      "coupling": "",
       "components": {
         "h": [
           {
             "key": "layer-extractor",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -2766,7 +2589,6 @@
           {
             "key": "affine-head",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -2775,7 +2597,6 @@
           {
             "key": "coordinate",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -2801,6 +2622,8 @@
       "decoder": true,
       "recovery": true,
       "rule": "pooled",
+      "induced": true,
+      "conditional_rule": null,
       "condition": null,
       "lipschitz": "-",
       "alternative": "pooled",
@@ -2815,15 +2638,12 @@
       "modifications": [],
       "reason": "The head uses pooled responses with the same weights and reference sum.",
       "source": "https://openaccess.thecvf.com/content/CVPR2023/html/Nauta_PIP-Net_Patch-Based_Intuitive_Prototypes_for_Interpretable_Image_Classification_CVPR_2023_paper.html",
-      "publication": "pipnet",
       "implementation": "pipnet.PIPNet",
-      "coupling": "matched-terms",
       "components": {
         "h": [
           {
             "key": "layer-extractor",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -2832,7 +2652,6 @@
           {
             "key": "max-pooled-head",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -2841,7 +2660,6 @@
           {
             "key": "coordinate",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -2850,7 +2668,6 @@
           {
             "key": "occurrence",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -2859,7 +2676,6 @@
           {
             "key": "identity-decoder",
             "native": false,
-            "inferred": true,
             "grid": false,
             "absolute": false
           }
@@ -2868,7 +2684,6 @@
           {
             "key": "class-term",
             "native": true,
-            "inferred": true,
             "grid": false,
             "absolute": false
           }
@@ -2877,7 +2692,6 @@
           {
             "key": "class-term",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -2886,7 +2700,6 @@
           {
             "key": "recovery-sum",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -2895,7 +2708,6 @@
           {
             "key": "interpolation",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -2921,6 +2733,8 @@
       "decoder": true,
       "recovery": false,
       "rule": "transfer",
+      "induced": false,
+      "conditional_rule": null,
       "condition": null,
       "lipschitz": "-",
       "alternative": "",
@@ -2936,15 +2750,12 @@
       "modifications": [],
       "reason": "The affine induced head permits adding block terms and a reference sum.",
       "source": "https://ojs.aaai.org/index.php/AAAI/article/view/20898",
-      "publication": "protgnn",
       "implementation": "protgnn.ProtGNN",
-      "coupling": "",
       "components": {
         "h": [
           {
             "key": "layer-extractor",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -2953,7 +2764,6 @@
           {
             "key": "affine-head",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -2962,7 +2772,6 @@
           {
             "key": "coordinate",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -2971,7 +2780,6 @@
           {
             "key": "identity-presence",
             "native": true,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -2980,7 +2788,6 @@
           {
             "key": "identity-decoder",
             "native": false,
-            "inferred": true,
             "grid": false,
             "absolute": false
           }
@@ -3006,6 +2813,8 @@
       "decoder": true,
       "recovery": true,
       "rule": "pooled",
+      "induced": true,
+      "conditional_rule": null,
       "condition": null,
       "lipschitz": "-",
       "alternative": "pooled",
@@ -3021,15 +2830,12 @@
       "modifications": [],
       "reason": "The head uses pooled responses with the same weights and reference sum.",
       "source": "https://proceedings.neurips.cc/paper/2019/hash/adf7ee2dcf142b0e11888e72b43fcb75-Abstract.html",
-      "publication": "protopnet",
       "implementation": "protopnet.ProtoPNet",
-      "coupling": "matched-terms",
       "components": {
         "h": [
           {
             "key": "layer-extractor",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -3038,7 +2844,6 @@
           {
             "key": "max-pooled-head",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -3047,7 +2852,6 @@
           {
             "key": "coordinate",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -3056,7 +2860,6 @@
           {
             "key": "occurrence",
             "native": true,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -3065,7 +2868,6 @@
           {
             "key": "identity-decoder",
             "native": false,
-            "inferred": true,
             "grid": false,
             "absolute": false
           }
@@ -3074,7 +2876,6 @@
           {
             "key": "class-term",
             "native": true,
-            "inferred": true,
             "grid": false,
             "absolute": false
           }
@@ -3083,7 +2884,6 @@
           {
             "key": "class-term",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -3092,7 +2892,6 @@
           {
             "key": "recovery-sum",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -3101,7 +2900,6 @@
           {
             "key": "interpolation",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -3127,6 +2925,8 @@
       "decoder": true,
       "recovery": true,
       "rule": "pooled",
+      "induced": true,
+      "conditional_rule": null,
       "condition": null,
       "lipschitz": "-",
       "alternative": "pooled",
@@ -3142,15 +2942,12 @@
       "modifications": [],
       "reason": "The head uses pooled responses with the same weights and reference sum.",
       "source": "https://www.ecva.net/papers/eccv_2022/papers_ECCV/html/3240_ECCV_2022_paper.php",
-      "publication": "protopool",
       "implementation": "protopool.ProtoPool",
-      "coupling": "matched-terms",
       "components": {
         "h": [
           {
             "key": "layer-extractor",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -3159,7 +2956,6 @@
           {
             "key": "focal-head",
             "native": false,
-            "inferred": true,
             "grid": false,
             "absolute": false
           }
@@ -3168,7 +2964,6 @@
           {
             "key": "coordinate",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -3177,7 +2972,6 @@
           {
             "key": "focal-score",
             "native": true,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -3186,7 +2980,6 @@
           {
             "key": "identity-decoder",
             "native": false,
-            "inferred": true,
             "grid": false,
             "absolute": false
           }
@@ -3195,7 +2988,6 @@
           {
             "key": "class-term",
             "native": true,
-            "inferred": true,
             "grid": false,
             "absolute": false
           }
@@ -3204,7 +2996,6 @@
           {
             "key": "class-term",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -3213,7 +3004,6 @@
           {
             "key": "recovery-sum",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -3222,7 +3012,6 @@
           {
             "key": "interpolation",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -3248,6 +3037,8 @@
       "decoder": true,
       "recovery": false,
       "rule": "unknown",
+      "induced": false,
+      "conditional_rule": null,
       "condition": null,
       "lipschitz": "-",
       "alternative": "",
@@ -3260,15 +3051,12 @@
       "modifications": [],
       "reason": "No sufficient recovery rule established.",
       "source": "https://arxiv.org/abs/2012.02046",
-      "publication": "prototree",
       "implementation": "prototree.ProtoTree",
-      "coupling": "",
       "components": {
         "h": [
           {
             "key": "layer-extractor",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -3277,7 +3065,6 @@
           {
             "key": "suffix-head",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -3286,7 +3073,6 @@
           {
             "key": "coordinate",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -3295,7 +3081,6 @@
           {
             "key": "identity-presence",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -3304,7 +3089,6 @@
           {
             "key": "identity-decoder",
             "native": false,
-            "inferred": true,
             "grid": false,
             "absolute": false
           }
@@ -3313,7 +3097,6 @@
           {
             "key": "interpolation",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -3339,6 +3122,8 @@
       "decoder": true,
       "recovery": false,
       "rule": "unknown",
+      "induced": false,
+      "conditional_rule": "affine",
       "condition": "affine-head",
       "lipschitz": "L",
       "alternative": "",
@@ -3353,15 +3138,12 @@
       "modifications": [],
       "reason": "Require an affine scalar head on the decoded state and add the affine terms.",
       "source": "https://transformer-circuits.pub/2024/scaling-monosemanticity/index.html",
-      "publication": "residual-sae",
       "implementation": "residual_sae.ResidualSAE",
-      "coupling": "",
       "components": {
         "h": [
           {
             "key": "layer-extractor",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -3370,7 +3152,6 @@
           {
             "key": "suffix-head",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -3379,7 +3160,6 @@
           {
             "key": "sparseae",
             "native": false,
-            "inferred": false,
             "grid": true,
             "absolute": false
           }
@@ -3388,7 +3168,6 @@
           {
             "key": "sparseae",
             "native": false,
-            "inferred": false,
             "grid": true,
             "absolute": false
           }
@@ -3397,7 +3176,6 @@
           {
             "key": "replicate",
             "native": true,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -3423,6 +3201,8 @@
       "decoder": true,
       "recovery": false,
       "rule": "unknown",
+      "induced": false,
+      "conditional_rule": "affine",
       "condition": "affine-head",
       "lipschitz": "L",
       "alternative": "",
@@ -3437,15 +3217,12 @@
       "modifications": [],
       "reason": "Require an affine scalar head on the decoded state and add the affine terms.",
       "source": "https://arxiv.org/abs/2606.06333",
-      "publication": "sasa",
       "implementation": "sasa.SASA",
-      "coupling": "",
       "components": {
         "h": [
           {
             "key": "layer-extractor",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -3454,7 +3231,6 @@
           {
             "key": "suffix-head",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -3463,7 +3239,6 @@
           {
             "key": "group-ae",
             "native": false,
-            "inferred": false,
             "grid": true,
             "absolute": false
           }
@@ -3472,7 +3247,6 @@
           {
             "key": "group-ae",
             "native": false,
-            "inferred": false,
             "grid": true,
             "absolute": false
           }
@@ -3481,7 +3255,6 @@
           {
             "key": "norm-map",
             "native": true,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -3507,6 +3280,8 @@
       "decoder": true,
       "recovery": true,
       "rule": "affine",
+      "induced": true,
+      "conditional_rule": null,
       "condition": null,
       "lipschitz": "-",
       "alternative": "",
@@ -3522,15 +3297,12 @@
       "modifications": [],
       "reason": "Apply the linear part of the induced head to each block and add the shared offset once.",
       "source": "https://openreview.net/forum?id=PMO30TLI4l",
-      "publication": "selective-cbm",
       "implementation": "selective_cbm.SelectiveCBM",
-      "coupling": "matched-terms",
       "components": {
         "h": [
           {
             "key": "layer-extractor",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -3539,7 +3311,6 @@
           {
             "key": "affine-head",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -3548,7 +3319,6 @@
           {
             "key": "coordinate",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -3557,7 +3327,6 @@
           {
             "key": "identity-presence",
             "native": true,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -3566,7 +3335,6 @@
           {
             "key": "identity-decoder",
             "native": false,
-            "inferred": true,
             "grid": false,
             "absolute": false
           }
@@ -3575,7 +3343,6 @@
           {
             "key": "class-term",
             "native": true,
-            "inferred": false,
             "grid": false,
             "absolute": true
           }
@@ -3584,7 +3351,6 @@
           {
             "key": "class-term",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -3593,7 +3359,6 @@
           {
             "key": "recovery-sum",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -3619,6 +3384,8 @@
       "decoder": true,
       "recovery": true,
       "rule": "paired",
+      "induced": true,
+      "conditional_rule": null,
       "condition": null,
       "lipschitz": "-",
       "alternative": "",
@@ -3634,15 +3401,12 @@
       "modifications": [],
       "reason": "The score sums the products of the paired factors.",
       "source": "https://proceedings.neurips.cc/paper_files/paper/2018/file/3e9f0fc9b2f89e043bc6233994dfcf76-Paper.pdf",
-      "publication": "senn",
       "implementation": "senn.SENN",
-      "coupling": "paired-products",
       "components": {
         "h": [
           {
             "key": "layer-extractor",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -3651,7 +3415,6 @@
           {
             "key": "suffix-head",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -3660,7 +3423,6 @@
           {
             "key": "coordinate",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -3669,7 +3431,6 @@
           {
             "key": "coordinate",
             "native": true,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -3678,7 +3439,6 @@
           {
             "key": "identity-decoder",
             "native": false,
-            "inferred": true,
             "grid": false,
             "absolute": false
           }
@@ -3687,7 +3447,6 @@
           {
             "key": "class-coefficient",
             "native": true,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -3696,7 +3455,6 @@
           {
             "key": "paired-contribution",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -3705,7 +3463,6 @@
           {
             "key": "recovery-product",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -3731,6 +3488,8 @@
       "decoder": false,
       "recovery": false,
       "rule": "unknown",
+      "induced": false,
+      "conditional_rule": null,
       "condition": null,
       "lipschitz": "-",
       "alternative": "",
@@ -3747,15 +3506,12 @@
       ],
       "reason": "No sufficient recovery rule established.",
       "source": "https://proceedings.mlr.press/v80/kim18d.html",
-      "publication": "tcav",
       "implementation": "tcav.TCAV",
-      "coupling": "",
       "components": {
         "h": [
           {
             "key": "layer-extractor",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -3764,7 +3520,6 @@
           {
             "key": "suffix-head",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -3773,7 +3528,6 @@
           {
             "key": "decision",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }
@@ -3782,7 +3536,6 @@
           {
             "key": "indicator",
             "native": false,
-            "inferred": true,
             "grid": false,
             "absolute": false
           }
@@ -3791,14 +3544,12 @@
           {
             "key": "density-sensitivity",
             "native": true,
-            "inferred": false,
             "grid": false,
             "absolute": false
           },
           {
             "key": "positive-sensitivity",
             "native": false,
-            "inferred": false,
             "grid": false,
             "absolute": false
           }

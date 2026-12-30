@@ -5,21 +5,21 @@ import torch
 from cxai_demos.index import VARIANTS
 
 from cxai import explain
-from cxai.catalogue.detectors import RuleGate
-from cxai.catalogue.dictionaries import (
+from cxai.components.detectors import RuleGate
+from cxai.components.dictionaries import (
     SimilarityDictionary,
     Subspaces,
     largest_indices,
     predictive_dictionary_loss,
 )
-from cxai.catalogue.rules import (
+from cxai.components.rules import (
     grouped_shapley,
     max_allocation,
     region_shapley,
     relative,
     shapley,
 )
-from cxai.catalogue.spatial import RegionReplacement
+from cxai.components.spatial import RegionReplacement
 
 cases = {c.id: c for c in VARIANTS}
 
@@ -171,7 +171,7 @@ def test_classifsae_reference_matches_surrounding_context():
 
 
 def test_variable_group_widths_decode_without_padding_artifacts():
-    from cxai.catalogue.dictionaries import GroupDictionary
+    from cxai.components.dictionaries import GroupDictionary
 
     basis = torch.eye(3)
     groups = (basis[:1], basis[1:])

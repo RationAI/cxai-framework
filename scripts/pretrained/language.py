@@ -3,7 +3,7 @@
 from functools import lru_cache
 import torch
 
-from cxai.catalogue.dictionaries import SparseDictionary
+from cxai.components.dictionaries import SparseDictionary
 from cxai.methods.residual_sae import ResidualSAE
 
 

@@ -7,12 +7,12 @@ from typing import Annotated, TypeAlias
 import torch
 from torch import Tensor
 
-from cxai.catalogue.definitions import OnInputs, Parameter
-from cxai.catalogue.detectors import density_sensitivity
-from cxai.catalogue.fitting import fit_separators
-from cxai.catalogue.model import Layer
-from cxai.catalogue.spatial import stack_concepts
-from cxai.catalogue.vector import (
+from cxai.components.definitions import OnInputs, Parameter
+from cxai.components.detectors import density_sensitivity
+from cxai.components.fitting import fit_separators
+from cxai.components.model import Layer
+from cxai.components.spatial import stack_concepts
+from cxai.components.vector import (
     AffineProbes,
     Suffix,
     positive_decision,
@@ -20,28 +20,29 @@ from cxai.catalogue.vector import (
     score_gradient,
 )
 from cxai.framework import Realization
+from cxai.spaces import Space
 
-X: TypeAlias = Annotated[Tensor, "IM", "image in the feature extractor’s input layout"]
-Z: TypeAlias = Annotated[Tensor, "VEC", "selected latent vector (d,)"]
-Y: TypeAlias = Annotated[Tensor, "LOG", "selected class logit, scalar ()"]
-V: TypeAlias = Annotated[Tensor, "R", "one signed separator distance, scalar ()"]
+X: TypeAlias = Annotated[
+    Tensor, Space.IMAGE, "image in the feature extractor’s input layout"
+]
+Z: TypeAlias = Annotated[Tensor, Space.VECTOR, "selected latent vector (d,)"]
+Y: TypeAlias = Annotated[Tensor, Space.LOGIT, "selected class logit, scalar ()"]
+V: TypeAlias = Annotated[Tensor, Space.REAL, "one signed separator distance, scalar ()"]
 W: TypeAlias = Annotated[Tensor, V, "k signed separator distances (k,)"]
 
 
 class TCAV(Realization[X, Z, Y, W]):
-    r"""TCAV.
+    """TCAV.
 
-    Reference:
-        https://proceedings.mlr.press/v80/kim18d.html
+    TCAV uses oriented unit normals and normalized intercepts.
+    Presence tests for a positive margin. Relevance tests whether the directional
+    derivative of the score along the normal is positive.
+    Averaging the latter over a class gives the cohort score. Neither test defines
+    a decomposition of the logit.
 
-    Family:
-        Supervised post hoc
+    Family: Supervised post hoc
 
-    Description:
-        TCAV uses oriented unit normals $v_i$ and normalized intercepts $b_i$.
-        Presence tests $v_i^\top z+b_i>0$. Relevance tests $\nabla g(z)^\top v_i>0$.
-        Averaging the latter over a class gives the cohort score. Neither test defines
-        a decomposition of the logit.
+    Citation: <https://proceedings.mlr.press/v80/kim18d.html>
     """
 
     h = Parameter(Layer)

@@ -5,14 +5,14 @@ from functools import partial
 
 from torch import Tensor
 
-from cxai.catalogue.cluster import Occlusion, designated_support
-from cxai.catalogue.definitions import OnInputs
-from cxai.catalogue.model import reference_sum_at
-from cxai.catalogue.positions import last, position_response
-from cxai.catalogue.spatial import (
+from cxai.components.cluster import Occlusion, designated_support
+from cxai.components.definitions import OnInputs
+from cxai.components.model import reference_sum_at
+from cxai.components.positions import last, position_response
+from cxai.components.spatial import (
     spatial_sum,
 )
-from cxai.catalogue.vector import ProbeReconstruction
+from cxai.components.vector import ProbeReconstruction
 from cxai.extensions import extension
 from cxai.extensions.compositions import relevance
 from cxai.methods.gcexplainer import GCExplainer

@@ -2,13 +2,7 @@
 
 Fit a concept-based explanation to a PyTorch model, inspect the components it supplies, and reuse those components in your own method. The library separates the model's original prediction, the prediction induced by a concept representation, and the score recovered from its attributions.
 
-**[View the presentation](https://raw.githack.com/RationAI/cxai-framework/refs/heads/demo/agent-explanations/docs/index.html) · [Jump to the demo](https://raw.githack.com/RationAI/cxai-framework/refs/heads/demo/agent-explanations/docs/index.html#tour/1)**
-
-On your first visit, choose **Open the page** if the host shows an external content notice. The tour has 23 examples. Use the menu at the bottom to jump between datasets. **Why this example?** explains what to look for and links related examples.
-
-Compare [ICE and MCD on the same zebra](https://raw.githack.com/RationAI/cxai-framework/refs/heads/demo/agent-explanations/docs/index.html#demo/imagenet/resnet50/ice/0), [two classifiers that misidentify a bird](https://raw.githack.com/RationAI/cxai-framework/refs/heads/demo/agent-explanations/docs/index.html#demo/cub/lf_cbm/terms/53), or [different GPT-2 layers on the same passage](https://raw.githack.com/RationAI/cxai-framework/refs/heads/demo/agent-explanations/docs/index.html#demo/language/gpt2/7/0). Open **Show evidence → Explanation steps** to inspect the reference examples, prompts and replies. The online gallery replays recorded predictions and agent calls.
-
-**[Run pretrained models locally](docs/live-inference.md)** to upload photographs or edit a text prefix. Compare ICE, MCD, CRAFT and CRP for a selected ImageNet logit, inspect a named concept bottleneck, or switch between 13 residual autoencoders on GPT-2.
+[Documentation](https://raw.githack.com/RationAI/cxai-framework/refs/heads/gh-pages/index.html) · [Methods](https://raw.githack.com/RationAI/cxai-framework/refs/heads/gh-pages/methods.html) · [Guarantees](paper/generated/guarantees.csv) · [Worked examples](examples)
 
 ## Installation
 
@@ -20,27 +14,16 @@ uv sync
 
 Select the project's `.venv` kernel in VS Code, or run `uv run python -m jupyterlab examples/compose.ipynb`.
 
-## Reproduce the paper or run a study
-
-```sh
-uv run python paper/build.py --check --verify
-uv run cxai-study --digits --ice-presence mean --check-maps --output build/digits
-```
-
-Compare [all 39 method classes and their guarantees](docs/methods.md). [Reproduce the ICML tables](paper/README.md) from executable method declarations and theorem checks. [Run your own experiment](experiments/study.md) on photographs or a custom model, save the fitted components and export per-input measurements and LaTeX tables. Use a fresh output directory for each run.
-
-## Start here
-
-- [Build an explanation](examples/compose.ipynb) trains a small classifier on handwritten digits. Fit ICE, MCD and TCAV, build a PCA explanation, and change how a concept mask is read.
-- [Edit the examples](examples/review.ipynb) runs the explorer’s examples in Python.
-- [End-user explanations](src/cxai/agents) separates concept naming, observation, reading, writing and score recovery. Run the [text example](examples/cxai_demos/end_user.py) with `uv run python -m cxai_demos.end_user`.
-
 ## Fit, compose and evaluate
+
+Run `uv run python examples/fit_digits.py` for a complete [ICE and MCD comparison](examples/fit_digits.py).
+It trains a small classifier locally, fits both explanations to the logit for 3
+and evaluates score recovery on held-out digits. The dataset ships with scikit-learn.
 
 ```python
 from cxai import Realization, evaluate, explain, guarantees
-from cxai.catalogue import fit_pca, spatial_mean
-from cxai.constructions import AffineAttribution, FromLocalization
+from cxai.components import fit_pca, spatial_mean
+from cxai.extensions.recipes import AffineAttribution, FromLocalization
 from cxai.methods import ICE
 from cxai_demos.training import train_digits
 
@@ -52,7 +35,7 @@ print(explain(coverage, run.test[0])["c"])
 pca = Realization(
     model=run.model,
     autoencoder=fit_pca(run.model.latent(run.target_images), k=3),
-    constructions=(AffineAttribution(),),
+    recipes=(AffineAttribution(),),
 )
 for method in (ice, pca):
     print(method.components().keys())
@@ -60,12 +43,45 @@ for method in (ice, pca):
     print(evaluate(method, run.test))
 ```
 
-[Library guide](docs/library.md) · [Experiments](experiments/README.md) · [Catalogue](docs/catalogue.md) · [Method tables](docs/results.md)
+## Examples
 
-## Worked examples
+- [Build an explanation](examples/compose.ipynb) trains a small classifier on handwritten digits. Fit ICE, MCD and TCAV, build a PCA explanation, and change how a concept mask is read.
+- [Edit the examples](examples/review.ipynb) runs the explorer’s examples in Python.
+- [End-user explanations](src/cxai/agents) separates concept naming, observation, reading, writing and score recovery. Run the [text example](examples/cxai_demos/end_user.py) with `uv run python -m cxai_demos.end_user`.
 
 [Vehicle classification](examples/vehicles/worked_instances.ipynb) · [Next-token prediction](examples/text/worked_instances.ipynb) · [Graph classification](examples/graphs/worked_instances.ipynb)
 
-The demo combines toy examples with trained classifiers. Rebuild it with `uv run python scripts/meeting.py`. The fitting API covers ICE, MCD, TCAV, CRAFT, PCA and sparse autoencoders. The demo's optional extensions include additional demonstration choices beyond the paper's constructions.
+## Experiments and paper tables
 
-Run `uv run cxai-run mcd` to print one example or add `--extended` for its extension. Run `uv run pytest -q` for the tests and `uv run python scripts/build_docs.py` to refresh the generated tables and exported notebook configurations.
+The fitting API covers ICE, MCD, TCAV, CRAFT, PCA and sparse autoencoders.
+
+```sh
+uv run python paper/build.py --check --verify
+uv run cxai-study --digits --ice-presence mean --check-maps --output build/digits
+```
+
+Compare [all 39 method classes and their guarantees](paper/generated/guarantees.csv). [Reproduce the ICML tables](paper/README.md) from executable method declarations and theorem checks. [Run your own experiment](experiments/study.md) on photographs or a custom model, save the fitted components and export per-input measurements and LaTeX tables. Use a fresh output directory for each run.
+
+Run `uv run cxai-run mcd` to print one example or add `--extended` for its extension. Run `uv run pytest -q` for the tests.
+
+## Documentation
+
+MkDocs and mkdocstrings render the [guide](docs/reference/index.md) and the Python API.
+Build the static site in `site/` or preview it locally.
+
+~~~sh
+uv run --group docs mkdocs build --strict
+uv run --group docs mkdocs serve
+~~~
+
+## Interactive demo
+
+**[View the presentation](https://raw.githack.com/RationAI/cxai-framework/refs/heads/demo/agent-explanations/docs/index.html) · [Jump to the demo](https://raw.githack.com/RationAI/cxai-framework/refs/heads/demo/agent-explanations/docs/index.html#tour/1)**
+
+On your first visit, choose **Open the page** if the host shows an external content notice. The tour has 23 examples. Use the menu at the bottom to jump between datasets. **Why this example?** explains what to look for and links related examples.
+
+Compare [ICE and MCD on the same zebra](https://raw.githack.com/RationAI/cxai-framework/refs/heads/demo/agent-explanations/docs/index.html#demo/imagenet/resnet50/ice/0), [two classifiers that misidentify a bird](https://raw.githack.com/RationAI/cxai-framework/refs/heads/demo/agent-explanations/docs/index.html#demo/cub/lf_cbm/terms/53), or [different GPT-2 layers on the same passage](https://raw.githack.com/RationAI/cxai-framework/refs/heads/demo/agent-explanations/docs/index.html#demo/language/gpt2/7/0). Open **Show evidence → Explanation steps** to inspect the reference examples, prompts and replies. The online gallery replays recorded predictions and agent calls.
+
+**[Run pretrained models locally](docs/live-inference.md)** to upload photographs or edit a text prefix. Compare ICE, MCD, CRAFT and CRP for a selected ImageNet logit, inspect a named concept bottleneck, or switch between 13 residual autoencoders on GPT-2.
+
+Rebuild the demo with `uv run python scripts/meeting.py`. Some demo extensions go beyond the paper.

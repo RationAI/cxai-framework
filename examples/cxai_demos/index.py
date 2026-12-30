@@ -9,6 +9,7 @@ from cxai.review.specifications import specification
 from cxai_demos import graph_review, image_review, sequence_review
 from cxai_demos.datasets import graphs, text, vehicles
 from cxai_demos.graph_instances import extend_graph_gcexplainer, graph_gcexplainer
+from cxai_demos.references import doc_field
 from cxai_demos.review_extensions import extended
 from cxai_demos.text_instances import (
     extend_text_axbench,
@@ -40,16 +41,12 @@ class Variant:
 
     @property
     def paper(self):
-        return specification(self.id).source
+        return doc_field(specification(self.id).method, "Citation")
 
     @property
     def family(self):
-        return {
-            "AS": "supervised-ante",
-            "AU": "unsupervised-ante",
-            "PS": "supervised-post",
-            "PU": "unsupervised-post",
-        }[specification(self.id).family]
+        family = doc_field(specification(self.id).method, "Family")
+        return family.lower().removesuffix(" hoc").replace(" ", "-")
 
     def for_image_class(self, name: str):
         if self.domain != "vehicles":
@@ -84,18 +81,6 @@ class Variant:
             extend=extension,
             text_target=target,
         )
-
-    @property
-    def reference_link(self):
-        factory = self.make.func if isinstance(self.make, partial) else self.make
-        if factory.__module__ in (
-            image_review.__name__,
-            sequence_review.__name__,
-            graph_review.__name__,
-        ):
-            return f"../src/cxai/methods/{self.id.replace('-', '_')}.py"
-        anchor = self.name.lower().replace(" ", "-")
-        return f"../examples/{self.domain}/worked_instances.ipynb#{anchor}"
 
 
 def image():

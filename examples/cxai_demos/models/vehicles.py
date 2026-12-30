@@ -5,8 +5,8 @@ from typing import Annotated, TypeAlias
 import torch
 from torch import Tensor
 
-from cxai.catalogue.channels import AffineHead
-from cxai.catalogue.spatial import GAP
+from cxai.components.channels import AffineHead
+from cxai.components.spatial import GAP
 from cxai_demos.datasets.vehicles import COLORS, CONCEPTS, DTYPE, X
 from cxai.framework import Decomposition
 

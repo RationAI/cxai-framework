@@ -10,7 +10,7 @@ from PIL import Image
 import torch
 from torch.nn.functional import normalize
 
-from cxai.catalogue.fitting import fit_nmf, fit_subspaces
+from cxai.components.fitting import fit_nmf, fit_subspaces
 from .vision import backbone, load
 
 ARCHIVE = "imagenetv2-matched-frequency.tar.gz"

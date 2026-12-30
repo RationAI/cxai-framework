@@ -4,9 +4,9 @@ from functools import partial
 
 from torch import Tensor
 
-from cxai.catalogue.definitions import OnInputs
-from cxai.catalogue.spatial import RegionReplacement, capped_sum, spatial_sum
-from cxai.catalogue.vector import IntegratedGradients, ProbeReconstruction
+from cxai.components.definitions import OnInputs
+from cxai.components.spatial import RegionReplacement, capped_sum, spatial_sum
+from cxai.components.vector import IntegratedGradients, ProbeReconstruction
 from cxai.extensions import extension
 from cxai.extensions.compositions import relevance
 from cxai.methods.tcav import TCAV

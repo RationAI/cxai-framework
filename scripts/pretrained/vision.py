@@ -5,7 +5,7 @@ from functools import lru_cache
 
 import torch
 
-from cxai.catalogue.channels import AffineHead
+from cxai.components.channels import AffineHead
 from cxai.methods.lf_cbm import LFCBM
 from meeting_birds import localize, png
 from pretrained_assets import CLIP_SHA

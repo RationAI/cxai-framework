@@ -8,28 +8,29 @@ from typing import Annotated, TypeAlias
 import torch
 from torch import Tensor
 
-from cxai.catalogue.channels import AffineHead
-from cxai.catalogue.definitions import OnInputs, Parameter, realization
-from cxai.catalogue.detectors import detector_cam
-from cxai.catalogue.fitting import fit_nmf
-from cxai.catalogue.model import Layer
-from cxai.catalogue.positions import identity_readout
-from cxai.catalogue.rules import sobol
-from cxai.catalogue.spatial import GAP, NMF
-from cxai.catalogue.vector import Suffix
+from cxai.components.channels import AffineHead
+from cxai.components.definitions import OnInputs, Parameter
+from cxai.components.detectors import detector_cam
+from cxai.components.fitting import fit_nmf
+from cxai.components.positions import identity_readout
+from cxai.components.rules import sobol
+from cxai.components.spatial import GAP, NMF
+from cxai.components.vector import Suffix
 from cxai.framework import Realization
 from cxai.methods._parts import image_fields
+from cxai.spaces import Space
 
-X: TypeAlias = Annotated[Tensor, "IM", "RGB image (height, width, 3)"]
-Z: TypeAlias = Annotated[Tensor, "NON", "pooled nonnegative feature vector"]
-Y: TypeAlias = Annotated[Tensor, "LOG", "selected class logit, scalar ()"]
-V: TypeAlias = Annotated[Tensor, "N", "nonnegative coefficient"]
+X: TypeAlias = Annotated[Tensor, Space.IMAGE, "RGB image (height, width, 3)"]
+Z: TypeAlias = Annotated[
+    Tensor, Space.NONNEGATIVE_VECTOR, "pooled nonnegative feature vector"
+]
+Y: TypeAlias = Annotated[Tensor, Space.LOGIT, "selected class logit, scalar ()"]
+V: TypeAlias = Annotated[Tensor, Space.NONNEGATIVE, "nonnegative coefficient"]
 W: TypeAlias = Annotated[
     Tensor, V, "product of k blocks on the final axis (nonnegative coefficient)"
 ]
 
 
-@realization(Layer)
 @dataclass(frozen=True)
 class PooledLayer:
     features: Callable
@@ -39,19 +40,16 @@ class PooledLayer:
 
 
 class CRAFT(Realization[X, Z, Y, W]):
-    r"""CRAFT.
+    """CRAFT.
 
-    Reference:
-        https://arxiv.org/abs/2211.10154
+    CRAFT encodes a pooled vector by nonnegative least squares.
+    The decoder sums the dictionary rows weighted by their coefficients.
+    Sobol indices measure sensitivity to masking coefficients. Their sum need not equal the score.
+    The constructor accepts a general scalar head. The fitting helper uses an affine one.
 
-    Family:
-        Unsupervised post hoc
+    Family: Unsupervised post hoc
 
-    Description:
-        CRAFT encodes a pooled vector by nonnegative least squares.
-        The decoder forms $\sum_i C_i u_i$ from dictionary rows $u_i$.
-        Sobol indices measure sensitivity to masking coefficients. Their sum need not equal the score.
-        The constructor accepts a general scalar head. The fitting helper uses an affine one.
+    Citation: <https://arxiv.org/abs/2211.10154>
     """
 
     features = Parameter(Callable)

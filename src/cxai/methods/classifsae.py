@@ -5,22 +5,25 @@ from typing import Annotated, TypeAlias
 
 from torch import Tensor
 
-from cxai.catalogue.definitions import OnInputs, Parameter, realization
-from cxai.catalogue.dictionaries import (
+from cxai.components.definitions import OnInputs, Parameter
+from cxai.components.dictionaries import (
     TopKDictionary,
 )
-from cxai.catalogue.model import Layer
-from cxai.catalogue.positions import identity_readout
-from cxai.catalogue.rules import detector_ig
-from cxai.catalogue.vector import Suffix
+from cxai.components.model import Layer
+from cxai.components.positions import identity_readout
+from cxai.components.rules import detector_ig
+from cxai.components.vector import Suffix
 from cxai.framework import Realization
+from cxai.spaces import Space
 
-X: TypeAlias = Annotated[tuple[str, ...], "TXT", "nonempty sequence of tokens"]
+X: TypeAlias = Annotated[tuple[str, ...], Space.TEXT, "nonempty sequence of tokens"]
 Z: TypeAlias = Annotated[
-    tuple[Tensor, Tensor], "AUX", "selected token vector plus surrounding token states"
+    tuple[Tensor, Tensor],
+    Space.WITH_CONTEXT,
+    "selected token vector plus surrounding token states",
 ]
-Y: TypeAlias = Annotated[Tensor, "LOG", "selected class logit, scalar ()"]
-V: TypeAlias = Annotated[Tensor, "N", "selected rectified coefficient"]
+Y: TypeAlias = Annotated[Tensor, Space.LOGIT, "selected class logit, scalar ()"]
+V: TypeAlias = Annotated[Tensor, Space.NONNEGATIVE, "selected rectified coefficient"]
 W: TypeAlias = Annotated[
     Tensor, V, "product of k blocks on the final axis (selected rectified coefficient)"
 ]
@@ -29,16 +32,13 @@ W: TypeAlias = Annotated[
 class ClassifSAE(Realization[X, Z, Y, W]):
     """ClassifSAE.
 
-    Reference:
-        https://aclanthology.org/2026.findings-eacl.129/
+    Extract top-k coordinates from the selected state. The remaining context stays
+    outside the concept representation. Integrated gradients use a zero embedding
+    baseline.
 
-    Family:
-        Unsupervised post hoc
+    Family: Unsupervised post hoc
 
-    Description:
-        Extract top-k coordinates from the selected state. The remaining context stays
-        outside the concept representation. Integrated gradients use a zero embedding
-        baseline.
+    Citation: <https://aclanthology.org/2026.findings-eacl.129/>
     """
 
     extractor = Parameter(Callable)
@@ -53,7 +53,6 @@ class ClassifSAE(Realization[X, Z, Y, W]):
     pi = OnInputs(dictionary.probe, lambda self, z, i: (z[0], i))
     sigma_native = identity_readout
 
-    @realization(detector_ig)
     def ell_native(self, x, i):
         values = self.embeddings(x)
 

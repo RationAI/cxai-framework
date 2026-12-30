@@ -7,11 +7,11 @@ import torch
 from torch import nn
 from torch.nn.functional import one_hot
 
-from cxai.catalogue import NMF, Layer
-from cxai.catalogue.channels import AffineHead
-from cxai.catalogue.model import reference_sum
-from cxai.catalogue.spatial import GAP
-from cxai.catalogue.tokens import class_terms
+from cxai.components import NMF, Layer
+from cxai.components.channels import AffineHead
+from cxai.components.model import reference_sum
+from cxai.components.spatial import GAP
+from cxai.components.tokens import class_terms
 from cxai.methods import ICE
 from cxai.methods.cbm_prob import CBMProbabilities
 

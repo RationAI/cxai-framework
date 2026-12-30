@@ -5,57 +5,24 @@ import csv
 import io
 import json
 import os
-import re
 import subprocess
 import sys
 from dataclasses import asdict
-from pathlib import Path
 
-from tables import CAT, HERE, RESULTS, SPECS, patterns, tables, totals
+from cxai_demos.references import doc_field
+from notation import COLUMN_NAMES, coding, marks, symbol, title
+from tables import HERE, RESULTS, SPECS, patterns, tables, totals
 
 from examples import examples
 
 ROOT = HERE.parent
 
 
-def catalogue_index():
-    """Index the executable catalogue and its uses, including shared abbreviations."""
-    from cxai.catalogue.spaces import SPACES
-
+def csv_table(rows):
     buffer = io.StringIO()
-    writer = csv.writer(buffer, lineterminator="\n")
-    writer.writerow(
-        ["key", "abbreviation", "meaning", "implementation", "component_uses", "math"]
-    )
-    for key, space in sorted(SPACES.items()):
-        writer.writerow(
-            [
-                key,
-                space.abbreviation,
-                space.meaning,
-                "",
-                "",
-                json.dumps(dict(space.math)),
-            ]
-        )
-    for key, item in sorted(CAT.items()):
-        obj = item.implementation
-        uses = [
-            f"{s.key}.{field}"
-            for s in SPECS.values()
-            for field, op in s.components
-            if op.key == key
-        ]
-        writer.writerow(
-            [
-                key,
-                item.abbreviation,
-                item.title,
-                obj.__module__ + "." + obj.__qualname__,
-                " ".join(uses),
-                json.dumps(dict(item.math)),
-            ]
-        )
+    writer = csv.DictWriter(buffer, fieldnames=list(rows[0]), lineterminator="\n")
+    writer.writeheader()
+    writer.writerows(rows)
     return buffer.getvalue()
 
 
@@ -67,13 +34,15 @@ def generate():
         data[name + "-before"] = before
         data[name + "-after"] = after
     data["conditional"] = counts["recovery"][1] + sum(
-        bool(a.condition) for a in RESULTS.values()
+        a.conditional_rule is not None for a in RESULTS.values()
     )
     data["method-count"] = len(SPECS)
     data["pattern-count"] = len(patterns())
-    data["publication-count"] = len({s.publication for s in SPECS.values()})
+    data["publication-count"] = len(
+        {doc_field(s.method, "Citation") for s in SPECS.values()}
+    )
     data["native-count"] = sum(a.native for a in RESULTS.values())
-    data["phi-count"] = sum(bool(s.operation("Phi")) for s in SPECS.values())
+    data["phi-count"] = sum(bool(s.operation("phi")) for s in SPECS.values())
     data["phi-extended"] = data["phi-count"] + sum(
         a.rule == "transfer" for a in RESULTS.values()
     )
@@ -94,36 +63,41 @@ def generate():
             + "%\n}"
         )
     records = []
+    guarantees = []
     audit = {}
-    for s in SPECS.values():
+    for number, s in enumerate(SPECS.values(), start=1):
         a = RESULTS[s.key]
-        records.append(s.coding(CAT) | a.coding())
+        records.append(coding(s, number) | marks(a))
+        claims = a.guarantees()
+        guarantees.append(
+            {
+                "method": title(s),
+                "reconstruction": claims["exact_reconstruction"],
+                "induced recovery": claims["exact_induced_recovery"],
+                "original recovery": claims["exact_original_recovery"],
+                "additional assumption": a.condition or "",
+                "extensions": ", ".join(a.extensions),
+                "modifications": ", ".join(a.modifications),
+            }
+        )
         audit[s.key] = dict(
             asdict(a),
             reason=a.reason,
-            source=s.source,
-            publication=s.publication,
+            source=doc_field(s.method, "Citation"),
             implementation=s.implementation,
-            coupling=s.coupling,
             components={
-                field: [asdict(op) for op in s.entries(field)]
+                COLUMN_NAMES[field]: [
+                    asdict(symbol(op, s, field)) for op in s.entries(field)
+                ]
                 for field in dict(s.components)
+                if field in COLUMN_NAMES
             },
-            marks=a.coding(),
+            marks=marks(a),
         )
-    buffer = io.StringIO()
-    columns = "id method X Y Z h g Vi Ei sigma A r Phi rho tau ell alpha ellAttr alphaAttr family".split()
-    writer = csv.DictWriter(
-        buffer,
-        fieldnames=columns + [key for key in records[0] if key not in columns],
-        lineterminator="\n",
-    )
-    writer.writeheader()
-    writer.writerows(records)
     return {
         "results.tex": "\n".join(tex) + "\n",
-        "coding.csv": buffer.getvalue(),
-        "catalogue.csv": catalogue_index(),
+        "coding.csv": csv_table(records),
+        "guarantees.csv": csv_table(guarantees),
         "audit.json": json.dumps(
             dict(counts=counts, methods=audit, examples=worked),
             indent=2,
@@ -139,31 +113,13 @@ def main():
         "--check", action="store_true", help="verify generated files without writing"
     )
     parser.add_argument(
-        "--icml",
-        type=Path,
-        help="also sync results.tex and coding.csv in a linked ICML checkout",
-    )
-    parser.add_argument(
         "--verify",
         action="store_true",
-        help="also check documentation, realizations, extensions and theorem tests",
+        help="also test realizations, extensions and guarantee checks",
     )
     args = parser.parse_args()
     files = generate()
     paths = {HERE / "generated" / name: content for name, content in files.items()}
-    if args.icml:
-        paper = args.icml.resolve()
-        main = (paper / "main.tex").read_text()
-        source = main + (paper / "supplement.tex").read_text()
-        keys = set(re.findall(r"\\cxaiData\{([\w-]+)\}", source))
-        definitions = set(re.findall(r"cxai@([\w-]+)\\endcsname", files["results.tex"]))
-        if r"\input{results}" not in main or not keys or keys - definitions:
-            raise SystemExit(
-                f"Unlinked manuscript or missing result keys: {keys-definitions}"
-            )
-        paths.update(
-            {paper / name: files[name] for name in ("results.tex", "coding.csv")}
-        )
     stale = [p for p, v in paths.items() if not p.exists() or p.read_text() != v]
     if args.check and stale:
         raise SystemExit("Stale results: " + ", ".join(map(str, stale)))
@@ -179,29 +135,27 @@ def main():
     )
     if args.verify:
         env = dict(os.environ, OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1")
-        if args.icml:
-            env["CXAI_MANUSCRIPT"] = str(paper / "supplement.tex")
-        for cmd in [
-            ["scripts/build_docs.py", "--check"],
+        tests = [
+            "manuscript",
+            "all_variants",
+            "library",
+            "review_constructions",
+            "review",
+            "derivations",
+            "study",
+        ]
+        subprocess.run(
             [
+                sys.executable,
                 "-m",
                 "pytest",
                 "-q",
-                *(
-                    "tests/test_" + s + ".py"
-                    for s in (
-                        "manuscript",
-                        "all_variants",
-                        "library",
-                        "review_constructions",
-                        "review",
-                        "derivations",
-                        "study",
-                    )
-                ),
+                *(f"tests/test_{name}.py" for name in tests),
             ],
-        ]:
-            subprocess.run([sys.executable, *cmd], check=True, cwd=ROOT, env=env)
+            check=True,
+            cwd=ROOT,
+            env=env,
+        )
 
 
 if __name__ == "__main__":

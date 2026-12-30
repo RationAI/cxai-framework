@@ -5,18 +5,21 @@ from typing import Annotated, TypeAlias, TypeVar
 
 from torch import Tensor
 
-from cxai.catalogue.channels import AffineHead, identity
-from cxai.catalogue.definitions import OnInputs, Parameter
-from cxai.catalogue.detectors import on_support
-from cxai.catalogue.model import Layer
-from cxai.catalogue.positions import identity_readout
+from cxai.components.channels import AffineHead, identity
+from cxai.components.definitions import OnInputs, Parameter
+from cxai.components.detectors import on_support
+from cxai.components.model import Layer
+from cxai.components.positions import identity_readout
 from cxai.framework import Realization
+from cxai.spaces import Space
 
 Graph = TypeVar("Graph")
-X: TypeAlias = Annotated[Graph, "GRAPH", "finite labelled graph"]
-Z: TypeAlias = Annotated[Tensor, "W", "predicted subtree frequency coordinates"]
-Y: TypeAlias = Annotated[Tensor, "LOG", "selected class logit, scalar ()"]
-V: TypeAlias = Annotated[Tensor, "R", "one predicted coordinate"]
+X: TypeAlias = Annotated[Graph, Space.GRAPH, "finite labelled graph"]
+Z: TypeAlias = Annotated[
+    Tensor, Space.CONCEPTS, "predicted subtree frequency coordinates"
+]
+Y: TypeAlias = Annotated[Tensor, Space.LOGIT, "selected class logit, scalar ()"]
+V: TypeAlias = Annotated[Tensor, Space.REAL, "one predicted coordinate"]
 W: TypeAlias = Annotated[
     Tensor, V, "product of k blocks on the final axis (one predicted coordinate)"
 ]
@@ -25,15 +28,12 @@ W: TypeAlias = Annotated[
 class GraphCBM(Realization[X, Z, Y, W]):
     """Graph CBM.
 
-    Reference:
-        https://arxiv.org/abs/2603.02025v1
+    The graph classifier uses concept scores. A separate support function returns
+    the union of matching rooted subtrees for each concept.
 
-    Family:
-        Supervised ante hoc
+    Family: Supervised ante hoc
 
-    Description:
-        The graph classifier uses concept scores. A separate support function returns
-        the union of matching rooted subtrees for each concept.
+    Citation: <https://arxiv.org/abs/2603.02025v1>
     """
 
     extractor = Parameter(Callable)

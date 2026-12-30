@@ -6,40 +6,45 @@ from typing import Annotated, TypeAlias
 
 from torch import Tensor
 
-from cxai.catalogue.definitions import OnInputs, Parameter
-from cxai.catalogue.fitting import fit_nmf
-from cxai.catalogue.model import Layer, ReferenceSum
-from cxai.catalogue.rules import coverage
-from cxai.catalogue.spatial import (
+from cxai.components.definitions import OnInputs, Parameter
+from cxai.components.fitting import fit_nmf
+from cxai.components.localization import ImageDisplay
+from cxai.components.model import Layer, ReferenceSum
+from cxai.components.rules import coverage
+from cxai.components.spatial import (
     GAP,
     NMF,
-    MeanContribution,
+    SpatialTerms,
     mask,
 )
 from cxai.framework import Realization
 from cxai.methods._parts import image_fields
+from cxai.spaces import Field, Space
 
-X: TypeAlias = Annotated[Tensor, "IM", "image in the feature extractor’s input layout"]
-Z: TypeAlias = Annotated[Tensor, "NONG", "nonnegative latent features (H, W, d)"]
-Y: TypeAlias = Annotated[Tensor, "LOG", "selected class logit, scalar ()"]
-V: TypeAlias = Annotated[Tensor, "NG", "one nonnegative concept field (H, W)"]
+X: TypeAlias = Annotated[
+    Tensor, Space.IMAGE, "image in the feature extractor’s input layout"
+]
+Z: TypeAlias = Annotated[
+    Tensor, Field(Space.NONNEGATIVE_VECTOR), "nonnegative latent features (H, W, d)"
+]
+Y: TypeAlias = Annotated[Tensor, Space.LOGIT, "selected class logit, scalar ()"]
+V: TypeAlias = Annotated[
+    Tensor, Field(Space.NONNEGATIVE), "one nonnegative concept field (H, W)"
+]
 W: TypeAlias = Annotated[Tensor, V, "all k concept fields (H, W, k)"]
 
 
 class ICE(Realization[X, Z, Y, W]):
-    r"""ICE NMF.
+    """ICE NMF.
 
-    Reference:
-        https://doi.org/10.1609/aaai.v35i13.17389
+    ICE uses one nonnegative dictionary across all grid cells.
+    Each term multiplies the mean coefficient by the dot product of the
+    dictionary row and the class weight. Recovery adds the bias once.
+    The thresholded mask loses scale, so its area need not recover the mean coefficient.
 
-    Family:
-        Unsupervised post hoc
+    Family: Unsupervised post hoc
 
-    Description:
-        ICE uses one nonnegative dictionary across all grid cells.
-        For dictionary row $u_i$ and pooled class weight $w$, the term is
-        $\Phi_i=\mathrm{mean}_s(C_i(s))\,w^\top u_i$. Recovery adds the head bias once.
-        The thresholded mask loses scale, so its area need not recover the mean coefficient.
+    Citation: <https://doi.org/10.1609/aaai.v35i13.17389>
     """
 
     h = Parameter(Layer)
@@ -50,12 +55,16 @@ class ICE(Realization[X, Z, Y, W]):
     E = dictionary.encode
     D = dictionary.decode
     sigma_native = coverage
-    ell = OnInputs(
-        mask, lambda self, x, i: (self.representations(x)[..., i], self.image_size(x))
-    )
-    phi = MeanContribution(dictionary.U, g)
+    ell = ImageDisplay(mask)
+    phi = SpatialTerms(g, D)
     rho = ReferenceSum(g.bias)
     r_native = OnInputs(phi, lambda self, x: (self.representations(x),))
+
+    def validate_parameters(self):
+        if self.dictionary.U.shape[1] != len(self.g.weight):
+            raise ValueError(
+                "dictionary and head must use the same number of feature channels"
+            )
 
     @classmethod
     def fit(cls, model, inputs, *, k, seed=0, max_iter=500):

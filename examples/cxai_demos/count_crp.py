@@ -3,9 +3,8 @@
 import torch
 from torch.nn import functional as F
 
-from cxai.catalogue.definitions import realization
-from cxai.catalogue.rules import saturate
-from cxai.catalogue.spatial import capped_sum
+from cxai.components.rules import saturate
+from cxai.components.spatial import capped_sum
 from cxai.extensions import extension
 from cxai.extensions.compositions import allocate, relevance
 from cxai.methods.crp import CRP
@@ -58,11 +57,9 @@ def to_rgb(features, x, terms):
 
 @extension
 def bounded_channels(method):
-    @realization(saturate)
     def activation(field, i):
         return saturate(field.mean())
 
-    @realization(allocate)
     def localize(x, i):
         field = method.native_maps(x)[..., i : i + 1]
         return allocate(field, method.presences(x)[i : i + 1]).squeeze(-1)

@@ -5,7 +5,7 @@ from dataclasses import InitVar, dataclass, field
 from typing import Generic, Protocol, TypeAlias, TypeVar
 
 from ._cache import shared, shared_encoding
-from .catalogue.spatial import stack_concepts
+from .components.spatial import stack_concepts
 from .inventory import COMPONENTS, inventory
 
 X = TypeVar("X")  # object
@@ -16,6 +16,8 @@ W = TypeVar("W")  # compatible tuples of concept representations
 
 @dataclass(frozen=True)
 class Decomposition(Generic[X, Z, Y]):
+    """Compute a latent state with h and pass it to the prediction head g."""
+
     h: Callable[[X], Z]
     g: Callable[[Z], Y]
 
@@ -71,7 +73,7 @@ class Realization(Generic[X, Z, Y, W]):
     autoencoder: InitVar[FittedDictionary[Z, W] | None] = None
     split: Callable | None = None
     collect: Callable = tuple
-    constructions: InitVar[tuple] = ()
+    recipes: InitVar[tuple] = ()
 
     _fit_id: object = field(default_factory=object, init=False, repr=False)
     _validate_input = _original_r = None
@@ -86,7 +88,7 @@ class Realization(Generic[X, Z, Y, W]):
     def g(self):
         return self.model.g
 
-    def __post_init__(self, autoencoder, constructions):
+    def __post_init__(self, autoencoder, recipes):
         if autoencoder is not None:
             if self.k is not None and self.k != autoencoder.k:
                 raise ValueError("k disagrees with the fitted autoencoder")
@@ -107,7 +109,7 @@ class Realization(Generic[X, Z, Y, W]):
             value = getattr(self, name)
             if value is not None and not callable(value):
                 raise TypeError(f"{name} must be callable")
-        for recipe in constructions:
+        for recipe in recipes:
             self._apply(recipe, modify=False)
         if self._base_spec is not None:
             if self.specification is not self._base_spec:
@@ -118,7 +120,7 @@ class Realization(Generic[X, Z, Y, W]):
 
     def __init_subclass__(cls):
         super().__init_subclass__()
-        from .catalogue.definitions import Parameter
+        from .components.definitions import Parameter
         from .declarations import declare
 
         if cls._base_spec is not None:
@@ -216,6 +218,7 @@ class Realization(Generic[X, Z, Y, W]):
         }
 
     def inventory(self):
+        """Return the active implementation and scale for each component slot."""
         return inventory(self)
 
     def _require(self, slot):
@@ -226,6 +229,7 @@ class Realization(Generic[X, Z, Y, W]):
 
     @shared_encoding
     def latent(self, x: X) -> Z:
+        """Compute h(x) after checking input and localization grid constraints."""
         for op in (self.ell, self.sigma):
             display = getattr(op, "display", None)
             grid = getattr(display, "size", None)
@@ -236,6 +240,7 @@ class Realization(Generic[X, Z, Y, W]):
         return self.h(x)
 
     def image_size(self, x):
+        """Read the input height and width using the extractor’s channel layout."""
         extractor = getattr(self.h, "extract", self.h)
         return (
             x.shape[-2:] if getattr(extractor, "channels_first", False) else x.shape[:2]
@@ -259,6 +264,7 @@ class Realization(Generic[X, Z, Y, W]):
         return self.E_i(self.latent(x), i)
 
     def representations_from_state(self, z):
+        """Encode a latent state jointly or collect its individual probe outputs."""
         if self.E is not None:
             return self.E(z)
         return self.collect([self._require("pi")(z, i) for i in range(self.k)])
@@ -290,15 +296,18 @@ class Realization(Generic[X, Z, Y, W]):
         return self._require("D")(self.representations(x))
 
     def induced_predict(self, x: X) -> Y:
+        """Apply the prediction head to the reconstructed state g(D(C(x)))."""
         return self.g(self.reconstruct(x))
 
     @shared
     def native_scores(self, x: X):
+        """Read one scalar per block on the original activation scale."""
         score = self._require("sigma_native")
         return self.collect([score(v, i) for i, v in enumerate(self._blocks(x))])
 
     @shared
     def native_maps(self, x: X):
+        """Collect one map per concept on the original scale."""
         localize = self._require("ell_native")
         return self.collect([localize(x, i) for i in range(self.k)])
 
@@ -317,6 +326,7 @@ class Realization(Generic[X, Z, Y, W]):
 
     @shared
     def attributions(self, x: X):
+        """Apply the attribution rule to the joint concept representation."""
         return self._require("phi")(self.representations(x))
 
     def recover_from_attributions(self, x: X) -> Y:
@@ -341,9 +351,11 @@ class Realization(Generic[X, Z, Y, W]):
         return values
 
     def native_relevance(self, x: X):
+        """Read relevance on the scale supplied by the method."""
         return self._require("r_native")(x)
 
     def concept_localizations(self, x: X):
+        """Collect one bounded localization map per concept."""
         if self.ell is None and self.ell_native is not None:
             raise ValueError("use native_maps for the native-scale responses")
         localize = self._require("ell")
@@ -351,10 +363,13 @@ class Realization(Generic[X, Z, Y, W]):
 
     @shared
     def attribution_localization(self, x: X):
+        """Return the attribution assigned to each input location and concept."""
         return self._require("ell_attr")(x)
 
     def relevance_localization(self, x: X):
+        """Return the relevance assigned to each input location and concept."""
         return self._require("ell_rel")(x)
 
 
 Method: TypeAlias = type[Realization]
+"""A class declaring a family of realizations."""

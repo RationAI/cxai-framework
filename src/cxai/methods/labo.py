@@ -5,16 +5,19 @@ from typing import Annotated, TypeAlias
 
 from torch import Tensor
 
-from cxai.catalogue.channels import AffineHead, identity
-from cxai.catalogue.definitions import Parameter
-from cxai.catalogue.model import Layer
-from cxai.catalogue.positions import identity_readout
+from cxai.components.channels import AffineHead, identity
+from cxai.components.definitions import Parameter
+from cxai.components.model import Layer
+from cxai.components.positions import identity_readout
 from cxai.framework import Realization
+from cxai.spaces import Space
 
-X: TypeAlias = Annotated[Tensor, "IM", "RGB image (height, width, 3)"]
-Z: TypeAlias = Annotated[Tensor, "W", "vector of image and text embedding dot products"]
-Y: TypeAlias = Annotated[Tensor, "LOG", "selected class logit, scalar ()"]
-V: TypeAlias = Annotated[Tensor, "R", "image and text embedding dot product"]
+X: TypeAlias = Annotated[Tensor, Space.IMAGE, "RGB image (height, width, 3)"]
+Z: TypeAlias = Annotated[
+    Tensor, Space.CONCEPTS, "vector of image and text embedding dot products"
+]
+Y: TypeAlias = Annotated[Tensor, Space.LOGIT, "selected class logit, scalar ()"]
+V: TypeAlias = Annotated[Tensor, Space.REAL, "image and text embedding dot product"]
 W: TypeAlias = Annotated[
     Tensor,
     V,
@@ -25,15 +28,12 @@ W: TypeAlias = Annotated[
 class LaBo(Realization[X, Z, Y, W]):
     """LaBo.
 
-    Reference:
-        https://arxiv.org/abs/2211.11158
+    An affine classifier reads a vector of similarities to textual concepts. Each
+    similarity is a native score.
 
-    Family:
-        Supervised ante hoc
+    Family: Supervised ante hoc
 
-    Description:
-        An affine classifier reads a vector of similarities to textual concepts. Each
-        similarity is a native score.
+    Citation: <https://arxiv.org/abs/2211.11158>
     """
 
     extractor = Parameter(Callable)

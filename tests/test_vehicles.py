@@ -12,9 +12,8 @@ from cxai_demos.vehicle_figure import (
 from cxai_demos.vehicle_instances import extend_vehicle_ice, vehicle_ice
 
 from cxai import explain
-from cxai.catalogue import Layer
-from cxai.catalogue.definitions import definition_of
-from cxai.catalogue.spatial import (
+from cxai.components import Layer
+from cxai.components.spatial import (
     GAP,
     NMF,
     allocate_relevance,
@@ -122,14 +121,11 @@ def test_extensions_share_the_published_fit():
         "ell_rel",
         "alpha_rel",
     }
-    for aggregate, construction in (
-        (spatial_mean, "spatial-mean"),
-        (spatial_max, "spatial-max"),
-    ):
+    for aggregate in (spatial_mean, spatial_max):
         ice = extend_vehicle_ice(original, alpha=aggregate)
         assert ice.dictionary is original.dictionary
         assert all(callable(getattr(ice, slot)) for slot in added)
-        assert ice.inventory()["alpha"].key == construction
+        assert ice.inventory()["alpha"].implementation is aggregate
         assert original.inventory()["sigma"].native_scale
         after = explain(ice, x)
         assert after.keys() - before.keys() == {
@@ -156,15 +152,14 @@ def test_catalogue_definitions_follow_the_selected_operations():
         ("D", nmf.decode),
     ):
         assert slots[slot].operation == method
-        assert slots[slot].construction.implementation is NMF
-    assert slots["ell"].construction is definition_of(mask)
+        assert slots[slot].implementation is NMF
+    assert slots["ell"].implementation is mask
 
-    for readout, aggregate in (("MAX", spatial_max), ("MEAN", spatial_mean)):
+    for aggregate in (spatial_max, spatial_mean):
         extended = extend_vehicle_ice(ice, alpha=aggregate)
         entry = extended.inventory()["alpha"]
         assert entry.operation is extended.alpha is aggregate
-        assert entry.construction.implementation is aggregate
-        assert entry.construction.abbreviation == readout
+        assert entry.implementation is aggregate
 
 
 def test_callable_aggregator_updates_activation_atomically():
@@ -241,7 +236,7 @@ def test_inventory_operations_reproduce_explanation():
 
 
 def test_empirical_ice_guarantees_for_original_and_induced_scores():
-    from cxai.catalogue.empirical import optimal_predictions, rmse
+    from cxai.components.empirical import optimal_predictions, rmse
 
     for y in (0, 1):
         ice = vehicle_ice(y)

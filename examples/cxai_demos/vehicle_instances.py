@@ -1,13 +1,24 @@
-"""Generated from worked_instances.ipynb by scripts/build_docs.py."""
-# ruff: noqa: E402
+"""Worked vehicle realizations shared by the notebooks and demos."""
 
 import torch
+
+from cxai import Realization
+from cxai.components import NMF, AffineProbes, Layer, Suffix, magnitude, spatial_max
+from cxai.components.spatial import RegionReplacement
+from cxai.extensions.ante_hoc import extend_mean_head
+from cxai.extensions.recipes import (
+    CellContributions,
+    FromLocalization,
+    PixelRelevance,
+    RelevanceFromAttribution,
+)
+from cxai.extensions.tcav import extend_tcav
+from cxai.methods.cbm_logits import CBMLogits
+from cxai.methods.crp import CRP
+from cxai.methods.ice import ICE
+from cxai.methods.tcav import TCAV
 from cxai_demos.datasets import vehicles
 from cxai_demos.models import vehicles as vehicle_model
-
-
-from cxai.extensions.ante_hoc import extend_mean_head
-from cxai.methods.cbm import CBMLogits
 
 
 def vehicle_cbm(y: int) -> CBMLogits:
@@ -22,22 +33,18 @@ def extend_vehicle_cbm(method: CBMLogits) -> CBMLogits:
 
     # Display sigmoid(2 * part - 1) so that even concentrated evidence
     # remains invertible. The readout restores the scale and offset.
-    return extend_mean_head(method, cell_logits, grid=None, logit_scale=9, logit_offset=8)
-
-
-from cxai.catalogue import AffineProbes, Layer, Suffix
-from cxai.methods.tcav import TCAV
+    return extend_mean_head(
+        method, cell_logits, grid=None, logit_scale=9, logit_offset=8
+    )
 
 
 def vehicle_tcav(y: int) -> TCAV:
     model = vehicle_model.pooled_part_model(y)
     # The first three part coordinates stand in for fitted, oriented separators.
     normals = torch.eye(4, dtype=vehicles.DTYPE)[:3]
-    return TCAV(Layer(model.h), Suffix(model.g), AffineProbes(normals, normals.new_zeros(3)))
-
-
-from cxai.catalogue.spatial import RegionReplacement
-from cxai.extensions.tcav import extend_tcav
+    return TCAV(
+        Layer(model.h), Suffix(model.g), AffineProbes(normals, normals.new_zeros(3))
+    )
 
 
 def vehicle_regions() -> RegionReplacement:
@@ -58,12 +65,12 @@ def extend_vehicle_tcav(method: TCAV) -> TCAV:
         calibration.append(method.latent(torch.where(pixels[..., None], x, blank)))
 
     # The decoded head is affine, so one midpoint gives the exact integral.
-    return extend_tcav(method, calibration_states=torch.stack(calibration),
-                replacement=vehicle_regions(), steps=1)
-
-
-from cxai.catalogue import Layer, NMF
-from cxai.methods.ice import ICE
+    return extend_tcav(
+        method,
+        calibration_states=torch.stack(calibration),
+        replacement=vehicle_regions(),
+        steps=1,
+    )
 
 
 def vehicle_ice(y: int) -> ICE:
@@ -81,15 +88,10 @@ def vehicle_ice(y: int) -> ICE:
     parts = vehicle_model.spatial_parts(fitting_image)[occupied]
     order = assignments[parts[:, :3].argmax(dim=0)]
     if order.unique().numel() != 3:
-        raise ValueError("Expected distinct fitted directions for wheels, pedals and helmet.")
+        raise ValueError(
+            "Expected distinct fitted directions for wheels, pedals and helmet."
+        )
     return ICE(Layer(model.h), model.g, dictionary=NMF(dictionary[order]))
-
-
-from cxai.catalogue import magnitude, spatial_max
-from cxai import Realization
-from cxai.constructions import (
-    CellContributions, FromLocalization, PixelRelevance, RelevanceFromAttribution,
-)
 
 
 def extend_vehicle_ice(method: ICE, *, alpha=spatial_max) -> Realization:
@@ -101,9 +103,6 @@ def extend_vehicle_ice(method: ICE, *, alpha=spatial_max) -> Realization:
     )
 
 
-from cxai.methods.crp import CRP
-
-
 def vehicle_crp(y: int) -> CRP:
     model = vehicle_model.spatial_model(y)
 
@@ -111,5 +110,10 @@ def vehicle_crp(y: int) -> CRP:
         # The selected logit is a weighted mean over the spatial cells.
         return z * model.g.weight / (z.shape[0] * z.shape[1])
 
-    return CRP(model.h, model.g, channels=len(vehicle_model.CHANNEL_NAMES),
-               to_layer=to_layer, to_input=vehicle_model.propagate_to_rgb)
+    return CRP(
+        model.h,
+        model.g,
+        channels=len(vehicle_model.CHANNEL_NAMES),
+        to_layer=to_layer,
+        to_input=vehicle_model.propagate_to_rgb,
+    )

@@ -15,8 +15,8 @@ from cxai_demos.visual_naming import image_data
 
 from cxai.agents import Reference, contrast
 from cxai.agents.verbalization import additive_reference
-from cxai.catalogue import NMF, Layer
-from cxai.catalogue.spatial import GAP
+from cxai.components import NMF, Layer
+from cxai.components.spatial import GAP
 from cxai.methods import ICE
 
 # One prompt for every unnamed visual concept. Named concepts keep their labels.

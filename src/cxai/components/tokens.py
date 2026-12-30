@@ -6,17 +6,11 @@ from dataclasses import dataclass
 import torch
 from torch import Tensor
 
-from cxai.catalogue.definitions import OnInputs, construction, realization
-from cxai.catalogue.positions import position_response
-from cxai.catalogue.spatial import magnitude
+from cxai.components.definitions import OnInputs
+from cxai.components.positions import position_response
+from cxai.components.spatial import magnitude
 
 
-@construction(
-    "complete",
-    "REF",
-    "Fixed auxiliary reference",
-    expression=r"$E(v,u)=v,\quad D(v)=(v,u^0)$",
-)
 @dataclass(frozen=True)
 class FixedAuxiliary:
     """Keep the named coordinates and fill the auxiliary branch with a fixed reference."""
@@ -31,27 +25,11 @@ class FixedAuxiliary:
         return torch.cat((w, self.reference))
 
 
-@construction(
-    "class-term",
-    "TERM",
-    "Affine class contribution",
-    representation=r"$\subseteq\prod_j\mathcal V_j$",
-    range=r"$\mathbb R$",
-    expression=r"$t_i(v_i)$",
-)
 def class_terms(w: Tensor, *, weights: Tensor) -> Tensor:
     """Multiply each named response by its weight in the selected vocabulary row."""
     return w * weights
 
 
-@construction(
-    "replacement-relevance",
-    "REP",
-    "Change under latent replacement",
-    range=r"Any set",
-    assumptions=r"Any model",
-    expression=r"$\delta(f(x),g(T_i(h(x))))$",
-)
 def replacement_relevance(z: Tensor, *, k: int, head: Callable) -> Tensor:
     """Zero each named coordinate with the auxiliary state held at its observed value.
     Read each logit change with the bounded magnitude rule.
@@ -61,12 +39,6 @@ def replacement_relevance(z: Tensor, *, k: int, head: Callable) -> Tensor:
     return magnitude(head(z) - torch.stack([head(other) for other in alternatives]))
 
 
-@construction(
-    "scale-concept",
-    "SCALE",
-    "Allocation over a token response",
-    expression=r"$a_i w_{ti}/\sum_s w_{si}$ for nonnegative weights of positive mass. Zero mass requires $a_i=0$ and gives a zero map.",
-)
 def scale_tokens(weights: Tensor, target: Tensor) -> Tensor:
     """Distribute each signed or bounded target in proportion to its nonnegative token weights."""
     mass = weights.sum(dim=0)
@@ -90,7 +62,6 @@ def bounded_token_localizator(native_maps: Callable):
     return OnInputs(position_response, lambda x, i: (native_maps(x).sigmoid(), i))
 
 
-@realization(class_terms)
 def absolute_terms(terms):
     """Report the magnitude of signed class terms as native relevance."""
     return terms.abs()

@@ -8,11 +8,11 @@ from sklearn.model_selection import train_test_split
 from torch import nn
 from torch.nn.functional import one_hot
 
-from cxai.catalogue import Layer
-from cxai.catalogue.channels import AffineHead
-from cxai.catalogue.model import reference_sum
-from cxai.catalogue.spatial import GAP, NMF
-from cxai.catalogue.tokens import class_terms
+from cxai.components import Layer
+from cxai.components.channels import AffineHead
+from cxai.components.model import reference_sum
+from cxai.components.spatial import GAP, NMF
+from cxai.components.tokens import class_terms
 from cxai.methods.cbm_prob import CBMProbabilities
 from cxai.methods.ice import ICE
 

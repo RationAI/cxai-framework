@@ -5,21 +5,23 @@ from typing import Annotated, TypeAlias
 
 from torch import Tensor
 
-from cxai.catalogue.channels import AffineHead
-from cxai.catalogue.definitions import OnInputs, Parameter
-from cxai.catalogue.dictionaries import (
-    InverseSum,
-    InverseTerms,
+from cxai.components.attribution import AffineSum, AffineTerms
+from cxai.components.channels import AffineHead
+from cxai.components.definitions import OnInputs, Parameter
+from cxai.components.dictionaries import (
     LeftInverse,
 )
-from cxai.catalogue.model import Layer
-from cxai.catalogue.positions import identity_readout
+from cxai.components.model import Layer
+from cxai.components.positions import identity_readout
 from cxai.framework import Realization
+from cxai.spaces import Space
 
-X: TypeAlias = Annotated[Tensor, "IM", "RGB image (height, width, 3)"]
-Z: TypeAlias = Annotated[Tensor, "VEC", "original feature vector"]
-Y: TypeAlias = Annotated[Tensor, "CLOG", "selected logit minus mean logit"]
-V: TypeAlias = Annotated[Tensor, "R", "one affine concept coordinate"]
+X: TypeAlias = Annotated[Tensor, Space.IMAGE, "RGB image (height, width, 3)"]
+Z: TypeAlias = Annotated[Tensor, Space.VECTOR, "original feature vector"]
+Y: TypeAlias = Annotated[
+    Tensor, Space.CENTERED_LOGIT, "selected logit minus mean logit"
+]
+V: TypeAlias = Annotated[Tensor, Space.REAL, "one affine concept coordinate"]
 W: TypeAlias = Annotated[
     Tensor, V, "product of k blocks on the final axis (one affine concept coordinate)"
 ]
@@ -28,16 +30,13 @@ W: TypeAlias = Annotated[
 class CBMZero(Realization[X, Z, Y, W]):
     """CBM-zero.
 
-    Reference:
-        https://proceedings.mlr.press/v280/wang25b.html
+    Center the selected logit across classes. A full-column-rank affine encoder
+    admits a left inverse. The concept weights and offset include the effect of
+    this inverse.
 
-    Family:
-        Supervised post hoc
+    Family: Supervised post hoc
 
-    Description:
-        Center the selected logit across classes. A full-column-rank affine encoder
-        admits a left inverse. The concept weights and offset include the effect of
-        this inverse.
+    Citation: <https://proceedings.mlr.press/v280/wang25b.html>
     """
 
     extractor = Parameter(Callable)
@@ -48,8 +47,8 @@ class CBMZero(Realization[X, Z, Y, W]):
     E = encoder.encode
     D = encoder.decode
     sigma_native = identity_readout
-    phi = InverseTerms(encoder, g)
-    rho = InverseSum(encoder, g)
+    phi = AffineTerms(g, D)
+    rho = AffineSum(g, D)
     r_native = OnInputs(phi, lambda self, x: (self.representations(x),))
 
     @classmethod

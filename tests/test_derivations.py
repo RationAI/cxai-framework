@@ -27,7 +27,7 @@ from cxai import (
     guarantees,
     specification,
 )
-from cxai.catalogue import (
+from cxai.components import (
     GAP,
     AffineHead,
     AffineProbes,
@@ -39,12 +39,12 @@ from cxai.catalogue import (
     spatial_max,
     spatial_mean,
 )
-from cxai.catalogue.detectors import RuleGate
-from cxai.catalogue.model import reference_sum
-from cxai.catalogue.rules import minimum_indicator
-from cxai.constructions import (
+from cxai.components.attribution import AffineTerms
+from cxai.components.detectors import RuleGate
+from cxai.components.model import reference_sum
+from cxai.components.rules import minimum_indicator
+from cxai.extensions.recipes import (
     AffineAttribution,
-    AffineTerms,
     CellContributions,
     FitProbeDecoder,
     FixedScaleNorm,
@@ -312,8 +312,8 @@ def test_native_relevance_stays_separate_from_a_decoded_readout():
 def test_declaration_tracks_the_actual_dictionary_and_reference():
     """Equal catalogue entries do not imply shared parameters."""
     from cxai import Parameter
-    from cxai.catalogue import NMF
-    from cxai.catalogue.spatial import MeanContribution
+    from cxai.components import NMF
+    from cxai.components.spatial import SpatialTerms
 
     class SeparateTerms(Realization):
         h = Parameter(Layer)
@@ -323,10 +323,10 @@ def test_declaration_tracks_the_actual_dictionary_and_reference():
         k = dictionary.k
         E = dictionary.encode
         D = dictionary.decode
-        phi = MeanContribution(other.U, g)
+        phi = SpatialTerms(g, other.decode)
         rho = ReferenceSum(g.bias)
 
-    for slot in ("g", "A", "Ei", "Phi", "rho"):
+    for slot in ("g", "E", "D", "pi", "phi", "rho"):
         assert specification(SeparateTerms).operation(slot) == specification(
             ICE
         ).operation(slot)
@@ -350,8 +350,8 @@ def test_declaration_tracks_the_actual_dictionary_and_reference():
 
 def test_a_fixed_zero_reference_does_not_cover_arbitrary_bias():
     from cxai import Parameter
-    from cxai.catalogue import NMF
-    from cxai.catalogue.spatial import MeanContribution
+    from cxai.components import NMF
+    from cxai.components.spatial import SpatialTerms
 
     class NoBias(Realization):
         h = Parameter(Layer)
@@ -360,7 +360,7 @@ def test_a_fixed_zero_reference_does_not_cover_arbitrary_bias():
         k = dictionary.k
         E = dictionary.encode
         D = dictionary.decode
-        phi = MeanContribution(dictionary.U, g)
+        phi = SpatialTerms(g, dictionary.decode)
         rho = ReferenceSum(0)
 
     assert guarantees(NoBias)["exact_induced_recovery"] == "unknown"
@@ -372,8 +372,8 @@ def test_a_fixed_zero_reference_does_not_cover_arbitrary_bias():
 
 def test_two_gates_do_not_certify_the_dcr_minimum():
     from cxai import Parameter
-    from cxai.catalogue.channels import identity
-    from cxai.catalogue.rules import Minimum
+    from cxai.components.channels import identity
+    from cxai.components.rules import Minimum
 
     class TwoRules(Realization):
         h = Parameter(Layer)
@@ -411,7 +411,7 @@ def test_probe_and_joint_representation_agree(cls):
 
 def test_explicit_constructor_rejects_untyped_inputs():
     from cxai import Parameter
-    from cxai.catalogue import NMF
+    from cxai.components import NMF
 
     head = GAP(torch.ones(2), 0.1)
     with pytest.raises(TypeError, match="h requires Layer"):
@@ -427,19 +427,15 @@ def test_explicit_constructor_rejects_untyped_inputs():
 
 
 @pytest.mark.parametrize("cls", declared_methods())
-def test_reporting_metadata_is_separate_from_guarantees(cls, monkeypatch):
-    from cxai.review.specifications import reviewed
-
-    row = reviewed(cls)
-    assert row.source.startswith(("https://", "http://")) and row.family
-    assert row.components and all((row.X, row.Y, row.Z, row.Vi))
-    assert assess(row) == assess(cls)
-    assert not hasattr(cls, "paper")
-    assert not cls.specification.source and not cls.specification.family
+def test_docstrings_do_not_affect_declarations_or_guarantees(cls, monkeypatch):
+    spec = specification(cls)
+    assert spec.components and all((spec.X, spec.Y, spec.Z, spec.Vi))
+    assert spec.method is cls
+    assert not hasattr(spec, "family") and not hasattr(spec, "source")
+    result = assess(cls)
     monkeypatch.setattr(cls, "__doc__", None)
-    assert assess(row) == assess(cls)
-    with pytest.raises(ValueError, match="docstring"):
-        reviewed(cls)
+    assert specification(spec.key) is spec
+    assert assess(cls) == assess(spec.key) == result
 
 
 def test_declared_affine_terms_share_the_head_decoder_and_offset():

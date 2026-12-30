@@ -5,15 +5,15 @@ from functools import partial
 import torch
 from torch import Tensor
 
-from cxai.catalogue.channels import signed_field
-from cxai.catalogue.definitions import OnInputs
-from cxai.catalogue.localization import ActivationFromLocalization
-from cxai.catalogue.spatial import (
+from cxai.components.channels import signed_field
+from cxai.components.definitions import OnInputs
+from cxai.components.localization import ActivationFromLocalization
+from cxai.components.spatial import (
     spatial_max,
     spatial_sum,
 )
-from cxai.catalogue.tokens import bounded_token_localizator
-from cxai.catalogue.vector import IntegratedGradients, ProbeReconstruction
+from cxai.components.tokens import bounded_token_localizator
+from cxai.components.vector import IntegratedGradients, ProbeReconstruction
 from cxai.extensions import extension
 from cxai.extensions.compositions import relevance
 from cxai.methods.axbench import AxBenchDiM

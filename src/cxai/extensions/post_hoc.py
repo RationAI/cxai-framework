@@ -4,24 +4,23 @@ from functools import partial
 
 import torch
 
-from cxai.catalogue.channels import sigmoid
-from cxai.catalogue.definitions import OnInputs, realization
-from cxai.catalogue.detectors import norm_map, on_support, threshold_display
-from cxai.catalogue.localization import ActivationFromLocalization
-from cxai.catalogue.model import Layer, reference_sum, reference_sum_at
-from cxai.catalogue.positions import last, position_response, replicate
-from cxai.catalogue.rules import grad_input, saturate
-from cxai.catalogue.spatial import (
+from cxai.components.channels import sigmoid
+from cxai.components.definitions import OnInputs
+from cxai.components.detectors import norm_map, on_support, threshold_display
+from cxai.components.localization import ActivationFromLocalization
+from cxai.components.model import Layer, reference_sum, reference_sum_at
+from cxai.components.positions import last, position_response, replicate
+from cxai.components.rules import grad_input, saturate
+from cxai.components.spatial import (
     capped_sum,
     mask,
     spatial_max,
     spatial_mean,
     spatial_sum,
 )
-from cxai.catalogue.tokens import FixedAuxiliary
-from cxai.catalogue.vector import IntegratedGradients, ProbeReconstruction, Suffix
-from cxai.framework import Decomposition
+from cxai.components.vector import IntegratedGradients, ProbeReconstruction, Suffix
 from cxai.extensions import extension
+from cxai.framework import Decomposition
 
 from .ante_hoc import block_integrals
 from .compositions import (
@@ -94,7 +93,6 @@ def extend_spatial_probes(
         def display(v, i):
             return method.display(v, size, i)
 
-    @realization(ActivationFromLocalization)
     def activation(v, i):
         return spatial_max(display(v, i))
 
@@ -139,7 +137,6 @@ def extend_spatial_dictionary(
 
         cells = partial(grad_input, score)
 
-        @realization(grad_input)
         def phi(w):
             return cells(w).sum((0, 1))
 
@@ -164,7 +161,6 @@ def extend_spatial_dictionary(
         alpha = spatial_mean
     elif kind == "mcd":
 
-        @realization(norm_map)
         def display(v):
             return replicate(saturate(norm_map(v)), size)
 
@@ -177,7 +173,6 @@ def extend_spatial_dictionary(
             )
     else:
 
-        @realization(replicate)
         def display(v):
             return replicate(
                 saturate(v.relu()) if kind == "face" else v.sigmoid(), size
@@ -203,13 +198,11 @@ def extend_spatial_dictionary(
 
 @extension
 def extend_segments(method):
-    @realization(saturate)
     def sigma(v, i):
         return saturate(v.norm())
 
     ell = OnInputs(on_support, lambda x, i: (x[1], method.presences(x)[i]))
 
-    @realization(on_support)
     def allocation(x):
         support = x[1]
         if not support.any():
@@ -238,7 +231,6 @@ def extend_crop_dictionary(method, *, example_representation=None):
         field = source(x, i).reshape(-1, 1)
         return field, method.presences(x)[i : i + 1]
 
-    @realization(allocate)
     def ell(x, i):
         return allocate(*args(x, i)).reshape(x.shape[:2])
 
@@ -267,11 +259,9 @@ def extend_token_dictionary(
     extras = {}
     if auxiliary is not None:
 
-        @realization(FixedAuxiliary)
         def encode(z):
             return dictionary.encode(z[0])
 
-        @realization(FixedAuxiliary)
         def decode(w):
             return dictionary.decode(w), auxiliary(w)
 
@@ -303,7 +293,6 @@ def extend_token_dictionary(
         display = (lambda v: saturate(v.norm(dim=-1))) if groups else saturate
         if groups:
 
-            @realization(norm_map)
             def ell(x, i):
                 return display(method.representations(x)[..., i])
         else:

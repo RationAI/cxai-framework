@@ -8,8 +8,8 @@ from sys import float_info
 
 import torch
 
-from ..catalogue.model import ReferenceSum, reference_sum
-from ..catalogue.rules import relative
+from ..components.model import ReferenceSum, reference_sum
+from ..components.rules import relative
 from ..explanation import explain
 from .exemplars import ExemplarName, block_name
 from .reading import Call

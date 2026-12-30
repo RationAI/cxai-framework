@@ -1,0 +1,25 @@
+site_name: CXAI Framework
+repo_url: https://github.com/RationAI/cxai-framework
+edit_uri: edit/refactor/method-catalogue/docs/reference/
+docs_dir: docs/reference
+use_directory_urls: false
+nav:
+  - Composing explanations: index.md
+  - API: api.md
+  - Methods: methods.md
+  - Components: components.md
+  - Extensions: extensions.md
+plugins:
+  - search
+  - mkdocstrings:
+      handlers:
+        python:
+          paths: [src]
+          options:
+            docstring_style: null
+            show_root_heading: true
+            show_root_full_path: true
+            show_signature_annotations: true
+            show_symbol_type_heading: true
+            members_order: source
+            heading_level: 2

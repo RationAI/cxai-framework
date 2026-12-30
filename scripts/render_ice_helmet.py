@@ -9,7 +9,7 @@ from cxai_demos.vehicle_instances import extend_vehicle_ice, vehicle_ice
 from PIL import Image, ImageDraw
 
 from cxai import explain
-from cxai.catalogue.spatial import spatial_mean
+from cxai.components.spatial import spatial_mean
 
 
 def field_panel(field, peak, color, *, grid=None):

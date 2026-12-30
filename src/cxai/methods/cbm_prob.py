@@ -5,16 +5,17 @@ from typing import Annotated, TypeAlias
 
 from torch import Tensor
 
-from cxai.catalogue.channels import AffineHead, identity
-from cxai.catalogue.definitions import Parameter
-from cxai.catalogue.detectors import Attributes
-from cxai.catalogue.positions import identity_readout
+from cxai.components.channels import AffineHead, identity
+from cxai.components.definitions import Parameter
+from cxai.components.detectors import Attributes
+from cxai.components.positions import identity_readout
 from cxai.framework import Realization
+from cxai.spaces import Space
 
-X: TypeAlias = Annotated[Tensor, "IM", "RGB image (height, width, 3)"]
-Z: TypeAlias = Annotated[Tensor, "W", "predicted attribute probabilities"]
-Y: TypeAlias = Annotated[Tensor, "LOG", "selected class logit, scalar ()"]
-V: TypeAlias = Annotated[Tensor, "I", "one attribute probability"]
+X: TypeAlias = Annotated[Tensor, Space.IMAGE, "RGB image (height, width, 3)"]
+Z: TypeAlias = Annotated[Tensor, Space.CONCEPTS, "predicted attribute probabilities"]
+Y: TypeAlias = Annotated[Tensor, Space.LOGIT, "selected class logit, scalar ()"]
+V: TypeAlias = Annotated[Tensor, Space.UNIT_INTERVAL, "one attribute probability"]
 W: TypeAlias = Annotated[
     Tensor, V, "product of k blocks on the final axis (one attribute probability)"
 ]
@@ -23,14 +24,11 @@ W: TypeAlias = Annotated[
 class CBMProbabilities(Realization[X, Z, Y, W]):
     """CBM independent.
 
-    Reference:
-        https://proceedings.mlr.press/v119/koh20a.html
+    The classifier consumes the predicted attribute probabilities directly.
 
-    Family:
-        Supervised ante hoc
+    Family: Supervised ante hoc
 
-    Description:
-        The classifier consumes the predicted attribute probabilities directly.
+    Citation: <https://proceedings.mlr.press/v119/koh20a.html>
     """
 
     extractor = Parameter(Callable)

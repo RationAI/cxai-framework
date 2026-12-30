@@ -5,7 +5,7 @@ from pathlib import Path
 
 import torch
 
-from .catalogue import (
+from .components import (
     GAP,
     NMF,
     Layer,
@@ -14,9 +14,9 @@ from .catalogue import (
     fit_pca,
     fit_sparse_autoencoder,
 )
-from .catalogue.dictionaries import PCA
-from .catalogue.vector import AffineProbes
-from .constructions import AffineAttribution
+from .components.dictionaries import PCA
+from .components.vector import AffineProbes
+from .extensions.recipes import AffineAttribution
 from .framework import Realization
 
 
@@ -68,7 +68,7 @@ def fit(method, model, inputs, **params):
     if kind is ResidualSAE:
         return kind(model.h, model.g, dictionary)
     return Realization(
-        model=model, autoencoder=dictionary, constructions=(AffineAttribution(),)
+        model=model, autoencoder=dictionary, recipes=(AffineAttribution(),)
     )
 
 
@@ -96,7 +96,7 @@ def save_fit(method, path, *, scope: Scope):
         kind = "residual-sae"
         state = vars(dictionary)
     elif type(method) is Realization and type(dictionary) in (PCA, SparseDictionary):
-        from .constructions import AffineTerms
+        from .components.attribution import AffineTerms
 
         if (
             not isinstance(method.phi, AffineTerms)
@@ -147,6 +147,6 @@ def load_fit(path, model, *, scope: Scope, device="cpu", expected=None):
     if kind in {"pca", "sae"}:
         dictionary = PCA(**state) if kind == "pca" else SparseDictionary(**state)
         return Realization(
-            model=model, autoencoder=dictionary, constructions=(AffineAttribution(),)
+            model=model, autoencoder=dictionary, recipes=(AffineAttribution(),)
         )
     raise ValueError(f"unsupported fit {kind!r}")

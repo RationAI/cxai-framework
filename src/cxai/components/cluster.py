@@ -7,18 +7,7 @@ import torch
 from torch import Tensor
 from torch.nn.functional import one_hot
 
-from cxai.catalogue.definitions import construction
 
-
-@construction(
-    "nearest",
-    "NC",
-    "Nearest-centre membership",
-    latent=r"$\mathbb R^d$",
-    representation=r"$H_k$",
-    encoder=r"$\mathbf1\{j(z)=i\}$\newline $j(z)\in\arg\min_j\|z-\mathbf u_j\|_2$",
-    decoder=r"$\sum_i v_i \mathbf u_i$",
-)
 @dataclass(frozen=True)
 class NearestCentre:
     """Encode by one-hot Euclidean nearest-centre assignment. Ties take the first index."""
@@ -51,14 +40,6 @@ class NearestCentre:
         return self(z)[..., i]
 
 
-@construction(
-    "occlude",
-    "OCC",
-    "Concept occlusion",
-    representation=r"$\subseteq\prod_j\mathcal V_j$",
-    range=r"$\mathbb R$",
-    expression=r"$\gamma(v)-\gamma(v^{I\setminus\{i\}})$",
-)
 @dataclass(frozen=True)
 class Occlusion:
     """Replace each block by the reference in turn and return the resulting decrease in score."""
@@ -81,12 +62,6 @@ class Occlusion:
         return torch.stack(terms)
 
 
-@construction(
-    "support-scores",
-    "SUPP",
-    "Allocation on a singleton support",
-    expression=r"$a_i\,\mathbf 1\{\omega=\omega_*\}$ with $\omega_*$ the last node in localization order",
-)
 def designated_support(ordered_states: Tensor, terms: Tensor) -> Tensor:
     """Place each concept term on the designated (last) node in localization order."""
     field = terms.new_zeros((len(ordered_states), len(terms)))

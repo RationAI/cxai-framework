@@ -5,20 +5,24 @@ from typing import Annotated, TypeAlias
 
 from torch import Tensor
 
-from cxai.catalogue.channels import identity
-from cxai.catalogue.definitions import Compose, OnInputs, Parameter
-from cxai.catalogue.detectors import (
+from cxai.components.channels import identity
+from cxai.components.definitions import Compose, Parameter
+from cxai.components.detectors import (
     MaxHead,
     occurrence,
     relative_display,
 )
-from cxai.catalogue.model import Layer, ReferenceSum
+from cxai.components.localization import AlignedDisplay
+from cxai.components.model import Layer, ReferenceSum
 from cxai.framework import Realization
+from cxai.spaces import Field, Space
 
-X: TypeAlias = Annotated[Tensor, "IM", "RGB image (height, width, 3)"]
-Z: TypeAlias = Annotated[Tensor, "W", "patch by concept response tensor"]
-Y: TypeAlias = Annotated[Tensor, "EVD", "nonnegative class evidence"]
-V: TypeAlias = Annotated[Tensor, "IG", "scalar field over image patches"]
+X: TypeAlias = Annotated[Tensor, Space.IMAGE, "RGB image (height, width, 3)"]
+Z: TypeAlias = Annotated[Tensor, Space.CONCEPTS, "patch by concept response tensor"]
+Y: TypeAlias = Annotated[Tensor, Space.EVIDENCE, "nonnegative class evidence"]
+V: TypeAlias = Annotated[
+    Tensor, Field(Space.UNIT_INTERVAL), "scalar field over image patches"
+]
 W: TypeAlias = Annotated[
     Tensor, V, "product of k blocks on the final axis (scalar field over image patches)"
 ]
@@ -27,15 +31,12 @@ W: TypeAlias = Annotated[
 class PIPNet(Realization[X, Z, Y, W]):
     """PIP-Net.
 
-    Reference:
-        https://openaccess.thecvf.com/content/CVPR2023/html/Nauta_PIP-Net_Patch-Based_Intuitive_Prototypes_for_Interpretable_Image_Classification_CVPR_2023_paper.html
+    Each concept is a patch response field. The head weights spatial maxima after
+    thresholding and reports a class evidence score.
 
-    Family:
-        Unsupervised ante hoc
+    Family: Unsupervised ante hoc
 
-    Description:
-        Each concept is a patch response field. The head weights spatial maxima after
-        thresholding and reports a class evidence score.
+    Citation: <https://openaccess.thecvf.com/content/CVPR2023/html/Nauta_PIP-Net_Patch-Based_Intuitive_Prototypes_for_Interpretable_Image_Classification_CVPR_2023_paper.html>
     """
 
     extractor = Parameter(Callable)
@@ -45,9 +46,7 @@ class PIPNet(Realization[X, Z, Y, W]):
     k = g.k
     E = D = identity
     sigma = occurrence
-    ell = OnInputs(
-        relative_display, lambda self, x, i: (self.latent(x)[..., i], x.shape[:2])
-    )
+    ell = AlignedDisplay(relative_display)
     phi = g.terms
     rho = ReferenceSum(g.bias)
     r_native = Compose(phi, h)

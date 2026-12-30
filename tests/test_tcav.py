@@ -8,9 +8,9 @@ from cxai_demos.vehicle_instances import (
 )
 
 from cxai import explain
-from cxai.catalogue import AffineProbes, Layer, Suffix
-from cxai.catalogue.spatial import RegionReplacement
-from cxai.catalogue.vector import IntegratedGradients, ProbeReconstruction
+from cxai.components import AffineProbes, Layer, Suffix
+from cxai.components.spatial import RegionReplacement
+from cxai.components.vector import IntegratedGradients, ProbeReconstruction
 from cxai.methods.tcav import TCAV
 
 

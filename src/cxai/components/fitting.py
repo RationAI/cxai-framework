@@ -1,4 +1,4 @@
-"""Fit reusable catalogue components to latent states, independently of any model."""
+"""Fit reusable components to latent states, independently of any model."""
 
 import numpy as np
 import torch

@@ -1,6 +1,6 @@
 # Four worked vehicle methods and the numerical appendix example
 
-[Open the four worked instances](worked_instances.ipynb) · [Method tables](../../docs/results.md)
+[Open the four worked instances](worked_instances.ipynb) · [Method tables](../../paper/generated/guarantees.csv)
 
 Run from the Python repository root:
 
@@ -9,11 +9,9 @@ uv run cxai-vehicles --output /tmp/cxai-vehicles
 uv run pytest -q
 ```
 
-The manuscript checks read the sibling `../overleaf/thesis/thesis.tex`. Set `CXAI_MANUSCRIPT` to point to a different checkout.
-
 ![Four vehicle inputs, ICE coefficient masks, and extended motorcycle attribution and relevance maps](vehicles.png)
 
-The [dataset](../cxai_demos/datasets/vehicles.py) generates the images. The [model](../cxai_demos/models/vehicles.py) supplies the decompositions and pixel propagation rule. The notebook defines the method instances and their extensions in the corresponding sections.
+The [dataset](../cxai_demos/datasets/vehicles.py) generates the images. The [model](../cxai_demos/models/vehicles.py) supplies the decompositions and pixel propagation rule. The notebook imports its [realizations and extensions](../cxai_demos/vehicle_instances.py) directly.
 
 **Numerical appendix example.** Each input is a generated RGB image. Pixels of four distinct colors identify wheels, pedals, a helmet and a basket. Pooling within the nine cells realizes the appendix’s signal encoding. The classifier reads the part responses and the concept encoder retains the first three. Adding the basket to the helmeted bicycle changes its score pair from (3, 4) to (5, 4). Its concept representation stays (1, 2, 0.5). The figure’s relevance is the share of the total absolute motorcycle attribution. Summing the contributions recovers the decoded score vector on all four images. The RMSE of that same recovery against the original scores is 1.00. The best head on the concept representations attains 0.71. Its 3 × 3 signal grid reproduces the separate numerical appendix example. The four worked methods use the finer 9 × 9 grid.
 
@@ -26,11 +24,11 @@ The [dataset](../cxai_demos/datasets/vehicles.py) generates the images. The [mod
 | Framework component | Executable definition |
 |---|---|
 | Realizations and single-input explanations | [framework.py](../../src/cxai/framework.py) · [explanation.py](../../src/cxai/explanation.py) |
-| NMF, GAP, MASK, MEAN, TR, MAG and aggregators | [spatial.py](../../src/cxai/catalogue/spatial.py) |
-| Empirical distances and optimal recovery heads | [empirical.py](../../src/cxai/catalogue/empirical.py) |
+| NMF, GAP, MASK, MEAN, TR, MAG and aggregators | [spatial.py](../../src/cxai/components/spatial.py) |
+| Empirical distances and optimal recovery heads | [empirical.py](../../src/cxai/components/empirical.py) |
 | Published ICE | [ice.py](../../src/cxai/methods/ice.py) |
-| Example extension of ICE | [constructions.py](../../src/cxai/constructions.py) |
-| Activation induced by localization | [localization.py](../../src/cxai/catalogue/localization.py) |
+| Example extension of ICE | [recipes.py](../../src/cxai/extensions/recipes.py) |
+| Activation induced by localization | [localization.py](../../src/cxai/components/localization.py) |
 | RGB objects and shared model decompositions | [Dataset](../cxai_demos/datasets/vehicles.py) · [Model](../cxai_demos/models/vehicles.py) |
 | Numerical checks and comparison with LaTeX | [test_vehicles.py](../../tests/test_vehicles.py) · [test_manuscript.py](../../tests/test_manuscript.py) |
 

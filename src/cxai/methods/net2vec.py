@@ -5,16 +5,20 @@ from typing import Annotated, TypeAlias
 
 from torch import Tensor
 
-from cxai.catalogue.definitions import OnInputs, Parameter
-from cxai.catalogue.detectors import SegmentProbe, threshold_display
-from cxai.catalogue.model import Layer
-from cxai.catalogue.vector import Suffix
+from cxai.components.definitions import Parameter
+from cxai.components.detectors import SegmentProbe, threshold_display
+from cxai.components.localization import ThresholdDisplay
+from cxai.components.model import Layer
+from cxai.components.vector import Suffix
 from cxai.framework import Realization
+from cxai.spaces import Field, Space
 
-X: TypeAlias = Annotated[Tensor, "IM", "RGB image (height, width, 3)"]
-Z: TypeAlias = Annotated[Tensor, "VECG", "spatial feature tensor (H,W,d)"]
-Y: TypeAlias = Annotated[Tensor, "LOG", "selected class logit, scalar ()"]
-V: TypeAlias = Annotated[Tensor, "IG", "cellwise segmentation probability"]
+X: TypeAlias = Annotated[Tensor, Space.IMAGE, "RGB image (height, width, 3)"]
+Z: TypeAlias = Annotated[Tensor, Field(Space.VECTOR), "spatial feature tensor (H,W,d)"]
+Y: TypeAlias = Annotated[Tensor, Space.LOGIT, "selected class logit, scalar ()"]
+V: TypeAlias = Annotated[
+    Tensor, Field(Space.UNIT_INTERVAL), "cellwise segmentation probability"
+]
 W: TypeAlias = Annotated[
     Tensor,
     V,
@@ -25,15 +29,12 @@ W: TypeAlias = Annotated[
 class Net2Vec(Realization[X, Z, Y, W]):
     """Net2Vec.
 
-    Reference:
-        https://arxiv.org/abs/1801.03454
+    A logistic probe reads thresholded feature channels. Display a binary mask by
+    applying the zero threshold to its interpolated logits.
 
-    Family:
-        Supervised post hoc
+    Family: Supervised post hoc
 
-    Description:
-        A logistic probe reads thresholded feature channels. Display a binary mask by
-        applying the zero threshold to its interpolated logits.
+    Citation: <https://arxiv.org/abs/1801.03454>
     """
 
     extractor = Parameter(Callable)
@@ -46,14 +47,7 @@ class Net2Vec(Realization[X, Z, Y, W]):
         return len(self.detector.bias)
 
     pi = detector.probe
-    ell = OnInputs(
-        threshold_display,
-        lambda self, x, i: (
-            self.detector.logits(self.latent(x))[..., i],
-            x.shape[:2],
-            0.0,
-        ),
-    )
+    ell = ThresholdDisplay(threshold_display)
 
     def display(self, v, size, i):
         return threshold_display(v.logit(), size, 0.0)

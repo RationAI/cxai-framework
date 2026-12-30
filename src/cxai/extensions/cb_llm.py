@@ -4,12 +4,12 @@ from functools import partial
 
 from torch import Tensor
 
-from cxai.catalogue.channels import sigmoid
-from cxai.catalogue.definitions import OnInputs
-from cxai.catalogue.model import reference_sum_at, relevance_from_attribution
-from cxai.catalogue.positions import last
-from cxai.catalogue.spatial import capped_sum, magnitude, spatial_sum
-from cxai.catalogue.tokens import (
+from cxai.components.channels import sigmoid
+from cxai.components.definitions import OnInputs
+from cxai.components.model import reference_sum_at, relevance_from_attribution
+from cxai.components.positions import last
+from cxai.components.spatial import capped_sum, magnitude, spatial_sum
+from cxai.components.tokens import (
     FixedAuxiliary,
     bounded_token_localizator,
     class_terms,
@@ -17,7 +17,7 @@ from cxai.catalogue.tokens import (
     scale_tokens,
 )
 from cxai.extensions import extension
-from cxai.methods.cb_llm import GenerativeCBLLM
+from cxai.methods.cbllm_gen import GenerativeCBLLM
 
 
 @extension

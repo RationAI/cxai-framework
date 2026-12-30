@@ -5,17 +5,18 @@ from typing import Annotated, TypeAlias
 
 from torch import Tensor
 
-from cxai.catalogue.channels import AffineHead, coordinate
-from cxai.catalogue.definitions import Parameter
-from cxai.catalogue.model import Layer
+from cxai.components.channels import AffineHead, coordinate
+from cxai.components.definitions import Parameter
+from cxai.components.model import Layer
 from cxai.framework import Realization
+from cxai.spaces import Space
 
-X: TypeAlias = Annotated[Tensor, "IM", "RGB image (height, width, 3)"]
+X: TypeAlias = Annotated[Tensor, Space.IMAGE, "RGB image (height, width, 3)"]
 Z: TypeAlias = Annotated[
-    Tensor, "AUX", "named coordinates followed by original embedding"
+    Tensor, Space.WITH_CONTEXT, "named coordinates followed by original embedding"
 ]
-Y: TypeAlias = Annotated[Tensor, "LOG", "selected class logit, scalar ()"]
-V: TypeAlias = Annotated[Tensor, "R", "named scalar projection"]
+Y: TypeAlias = Annotated[Tensor, Space.LOGIT, "selected class logit, scalar ()"]
+V: TypeAlias = Annotated[Tensor, Space.REAL, "named scalar projection"]
 W: TypeAlias = Annotated[
     Tensor, V, "product of k blocks on the final axis (named scalar projection)"
 ]
@@ -24,15 +25,12 @@ W: TypeAlias = Annotated[
 class HybridPCBM(Realization[X, Z, Y, W]):
     """PCBM-h.
 
-    Reference:
-        https://openreview.net/forum?id=nA5AZ8CEyow
+    The classifier reads both the concept projections and an auxiliary vector. Only
+    the first k coordinates are concept blocks.
 
-    Family:
-        Supervised ante hoc
+    Family: Supervised ante hoc
 
-    Description:
-        The classifier reads both the concept projections and an auxiliary vector. Only
-        the first k coordinates are concept blocks.
+    Citation: <https://openreview.net/forum?id=nA5AZ8CEyow>
     """
 
     extractor = Parameter(Callable)

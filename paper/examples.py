@@ -9,9 +9,9 @@ from cxai_demos.vehicle_instances import vehicle_ice, vehicles
 from tables import row
 
 from cxai import completeness, explain
-from cxai.catalogue import AffineProbes, Layer, Suffix
-from cxai.catalogue.detectors import RuleGate
-from cxai.constructions import FixedScaleNorm
+from cxai.components import AffineProbes, Layer, Suffix
+from cxai.components.detectors import RuleGate
+from cxai.extensions.recipes import FixedScaleNorm
 from cxai.methods import DCR, TCAV
 
 

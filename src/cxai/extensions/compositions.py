@@ -4,20 +4,18 @@ from functools import partial
 
 import torch
 
-from cxai.catalogue.channels import signed_field
-from cxai.catalogue.definitions import OnInputs, realization
-from cxai.catalogue.model import relevance_from_attribution
-from cxai.catalogue.spatial import (
+from cxai.components.channels import signed_field
+from cxai.components.definitions import OnInputs
+from cxai.components.model import relevance_from_attribution
+from cxai.components.spatial import (
     allocate_relevance,
     capped_sum,
     magnitude,
     spatial_sum,
     transfer,
 )
-from cxai.catalogue.tokens import scale_tokens
 
 
-@realization(scale_tokens)
 def allocate(weights, target):
     """Distribute a scalar or structured concept attribution over its spatial support."""
     dims = tuple(range(weights.ndim - 1))

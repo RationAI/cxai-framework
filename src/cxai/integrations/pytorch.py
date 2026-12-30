@@ -4,7 +4,7 @@ from dataclasses import dataclass
 
 from torch import Tensor, nn
 
-from cxai.catalogue.spatial import GAP
+from cxai.components.spatial import GAP
 from cxai.framework import Decomposition
 
 

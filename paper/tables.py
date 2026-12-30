@@ -1,14 +1,25 @@
-"""ICML table bodies. The layout selects mathematical fields registered by each operation."""
+"""ICML table bodies. Typesetting and abbreviations stay in the paper."""
 
-import json
 from pathlib import Path
-from cxai.catalogue import all_constructions
-from cxai.catalogue.spaces import SPACES
-from cxai.review import specifications, compare
+
+from notation import (
+    COLUMNS,
+    KEY,
+    LABELS,
+    SPACE_CODES,
+    SPACE_TEX,
+    Symbol,
+    family,
+    marks,
+    symbol,
+    title,
+)
+
+from cxai.components.channels import identity
+from cxai.evaluation.guarantees import Rule
+from cxai.review import compare, specifications
 
 HERE = Path(__file__).parent
-LAYOUT = json.loads((HERE / "layout.json").read_text())
-CAT = all_constructions()
 FAMILIES = {
     "AS": "instantiations",
     "AU": "learned",
@@ -22,54 +33,43 @@ NAMES = [
     "Unsupervised post-hoc",
 ]
 SPECS = {s.key: s for s in specifications()}
-ORDER = sorted(SPECS, key=lambda k: list(LAYOUT["methods"]).index(k))
+ORDER = tuple(SPECS)
 RESULTS = compare()
 DASH = r"\textemdash"
 
 
 def ref(key):
-    return r"\instantiationref{%s}{%s}" % (key, LAYOUT["methods"][key]["name"])
+    return r"\instantiationref{%s}{%s}" % (key, title(SPECS[key]))
 
 
 def row(*cells):
     return " & ".join(map(str, cells)) + r"\\"
 
 
-def entry(op, star):
-    name = CAT[op.key].abbreviation
-    if op.grid:
-        name = r"$\mathrm{%s}^G$" % name
-    flags = "*" * star + r"\dagger" * op.inferred + r"\ddagger" * op.native
+def entry(op):
+    name = LABELS[op.key][0]
     if op.absolute:
-        return r"$|\constructionref{%s}{\mathrm{%s}}|^{%s}$" % (op.key, name, flags)
-    return r"\constructionref{%s}{%s}" % (op.key, name) + (
-        r"$^{%s}$" % flags if flags else ""
-    )
+        name = f"|{name}|"
+    flags = "G" * op.grid + r"\ddagger" * op.native
+    return name + (r"$^{%s}$" % flags if flags else "")
 
 
 def cells(s):
-    info = LAYOUT["methods"][s.key]
-
     def group(*slots):
         values = []
         for slot in slots:
-            entries = s.entries(slot)
+            entries = s.entries(COLUMNS[slot])
             values.extend(
-                [entry(e, slot in info.get("stars", ())) for e in entries] or [DASH]
+                [entry(symbol(e, s, COLUMNS[slot])) for e in entries] or [DASH]
             )
         return ", ".join(values) if any(v != DASH for v in values) else DASH
 
     def space(field):
-        return LAYOUT["spaces"][field][getattr(s, field)]
+        code = SPACE_CODES[getattr(s, field)]
+        return SPACE_TEX.get(code, code)
 
-    name = ref(s.key)
-    if "fit" in info:
-        name += r" \constructionref{%s}{(%s)}" % (
-            info["fit"],
-            CAT[info["fit"]].abbreviation,
-        )
     fields = [
-        name,
+        ref(s.key),
         space("X"),
         space("Y"),
         space("Z"),
@@ -82,7 +82,7 @@ def cells(s):
         group("Phi", "rho", "tau"),
         group("ell", "alpha"),
     ]
-    if s.family[0] == "P":
+    if family(s)[0] == "P":
         fields.append(group("ellAttr", "alphaAttr"))
     return fields
 
@@ -101,31 +101,8 @@ def mark(code):
     return "$" + symbol + "^{+}" * code.endswith("*") + "$"
 
 
-def catalogue():
-    layout = json.loads((HERE / "catalogue-layout.json").read_text())
-    entries = SPACES | CAT
-    for group, table in layout.items():
-        lines = []
-        columns = table["columns"]
-        for item in table["rows"]:
-            if isinstance(item, str):
-                lines.append(item)
-                continue
-            key = item["key"]
-            fields = dict(entries[key].math)
-            if set(fields) != set(columns):
-                raise ValueError(f"{key} must supply {columns}, got {list(fields)}")
-            cells = [item["symbol"]] if "symbol" in item else []
-            cells.append(r"\constructiondef{%s}{%s}" % (key, item["label"]))
-            cells.extend(fields[column] for column in columns)
-            if "example" in item:
-                cells.append(item["example"])
-            lines.append(row(*cells))
-        yield "catalogue-" + group, "\n".join(lines)
-
-
 def coverage():
-    groups = [[s for s in SPECS.values() if s.family == f] for f in FAMILIES]
+    groups = [[s for s in SPECS.values() if family(s) == f] for f in FAMILIES]
     a, b, c, d = map(len, groups)
     yield rf"& \multicolumn{{2}}{{c}}{{Ante-hoc ({a+b})}} & \multicolumn{{2}}{{c}}{{Post-hoc ({c+d})}} & All\\"
     yield r"\cmidrule(lr){2-3}\cmidrule(lr){4-5}"
@@ -153,8 +130,8 @@ def coverage():
 
         def has(s):
             return all(
-                s.entries(f.rstrip("~"))
-                and s.native_only(f.rstrip("~")) == f.endswith("~")
+                s.entries(COLUMNS[f.rstrip("~")])
+                and s.native_only(COLUMNS[f.rstrip("~")]) == f.endswith("~")
                 for f in field.split()
             )
 
@@ -230,20 +207,20 @@ def guarantee_table():
 def architecture():
     def stats(keys):
         return [
-            sum(SPECS[k].operation("A") == "identity-decoder" for k in keys),
+            sum(SPECS[k].operation("D") is identity for k in keys),
             sum(RESULTS[k].affine_head for k in keys),
             sum(RESULTS[k].affine_decoder for k in keys),
             sum(RESULTS[k].affine_head and RESULTS[k].affine_decoder for k in keys),
         ]
 
-    for name, (family, anchor) in zip(NAMES, FAMILIES.items()):
-        keys = [k for k in ORDER if SPECS[k].family == family]
+    for name, (code, anchor) in zip(NAMES, FAMILIES.items()):
+        keys = [k for k in ORDER if family(SPECS[k]) == code]
         yield row(
             r"\hyperref[fig:literature-%s]{%s}" % (anchor, name),
             *stats(keys),
-            ", ".join(ref(k) for k in keys if SPECS[k].operation("Phi")),
+            ", ".join(ref(k) for k in keys if SPECS[k].operation("phi")),
         )
-    n = sum(bool(s.operation("Phi")) for s in SPECS.values())
+    n = sum(bool(s.operation("phi")) for s in SPECS.values())
     yield row(r"\midrule All methods", *stats(ORDER), f"{n} methods") + r"\bottomrule"
 
 
@@ -253,11 +230,11 @@ def names(keys, notes=None):
 
 def transfer():
     for key, label in [
-        ("affine", r"\constructionref{class-term}{Affine block terms}"),
-        ("pooled", r"\constructionref{class-term}{Pooled prototype terms}"),
-        ("paired", r"\constructionref{recovery-product}{Sum of products}"),
-        ("minimum", r"\constructionref{recovery-min}{Minimum}"),
-        ("transfer", r"\constructionref{class-term}{Added affine terms}"),
+        ("affine", "Affine block terms"),
+        ("pooled", "Pooled prototype terms"),
+        ("paired", "Sum of products"),
+        ("minimum", "Minimum"),
+        ("transfer", "Added affine terms"),
     ]:
         keys = [k for k in ORDER if RESULTS[k].rule == key]
         if key == "transfer":
@@ -284,7 +261,10 @@ def maps():
         yield row(
             label,
             len(keys),
-            names(keys, {k: notes.get(SPECS[k].operation("alpha"), "") for k in keys}),
+            names(
+                keys,
+                {k: notes.get(KEY.get(SPECS[k].operation("alpha")), "") for k in keys},
+            ),
         )
 
 
@@ -313,14 +293,13 @@ def blocks():
 
 
 def tables():
-    yield from catalogue()
-    for family in FAMILIES:
-        specs = [SPECS[k] for k in ORDER if SPECS[k].family == family]
-        yield "components-" + family, "\n".join(row(*cells(s)) for s in specs)
+    for code in FAMILIES:
+        specs = [SPECS[k] for k in ORDER if family(SPECS[k]) == code]
+        yield "components-" + code, "\n".join(row(*cells(s)) for s in specs)
         yield (
-            "checks-" + family,
+            "checks-" + code,
             "\n".join(
-                row(ref(s.key), *map(mark, RESULTS[s.key].coding().values()))
+                row(ref(s.key), *map(mark, marks(RESULTS[s.key]).values()))
                 for s in specs
             ),
         )
@@ -337,7 +316,7 @@ def tables():
     ]:
         yield name, "\n".join(make())
     before, after = totals()["recovery"]
-    conditional = after + sum(bool(a.condition) for a in RESULTS.values())
+    conditional = after + sum(a.conditional_rule is not None for a in RESULTS.values())
     yield (
         "transfer-chart",
         (HERE / "chart.tex")
@@ -360,32 +339,29 @@ def tables():
 
 
 def patterns():
-    """Group by actual construction, inferred/added terms, and recovery bounds."""
-    from cxai.review import Component
+    """Group by actual construction, existing or added terms, and recovery bounds."""
 
     groups = {}
     for key in ORDER:
         spec, a = SPECS[key], RESULTS[key]
-        if not (
-            a.induced
-            or a.rule == "transfer"
-            or a.condition in {"affine-head", "mixed-embeddings", "pre-softmax"}
-        ):
+        if not (a.induced or a.rule == "transfer" or a.conditional_rule is Rule.AFFINE):
             continue
         # A pooled prototype head also has a second cut on the pooled responses.
         for alternate in (
-            [False, True] if spec.alternative == "pooled" else [bool(a.condition)]
+            [False, True]
+            if a.alternative == "pooled"
+            else [a.conditional_rule is not None]
         ):
             added = not a.recovery
-            head = Component("affine-head") if alternate else spec.entries("g")[0]
-            decoder = spec.entries("A")[0]
-            phi = Component("class-term") if added else spec.entries("Phi")[0]
-            rho = Component("recovery-sum") if added else spec.entries("rho")[0]
+            head = Symbol("affine-head") if alternate else symbol(spec.entries("g")[0])
+            decoder = symbol(spec.entries("D")[0], spec, "D")
+            phi = Symbol("class-term") if added else symbol(spec.entries("phi")[0])
+            rho = Symbol("recovery-sum") if added else symbol(spec.entries("rho")[0])
             extra = alternate and not a.exact_state
             group = (extra, head, decoder, phi, rho, added, a.exact_state)
             primary, secondary = groups.setdefault(group, ([], []))
             if alternate:
-                detail = LAYOUT["methods"][key].get("alternate")
+                detail = a.alternative.replace("-", " ")
                 secondary.append(
                     ref(key) + r"$^{*}$" + (" (" + detail + ")" if detail else "")
                 )
@@ -427,9 +403,9 @@ def grouped_recovery():
         yield row(
             label,
             len(base) + len(alt),
-            entry(g, False),
-            entry(d, False),
-            entry(phi, False) + suffix,
-            entry(rho, False) + suffix,
+            entry(g),
+            entry(d),
+            entry(phi) + suffix,
+            entry(rho) + suffix,
             *errors,
         )

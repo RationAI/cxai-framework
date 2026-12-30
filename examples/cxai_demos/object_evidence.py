@@ -5,8 +5,8 @@ from functools import partial
 import torch
 
 from cxai import Realization
-from cxai.catalogue.model import reference_sum
-from cxai.catalogue.rules import shapley
+from cxai.components.model import reference_sum
+from cxai.components.rules import shapley
 from cxai.framework import Decomposition
 
 

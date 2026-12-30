@@ -5,25 +5,28 @@ from typing import Annotated, TypeAlias
 import torch
 from torch import Tensor
 
-from cxai.catalogue.definitions import OnInputs, Parameter, realization
-from cxai.catalogue.detectors import (
-    ComponentMeans,
+from cxai.components.definitions import OnInputs, Parameter
+from cxai.components.detectors import (
     component_terms,
     concept_cam,
-    norm_map,
-    resize,
+    relative_norm,
 )
-from cxai.catalogue.dictionaries import Subspaces
-from cxai.catalogue.fitting import fit_subspaces
-from cxai.catalogue.model import Layer, ReferenceSum
-from cxai.catalogue.spatial import GAP
+from cxai.components.dictionaries import Subspaces
+from cxai.components.fitting import fit_subspaces
+from cxai.components.model import Layer, ReferenceSum
+from cxai.components.spatial import GAP, SpatialTerms
 from cxai.framework import Realization
 from cxai.methods._parts import image_fields
+from cxai.spaces import Field, Space
 
-X: TypeAlias = Annotated[Tensor, "IM", "image in the feature extractor’s input layout"]
-Z: TypeAlias = Annotated[Tensor, "VECG", "spatial feature tensor"]
-Y: TypeAlias = Annotated[Tensor, "LOG", "selected class logit, scalar ()"]
-V: TypeAlias = Annotated[Tensor, "HiG", "field of ambient component vectors"]
+X: TypeAlias = Annotated[
+    Tensor, Space.IMAGE, "image in the feature extractor’s input layout"
+]
+Z: TypeAlias = Annotated[Tensor, Field(Space.VECTOR), "spatial feature tensor"]
+Y: TypeAlias = Annotated[Tensor, Space.LOGIT, "selected class logit, scalar ()"]
+V: TypeAlias = Annotated[
+    Tensor, Field(Space.SUBSPACE), "field of ambient component vectors"
+]
 W: TypeAlias = Annotated[
     Tensor,
     V,
@@ -32,19 +35,16 @@ W: TypeAlias = Annotated[
 
 
 class MCD(Realization[X, Z, Y, W]):
-    r"""MCD.
+    """MCD.
 
-    Reference:
-        https://openreview.net/forum?id=KxBQPz7HKh
+    MCD decomposes each cell into subspace components and a residual.
+    Adding the residual makes reconstruction exact. Each term averages
+    the dot product of the cell component and the class weight over cells.
+    The displayed norm uses a scale from the full state, so it can depend on other blocks.
 
-    Family:
-        Unsupervised post hoc
+    Family: Unsupervised post hoc
 
-    Description:
-        MCD decomposes each cell into subspace components and a residual.
-        The residual $z-\sum_i P_i z$ makes the sum decoder exact. Each term averages
-        $w^\top C_i(s)$ over cells, using the same pooled class weight $w$.
-        The displayed norm uses a scale from the full state, so it can depend on other blocks.
+    Citation: <https://openreview.net/forum?id=KxBQPz7HKh>
     """
 
     h = Parameter(Layer)
@@ -54,7 +54,7 @@ class MCD(Realization[X, Z, Y, W]):
     k = dictionary.k
     E = dictionary.encode
     D = dictionary.decode
-    phi = ComponentMeans(g.weight)
+    phi = SpatialTerms(g, D)
     rho = ReferenceSum(g.bias)
     r_native = OnInputs(phi, lambda self, x: (self.representations(x),))
 
@@ -64,13 +64,15 @@ class MCD(Realization[X, Z, Y, W]):
                 "the subspaces and head must use the same feature channels"
             )
 
-    @realization(norm_map)
-    def ell_native(self, x, i):
-        maximum = self.latent(x).norm(dim=-1).max()
-        v = norm_map(self.representations(x)[..., i])
-        return resize(v / torch.where(maximum > 0, maximum, 1), self.image_size(x))
+    ell_native = OnInputs(
+        relative_norm,
+        lambda self, x, i: (
+            self.representations(x)[..., i],
+            self.latent(x),
+            self.image_size(x),
+        ),
+    )
 
-    @realization(concept_cam)
     def ell_attr(self, x):
         fields = component_terms(self.representations(x), weight=self.g.weight)
         return torch.stack(

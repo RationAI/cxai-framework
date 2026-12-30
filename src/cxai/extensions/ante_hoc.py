@@ -4,21 +4,21 @@ from functools import partial
 
 import torch
 
-from cxai.catalogue.channels import sigmoid
-from cxai.catalogue.definitions import OnInputs, realization
-from cxai.catalogue.detectors import block_terms
-from cxai.catalogue.localization import ActivationFromLocalization
-from cxai.catalogue.model import reference_sum
-from cxai.catalogue.positions import last, position_response, replicate
-from cxai.catalogue.rules import (
+from cxai.components.channels import sigmoid
+from cxai.components.definitions import OnInputs
+from cxai.components.detectors import block_terms
+from cxai.components.localization import ActivationFromLocalization
+from cxai.components.model import reference_sum
+from cxai.components.positions import last, position_response, replicate
+from cxai.components.rules import (
     logit_mean,
     max_allocation,
     minimum_indicator,
     saturate,
 )
-from cxai.catalogue.spatial import capped_sum, spatial_max, spatial_sum
-from cxai.catalogue.tokens import FixedAuxiliary, class_terms, replacement_relevance
-from cxai.catalogue.vector import IntegratedGradients
+from cxai.components.spatial import capped_sum, spatial_max, spatial_sum
+from cxai.components.tokens import FixedAuxiliary, class_terms, replacement_relevance
+from cxai.components.vector import IntegratedGradients
 from cxai.extensions import extension
 
 from .compositions import (
@@ -108,7 +108,6 @@ def extend_mean_head(
 
 
 def block_integrals(ig):
-    @realization(IntegratedGradients)
     def totals(w):
         return ig(w).reshape(-1, w.shape[-1]).sum(0)
 

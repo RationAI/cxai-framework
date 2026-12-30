@@ -1,4 +1,4 @@
-"""Public tensor compositions. Concept blocks occupy the final axis."""
+"""Reusable extensions and modifications. Concept blocks occupy the final axis."""
 
 from dataclasses import dataclass
 from functools import partial
@@ -7,24 +7,23 @@ from typing import Callable
 
 import torch
 
-from .catalogue.channels import AffineHead, identity, sigmoid
-from .catalogue.definitions import OnInputs, definition_of, realization
-from .catalogue.detectors import norm_map
-from .catalogue.dictionaries import LinearDictionary, SparseDictionary, sum_components
-from .catalogue.localization import ActivationFromLocalization
-from .catalogue.model import reference_sum, relevance_from_attribution
-from .catalogue.positions import replicate
-from .catalogue.rules import grad_input, rational_presence, rescale_native
-from .catalogue.spatial import (
-    GAP,
-    NMF,
+from cxai.components.attribution import AffineSum, AffineTerms
+from cxai.components.channels import sigmoid
+from cxai.components.definitions import OnInputs, kind, owner
+from cxai.components.detectors import norm_map
+from cxai.components.dictionaries import Subspaces
+from cxai.components.localization import ActivationFromLocalization, BlockDisplay
+from cxai.components.model import ReferenceSum, relevance_from_attribution
+from cxai.components.positions import replicate
+from cxai.components.rules import rational_presence, rescale_native
+from cxai.components.spatial import (
     allocate_relevance,
     capped_sum,
     mask,
     spatial_sum,
     transfer,
 )
-from .catalogue.vector import ProbeReconstruction, Suffix
+from cxai.components.vector import AffineProbes, ProbeReconstruction
 
 
 @dataclass(frozen=True)
@@ -35,14 +34,14 @@ class FromLocalization:
     size: tuple[int, int] | None = None
 
     def outputs(self, scope):
+        ell = scope.binding("ell")
         if self.size is not None:
-            if scope.operation("ell") != "concept-mask":
+            if not isinstance(ell, BlockDisplay) or ell.apply is not mask:
                 raise ValueError("only a relative image mask accepts a grid here")
             Mask(self.size)
-        elif not (
-            getattr(scope, "block_display", None) is not None
-            or (scope.operation("ell") == "norm-map" and not scope.native_only("ell"))
-        ):
+        elif not isinstance(
+            ell, (_BlockLocalization, FixedScaleNorm)
+        ) or scope.native_only("ell"):
             raise ValueError("need a display of one block on a fixed grid")
         return dict(sigma=ActivationFromLocalization, alpha=self.aggregate)
 
@@ -68,26 +67,22 @@ class BlockMap:
         return dict(ell=self.display)
 
     def bind(self, method):
-        return dict(ell=_BlockLocalization(self.display, method._blocks))
+        return dict(ell=_BlockLocalization(self.display, method))
 
 
 @dataclass(frozen=True)
-class _BlockLocalization:
-    display: Callable
-    blocks: Callable
-
+class _BlockLocalization(BlockDisplay):
     @property
-    def __construction__(self):
-        return definition_of(self.display)
+    def display(self):
+        return self.apply
 
     def __call__(self, x, i):
-        field = self.display(self.blocks(x)[i])
+        field = super().__call__(x, i)
         if not torch.isfinite(field).all() or field.min() < 0 or field.max() > 1:
             raise ValueError("a bounded concept map must have values in [0, 1]")
         return field
 
 
-@realization(mask)
 @dataclass(frozen=True)
 class Mask:
     """ICE's relative coefficient mask on a fixed input grid."""
@@ -102,7 +97,6 @@ class Mask:
         return mask(field, self.size)
 
 
-@realization(norm_map)
 @dataclass(frozen=True)
 class FixedScaleNorm:
     """Bound each cell norm using a fixed positive scale and align to the input."""
@@ -117,9 +111,9 @@ class FixedScaleNorm:
             raise ValueError("expected a finite positive scale")
 
     def outputs(self, scope):
-        if scope.operation("Ei") != "subspace":
+        if not issubclass(kind(owner(scope.binding("pi"), "probe")), Subspaces):
             raise ValueError("a fixed norm display requires spatial subspace blocks")
-        return dict(ell=norm_map)
+        return dict(ell=self)
 
     def bind(self, method):
         return BlockMap(self).bind(method)
@@ -134,20 +128,28 @@ class AffineAttribution:
     """Request exact affine block terms and the corresponding reference sum."""
 
     def outputs(self, scope):
-        from .review.theory import AFFINE_DECODERS, AFFINE_HEADS
+        from cxai.evaluation.guarantees import is_affine_decoder, is_affine_head
 
-        if (
-            scope.operation("g") not in AFFINE_HEADS
-            or scope.operation("A") not in AFFINE_DECODERS
+        if not is_affine_head(scope.binding("g")) or not is_affine_decoder(
+            scope.binding("D")
         ):
             raise ValueError("affine attribution requires an affine head and decoder")
-        return dict(Phi=AffineTerms, rho=reference_sum)
+        return self.terms(scope.binding("g"), scope.binding("D"))
+
+    @staticmethod
+    def terms(head, decoder):
+        from cxai.components.attribution import unwrap
+        from cxai.components.dictionaries import is_linear_decoder
+
+        rho = (
+            ReferenceSum(unwrap(head).bias)
+            if is_linear_decoder(decoder)
+            else AffineSum(head, decoder)
+        )
+        return dict(phi=AffineTerms(head, decoder), rho=rho)
 
     def bind(self, method):
-        return dict(
-            phi=AffineTerms(method.g, method.D),
-            rho=partial(reference_sum, reference=affine_bias(method)),
-        )
+        return self.terms(method.g, method.D)
 
 
 @dataclass(frozen=True)
@@ -157,14 +159,20 @@ class RelevanceFromAttribution:
     readout: Callable
 
     def outputs(self, scope):
-        if not scope.operation("Phi"):
+        if not scope.binding("phi"):
             raise ValueError("relevance from attribution requires attribution terms")
-        if scope.operation("tau"):
+        if scope.binding("tau"):
             raise ValueError("the attribution already has a relevance readout")
         return dict(tau=self.readout, r=relevance_from_attribution)
 
     def bind(self, method):
-        return dict(tau=self.readout, r=_attribution_readout(method, self.readout))
+        return dict(
+            tau=self.readout,
+            r=OnInputs(
+                relevance_from_attribution,
+                lambda x: (method.representations(x), method.phi, self.readout),
+            ),
+        )
 
 
 class RescaleNativeActivation:
@@ -173,7 +181,7 @@ class RescaleNativeActivation:
     def outputs(self, scope):
         if not scope.native_only("sigma"):
             raise ValueError("expected a native activation without a bounded readout")
-        return dict(sigma=rescale_native)
+        return dict(sigma=partial(rescale_native, scope.binding("sigma_native")))
 
     def bind(self, method):
         return dict(sigma=partial(rescale_native, method.sigma_native))
@@ -183,7 +191,7 @@ class SigmoidActivation:
     """Read each signed separator margin as a soft presence."""
 
     def outputs(self, scope):
-        if scope.operation("Ei") != "decision":
+        if not issubclass(kind(owner(scope.binding("pi"), "probe")), AffineProbes):
             raise ValueError("expected signed separator margins")
         return dict(sigma=sigmoid)
 
@@ -198,9 +206,9 @@ class FitProbeDecoder:
     states: torch.Tensor
 
     def outputs(self, scope):
-        if scope.operation("Ei") != "decision":
+        if not issubclass(kind(owner(scope.binding("pi"), "probe")), AffineProbes):
             raise ValueError("expected a bank of affine separators")
-        return dict(A=ProbeReconstruction)
+        return dict(D=ProbeReconstruction)
 
     def bind(self, method):
         probes = method.pi.__self__
@@ -214,11 +222,11 @@ class PixelRelevance:
     """Distribute bounded relevance using the magnitudes of pixel contributions."""
 
     def outputs(self, scope):
-        if not (scope.operation("ellAttr") and scope.operation("tau")):
+        if not (scope.binding("ell_attr") and scope.binding("tau")):
             raise ValueError(
                 "pixel relevance needs an attribution map and a relevance readout"
             )
-        return dict(ellRel=allocate_relevance, alphaRel=capped_sum)
+        return dict(ell_rel=allocate_relevance, alpha_rel=capped_sum)
 
     def bind(self, method):
         return dict(
@@ -233,67 +241,18 @@ class CellContributions:
     """Distribute the signed terms of a pooled dictionary over input pixels."""
 
     def outputs(self, scope):
-        if (scope.operation("g"), scope.operation("Ei"), scope.operation("Phi")) != (
-            "pooled-head",
-            "nmf",
-            "allocmean",
-        ):
+        if not callable(getattr(scope.binding("phi"), "per_cell", None)):
             raise ValueError("expected pooled per-cell dictionary contributions")
-        return dict(ellAttr=transfer, alphaAttr=spatial_sum)
+        return dict(ell_attr=transfer, alpha_attr=spatial_sum)
 
     def bind(self, method):
-        return _cell_contributions(method)
-
-
-def _cell_contributions(method):
-    @realization(transfer)
-    def pixels(x):
-        return transfer(
-            method.phi.per_cell(method.representations(x)), method.image_size(x)
+        return dict(
+            ell_attr=OnInputs(
+                transfer,
+                lambda x: (
+                    method.phi.per_cell(method.representations(x)),
+                    method.image_size(x),
+                ),
+            ),
+            alpha_attr=spatial_sum,
         )
-
-    return dict(ell_attr=pixels, alpha_attr=spatial_sum)
-
-
-@realization(grad_input)
-@dataclass(frozen=True)
-class AffineTerms:
-    """For an affine score its linear part on each block is gradient times input."""
-
-    head: Callable
-    decoder: Callable
-
-    def __call__(self, w):
-        return (
-            grad_input(lambda v: self.head(self.decoder(v)), w)
-            .reshape(-1, w.shape[-1])
-            .sum(0)
-        )
-
-
-def affine_bias(method):
-    """Recognize only decoder/head pairs with a known affine extension."""
-    head = method.g.head if type(method.g) is Suffix else method.g
-    if not isinstance(head, (AffineHead, GAP)):
-        raise ValueError("affine attribution requires a recognized affine head")
-    owner = getattr(method.D, "__self__", None)
-    if (
-        isinstance(owner, (NMF, LinearDictionary, SparseDictionary))
-        and method.D != owner.decode
-    ):
-        raise ValueError("affine attribution requires a recognized affine decoder")
-    if isinstance(owner, ProbeReconstruction) and method.D == owner.decode:
-        return head(owner.coefficients[-1])
-    if method.D is identity or method.D is sum_components or isinstance(owner, NMF):
-        return head.bias
-    if isinstance(owner, (LinearDictionary, SparseDictionary)):
-        return head.bias + (torch.zeros_like(head.weight) + owner.offset) @ head.weight
-    raise ValueError("affine attribution requires a recognized affine decoder")
-
-
-def _attribution_readout(method, relevance):
-    @realization(relevance_from_attribution)
-    def read(x):
-        return relevance(method.attributions(x))
-
-    return read

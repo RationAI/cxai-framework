@@ -8,14 +8,14 @@ import torch
 from threadpoolctl import threadpool_limits
 
 from cxai import Realization, decompose, evaluate, explain
-from cxai.catalogue import (
+from cxai.components import (
     fit_pca,
     fit_sparse_autoencoder,
     magnitude,
     spatial_max,
     spatial_mean,
 )
-from cxai.constructions import AffineAttribution, FromLocalization
+from cxai.extensions.recipes import AffineAttribution, FromLocalization
 from cxai.methods import ICE, MCD, TCAV
 
 

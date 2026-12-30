@@ -5,20 +5,24 @@ from typing import Annotated, TypeAlias
 
 from torch import Tensor
 
-from cxai.catalogue.channels import identity
-from cxai.catalogue.definitions import Compose, OnInputs, Parameter
-from cxai.catalogue.detectors import (
+from cxai.components.channels import identity
+from cxai.components.definitions import Compose, Parameter
+from cxai.components.detectors import (
     MaxHead,
     occurrence,
     relative_display,
 )
-from cxai.catalogue.model import Layer, ReferenceSum
+from cxai.components.localization import AlignedDisplay
+from cxai.components.model import Layer, ReferenceSum
 from cxai.framework import Realization
+from cxai.spaces import Field, Space
 
-X: TypeAlias = Annotated[Tensor, "IM", "RGB image (height, width, 3)"]
-Z: TypeAlias = Annotated[Tensor, "W", "patch by concept response tensor"]
-Y: TypeAlias = Annotated[Tensor, "LOG", "selected logit, scalar ()"]
-V: TypeAlias = Annotated[Tensor, "NG", "scalar field over image patches"]
+X: TypeAlias = Annotated[Tensor, Space.IMAGE, "RGB image (height, width, 3)"]
+Z: TypeAlias = Annotated[Tensor, Space.CONCEPTS, "patch by concept response tensor"]
+Y: TypeAlias = Annotated[Tensor, Space.LOGIT, "selected logit, scalar ()"]
+V: TypeAlias = Annotated[
+    Tensor, Field(Space.NONNEGATIVE), "scalar field over image patches"
+]
 W: TypeAlias = Annotated[
     Tensor, V, "product of k blocks on the final axis (scalar field over image patches)"
 ]
@@ -27,15 +31,12 @@ W: TypeAlias = Annotated[
 class ProtoPNet(Realization[X, Z, Y, W]):
     """ProtoPNet.
 
-    Reference:
-        https://proceedings.neurips.cc/paper/2019/hash/adf7ee2dcf142b0e11888e72b43fcb75-Abstract.html
+    The head weights each prototype’s largest patch similarity. The displayed field
+    retains the spatial variation of that similarity.
 
-    Family:
-        Unsupervised ante hoc
+    Family: Unsupervised ante hoc
 
-    Description:
-        The head weights each prototype’s largest patch similarity. The displayed field
-        retains the spatial variation of that similarity.
+    Citation: <https://proceedings.neurips.cc/paper/2019/hash/adf7ee2dcf142b0e11888e72b43fcb75-Abstract.html>
     """
 
     extractor = Parameter(Callable)
@@ -45,9 +46,7 @@ class ProtoPNet(Realization[X, Z, Y, W]):
     k = g.k
     E = D = identity
     sigma_native = occurrence
-    ell = OnInputs(
-        relative_display, lambda self, x, i: (self.latent(x)[..., i], x.shape[:2])
-    )
+    ell = AlignedDisplay(relative_display)
     phi = g.terms
     rho = ReferenceSum(g.bias)
     r_native = Compose(phi, h)

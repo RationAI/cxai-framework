@@ -83,7 +83,7 @@ def pack(value):
 def inventory(original, extended):
     def describe(entry):
         if entry:
-            return entry.construction.title + (
+            return entry.implementation.__qualname__ + (
                 " (native)" if entry.native_scale else ""
             )
 

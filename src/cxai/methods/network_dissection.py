@@ -5,17 +5,19 @@ from typing import Annotated, TypeAlias
 
 from torch import Tensor
 
-from cxai.catalogue.channels import coordinate
-from cxai.catalogue.definitions import OnInputs, Parameter
-from cxai.catalogue.detectors import threshold_display
-from cxai.catalogue.model import Layer
-from cxai.catalogue.vector import Suffix
+from cxai.components.channels import coordinate
+from cxai.components.definitions import Parameter
+from cxai.components.detectors import threshold_display
+from cxai.components.localization import ThresholdDisplay
+from cxai.components.model import Layer
+from cxai.components.vector import Suffix
 from cxai.framework import Realization
+from cxai.spaces import Field, Space
 
-X: TypeAlias = Annotated[Tensor, "IM", "RGB image (height, width, 3)"]
-Z: TypeAlias = Annotated[Tensor, "VECG", "spatial feature tensor (H,W,d)"]
-Y: TypeAlias = Annotated[Tensor, "LOG", "selected class logit, scalar ()"]
-V: TypeAlias = Annotated[Tensor, "RG", "one channel field"]
+X: TypeAlias = Annotated[Tensor, Space.IMAGE, "RGB image (height, width, 3)"]
+Z: TypeAlias = Annotated[Tensor, Field(Space.VECTOR), "spatial feature tensor (H,W,d)"]
+Y: TypeAlias = Annotated[Tensor, Space.LOGIT, "selected class logit, scalar ()"]
+V: TypeAlias = Annotated[Tensor, Field(Space.REAL), "one channel field"]
 W: TypeAlias = Annotated[
     Tensor, V, "product of k blocks on the final axis (one channel field)"
 ]
@@ -24,15 +26,12 @@ W: TypeAlias = Annotated[
 class NetworkDissection(Realization[X, Z, Y, W]):
     """Network Dissection.
 
-    Reference:
-        https://arxiv.org/abs/1704.05796
+    Each channel is a concept field. Its fitted threshold determines the displayed
+    input mask.
 
-    Family:
-        Supervised post hoc
+    Family: Supervised post hoc
 
-    Description:
-        Each channel is a concept field. Its fitted threshold determines the displayed
-        input mask.
+    Citation: <https://arxiv.org/abs/1704.05796>
     """
 
     extractor = Parameter(Callable)
@@ -45,10 +44,7 @@ class NetworkDissection(Realization[X, Z, Y, W]):
         return len(self.levels)
 
     pi = coordinate
-    ell = OnInputs(
-        threshold_display,
-        lambda self, x, i: (self.latent(x)[..., i], x.shape[:2], self.levels[i]),
-    )
+    ell = ThresholdDisplay(threshold_display, levels=levels)
 
     def display(self, v, size, i):
         return threshold_display(v, size, self.levels[i])

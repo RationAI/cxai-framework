@@ -5,22 +5,23 @@ from typing import Annotated, TypeAlias
 
 from torch import Tensor
 
-from cxai.catalogue.definitions import OnInputs, Parameter
-from cxai.catalogue.detectors import density_sensitivity
-from cxai.catalogue.model import Layer
-from cxai.catalogue.rules import union
-from cxai.catalogue.vector import (
+from cxai.components.definitions import OnInputs, Parameter
+from cxai.components.detectors import density_sensitivity
+from cxai.components.model import Layer
+from cxai.components.rules import union
+from cxai.components.vector import (
     AffineProbes,
     Suffix,
     positive_sensitivity,
     score_gradient,
 )
 from cxai.framework import Realization
+from cxai.spaces import Space
 
-X: TypeAlias = Annotated[Tensor, "IM", "RGB image (height, width, 3)"]
-Z: TypeAlias = Annotated[Tensor, "VEC", "whole-image latent vector"]
-Y: TypeAlias = Annotated[Tensor, "LOG", "selected class logit, scalar ()"]
-V: TypeAlias = Annotated[Tensor, "R", "signed separator score"]
+X: TypeAlias = Annotated[Tensor, Space.IMAGE, "RGB image (height, width, 3)"]
+Z: TypeAlias = Annotated[Tensor, Space.VECTOR, "whole-image latent vector"]
+Y: TypeAlias = Annotated[Tensor, Space.LOGIT, "selected class logit, scalar ()"]
+V: TypeAlias = Annotated[Tensor, Space.REAL, "signed separator score"]
 W: TypeAlias = Annotated[
     Tensor, V, "product of k blocks on the final axis (signed separator score)"
 ]
@@ -29,15 +30,12 @@ W: TypeAlias = Annotated[
 class ACE(Realization[X, Z, Y, W]):
     """ACE.
 
-    Reference:
-        https://proceedings.neurips.cc/paper/2019/hash/77d2afcb31f6493e350fca61764efb9a-Abstract.html
+    Use fitted segment separators to measure class sensitivity. The reviewed
+    localization requires a segment assignment function for each input.
 
-    Family:
-        Unsupervised post hoc
+    Family: Unsupervised post hoc
 
-    Description:
-        Use fitted segment separators to measure class sensitivity. The reviewed
-        localization requires a segment assignment function for each input.
+    Citation: <https://proceedings.neurips.cc/paper/2019/hash/77d2afcb31f6493e350fca61764efb9a-Abstract.html>
     """
 
     extractor = Parameter(Callable)

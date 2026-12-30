@@ -167,7 +167,7 @@ def _show_inventory(case, original, extended, expand):
     def describe(item):
         if not item:
             return "—"
-        label = escape(item.key)
+        label = escape(item.implementation.__qualname__)
         if item.native_scale:
             label += " (native)"
         return label

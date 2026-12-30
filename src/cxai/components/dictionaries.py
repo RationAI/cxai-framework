@@ -1,29 +1,23 @@
 """Fixed fitted encoders and decoders. Features occupy the final axis."""
 
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 import torch
 from torch import Tensor
 from torch.nn.functional import normalize
 
-from .channels import AffineHead
-from .definitions import construction, realization
-from .model import ReferenceSum
-from .tokens import class_terms
+from .channels import identity
+from .contracts import AffineDecoder, ExactAutoencoder, LinearDecoder
+from .definitions import kind, owner
 
 
-@construction(
-    "change-coordinates",
-    "LIN",
-    "Dictionary change of coordinates",
-    latent=r"$\mathbb R^d$",
-    representation=r"$\mathbb R^k$",
-    encoder=r"$(L(z-\mu))_i$",
-    decoder=r"$\mu+L^\dagger v$",
-)
-class LinearDictionary:
-    """Minimum-norm coefficients of a synthesis dictionary with row atoms."""
+class LinearDictionary(AffineDecoder):
+    """Represent each state by minimum-norm coefficients over the rows of atoms.
+
+    Encoding first subtracts the offset. Decoding adds it back. States
+    outside the shifted row span are projected onto it.
+    """
 
     def __init__(self, atoms: Tensor, offset=0):
         self.atoms, self.offset = atoms, offset
@@ -36,21 +30,20 @@ class LinearDictionary:
     def decode(self, w):
         return w @ self.atoms + self.offset
 
+    def pullback(self, weight):
+        return self.atoms @ weight
+
     def probe(self, z, i):
         return self.encode(z)[..., i]
 
 
-@construction(
-    "left-inverse-ae",
-    "LEFT",
-    "Left inverse of an affine encoder",
-    latent=r"$\mathbb R^d$",
-    representation=r"$\mathbb R^k$",
-    encoder=r"$(Az+b_0)_i$",
-    decoder=r"$A^\dagger(v-b_0)$",
-)
-class LeftInverse:
-    """A full-column-rank probe bank permits exact reconstruction of its source."""
+class LeftInverse(ExactAutoencoder, AffineDecoder):
+    """Encode a state by one affine response per row of normals.
+
+    The rows must span the input space. Subtracting the bias and applying
+    the pseudoinverse then recovers every encoded state. Arbitrary response
+    vectors need not be attainable when there are more rows than dimensions.
+    """
 
     def __init__(self, normals, bias):
         if torch.linalg.matrix_rank(normals) != normals.shape[1]:
@@ -58,6 +51,16 @@ class LeftInverse:
         self.normals, self.bias = normals, bias
         self.k = len(normals)
         self.inverse = torch.linalg.pinv(normals.T)
+
+    @property
+    def offset(self):
+        return -self.bias @ self.inverse
+
+    def pullback(self, weight):
+        return self.inverse @ weight
+
+    def score_offset(self, weight):
+        return -self.bias @ self.pullback(weight)
 
     def encode(self, z):
         return z @ self.normals.T + self.bias
@@ -69,57 +72,27 @@ class LeftInverse:
         return self.encode(z)[..., i]
 
 
-@realization(class_terms)
-@dataclass(frozen=True)
-class InverseTerms:
-    """Pull the selected affine row back through the left inverse."""
-
-    encoder: LeftInverse
-    head: AffineHead
-
-    def __call__(self, w):
-        return class_terms(w, weights=self.encoder.inverse @ self.head.weight)
-
-
-@dataclass(frozen=True)
-class InverseSum(ReferenceSum):
-    """Correct the intercept for the encoder's translation when binding the method."""
-
-    encoder: LeftInverse
-    head: AffineHead
-    reference: float = field(init=False, repr=False, compare=False)
-
-    def __post_init__(self):
-        if isinstance(self.encoder, LeftInverse) and isinstance(self.head, AffineHead):
-            offset = self.head.bias - self.encoder.bias @ (
-                self.encoder.inverse @ self.head.weight
-            )
-            super().__init__(offset)
-
-
-@construction(
-    "components",
-    "COMP",
-    "Direct sum of components",
-    latent=r"$\mathbb R^d$",
-    representation=r"$\prod_i H_i$",
-    encoder=r"$P_i z$",
-    decoder=r"$\sum_i v_i$",
-)
 def sum_components(w):
     """Sum ambient component vectors, including the residual block."""
     return w.sum(-1)
 
 
-@construction(
-    "subspace",
-    "SUB",
-    "Projection onto a direct summand",
-    domain=r"$\mathbb R^d$",
-    codomain=r"$H$",
-    expression=r"$Pz$",
-)
-class Subspaces:
+def decoder_kind(decoder):
+    """Distinguish a linear map from one with a possible translation."""
+    if decoder is identity or decoder is sum_components:
+        return LinearDecoder
+    return decoder if isinstance(decoder, type) else kind(owner(decoder, "decode"))
+
+
+def is_affine_decoder(decoder):
+    return issubclass(decoder_kind(decoder), AffineDecoder)
+
+
+def is_linear_decoder(decoder):
+    return issubclass(decoder_kind(decoder), LinearDecoder)
+
+
+class Subspaces(ExactAutoencoder, LinearDecoder):
     """Oblique components in the supplied column bases plus the orthogonal residual."""
 
     def __init__(self, bases):
@@ -158,7 +131,6 @@ class Subspaces:
         basis, rows = self.factors[i]
         return (z @ rows.T) @ basis.T
 
-    @realization(sum_components)
     def encode(self, z):
         parts = [self.probe(z, i) for i in range(self.k - 1)]
         return torch.stack([*parts, z - sum(parts)], -1)
@@ -166,17 +138,8 @@ class Subspaces:
     decode = staticmethod(sum_components)
 
 
-@construction(
-    "sparseae",
-    "SAE",
-    "Rectified sparse autoencoder",
-    latent=r"$\mathbb R^d$",
-    representation=r"$[0,\infty)^k$",
-    encoder=r"$\max(0,a_i(z))$",
-    decoder=r"$\mathbf b+\sum_i v_i \mathbf u_i$",
-)
 @dataclass
-class SparseDictionary:
+class SparseDictionary(AffineDecoder):
     """Rectify affine analysis coefficients and synthesize with a fitted affine decoder."""
 
     analysis: Tensor
@@ -194,26 +157,20 @@ class SparseDictionary:
     def decode(self, w):
         return w @ self.atoms + self.offset
 
+    def pullback(self, weight):
+        return self.atoms @ weight
+
     def probe(self, z, i):
         return self.encode(z)[..., i]
 
 
 def largest_indices(scores, count):
-    """Break ties by the original feature index, as in the catalogue."""
+    """Break ties by the original feature index."""
     if not 1 <= count <= scores.shape[-1]:
         raise ValueError("invalid number of retained features or groups")
     return scores.argsort(dim=-1, descending=True, stable=True)[..., :count]
 
 
-@construction(
-    "topk-ae",
-    "TOP",
-    "Top-k sparse autoencoder",
-    latent=r"$\mathbb R^d$",
-    representation=r"$[0,\infty)^k$",
-    encoder=r"$\mathbf1\{i\in J_K(z)\}\max\{0,a_i(z)\}$",
-    decoder=r"$\mathbf b+\sum_i v_i \mathbf u_i$",
-)
 @dataclass
 class TopKDictionary(SparseDictionary):
     """Keep the largest positive coefficients at each position."""
@@ -226,17 +183,8 @@ class TopKDictionary(SparseDictionary):
         return torch.zeros_like(a).scatter(-1, ix, a.gather(-1, ix))
 
 
-@construction(
-    "group-ae",
-    "GROUP",
-    "Group sparse autoencoder",
-    latent=r"$\mathbb R^d$",
-    representation=r"$\prod_i\mathbb R^{m_i}$",
-    encoder=r"$\mathbf1\{i\in J(z)\}a_i(z)$",
-    decoder=r"$\mathbf b+\sum_i \mathbf U_i v_i$",
-)
 @dataclass
-class GroupDictionary:
+class GroupDictionary(AffineDecoder):
     """Keep the highest-norm concept blocks and linearly decode the retained vectors."""
 
     analysis: Tensor  # k × m × d
@@ -282,19 +230,13 @@ class GroupDictionary:
     def decode(self, w):
         return torch.einsum("...mk,kmd->...d", w, self.atoms) + self.offset
 
+    def pullback(self, weight):
+        return (self.atoms @ weight).T
+
     def probe(self, z, i):
         return self.encode(z)[..., i]
 
 
-@construction(
-    "similarity-ae",
-    "SIM",
-    "Thresholded normalized similarities",
-    latent=r"$(\mathbb R^d)^G$",
-    representation=r"$([0,1]^G)^k$",
-    encoder=r"$s\mapsto p_i(z(s))$",
-    decoder=r"$D_\star(v)$",
-)
 @dataclass
 class SimilarityDictionary:
     """Threshold cosine similarities, L2-normalize retained scores and apply a fitted decoder."""
@@ -320,15 +262,6 @@ class SimilarityDictionary:
         return self.encode(z)[..., i]
 
 
-@construction(
-    "pca",
-    "PCA",
-    "Principal component autoencoder",
-    latent=r"$\mathbb R^d$",
-    representation=r"$\mathbb R^k$",
-    encoder=r"$\langle \mathbf u_i,z-\mu\rangle$",
-    decoder=r"$\mu+\sum_i v_i \mathbf u_i$",
-)
 class PCA(LinearDictionary):
     """Center features and project onto the leading right singular vectors."""
 
@@ -340,12 +273,6 @@ class PCA(LinearDictionary):
         return cls(torch.linalg.svd(states - mean, full_matrices=False).Vh[:k], mean)
 
 
-@construction(
-    "kl-fit",
-    "KLF",
-    "Distribution-regularized dictionary loss",
-    expression=r"$\tfrac12\sum_j\|z_j-D(v_j)\|_2^2+\lambda\sum_j\operatorname{KL}(p(z_j)\,\|\,p(D(v_j)))$, $\lambda>0$",
-)
 def predictive_dictionary_loss(features, coefficients, atoms, probability, penalty):
     """Half the squared reconstruction loss plus forward KL at each observation."""
     if penalty <= 0 or any((t < 0).any() for t in (features, coefficients, atoms)):

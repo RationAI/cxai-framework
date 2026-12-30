@@ -4,10 +4,10 @@ import torch
 from sklearn.cluster import KMeans
 from torch.nn.functional import one_hot
 
-from cxai.catalogue import Suffix
-from cxai.catalogue.cluster import NearestCentre
-from cxai.catalogue.fitting import fit_nmf, fit_separators
-from cxai.catalogue.spatial import RegionReplacement
+from cxai.components import Suffix
+from cxai.components.cluster import NearestCentre
+from cxai.components.fitting import fit_nmf, fit_separators
+from cxai.components.spatial import RegionReplacement
 from cxai.extensions.post_hoc import extend_crop_dictionary, extend_vector_probe
 from cxai.methods.ace import ACE
 from cxai.methods.craft import CRAFT

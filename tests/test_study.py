@@ -1,23 +1,24 @@
 """Small independent models for the same path used with real checkpoints."""
 
 import json
+
 import pytest
 import torch
 from torch import nn
 
 from cxai import (
     Scope,
-    fit,
-    save_fit,
-    load_fit,
-    evaluate,
     decompose,
-    token_model,
+    evaluate,
+    fit,
     heldout_recovery,
+    load_fit,
     localization_errors,
+    save_fit,
+    token_model,
 )
-from cxai.catalogue import spatial_mean, magnitude
-from cxai.constructions import (
+from cxai.components import magnitude, spatial_mean
+from cxai.extensions.recipes import (
     CellContributions,
     FromLocalization,
     PixelRelevance,

@@ -13,10 +13,10 @@ import torch
 
 from . import Scope, fit, guarantees, load_fit, save_fit
 from ._cache import shared_computations
-from .catalogue.definitions import OnInputs
-from .catalogue.dictionaries import Subspaces
-from .catalogue.spatial import GAP
-from .catalogue.vector import positive_sensitivity
+from .components.definitions import OnInputs
+from .components.dictionaries import Subspaces
+from .components.spatial import GAP
+from .components.vector import positive_sensitivity
 from .evaluation import localization_errors
 from .evaluation.metrics import _squared_distance
 
@@ -276,8 +276,8 @@ def run_study(
             )
         save_fit(method, out / (name + ".pt"), scope=scope)
         if name == "ice" and ice_presence:
-            from .catalogue.spatial import spatial_max, spatial_mean
-            from .constructions import FromLocalization, RescaleNativeActivation
+            from .components.spatial import spatial_max, spatial_mean
+            from .extensions.recipes import FromLocalization, RescaleNativeActivation
 
             if ice_presence == "native":
                 method = method.extend(RescaleNativeActivation())

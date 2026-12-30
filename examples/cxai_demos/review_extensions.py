@@ -2,11 +2,9 @@
 
 import torch
 
-from cxai.catalogue.channels import sigmoid
-from cxai.catalogue.definitions import realization
-from cxai.catalogue.rules import saturate
-from cxai.catalogue.spatial import RegionReplacement
-from cxai.catalogue.vector import positive_decision
+from cxai.components.channels import sigmoid
+from cxai.components.rules import saturate
+from cxai.components.vector import positive_decision
 from cxai.explanation import UndefinedLocalization
 from cxai_demos.datasets import text, vehicles
 from cxai_demos.datasets.graphs import Graph
@@ -30,7 +28,6 @@ from . import image_review as im
 from .vehicle_instances import vehicle_regions
 
 
-@realization(RegionReplacement)
 class NodeReplacement:
     """Replace one node's messages by isolating it and clearing its marker."""
 
@@ -54,7 +51,6 @@ class NodeReplacement:
         return self(x, score, target, absolute=False).squeeze(-1)
 
 
-@realization(sigmoid)
 def response_sigmoid(v, i):
     return v[0].sigmoid()
 

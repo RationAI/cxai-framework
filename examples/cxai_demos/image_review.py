@@ -3,9 +3,9 @@
 import torch
 from torch.nn.functional import normalize
 
-from cxai.catalogue import NMF, Layer, Suffix
-from cxai.catalogue.channels import AffineHead
-from cxai.catalogue.detectors import (
+from cxai.components import NMF, Layer, Suffix
+from cxai.components.channels import AffineHead
+from cxai.components.detectors import (
     FocalHead,
     KernelProbe,
     MaxHead,
@@ -14,14 +14,14 @@ from cxai.catalogue.detectors import (
     SegmentProbe,
     SigmoidGate,
 )
-from cxai.catalogue.dictionaries import (
+from cxai.components.dictionaries import (
     LeftInverse,
     LinearDictionary,
     SimilarityDictionary,
     Subspaces,
 )
-from cxai.catalogue.spatial import GAP
-from cxai.catalogue.vector import AffineProbes
+from cxai.components.spatial import GAP
+from cxai.components.vector import AffineProbes
 from cxai.methods.ace import ACE
 from cxai.methods.car import CAR
 from cxai.methods.cbm_prob import CBMProbabilities

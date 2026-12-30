@@ -2,8 +2,8 @@
 
 import torch
 
-from cxai.catalogue.channels import AffineHead
-from cxai.catalogue.dictionaries import (
+from cxai.components.channels import AffineHead
+from cxai.components.dictionaries import (
     GroupDictionary,
     SparseDictionary,
     TopKDictionary,

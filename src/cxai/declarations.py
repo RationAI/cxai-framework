@@ -4,11 +4,12 @@ import inspect
 from dataclasses import fields, is_dataclass, replace
 from functools import partial
 
-from .catalogue.channels import coordinate, identity
-from .catalogue.definitions import Attribute, Compose, OnInputs, Parameter
-from .catalogue.spatial import stack_concepts
+from .components.channels import coordinate, identity
+from .components.definitions import Attribute, Compose, OnInputs, Parameter
+from .components.localization import BlockDisplay
+from .components.spatial import stack_concepts
 from .framework import Decomposition, Realization
-from .inventory import COMPONENTS
+from .inventory import COMPONENTS, SLOTS
 
 
 def binder(self, values):
@@ -25,13 +26,15 @@ def binder(self, values):
         if isinstance(op, Compose) and op.inner is type(self).h:
             return Compose(resolve(op.outer), self.latent)
         if isinstance(op, partial):
-            return partial(
-                op.func,
-                *(resolve(a) for a in op.args),
-                **{key: resolve(v) for key, v in op.keywords.items()},
-            )
+            if id(op) not in bound:
+                bound[id(op)] = partial(
+                    op.func,
+                    *(resolve(a) for a in op.args),
+                    **{key: resolve(v) for key, v in op.keywords.items()},
+                )
+            return bound[id(op)]
         if isinstance(op, OnInputs):
-            return OnInputs(resolve(op.apply), partial(op.arguments, self))
+            return type(op)(resolve(op.apply), partial(op.arguments, self))
         if is_dataclass(op) and not isinstance(op, type):
             # Bind shared operations once, including phi reused as native relevance.
             key = id(op)
@@ -39,6 +42,8 @@ def binder(self, values):
                 args = {
                     f.name: resolve(getattr(op, f.name)) for f in fields(op) if f.init
                 }
+                if isinstance(op, BlockDisplay):
+                    args["method"] = self
                 bound[key] = replace(op, **args)
             return bound[key]
         return op
@@ -47,7 +52,7 @@ def binder(self, values):
 
 
 def declare(cls):
-    """Compile a constructor and a review row from the same fields."""
+    """Compile a constructor and a specification from the same fields."""
     from .review.specifications import project
 
     # A joint encoder already determines all of its coordinate probes.
@@ -121,13 +126,12 @@ def declare(cls):
 
 def derive(cls, parent):
     """Project the fields written in a subclass onto its parent's contract."""
-    from .catalogue.channels import AffineHead
-    from .constructions import AffineTerms
-    from .evaluation.guarantees import declared_coupling
-    from .review.specifications import SLOTS, component
+    from .components.attribution import AffineTerms
+    from .components.contracts import AffineScore
+    from .components.vector import Suffix
+    from .review.specifications import Component
 
     spec = parent.specification
-    slots = {name: field for field, name in SLOTS.items()}
     protected = (
         set(COMPONENTS)
         | set(parent.__signature__.parameters)
@@ -139,10 +143,10 @@ def derive(cls, parent):
             continue
         if name == "g" and isinstance(op, Parameter):
             if (
-                op.kind is not AffineHead
-                or spec.operation("g") != "suffix-head"
-                or spec.coupling
+                not issubclass(op.kind, AffineScore)
+                or spec.binding("phi") is not None
                 or not isinstance(parent.g, Parameter)
+                or parent.g.kind is not Suffix
             ):
                 raise ValueError(
                     "only a free scalar head can be restricted to AffineHead"
@@ -155,37 +159,35 @@ def derive(cls, parent):
                 ]
             )
         elif (
-            name not in slots
+            name not in SLOTS
+            or name == "E"
             or isinstance(op, Parameter)
             or (getattr(parent, name, None) is not None and name not in ("r", "sigma"))
         ):
             raise TypeError(f"cannot override {name} in a declared method")
 
-        field = slots[name]
         if hasattr(type(op), "outputs"):
             outputs = op.outputs(spec)
             for other, value in outputs.items():
-                if other != field and getattr(cls, SLOTS[other]) is not value:
-                    raise ValueError(f"{name} requires matching {SLOTS[other]}")
-            op = outputs[field]
-        if isinstance(op, AffineTerms) and cls.g.kind is not AffineHead:
+                if other != name and getattr(cls, other) is not value:
+                    raise ValueError(f"{name} requires matching {other}")
+            op = outputs[name]
+        if isinstance(op, AffineTerms) and not issubclass(cls.g.kind, AffineScore):
             raise ValueError("affine terms require an affine head")
-        components = [(f, c) for f, c in components if f != field or c.native]
-        components.append((field, component(op)))
+        components = [(f, c) for f, c in components if f != name or c.native]
+        components.append((name, Component(op)))
 
     cls.specification = replace(
         spec,
         key=cls.__name__,
-        method=cls.__name__,
-        implementation=cls.__module__ + "." + cls.__qualname__,
+        method=cls,
         components=tuple(components),
-        coupling=declared_coupling(cls),
     )
 
 
 def apply_changes(method, start=None):
     """Bind only the declarations between the fitted ancestor and this class."""
-    from .catalogue.vector import Suffix
+    from .components.vector import Suffix
 
     cls = type(method)
     lineage = cls.__mro__

@@ -9,8 +9,8 @@ from sklearn.datasets import load_sample_images
 from threadpoolctl import threadpool_limits
 
 from cxai import decompose, explain
-from cxai.catalogue import Layer, magnitude, spatial_mean
-from cxai.constructions import (
+from cxai.components import Layer, magnitude, spatial_mean
+from cxai.extensions.recipes import (
     CellContributions,
     FromLocalization,
     PixelRelevance,

@@ -8,7 +8,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 from cxai import explain
-from cxai.catalogue.spatial import spatial_mean
+from cxai.components.spatial import spatial_mean
 from cxai_demos.datasets.vehicles import CLASSES, CONCEPTS, dataset
 from cxai_demos.vehicle_figure import figure_errors, figure_explanation
 from cxai_demos.vehicle_instances import extend_vehicle_ice, vehicle_ice
@@ -143,7 +143,7 @@ def run(output: Path | None = None) -> dict:
     ):
         report["inventory"][version] = {
             slot: {
-                "construction": entry.key,
+                "component": entry.implementation.__qualname__,
                 **({"native_scale": True} if entry.native_scale else {}),
             }
             if entry

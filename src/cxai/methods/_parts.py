@@ -2,7 +2,7 @@
 
 import torch
 
-from cxai.catalogue.spatial import GAP
+from cxai.components.spatial import GAP
 
 
 def image_fields(model, inputs):

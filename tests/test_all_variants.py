@@ -10,7 +10,7 @@ import torch
 from cxai_demos.index import VARIANTS
 
 from cxai import attribution_recovery_error, evaluate, explain, methods
-from cxai.catalogue import all_constructions
+from cxai.components.vector import IntegratedGradients
 from cxai.framework import Realization
 
 
@@ -42,13 +42,12 @@ def test_run_variant(case, extended):
     if extended:
         method = case.extend(method)
     assert method.extended == extended
-    catalogue = all_constructions()
     inventory = method.inventory()
     for name in ("X", "Z", "Y", "V", "W"):
         assert isinstance(get_args(getattr(module, name))[-1], str)
     for entry in inventory.values():
         if entry:
-            assert entry.construction == catalogue[entry.key]
+            assert callable(entry.implementation)
 
     row = explain(method, x)
     torch.testing.assert_close(row["f"], method.model(x))
@@ -81,7 +80,7 @@ def test_run_variant(case, extended):
         if case.id == "face":
             target = target[0]
         torch.testing.assert_close(row["recovered"], method.rho(row["phi"]))
-        if inventory["phi"].construction.abbreviation == "IG":
+        if isinstance(method.phi, IntegratedGradients):
             # Numerical quadrature is an approximation to the exact path integral.
             torch.testing.assert_close(row["recovered"], target, atol=1e-5, rtol=1e-5)
         elif case.id in {"face", "ibd"}:
@@ -121,8 +120,8 @@ def test_catalogue_loads_without_importing_variants_agents_or_demos():
             "-c",
             """
 import sys
-from cxai.catalogue import all_constructions
-assert {'nmf', 'nearest', 'activation-from-localization', 'recovery-sum'} <= all_constructions().keys()
+from cxai.components import NMF, ReferenceSum
+assert not hasattr(NMF, '__construction__')
 assert not any(name.startswith(('cxai_demos', 'cxai.methods', 'cxai.agents')) for name in sys.modules)
 """,
         ],

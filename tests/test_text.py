@@ -12,8 +12,8 @@ from cxai_demos.text_instances import (
 )
 
 from cxai import explain
-from cxai.catalogue.empirical import optimal_predictions, rmse
-from cxai.catalogue.tokens import minmax_scores
+from cxai.components.empirical import optimal_predictions, rmse
+from cxai.components.tokens import minmax_scores
 
 
 @pytest.mark.parametrize("target,expected", [("cup", [4.0, 2.0]), ("pot", [2.0, 4.0])])

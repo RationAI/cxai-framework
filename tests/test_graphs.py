@@ -5,7 +5,7 @@ from cxai_demos.graph_instances import extend_graph_gcexplainer, graph_gcexplain
 from cxai_demos.models import graphs as graph_model
 
 from cxai import explain
-from cxai.catalogue.cluster import NearestCentre
+from cxai.components.cluster import NearestCentre
 
 
 def test_node_membership_and_exemplars():

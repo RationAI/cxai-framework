@@ -8,9 +8,9 @@ from threadpoolctl import threadpool_limits
 from torch import nn
 
 from cxai import decompose
-from cxai.catalogue import Layer, magnitude, spatial_mean
-from cxai.catalogue.fitting import fit_subspaces
-from cxai.constructions import (
+from cxai.components import Layer, magnitude, spatial_mean
+from cxai.components.fitting import fit_subspaces
+from cxai.extensions.recipes import (
     CellContributions,
     FromLocalization,
     PixelRelevance,

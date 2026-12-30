@@ -1,18 +1,18 @@
 """Derived methods for the paper. The spatial examples use the vehicle image grid."""
 
 from cxai import Parameter
-from cxai.catalogue import (
+from cxai.components import (
     AffineHead,
     ReferenceSum,
     magnitude,
     spatial_max,
     spatial_mean,
 )
-from cxai.catalogue.localization import ActivationFromLocalization
-from cxai.catalogue.rules import minimum_indicator
-from cxai.catalogue.spatial import spatial_sum
-from cxai.constructions import (
-    AffineTerms,
+from cxai.components.attribution import AffineTerms
+from cxai.components.localization import ActivationFromLocalization
+from cxai.components.rules import minimum_indicator
+from cxai.components.spatial import spatial_sum
+from cxai.extensions.recipes import (
     CellContributions,
     FixedScaleNorm,
     Mask,

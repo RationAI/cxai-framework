@@ -2,13 +2,13 @@
 
 from torch import nn
 
-from cxai.catalogue.channels import AffineHead
+from cxai.components.channels import AffineHead
 from cxai.framework import Decomposition
 
 
 class LastTokenHead(AffineHead):
-    def __call__(self, z):
-        return super().__call__(z[-1])
+    def pool(self, state):
+        return state[-1]
 
 
 def token_model(hidden, unembedding: nn.Linear, *, target: int) -> Decomposition:

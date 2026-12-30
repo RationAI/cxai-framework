@@ -27,7 +27,7 @@ uv run --no-sync cxai-study --directory photos --target 340 --k 3 --rank 1 \
 
 The example targets ImageNet index 340 (zebra). Weights default to torchvision ResNet-50 IMAGENET1K_V1. For offline use add `--weights path/to/resnet50-0676ba61.pth`. The classifier stays fixed. The same layer4 representation and class head are used for each method. The test target never changes to the winning class. Repeat for each desired target with its own fitting images and output folder.
 
-Keep `--k` fixed across methods to match the number of learned blocks. MCD has an additional complement, uses `--rank` directions per subspace and samples at most 240 nonzero cells for clustering here. The other methods use all positions. The fitters concatenate training features in memory. Start with a manageable class-specific subset. These are implementations of the catalogue constructions with explicit fitting conventions.
+Keep `--k` fixed across methods to match the number of learned blocks. MCD has an additional complement, uses `--rank` directions per subspace and samples at most 240 nonzero cells for clustering here. The other methods use all positions. The fitters concatenate training features in memory. Start with a manageable class-specific subset.
 
 ## What to inspect
 
@@ -67,4 +67,4 @@ The Python runner also accepts these recipes.
 
 - `"tcav": {}` takes `annotations={train_id: [0, 1, ...]}` with positives and negatives in each column. It reports fractions of positive directional sensitivities over the supplied evaluation cohort. Use an appropriate class cohort and repeated comparison sets for inference.
 - `"craft": {"k": 3}` takes `crops={crop_id: preprocessed_crop}` from training images. CRAFT pools crop features before fitting NMF. Its Sobol sensitivity does not specify a signed attribution recovery.
-- `"residual-sae": {"k": 32, "steps": 300}` fits a rectified sparse dictionary at a supplied token-state cut. Pass one unpadded prefix per input and a scalar next-token score. `"sae"` and `"pca"` compose dictionaries with affine attribution and need a recognized affine head. See [model adapters](../docs/library.md).
+- `"residual-sae": {"k": 32, "steps": 300}` fits a rectified sparse dictionary at a supplied token-state cut. Pass one unpadded prefix per input and a scalar next-token score. `"sae"` and `"pca"` compose dictionaries with affine attribution and need a recognized affine head. See [model adapters](../src/cxai/integrations).

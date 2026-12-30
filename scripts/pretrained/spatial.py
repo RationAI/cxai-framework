@@ -7,14 +7,12 @@ from meeting_birds import png
 from torch.nn import functional as F
 from torchvision import transforms
 
-from cxai.catalogue import Layer, Suffix
-from cxai.catalogue.channels import AffineHead, ChannelAttribution
-from cxai.catalogue.detectors import component_terms
-from cxai.catalogue.dictionaries import Subspaces
-from cxai.catalogue.spatial import (
+from cxai.components import Layer, Suffix
+from cxai.components.channels import AffineHead, ChannelAttribution
+from cxai.components.dictionaries import Subspaces
+from cxai.components.spatial import (
     GAP,
     NMF,
-    MeanContribution,
     allocate_relevance,
     magnitude,
 )
@@ -145,10 +143,9 @@ def explain_grid(root, method, image, grid, w, bias, info, extended):
             method_obj = ICE(Layer(identity), head, dictionary=NMF(dictionary))
             activations = method_obj.representations(grid)
             response = activations.mean((0, 1))
-            linear = MeanContribution(dictionary, head)
-            effects = linear.per_cell(activations)
+            effects = method_obj.phi.per_cell(activations)
             terms = method_obj.attributions(grid)
-            info["weights"] = linear.class_weights.tolist()
+            info["weights"] = method_obj.dictionary.pullback(head.weight).tolist()
             maps = method_obj.concept_localizations(grid).float()
             names = [f"ICE {i+1}" for i in range(len(response))]
         elif method == "mcd":
@@ -157,7 +154,7 @@ def explain_grid(root, method, image, grid, w, bias, info, extended):
             blocks = method_obj.representations(grid)
             response = blocks.norm(dim=-2).mean((0, 1))
             terms = method_obj.attributions(grid)
-            effects = component_terms(blocks, weight=w) / cells
+            effects = method_obj.phi.per_cell(blocks)
             maps = method_obj.native_maps(grid)
             names = [f"Subspace {i+1}" for i in range(len(response) - 1)] + ["Residual"]
         elif method == "craft":

@@ -11,7 +11,7 @@ from PIL import Image
 import torch
 
 from cxai.agents import catalogue
-from cxai.catalogue.channels import AffineHead
+from cxai.components.channels import AffineHead
 from cxai.methods.lf_cbm import LFCBM
 
 

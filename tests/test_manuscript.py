@@ -5,23 +5,15 @@ in test_all_variants and do not establish the method-level theorems.
 """
 
 import csv
-import os
 import re
 from pathlib import Path
 
 import pytest
 from cxai_demos.index import VARIANTS
 
-from cxai import evaluate, guarantees
-
-ALIASES = {
-    "cbm-logits": "CBM joint",
-    "cbm-prob": "CBM independent",
-    "ice": "ICE NMF",
-    "cbllm-gen": "CB-LLM generation",
-    "cbllm-cls": "CB-LLM classification",
-    "network-dissection": "Network Dissection",
-}
+from cxai import evaluate, guarantees, specification
+from cxai.review import Component
+from paper.notation import KEY, LABELS, family, symbol, title
 
 with Path(__file__).with_name("data").joinpath("coding.csv").open(newline="") as file:
     RECORDS = {row["method"]: row for row in csv.DictReader(file)}
@@ -29,28 +21,17 @@ with Path(__file__).with_name("data").joinpath("coding.csv").open(newline="") as
 
 def test_coding_is_exhaustive():
     assert len(VARIANTS) == len(RECORDS) == 39
-    assert {ALIASES.get(case.id, case.name) for case in VARIANTS} == RECORDS.keys()
-
-
-def code(entry):
-    if entry is None:
-        return "-"
-    return entry.construction.abbreviation + ("~" if entry.native_scale else "")
+    assert {title(specification(case.id)) for case in VARIANTS} == RECORDS.keys()
 
 
 @pytest.mark.parametrize("case", VARIANTS, ids=lambda case: case.id)
 def test_coded_components(case):
-    row = RECORDS[ALIASES.get(case.id, case.name)]
-    assert (
-        row["family"]
-        == {
-            "supervised-ante": "AS",
-            "unsupervised-ante": "AU",
-            "supervised-post": "PS",
-            "unsupervised-post": "PU",
-        }[case.family]
-    )
-    inv = case.make().inventory()
+    row = RECORDS[title(specification(case.id))]
+    spec = specification(case.id)
+    assert row["family"] == family(spec)
+    method = case.make()
+    spec.check_inventory(method)
+    inv = method.inventory()
     for slot, column in (
         ("h", "h"),
         ("g", "g"),
@@ -66,25 +47,14 @@ def test_coded_components(case):
         ("ell_attr", "ellAttr"),
         ("alpha_attr", "alphaAttr"),
     ):
-        # The literature coding records derivations separately from the executable rule.
         expected = row[column].replace("+", "")
-        actual = code(inv[slot])
-        if slot == "r" and "r_native" in inv:
-            actual = code(inv["r_native"]) + "/" + actual
-        if slot == "r" and case.id in {"lf-cbm", "selective-cbm"}:
-            actual = actual.replace("TERM", "|TERM|")
-            assert (case.make().native_relevance(case.sample()) >= 0).all()
-        # G is a grid qualifier on a construction, not a second operation.
-        if column in {"pi", "A"} and expected.rstrip("+~") in {
-            "AFFG",
-            "CPG",
-            "NMFG",
-            "SUBG",
-            "COMPG",
-            "SAEG",
-            "GROUPG",
-        }:
-            actual = actual.rstrip("+~") + "G" + actual[len(actual.rstrip("+~")) :]
+        entries = [inv[key] for key in (slot + "_native", slot) if inv.get(key)]
+        codes = [
+            symbol(Component(e.operation, e.native_scale), spec, slot) for e in entries
+        ]
+        if slot == "r" and any(c.absolute for c in codes):
+            assert (method.native_relevance(case.sample()) >= 0).all()
+        actual = "/".join(c.code() for c in codes) or "-"
         assert actual == expected, (case.id, column)
     assert (inv["D"] is None) == (inv["E"] is None)
     assert inv["ell_rel"] is inv["alpha_rel"] is None
@@ -109,113 +79,71 @@ def test_recovery_scope():
     assert len((exact | transferred) & reconstructed) == 18
 
 
-# When a manuscript checkout is available, also check the source construction
-# identifiers, including distinctions hidden by identical abbreviations.
-@pytest.fixture
-def tex():
-    sibling = Path(__file__).resolve().parents[2] / "overleaf/thesis/thesis.tex"
-    configured = os.environ.get("CXAI_MANUSCRIPT")
-    if configured is None and not sibling.exists():
-        pytest.skip("set CXAI_MANUSCRIPT to check the LaTeX source")
-    path = Path(configured or sibling)
-    source = path.read_text()
-    if r"\cxaiData{" in source:
-        results = path.with_name("results.tex").read_text()
-        bodies = dict(
-            re.findall(r"cxai@([\w-]+)\\endcsname\{%\n(.*?)%\n\}", results, re.S)
-        )
-        source = re.sub(r"\\cxaiData\{([\w-]+)\}", lambda m: bodies[m[1]], source)
-    return source
-
-
-def cells(tex, label, method="ice"):
-    end = tex.index(r"\label{" + label + "}")
-    figure = tex[tex.rindex(r"\begin{figure}", 0, end) : end]
-    row = next(
-        line
-        for line in figure.splitlines()
-        if line.startswith(r"\instantiationref{" + method + "}{")
+@pytest.fixture(scope="module")
+def tables():
+    """Inspect the exported table bodies without a manuscript checkout."""
+    path = Path(__file__).parents[1] / "paper/generated/results.tex"
+    return dict(
+        re.findall(r"cxai@([\w-]+)\\endcsname\{%\n(.*?)%\n\}", path.read_text(), re.S)
     )
-    return row.removesuffix(r"\\").split(" & ")[1:]
 
 
-def keys(cell):
-    return re.findall(r"\\constructionref\{([^}]+)\}", cell)
-
-
-FAMILY_FIGURES = {
-    "supervised-ante": "instantiations",
-    "unsupervised-ante": "learned",
-    "supervised-post": "detection",
-    "unsupervised-post": "discovery",
-}
-
-
-def test_reviewed_ids_match_the_manuscript(tex):
-    ids = []
-    for figure in FAMILY_FIGURES.values():
-        end = tex.index(r"\label{fig:literature-" + figure + "}")
-        body = tex[tex.rindex(r"\begin{figure}", 0, end) : end]
-        ids.extend(re.findall(r"^\\instantiationref\{([^}]+)\}", body, re.M))
-    assert sorted(ids) == sorted([case.id for case in VARIANTS])
+def test_exported_methods(tables):
+    for group in ("components", "checks"):
+        ids = [
+            key
+            for name, body in tables.items()
+            if name.startswith(group + "-")
+            for key in re.findall(r"^\\instantiationref\{([^}]+)\}", body, re.M)
+        ]
+        assert sorted(ids) == sorted(case.id for case in VARIANTS)
 
 
 @pytest.mark.parametrize("case", VARIANTS, ids=lambda case: case.id)
-def test_registered_rows(tex, case):
-    method = case.make()
-    row = cells(tex, "fig:literature-" + FAMILY_FIGURES[case.family], case.id)
-    inv = method.inventory()
+def test_exported_components(tables, case):
+    record = RECORDS[title(specification(case.id))]
+    body = tables["components-" + record["family"]]
+    row = next(
+        line
+        for line in body.splitlines()
+        if line.startswith(r"\instantiationref{" + case.id + "}")
+    )
+    cells = row.removesuffix(r"\\").split(" & ")
     slots = [
+        ("h",),
+        ("g",),
         ("pi", "sigma"),
         ("D",),
         ("r_native", "r"),
         ("phi", "rho", "tau"),
         ("ell", "alpha"),
-        ("ell_attr", "alpha_attr"),
     ]
-    if len(row) == 11:
-        # Some family tables have no separate attribution localization columns.
-        row.append(r"\textemdash")
-    for cell, group in zip(
-        [*row[3:5], *row[6:]], [("h",), ("g",), *slots], strict=True
-    ):
+    if record["family"].startswith("P"):
+        slots.append(("ell_attr", "alpha_attr"))
+    inv = case.make().inventory()
+    for cell, group in zip([*cells[4:6], *cells[7:]], slots, strict=True):
         entries = [inv[k] for k in group if inv.get(k)]
-        assert keys(cell) == [e.key for e in entries]
-        record = RECORDS[ALIASES.get(case.id, case.name)]
-        columns = {
-            "D": "A",
-            "phi": "Phi",
-            "ell_attr": "ellAttr",
-            "alpha_attr": "alphaAttr",
-        }
-        derived = sum(
-            record[columns.get(k, k)].count("+") for k in group if k != "r_native"
-        )
-        assert cell.count(r"\dagger") == derived
         assert cell.count(r"\ddagger") == sum(e.native_scale for e in entries)
         if not entries:
             assert cell == r"\textemdash"
-
-
-def test_full_catalogue(tex):
-    from cxai.catalogue import all_constructions
-    from cxai.catalogue.spaces import SPACES
-
-    defined = set(re.findall(r"\\constructiondef\{([\w-]+)\}", tex))
-    defined.update(re.findall(r"\\hypertarget\{catalogue-([\w-]+)\}", tex))
-    assert defined <= all_constructions().keys() | SPACES.keys()
-    from cxai.review import specifications
-
-    used = {op.key for s in specifications() for _, op in s.components}
-    assert used <= defined
+        else:
+            labels = [LABELS[KEY[e.implementation]][0] for e in entries]
+            assert (
+                re.sub(r"\$\^\{[^}]*\}\$", "", cell)
+                .replace("|", "")
+                .replace(r"\textemdash", "")
+                .replace(",", "")
+                .split()
+                == labels
+            )
 
 
 @pytest.mark.parametrize("case", VARIANTS, ids=lambda case: case.id)
 def test_guarantees_and_transfer(case):
-    from cxai.constructions import AffineAttribution
+    from cxai.extensions.recipes import AffineAttribution
 
     method = case.make()
-    row = RECORDS[ALIASES.get(case.id, case.name)]
+    row = RECORDS[title(specification(case.id))]
     results = guarantees(method)
     assert (results["exact_reconstruction"] == "guaranteed") == (
         row["exactState"] == "y"
