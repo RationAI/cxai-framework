@@ -12,18 +12,21 @@ class Construction:
     abbreviation: str
     title: str
     implementation: Callable
+    math: tuple[tuple[str, str], ...]
 
 
 catalogue: dict[str, Construction] = {}
 
 
-def construction(key: str, abbreviation: str, title: str):
-    """Document a function or a configured family of operations, such as NMF."""
+def construction(key: str, abbreviation: str, title: str, **math: str):
+    """Register the operation and its mathematical fields for both documentation and paper tables."""
 
     def register(implementation):
         if key in catalogue:
             raise ValueError(f"duplicate catalogue key: {key}")
-        definition = Construction(key, abbreviation, title, implementation)
+        definition = Construction(
+            key, abbreviation, title, implementation, tuple(math.items())
+        )
         implementation.__construction__ = definition
         catalogue[key] = definition
         return implementation

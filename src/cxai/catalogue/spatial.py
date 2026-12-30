@@ -30,7 +30,15 @@ def field_localizator(representations: Callable, display: Callable) -> OnInputs:
     return OnInputs(display, lambda x, i: (representations(x)[..., i], x.shape[:2]))
 
 
-@construction("nmf", "NMF", "Nonnegative matrix factorization")
+@construction(
+    "nmf",
+    "NMF",
+    "Nonnegative matrix factorization",
+    latent=r"$[0,\infty)^d$",
+    representation=r"$[0,\infty)^k$",
+    encoder=r"$n_i(z)=t_i^\star$ for $t^\star$ in\newline $\displaystyle\arg\min_{t\in\mathcal V}\!\left\|z-\textstyle\sum_j t_j \mathbf u_j\right\|_2^2$",
+    decoder=r"$\sum_i v_i \mathbf u_i$",
+)
 @dataclass(frozen=True)
 class NMF:
     """With dictionary rows fixed, encode each cell by nonnegative least squares.
@@ -100,7 +108,12 @@ class NMF:
         return w @ self.U
 
 
-@construction("pooled-head", "GAP", "Pooled affine head")
+@construction(
+    "pooled-head",
+    "GAP",
+    "Pooled affine head",
+    expression=r"$g(z)=a\bigl(|G|^{-1}\sum_{s\in G}z(s)\bigr)$ for $\mathcal Z=T^G$",
+)
 @dataclass(frozen=True)
 class GAP:
     """Mean over cells followed by the selected affine class functional."""
@@ -120,7 +133,12 @@ class GAP:
         return z.mean(dim=(0, 1)) @ self.weight + self.bias
 
 
-@construction("allocmean", "MEAN", "Mean coefficient contribution")
+@construction(
+    "allocmean",
+    "MEAN",
+    "Mean coefficient contribution",
+    expression=r"$|G|^{-1}\sum_{s\in G}v_i(s)\,w^\top \mathbf u_i$",
+)
 @dataclass(frozen=True)
 class MeanContribution:
     """Multiply each concept’s mean coefficient by its class weight. Adding the
@@ -155,7 +173,12 @@ class MeanContribution:
         return w.mean(dim=(0, 1)) * self.class_weights
 
 
-@construction("concept-mask", "MASK", "Coefficient mask")
+@construction(
+    "concept-mask",
+    "MASK",
+    "Coefficient mask",
+    expression=r"$\mathbf1\{\psi_{i,x}(d_i(x)(\omega))>\theta_i\}$",
+)
 def mask(field: Tensor, size: tuple[int, int]) -> Tensor:
     """Bilinearly resize one field to the image grid and mark values strictly above
     the midpoint of its range. A constant field gives an empty mask.
@@ -171,7 +194,13 @@ def mask(field: Tensor, size: tuple[int, int]) -> Tensor:
     return (resized - low > (high - low) / 2).to(field.dtype)
 
 
-@construction("transfer", "TR", "Transfer of cell contributions")
+@construction(
+    "transfer",
+    "TR",
+    "Transfer of cell contributions",
+    range=r"$\mathbb R$",
+    expression=r"$\displaystyle\frac{a_i(U_x(\omega))}{|U_x^{-1}(\{U_x(\omega)\})|}$",
+)
 def transfer(a: Tensor, size: tuple[int, int]) -> Tensor:
     """Divide each latent cell’s signed contribution equally among its assigned
     input pixels. Summing over the pixels preserves the contribution.
@@ -187,7 +216,24 @@ def transfer(a: Tensor, size: tuple[int, int]) -> Tensor:
     return a.flatten(0, 1)[cell] / counts[cell].unsqueeze(-1)
 
 
-@construction("magnitude", "MAG", "Magnitude activation")
+@construction(
+    "magnitude",
+    "MAG",
+    "Rational magnitude activation",
+    attribution=r"$\mathbb R$",
+    expression=r"$|a_i|/(1+|a_i|)$",
+)
+def rational_magnitude(a: Tensor) -> Tensor:
+    """Map a signed term to the paper's bounded magnitude at unit scale."""
+    return a.abs() / (1 + a.abs())
+
+
+@construction(
+    "exponential-magnitude",
+    "EXPMAG",
+    "Exponential magnitude activation",
+    expression=r"$1-\exp(-|a_i|/b)$, $b>0$",
+)
 def magnitude(a: Tensor, *, scale=1.0) -> Tensor:
     """Convert each signed attribution a to bounded relevance 1 − exp(−|a|)."""
     if torch.as_tensor(scale).le(0).any():
@@ -195,7 +241,13 @@ def magnitude(a: Tensor, *, scale=1.0) -> Tensor:
     return -torch.expm1(-a.abs() / scale)
 
 
-@construction("relmap", "MAG", "Magnitude allocation")
+@construction(
+    "relmap",
+    "MAG",
+    "Magnitude allocation",
+    range=r"$[0,1]$",
+    expression=r"$\displaystyle\frac{r_i(x)|b_i(\omega)|}{\sum_{\omega'\in\Omega}|b_i(\omega')|}$",
+)
 def allocate_relevance(b: Tensor, r: Tensor, *, dims=(0, 1)) -> Tensor:
     """Distribute each concept’s relevance in proportion to absolute pixel contributions.
     A zero field with zero relevance receives a zero allocation.
@@ -206,31 +258,64 @@ def allocate_relevance(b: Tensor, r: Tensor, *, dims=(0, 1)) -> Tensor:
     return b.abs() * (r / torch.where(mass > 0, mass, 1))
 
 
-@construction("spatial-sum", "SUM", "Spatial sum")
+@construction(
+    "spatial-sum",
+    "SUM",
+    "Spatial sum",
+    domain=r"$\mathbb R^\Omega$",
+    range=r"$\mathbb R$",
+    expression=r"$\sum_{\omega\in\Omega}m(\omega)$",
+)
 def spatial_sum(field: Tensor, *, dims=(0, 1)) -> Tensor:
     """Sum pixel contributions separately for each concept."""
     return field.sum(dim=dims)
 
 
-@construction("spatial-cap", "CAP", "Capped spatial sum")
+@construction(
+    "spatial-cap",
+    "CAP",
+    "Capped spatial sum",
+    domain=r"$[0,1]^\Omega$",
+    range=r"$[0,1]$",
+    expression=r"$\min\{1,\sum_{\omega\in\Omega}m(\omega)\}$",
+)
 def capped_sum(field: Tensor, *, dims=(0, 1)) -> Tensor:
     """Sum bounded pixel allocations per concept and cap at one."""
     return spatial_sum(field, dims=dims).clamp(max=1)
 
 
-@construction("spatial-max", "MAX", "Mask occurrence")
+@construction(
+    "spatial-max",
+    "MAX",
+    "Mask occurrence",
+    domain=r"$I^\Omega$",
+    range=r"$I$",
+    expression=r"$\max_{\omega\in\Omega}m(\omega)$",
+)
 def spatial_max(field: Tensor, *, dim=None) -> Tensor:
     """Take the strongest field response over the selected positions."""
     return field.amax(dim=dim)
 
 
-@construction("spatial-mean", "MEAN", "Mask coverage")
+@construction(
+    "spatial-mean",
+    "MEAN",
+    "Mask coverage",
+    domain=r"$I^\Omega$",
+    range=r"$I$",
+    expression=r"$|\Omega|^{-1}\sum_{\omega\in\Omega}m(\omega)$",
+)
 def spatial_mean(field: Tensor) -> Tensor:
     """Take the mean of a binary mask to report the fraction of marked pixels."""
     return field.mean()
 
 
-@construction("region-replacement-map", "RPL", "Region replacement allocation")
+@construction(
+    "region-replacement-map",
+    "RPL",
+    "Region replacement allocation",
+    expression=r"$a_i b_i(\omega)/\sum_{\nu} b_i(\nu)$ for the chosen replacement weights, with positive mass required for nonzero targets",
+)
 @dataclass(frozen=True)
 class RegionReplacement:
     """Replace each region with reference pixels. Allocate each target over regions

@@ -14,7 +14,7 @@ from .catalogue.dictionaries import LinearDictionary, SparseDictionary, sum_comp
 from .catalogue.localization import ActivationFromLocalization
 from .catalogue.model import reference_sum, relevance_from_attribution
 from .catalogue.positions import replicate
-from .catalogue.rules import grad_input, rescale_native
+from .catalogue.rules import grad_input, rational_presence, rescale_native
 from .catalogue.spatial import (
     GAP,
     NMF,
@@ -126,7 +126,7 @@ class FixedScaleNorm:
 
     def __call__(self, field):
         t = norm_map(field)
-        return replicate(t / (self.scale + t), self.size)
+        return replicate(rational_presence(t, scale=self.scale), self.size)
 
 
 @dataclass(frozen=True)

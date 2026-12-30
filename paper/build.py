@@ -25,10 +25,19 @@ def catalogue_index():
     buffer = io.StringIO()
     writer = csv.writer(buffer, lineterminator="\n")
     writer.writerow(
-        ["key", "abbreviation", "meaning", "implementation", "component_uses"]
+        ["key", "abbreviation", "meaning", "implementation", "component_uses", "math"]
     )
     for key, space in sorted(SPACES.items()):
-        writer.writerow([key, space.abbreviation, space.meaning, "", ""])
+        writer.writerow(
+            [
+                key,
+                space.abbreviation,
+                space.meaning,
+                "",
+                "",
+                json.dumps(dict(space.math)),
+            ]
+        )
     for key, item in sorted(CAT.items()):
         obj = item.implementation
         uses = [
@@ -44,6 +53,7 @@ def catalogue_index():
                 item.title,
                 obj.__module__ + "." + obj.__qualname__,
                 " ".join(uses),
+                json.dumps(dict(item.math)),
             ]
         )
     return buffer.getvalue()

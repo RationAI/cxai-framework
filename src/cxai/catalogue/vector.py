@@ -12,7 +12,12 @@ from cxai.catalogue.definitions import construction
 from cxai.catalogue.model import reference_sum_at
 
 
-@construction("suffix-head", "SUF", "Model suffix")
+@construction(
+    "suffix-head",
+    "SUF",
+    "Model suffix",
+    expression=r"$g=S_\ell$",
+)
 @dataclass(frozen=True)
 class Suffix:
     """Evaluate the original model from the selected latent state to its selected score."""
@@ -23,7 +28,14 @@ class Suffix:
         return self.head(z)
 
 
-@construction("decision", "AFF", "Affine decision score")
+@construction(
+    "decision",
+    "AFF",
+    "Affine decision score",
+    domain=r"$\mathbb R^d$",
+    codomain=r"$\mathbb R$",
+    expression=r"$\langle\mathbf u_i,z\rangle+b_i$",
+)
 class AffineProbes:
     """Return signed distances to concept separators oriented toward the positive examples."""
 
@@ -57,7 +69,13 @@ class AffineProbes:
         return z @ self.directions[i] + self.offsets[i]
 
 
-@construction("indicator", "THR", "Strict positive decision")
+@construction(
+    "indicator",
+    "THR",
+    "Strict positive decision",
+    domain=r"$\mathbb R$",
+    expression=r"$\mathbf 1\{v_i>\theta\}$",
+)
 def positive_decision(v: Tensor, i: int) -> Tensor:
     """Read presence when the signed separator distance is strictly positive."""
     return (v > 0).to(v.dtype)
@@ -77,13 +95,25 @@ def score_gradient(score: Callable, z: Tensor) -> Tensor:
         return torch.zeros_like(point)
 
 
-@construction("positive-sensitivity", "POS", "Positive directional sensitivity")
+@construction(
+    "positive-sensitivity",
+    "POS",
+    "Positive directional sensitivity",
+    range=r"$\mathbb R$",
+    assumptions=r"$g$ and $p_i$ differentiable",
+    expression=r"$\mathbf1\{r_i^\ddagger(x)>0\}$",
+)
 def positive_sensitivity(s: Tensor) -> Tensor:
     """Test whether the original logit increases along each oriented concept direction."""
     return (s > 0).to(s.dtype)
 
 
-@construction("fitted-decoder", "LS", "Least-squares reconstruction from probes")
+@construction(
+    "fitted-decoder",
+    "LS",
+    "Least-squares reconstruction from probes",
+    expression=r"$D(v)=[v^\top,1]\,[V,\mathbf 1]^\dagger Z$ for row-stacked calibration data",
+)
 @dataclass(frozen=True)
 class ProbeReconstruction:
     """Keep the probe bank fixed and fit the minimum-norm affine decoder on calibration states."""
@@ -106,7 +136,14 @@ class ProbeReconstruction:
         return w @ self.coefficients[:-1] + self.coefficients[-1]
 
 
-@construction("ig", "IG", "Integrated gradients")
+@construction(
+    "ig",
+    "IG",
+    "Integrated gradients",
+    representation=r"$\subseteq\prod_j\mathcal V_j$\newline $\mathcal V_j\subseteq\mathbb R^{m_j}$",
+    range=r"$\mathbb R$",
+    expression=r"$\displaystyle\int_0^1\langle\nabla_i\gamma(v(t)),v_i-v_i^0\rangle\,dt$\newline $v(t)=v^0+t(v-v^0)$",
+)
 @dataclass(frozen=True)
 class IntegratedGradients:
     """Integrate gradients along the straight path from the reference by Gauss–Legendre quadrature."""

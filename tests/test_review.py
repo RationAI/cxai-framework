@@ -101,3 +101,33 @@ def test_no_certification_by_name_alone():
     assert assess("mcd").block_map == "unknown"
     assert assess("mcd").map_construction == "fixed-scale-norm"
     assert assess("crp").score_from_map == "conditional"
+
+
+def test_catalogue_definitions_have_named_mathematical_fields():
+    from cxai.catalogue.spaces import SPACES
+
+    operations = all_constructions()
+    assert operations.keys().isdisjoint(SPACES)
+    for key, entry in (operations | SPACES).items():
+        assert entry.math and len(dict(entry.math)) == len(entry.math), key
+        assert all(name and value.strip() for name, value in entry.math), key
+
+
+def test_catalogue_distinguishes_rational_and_exponential_readouts():
+    from cxai.catalogue.rules import rational_presence, saturate
+    from cxai.catalogue.spatial import magnitude, rational_magnitude
+
+    operations = all_constructions()
+    signed = torch.tensor([0.0, -1.0, 3.0])
+    positive = signed.abs()
+    for key, fn, argument, expected in [
+        ("saturating-presence", rational_presence, positive, positive / (1 + positive)),
+        ("magnitude", rational_magnitude, signed, positive / (1 + positive)),
+        ("exponential-presence", saturate, positive, 1 - torch.exp(-positive)),
+        ("exponential-magnitude", magnitude, signed, 1 - torch.exp(-positive)),
+    ]:
+        assert operations[key].implementation is fn
+        torch.testing.assert_close(fn(argument), expected)
+    torch.testing.assert_close(
+        rational_presence(positive, scale=2), positive / (2 + positive)
+    )

@@ -1,7 +1,7 @@
 """Fixed fitted encoders and decoders. Features occupy the final axis."""
 
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 import torch
 from torch import Tensor
@@ -9,11 +9,19 @@ from torch.nn.functional import normalize
 
 from .channels import AffineHead
 from .definitions import construction, realization
-from .model import reference_sum
+from .model import ReferenceSum
 from .tokens import class_terms
 
 
-@construction("change-coordinates", "LIN", "Dictionary change of coordinates")
+@construction(
+    "change-coordinates",
+    "LIN",
+    "Dictionary change of coordinates",
+    latent=r"$\mathbb R^d$",
+    representation=r"$\mathbb R^k$",
+    encoder=r"$(L(z-\mu))_i$",
+    decoder=r"$\mu+L^\dagger v$",
+)
 class LinearDictionary:
     """Minimum-norm coefficients of a synthesis dictionary with row atoms."""
 
@@ -32,7 +40,15 @@ class LinearDictionary:
         return self.encode(z)[..., i]
 
 
-@construction("left-inverse-ae", "LEFT", "Left inverse of an affine encoder")
+@construction(
+    "left-inverse-ae",
+    "LEFT",
+    "Left inverse of an affine encoder",
+    latent=r"$\mathbb R^d$",
+    representation=r"$\mathbb R^k$",
+    encoder=r"$(Az+b_0)_i$",
+    decoder=r"$A^\dagger(v-b_0)$",
+)
 class LeftInverse:
     """A full-column-rank probe bank permits exact reconstruction of its source."""
 
@@ -65,28 +81,44 @@ class InverseTerms:
         return class_terms(w, weights=self.encoder.inverse @ self.head.weight)
 
 
-@realization(reference_sum)
 @dataclass(frozen=True)
-class InverseSum:
-    """Correct the intercept for the encoder's translation."""
+class InverseSum(ReferenceSum):
+    """Correct the intercept for the encoder's translation when binding the method."""
 
     encoder: LeftInverse
     head: AffineHead
+    reference: float = field(init=False, repr=False, compare=False)
 
-    def __call__(self, terms):
-        offset = self.head.bias - self.encoder.bias @ (
-            self.encoder.inverse @ self.head.weight
-        )
-        return reference_sum(terms, reference=offset)
+    def __post_init__(self):
+        if isinstance(self.encoder, LeftInverse) and isinstance(self.head, AffineHead):
+            offset = self.head.bias - self.encoder.bias @ (
+                self.encoder.inverse @ self.head.weight
+            )
+            super().__init__(offset)
 
 
-@construction("components", "COMP", "Direct sum of components")
+@construction(
+    "components",
+    "COMP",
+    "Direct sum of components",
+    latent=r"$\mathbb R^d$",
+    representation=r"$\prod_i H_i$",
+    encoder=r"$P_i z$",
+    decoder=r"$\sum_i v_i$",
+)
 def sum_components(w):
     """Sum ambient component vectors, including the residual block."""
     return w.sum(-1)
 
 
-@construction("subspace", "SUB", "Projection onto a direct summand")
+@construction(
+    "subspace",
+    "SUB",
+    "Projection onto a direct summand",
+    domain=r"$\mathbb R^d$",
+    codomain=r"$H$",
+    expression=r"$Pz$",
+)
 class Subspaces:
     """Oblique components in the supplied column bases plus the orthogonal residual."""
 
@@ -134,7 +166,15 @@ class Subspaces:
     decode = staticmethod(sum_components)
 
 
-@construction("sparseae", "SAE", "Rectified sparse autoencoder")
+@construction(
+    "sparseae",
+    "SAE",
+    "Rectified sparse autoencoder",
+    latent=r"$\mathbb R^d$",
+    representation=r"$[0,\infty)^k$",
+    encoder=r"$\max(0,a_i(z))$",
+    decoder=r"$\mathbf b+\sum_i v_i \mathbf u_i$",
+)
 @dataclass
 class SparseDictionary:
     """Rectify affine analysis coefficients and synthesize with a fitted affine decoder."""
@@ -165,7 +205,15 @@ def largest_indices(scores, count):
     return scores.argsort(dim=-1, descending=True, stable=True)[..., :count]
 
 
-@construction("topk-ae", "TOP", "Top-k sparse autoencoder")
+@construction(
+    "topk-ae",
+    "TOP",
+    "Top-k sparse autoencoder",
+    latent=r"$\mathbb R^d$",
+    representation=r"$[0,\infty)^k$",
+    encoder=r"$\mathbf1\{i\in J_K(z)\}\max\{0,a_i(z)\}$",
+    decoder=r"$\mathbf b+\sum_i v_i \mathbf u_i$",
+)
 @dataclass
 class TopKDictionary(SparseDictionary):
     """Keep the largest positive coefficients at each position."""
@@ -178,7 +226,15 @@ class TopKDictionary(SparseDictionary):
         return torch.zeros_like(a).scatter(-1, ix, a.gather(-1, ix))
 
 
-@construction("group-ae", "GROUP", "Group sparse autoencoder")
+@construction(
+    "group-ae",
+    "GROUP",
+    "Group sparse autoencoder",
+    latent=r"$\mathbb R^d$",
+    representation=r"$\prod_i\mathbb R^{m_i}$",
+    encoder=r"$\mathbf1\{i\in J(z)\}a_i(z)$",
+    decoder=r"$\mathbf b+\sum_i \mathbf U_i v_i$",
+)
 @dataclass
 class GroupDictionary:
     """Keep the highest-norm concept blocks and linearly decode the retained vectors."""
@@ -230,7 +286,15 @@ class GroupDictionary:
         return self.encode(z)[..., i]
 
 
-@construction("similarity-ae", "SIM", "Thresholded normalized similarities")
+@construction(
+    "similarity-ae",
+    "SIM",
+    "Thresholded normalized similarities",
+    latent=r"$(\mathbb R^d)^G$",
+    representation=r"$([0,1]^G)^k$",
+    encoder=r"$s\mapsto p_i(z(s))$",
+    decoder=r"$D_\star(v)$",
+)
 @dataclass
 class SimilarityDictionary:
     """Threshold cosine similarities, L2-normalize retained scores and apply a fitted decoder."""
@@ -256,7 +320,15 @@ class SimilarityDictionary:
         return self.encode(z)[..., i]
 
 
-@construction("pca", "PCA", "Principal component autoencoder")
+@construction(
+    "pca",
+    "PCA",
+    "Principal component autoencoder",
+    latent=r"$\mathbb R^d$",
+    representation=r"$\mathbb R^k$",
+    encoder=r"$\langle \mathbf u_i,z-\mu\rangle$",
+    decoder=r"$\mu+\sum_i v_i \mathbf u_i$",
+)
 class PCA(LinearDictionary):
     """Center features and project onto the leading right singular vectors."""
 
@@ -268,7 +340,12 @@ class PCA(LinearDictionary):
         return cls(torch.linalg.svd(states - mean, full_matrices=False).Vh[:k], mean)
 
 
-@construction("kl-fit", "KLF", "Distribution-regularized dictionary loss")
+@construction(
+    "kl-fit",
+    "KLF",
+    "Distribution-regularized dictionary loss",
+    expression=r"$\tfrac12\sum_j\|z_j-D(v_j)\|_2^2+\lambda\sum_j\operatorname{KL}(p(z_j)\,\|\,p(D(v_j)))$, $\lambda>0$",
+)
 def predictive_dictionary_loss(features, coefficients, atoms, probability, penalty):
     """Half the squared reconstruction loss plus forward KL at each observation."""
     if penalty <= 0 or any((t < 0).any() for t in (features, coefficients, atoms)):

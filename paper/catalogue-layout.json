@@ -1,0 +1,530 @@
+{
+  "models": {
+    "columns": [
+      "expression"
+    ],
+    "rows": [
+      {
+        "key": "image-space",
+        "label": "RGB \\textbf{IM}ages",
+        "symbol": "$\\mathcal X$"
+      },
+      {
+        "key": "masked-image-space",
+        "label": "Image with \\textbf{M}a\\textbf{SK}",
+        "symbol": "$\\mathcal X$"
+      },
+      {
+        "key": "text-space",
+        "label": "\\textbf{TXT} token sequences",
+        "symbol": "$\\mathcal X$"
+      },
+      {
+        "key": "graph-space",
+        "label": "\\textbf{GRAPH} inputs",
+        "symbol": "$\\mathcal X$"
+      },
+      {
+        "key": "logit-space",
+        "label": "Scalar \\textbf{LOG}it",
+        "symbol": "$\\mathcal Y$"
+      },
+      {
+        "key": "centered-logit",
+        "label": "\\textbf{C}entered \\textbf{LOG}it",
+        "symbol": "$\\mathcal Y$"
+      },
+      {
+        "key": "evidence-score",
+        "label": "\\textbf{EV}i\\textbf{D}ence score",
+        "symbol": "$\\mathcal Y$"
+      },
+      {
+        "key": "vector-space",
+        "label": "Real \\textbf{VEC}tors",
+        "symbol": "$\\mathcal Z$"
+      },
+      {
+        "key": "nonnegative-space",
+        "label": "\\textbf{NON}negative vectors",
+        "symbol": "$\\mathcal Z$"
+      },
+      {
+        "key": "probability-space",
+        "label": "Vector of \\textbf{PROB}abilities",
+        "symbol": "$\\mathcal Z$"
+      },
+      {
+        "key": "auxiliary-space",
+        "label": "State with \\textbf{AUX}iliary data",
+        "symbol": "$\\mathcal Z$"
+      },
+      {
+        "key": "layer-extractor",
+        "label": "\\textbf{LAY}er output",
+        "symbol": "$h$"
+      },
+      {
+        "key": "attribute-extractor",
+        "label": "\\textbf{ATTR}ibute probabilities",
+        "symbol": "$h$"
+      },
+      {
+        "key": "suffix-head",
+        "label": "Prediction head (\\textbf{SUF})",
+        "symbol": "$g$"
+      },
+      {
+        "key": "affine-head",
+        "label": "\\textbf{AFF}ine head",
+        "symbol": "$g$"
+      },
+      {
+        "key": "probability-head",
+        "label": "\\textbf{P}robabilities from \\textbf{AFF}ine logits",
+        "symbol": "$g$"
+      },
+      {
+        "key": "pooled-head",
+        "label": "\\textbf{G}lobal \\textbf{A}verage \\textbf{P}ooling with affine head",
+        "symbol": "$g$"
+      },
+      {
+        "key": "max-pooled-head",
+        "label": "\\textbf{M}ax \\textbf{P}ooling with affine head",
+        "symbol": "$g$"
+      },
+      {
+        "key": "focal-head",
+        "label": "\\textbf{FOC}al pooling with affine head",
+        "symbol": "$g$"
+      }
+    ]
+  },
+  "probes": {
+    "columns": [
+      "domain",
+      "codomain",
+      "expression"
+    ],
+    "rows": [
+      {
+        "key": "coordinate",
+        "label": "\\textbf{C}oordinate \\textbf{P}rojection",
+        "example": "\\methodgroupref{fig:literature-instantiations}{CBM}\\textsuperscript{[1]}"
+      },
+      {
+        "key": "decision",
+        "label": "\\textbf{AFF}ine decision score",
+        "example": "\\instantiationref{tcav}{TCAV}\\textsuperscript{[2]}"
+      },
+      {
+        "key": "kernel-score",
+        "label": "\\textbf{KER}nel decision score",
+        "example": "\\instantiationref{car}{CAR}\\textsuperscript{[3]}"
+      },
+      {
+        "key": "subspace",
+        "label": "\\textbf{SUB}space projection",
+        "example": "\\instantiationref{mcd}{MCD} at a cell\\textsuperscript{[4]}"
+      },
+      {
+        "key": "segment-probe",
+        "label": "\\textbf{SEG}mentation probe",
+        "example": "\\instantiationref{net2vec}{Net2Vec}\\textsuperscript{[5]}"
+      }
+    ]
+  },
+  "activations": {
+    "columns": [
+      "domain",
+      "expression"
+    ],
+    "rows": [
+      {
+        "key": "identity-presence",
+        "label": "\\textbf{ID}entity",
+        "example": "\\instantiationref{cbm-prob}{CBM probabilities}\\textsuperscript{[1]}"
+      },
+      {
+        "key": "sigmoid",
+        "label": "\\textbf{SIG}moid",
+        "example": "\\instantiationref{cbm-logits}{CBM logits}\\textsuperscript{[1]}"
+      },
+      {
+        "key": "sigmoid-gate",
+        "label": "Sigmoid \\textbf{GATE}",
+        "example": "Pair of $m$-dimensional \\instantiationref{cem}{CEM} embeddings\\textsuperscript{[2]}"
+      },
+      {
+        "key": "stored-presence",
+        "label": "Stored \\textbf{PRES}ence",
+        "example": "\\instantiationref{dcr}{DCR} embedding and truth degree\\textsuperscript{[3]}"
+      },
+      {
+        "key": "indicator",
+        "label": "\\textbf{THR}eshold",
+        "example": "\\instantiationref{tcav}{TCAV} separator, $\\theta=0$\\textsuperscript{[4]}"
+      },
+      {
+        "key": "occurrence",
+        "label": "\\textbf{MAX}imum",
+        "example": "\\instantiationref{pipnet}{PIP-Net} part responses before weak-match suppression\\textsuperscript{[5]}"
+      },
+      {
+        "key": "coverage",
+        "label": "\\textbf{MEAN}",
+        "example": "Coverage of a binary mask"
+      },
+      {
+        "key": "saturating-presence",
+        "label": "\\textbf{SAT}urating response",
+        "example": "Fixed-scale component norm (\\cref{fig:presence-map-comparison})"
+      }
+    ]
+  },
+  "autoencoders": {
+    "columns": [
+      "latent",
+      "representation",
+      "encoder",
+      "decoder"
+    ],
+    "rows": [
+      {
+        "key": "identity-decoder",
+        "label": "\\textbf{ID}entity",
+        "example": "\\methodgroupref{fig:literature-instantiations}{CBM}\\textsuperscript{[1]}"
+      },
+      "\\midrule",
+      {
+        "key": "nearest",
+        "label": "\\textbf{N}earest \\textbf{C}enter",
+        "example": "\\instantiationref{ace}{ACE} clustering as dictionary coding\\textsuperscript{[2]}"
+      },
+      {
+        "key": "pca",
+        "label": "\\textbf{P}rincipal \\textbf{C}omponent \\textbf{A}nalysis",
+        "example": "Rank-one reconstruction in the \\hyperref[ex:pca-recovery]{three-point example}"
+      },
+      {
+        "key": "nmf",
+        "label": "\\textbf{N}onnegative \\textbf{M}atrix \\textbf{F}actorization",
+        "example": "\\instantiationref{ice}{ICE}\\textsuperscript{[3]}, \\instantiationref{craft}{CRAFT}\\textsuperscript{[4]}"
+      },
+      {
+        "key": "sparseae",
+        "label": "Rectified \\textbf{S}parse \\textbf{A}uto\\textbf{E}ncoder",
+        "example": "\\instantiationref{mlp-sae}{MLP SAE}\\textsuperscript{[5]}"
+      },
+      {
+        "key": "topk-ae",
+        "label": "\\textbf{TOP}-$K$ dictionary",
+        "example": "\\instantiationref{classifsae}{ClassifSAE}\\textsuperscript{[6]}"
+      },
+      {
+        "key": "group-ae",
+        "label": "Sparse \\textbf{GROUP} dictionary",
+        "example": "\\instantiationref{sasa}{SASA}\\textsuperscript{[7]}"
+      },
+      {
+        "key": "similarity-ae",
+        "label": "Normalized \\textbf{SIM}ilarity",
+        "example": "\\instantiationref{conceptshap}{ConceptSHAP}\\textsuperscript{[8]}"
+      },
+      "\\midrule",
+      {
+        "key": "change-coordinates",
+        "label": "\\textbf{LIN}ear coordinates",
+        "example": "ICA in ConSim\\textsuperscript{[9]}"
+      },
+      {
+        "key": "left-inverse-ae",
+        "label": "Affine \\textbf{LEFT} inverse",
+        "example": "\\instantiationref{cbm-zero}{CBM-zero}\\textsuperscript{[10]}"
+      },
+      {
+        "key": "components",
+        "label": "Sum of \\textbf{COMP}onents",
+        "example": "\\instantiationref{mcd}{MCD}\\textsuperscript{[11]}"
+      }
+    ]
+  },
+  "relevance": {
+    "columns": [
+      "range",
+      "assumptions",
+      "expression"
+    ],
+    "rows": [
+      {
+        "key": "replacement-relevance",
+        "label": "Change under latent \\textbf{REP}lacement",
+        "example": "Whether block removal changes the count (\\cref{sec:even-triangles})"
+      },
+      {
+        "key": "density-sensitivity",
+        "label": "Directional \\textbf{SENS}itivity",
+        "example": "\\instantiationref{car}{CAR}, \\instantiationref{tcav}{TCAV}\\textsuperscript{[1]}"
+      },
+      {
+        "key": "positive-sensitivity",
+        "label": "\\textbf{POS}itive directional sensitivity",
+        "example": "\\instantiationref{tcav}{TCAV}\\textsuperscript{[1]}"
+      },
+      {
+        "key": "sobol",
+        "label": "Total \\textbf{SOB}ol index",
+        "example": "\\instantiationref{craft}{CRAFT}\\textsuperscript{[2]}"
+      },
+      {
+        "key": "dcr-gate",
+        "label": "\\textbf{R}ule \\textbf{G}ate",
+        "example": "\\instantiationref{dcr}{DCR}\\textsuperscript{[3]}"
+      }
+    ]
+  },
+  "attributions": {
+    "columns": [
+      "representation",
+      "range",
+      "expression"
+    ],
+    "rows": [
+      {
+        "key": "class-term",
+        "label": "Additive class \\textbf{TERM}",
+        "example": "\\instantiationref{protopnet}{ProtoPNet} class score\\textsuperscript{[1]}"
+      },
+      {
+        "key": "paired-contribution",
+        "label": "Response--weight \\textbf{PAIR}",
+        "example": "Additive \\instantiationref{senn}{SENN}\\textsuperscript{[2]}"
+      },
+      "\\midrule",
+      {
+        "key": "insertion",
+        "label": "\\textbf{INS}ertion",
+        "example": "Score with one active dictionary feature"
+      },
+      {
+        "key": "occlude",
+        "label": "\\textbf{OCC}lusion",
+        "example": "Even triangles (\\cref{sec:even-triangles})"
+      },
+      {
+        "key": "shapley",
+        "label": "Baseline \\textbf{SH}apley",
+        "example": "Sharing the product $v_1v_2$\\textsuperscript{[3]}"
+      },
+      "\\midrule",
+      {
+        "key": "gradinput",
+        "label": "\\textbf{G}radient-times-\\textbf{I}nput",
+        "example": "ConSim\\textsuperscript{[4]}"
+      },
+      {
+        "key": "ig",
+        "label": "\\textbf{I}ntegrated \\textbf{G}radients",
+        "example": "Concept-space IG\\textsuperscript{[5]}"
+      },
+      {
+        "key": "lrp",
+        "label": "\\textbf{L}ayer-wise \\textbf{R}elevance \\textbf{P}ropagation",
+        "example": "Neural classifier score\\textsuperscript{[6]}"
+      },
+      "\\midrule",
+      {
+        "key": "rule-relevance",
+        "label": "\\textbf{D}eep \\textbf{C}oncept \\textbf{R}easoner rule",
+        "example": "Gated literal (\\cref{sec:extension-dcr})"
+      }
+    ]
+  },
+  "recovery": {
+    "columns": [
+      "attribution",
+      "range",
+      "expression"
+    ],
+    "rows": [
+      {
+        "key": "recovery-sum",
+        "label": "\\textbf{R}eference \\textbf{S}um",
+        "example": "\\instantiationref{ice}{ICE} \\citep{zhang2021invertible}"
+      },
+      {
+        "key": "recovery-product",
+        "label": "\\textbf{S}um of \\textbf{P}roducts",
+        "example": "\\instantiationref{senn}{SENN}, $a_i=(p_i,\\beta_i)$ \\citep{alvarez2018senn}"
+      },
+      {
+        "key": "recovery-max",
+        "label": "\\textbf{MAX}imum",
+        "example": "Even triangles (\\cref{sec:even-triangles})"
+      },
+      {
+        "key": "recovery-min",
+        "label": "\\textbf{MIN}imum truth",
+        "example": "\\instantiationref{dcr}{DCR} \\citep{barbiero2023reasoning}"
+      }
+    ]
+  },
+  "relevance-activations": {
+    "columns": [
+      "attribution",
+      "expression"
+    ],
+    "rows": [
+      {
+        "key": "minimum-indicator",
+        "label": "\\textbf{MIN}imum indicator",
+        "example": "\\instantiationref{dcr}{DCR} (\\cref{sec:extension-dcr})"
+      },
+      {
+        "key": "nonzero-contribution",
+        "label": "\\textbf{N}on\\textbf{Z}ero contribution",
+        "example": "Signed vehicle attributions (\\cref{fig:adaptation-relevance})"
+      },
+      {
+        "key": "positive-contribution",
+        "label": "\\textbf{POS}itive contribution",
+        "example": "Even triangles"
+      },
+      {
+        "key": "magnitude",
+        "label": "\\textbf{MAG}nitude activation",
+        "example": "Vehicle class terms (\\cref{sec:vehicle-grid-refinement})"
+      }
+    ]
+  },
+  "distances": {
+    "columns": [
+      "expression"
+    ],
+    "rows": [
+      {
+        "key": "rmse",
+        "label": "\\textbf{R}oot \\textbf{M}ean \\textbf{S}quare \\textbf{E}rror",
+        "example": "Logits or latent states"
+      },
+      {
+        "key": "label",
+        "label": "\\textbf{LABEL} disagreement",
+        "example": "Fraction of different labels"
+      },
+      {
+        "key": "total-variation",
+        "label": "\\textbf{T}otal \\textbf{V}ariation",
+        "example": "Predictive distributions"
+      }
+    ]
+  },
+  "concept-localizators": {
+    "columns": [
+      "expression"
+    ],
+    "rows": [
+      {
+        "key": "replicate",
+        "label": "\\textbf{REP}licated response",
+        "example": "\\instantiationref{axbench}{AxBench} token responses\\textsuperscript{[1]}"
+      },
+      {
+        "key": "interpolation",
+        "label": "\\textbf{INT}erpolated response",
+        "example": "Rescaled feature heatmap"
+      },
+      {
+        "key": "norm-map",
+        "label": "Component \\textbf{NORM}",
+        "example": "\\instantiationref{mcd}{MCD} component norms\\textsuperscript{[2]}"
+      },
+      {
+        "key": "concept-mask",
+        "label": "Threshold \\textbf{MASK}",
+        "example": "\\instantiationref{ice}{ICE} min--max heatmap at $0.5$\\textsuperscript{[3]}"
+      },
+      {
+        "key": "union",
+        "label": "\\textbf{UNION} of segments",
+        "example": "Pixels of segments assigned to an \\instantiationref{ace}{ACE} concept\\textsuperscript{[4]}"
+      },
+      {
+        "key": "detector-gradcam",
+        "label": "Detector \\textbf{GCAM}",
+        "example": "\\instantiationref{craft}{CRAFT} concept response\\textsuperscript{[5]}"
+      }
+    ]
+  },
+  "localization": {
+    "columns": [
+      "range",
+      "expression"
+    ],
+    "rows": [
+      "\\multicolumn{4}{@{}l}{\\emph{Allocations and signed fields}}\\\\",
+      {
+        "key": "transfer",
+        "label": "Sum-preserving \\textbf{TR}ansfer",
+        "example": "Class term allocated on a feature grid"
+      },
+      {
+        "key": "concept-cam",
+        "label": "Concept \\textbf{CAM}",
+        "example": "\\instantiationref{mcd}{MCD} relevance heatmap\\textsuperscript{[1]}"
+      },
+      {
+        "key": "signed-sum",
+        "label": "\\textbf{SIGN}ed input map",
+        "example": "\\constructionref{lrp}{LRP}/\\instantiationref{crp}{CRP} fields or token patch effects\\textsuperscript{[2]}"
+      },
+      {
+        "key": "relmap",
+        "label": "\\textbf{MAG}nitude allocation",
+        "example": "Relevance distributed over a signed map"
+      },
+      "\\midrule",
+      "\\multicolumn{4}{@{}l}{\\emph{Score changes}}\\\\",
+      {
+        "key": "detector-ig",
+        "label": "Detector \\textbf{IG}",
+        "example": "\\instantiationref{car}{CAR} concept density\\textsuperscript{[3]}"
+      }
+    ]
+  },
+  "spatial-aggregators": {
+    "columns": [
+      "domain",
+      "range",
+      "expression"
+    ],
+    "rows": [
+      {
+        "key": "spatial-max",
+        "label": "\\textbf{MAX}imum",
+        "example": "Peak token score or mask occurrence"
+      },
+      {
+        "key": "spatial-mean",
+        "label": "\\textbf{MEAN}",
+        "example": "Mean token score or mask coverage"
+      },
+      {
+        "key": "spatial-last",
+        "label": "\\textbf{LAST} position",
+        "example": "Concept score at the final token"
+      },
+      {
+        "key": "spatial-sum",
+        "label": "Signed \\textbf{SUM}",
+        "example": "Total signed contribution"
+      },
+      {
+        "key": "spatial-cap",
+        "label": "\\textbf{CAP}ped sum",
+        "example": "Total assigned relevance"
+      }
+    ]
+  }
+}

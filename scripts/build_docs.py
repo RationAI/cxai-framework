@@ -323,6 +323,14 @@ def method_contracts():
     )
 
 
+def math_fields(entry):
+    """Render the same named fields as the paper, without table line breaks."""
+    return "\n\n".join(
+        f"**{key.replace('_', ' ').capitalize()}** " + value.replace(r"\newline ", " ")
+        for key, value in entry.math
+    )
+
+
 def catalogue():
     lines = [
         "# Catalogue of constructions",
@@ -337,6 +345,8 @@ def catalogue():
                 "",
                 f"### {space.abbreviation} · {space.meaning}",
                 "",
+                math_fields(space),
+                "",
                 "[Space definitions](../src/cxai/catalogue/spaces.py)",
                 "",
             ]
@@ -348,6 +358,8 @@ def catalogue():
                 f'<a id="{block.key}"></a>',
                 "",
                 f"### {block.abbreviation} · {block.title}",
+                "",
+                math_fields(block),
                 "",
                 f"{meaning} {source_link(block.implementation)}",
                 "",

@@ -10,7 +10,12 @@ V = TypeVar("V")
 Field = TypeVar("Field")
 
 
-@construction("activation-from-localization", "αᵢ ∘ mᵢ", "Activation from localization")
+@construction(
+    "activation-from-localization",
+    "αᵢ ∘ mᵢ",
+    "Activation from localization",
+    expression=r"$\sigma_i(v_i)=\alpha_i(m_i(v_i))$",
+)
 @dataclass(frozen=True)
 class ActivationFromLocalization(Generic[V, Field]):
     """Apply the chosen aggregator to the localization displayed from one representation."""

@@ -11,7 +11,12 @@ X = TypeVar("X")
 Z = TypeVar("Z")
 
 
-@construction("layer-extractor", "LAY", "Latent layer")
+@construction(
+    "layer-extractor",
+    "LAY",
+    "Latent layer",
+    expression=r"$h=F_\ell$",
+)
 @dataclass(frozen=True)
 class Layer(Generic[X, Z]):
     """Read the selected layer of a supplied model."""
@@ -22,14 +27,24 @@ class Layer(Generic[X, Z]):
         return self.extract(x)
 
 
-@construction("relevance-from-attribution", "rΦ", "Relevance from attribution")
+@construction(
+    "relevance-from-attribution",
+    "rΦ",
+    "Relevance from attribution",
+    expression=r"$r_i(x)=\tau_i(\Phi(C(x)))$",
+)
 def relevance_from_attribution(w, phi, tau):
     """Apply the relevance activation to the attribution for the given concept representation."""
     return tau(phi(w))
 
 
 @construction(
-    "recovery-sum", "RS", "Sum of concept contributions with a reference score"
+    "recovery-sum",
+    "RS",
+    "Sum of concept contributions with a reference score",
+    attribution=r"$\mathbb R$",
+    range=r"$\mathbb R$",
+    expression=r"$b+\sum_i a_i$",
 )
 def reference_sum(contributions, *, reference=0):
     """Add the reference score to the sum of scalar concept contributions."""
@@ -52,7 +67,14 @@ def reference_sum_at(score, reference):
     return partial(reference_sum, reference=score(reference))
 
 
-@construction("recovery-max", "MAX", "Maximum contribution")
+@construction(
+    "recovery-max",
+    "MAX",
+    "Maximum contribution",
+    attribution=r"$\mathbb R$",
+    range=r"$\mathbb R$",
+    expression=r"$\max_i a_i$",
+)
 def maximum_recovery(contributions):
     """Recover a scalar by taking the maximum over concept contributions."""
     return max(contributions)

@@ -1,8 +1,7 @@
-"""ICML table bodies. Layout and authored mathematical definitions stay separate from counts."""
+"""ICML table bodies. The layout selects mathematical fields registered by each operation."""
 
 import json
 from pathlib import Path
-import re
 from cxai.catalogue import all_constructions
 from cxai.catalogue.spaces import SPACES
 from cxai.review import specifications, compare
@@ -103,13 +102,26 @@ def mark(code):
 
 
 def catalogue():
-    text = (HERE / "catalogue.tex").read_text()
-    for part in text.split("% table ")[1:]:
-        key, body = part.strip().split("\n", 1)
-        for tag in re.findall(r"\\constructiondef\{([\w-]+)\}", body):
-            if tag not in CAT and tag not in SPACES:
-                raise ValueError(f"unregistered construction {tag}")
-        yield "catalogue-" + key, body
+    layout = json.loads((HERE / "catalogue-layout.json").read_text())
+    entries = SPACES | CAT
+    for group, table in layout.items():
+        lines = []
+        columns = table["columns"]
+        for item in table["rows"]:
+            if isinstance(item, str):
+                lines.append(item)
+                continue
+            key = item["key"]
+            fields = dict(entries[key].math)
+            if set(fields) != set(columns):
+                raise ValueError(f"{key} must supply {columns}, got {list(fields)}")
+            cells = [item["symbol"]] if "symbol" in item else []
+            cells.append(r"\constructiondef{%s}{%s}" % (key, item["label"]))
+            cells.extend(fields[column] for column in columns)
+            if "example" in item:
+                cells.append(item["example"])
+            lines.append(row(*cells))
+        yield "catalogue-" + group, "\n".join(lines)
 
 
 def coverage():
