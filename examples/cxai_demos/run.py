@@ -2,9 +2,9 @@
 
 import argparse
 
-from cxai import explain
 from cxai_demos.datasets import text
 from cxai_demos.datasets.vehicles import CLASSES
+from cxai_demos.report import explain
 
 from .index import VARIANTS
 

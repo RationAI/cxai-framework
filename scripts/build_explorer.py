@@ -6,15 +6,15 @@ import gzip
 import json
 from pathlib import Path
 
-import torch
 import numpy as np
+import torch
 from cxai_demos.datasets import graphs, text, vehicles
-from cxai_demos.language_states import gallery
 from cxai_demos.explorer import explorer_datasets
-from cxai_demos.word_choice import compare_words, direction_sample, paired_evidence
 from cxai_demos.index import VARIANTS
+from cxai_demos.language_states import gallery
 from cxai_demos.review import concept_names, run_pair, score_name, target_choices
 from cxai_demos.visual_naming import image_data
+from cxai_demos.word_choice import compare_words, direction_sample, paired_evidence
 
 from cxai.agents.verbalization import (
     DEFAULT_COVERAGE,
@@ -84,10 +84,10 @@ def inventory(original, extended):
     def describe(entry):
         if entry:
             return entry.implementation.__qualname__ + (
-                " (native)" if entry.native_scale else ""
+                " (native)" if entry.native else ""
             )
 
-    from cxai.inventory import compare_components
+    from cxai_demos.components import compare_components
 
     return [
         [slot, describe(previous), describe(current), changed]

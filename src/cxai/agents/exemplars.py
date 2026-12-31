@@ -7,7 +7,7 @@ from typing import Literal
 import torch
 
 from .._cache import shared_computations
-from ..explanation import UndefinedLocalization
+from ..components.localization import UndefinedLocalization
 
 
 @dataclass(frozen=True)
@@ -44,9 +44,7 @@ def name_concepts(
     if top_k < 1:
         raise ValueError("top_k must be positive")
     if route == "presence":
-        sigma = method.inventory()["sigma"]
-        ell = method.inventory()["ell"]
-        if not sigma or sigma.native_scale or not ell or ell.native_scale:
+        if method.sigma is None or method.ell is None:
             raise ValueError(
                 "presence naming requires bounded presence and concept localization"
             )

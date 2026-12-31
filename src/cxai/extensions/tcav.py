@@ -39,7 +39,6 @@ def extend_tcav(
     method._install(
         relevance(method, phi, dims=(0, 1), second=True),
         dict(
-            E=reconstruction.encode,
             D=reconstruction.decode,
             phi=phi,
             rho=phi.recovery_like(reconstruction.encode(calibration_states[0])),

@@ -30,7 +30,6 @@ def extend_gcexplainer(
     phi = Occlusion(lambda w: method.g(decoder.decode(w)))
     method._install(
         dict(
-            E=decoder.encode,
             D=decoder.decode,
             ell=OnInputs(
                 position_response,

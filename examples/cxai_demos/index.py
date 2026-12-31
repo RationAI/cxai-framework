@@ -5,8 +5,8 @@ from dataclasses import dataclass, replace
 from functools import partial
 
 from cxai.framework import Realization
-from cxai.review.specifications import specification
 from cxai_demos import graph_review, image_review, sequence_review
+from cxai_demos.components import overview
 from cxai_demos.datasets import graphs, text, vehicles
 from cxai_demos.graph_instances import extend_graph_gcexplainer, graph_gcexplainer
 from cxai_demos.references import doc_field
@@ -41,11 +41,11 @@ class Variant:
 
     @property
     def paper(self):
-        return doc_field(specification(self.id).method, "Citation")
+        return doc_field(overview(self.id).method, "Citation")
 
     @property
     def family(self):
-        family = doc_field(specification(self.id).method, "Family")
+        family = doc_field(overview(self.id).method, "Family")
         return family.lower().removesuffix(" hoc").replace(" ", "-")
 
     def for_image_class(self, name: str):

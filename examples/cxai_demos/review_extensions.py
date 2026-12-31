@@ -3,11 +3,9 @@
 import torch
 
 from cxai.components.channels import sigmoid
+from cxai.components.localization import UndefinedLocalization
 from cxai.components.rules import saturate
 from cxai.components.vector import positive_decision
-from cxai.explanation import UndefinedLocalization
-from cxai_demos.datasets import text, vehicles
-from cxai_demos.datasets.graphs import Graph
 from cxai.extensions.ante_hoc import (
     extend_mean_head,
     extend_prototypes,
@@ -22,6 +20,8 @@ from cxai.extensions.post_hoc import (
     extend_token_dictionary,
     extend_vector_probe,
 )
+from cxai_demos.datasets import text, vehicles
+from cxai_demos.datasets.graphs import Graph
 from cxai_demos.models.text import token_states
 
 from . import image_review as im

@@ -2,10 +2,6 @@
 Authors' implementation: https://github.com/zhangrh93/InvertibleCE
 """
 
-from typing import Annotated, TypeAlias
-
-from torch import Tensor
-
 from cxai.components.definitions import OnInputs, Parameter
 from cxai.components.fitting import fit_nmf
 from cxai.components.localization import ImageDisplay
@@ -17,24 +13,12 @@ from cxai.components.spatial import (
     SpatialTerms,
     mask,
 )
-from cxai.framework import Realization
+from cxai.framework import Method
 from cxai.methods._parts import image_fields
 from cxai.spaces import Field, Space
 
-X: TypeAlias = Annotated[
-    Tensor, Space.IMAGE, "image in the feature extractor’s input layout"
-]
-Z: TypeAlias = Annotated[
-    Tensor, Field(Space.NONNEGATIVE_VECTOR), "nonnegative latent features (H, W, d)"
-]
-Y: TypeAlias = Annotated[Tensor, Space.LOGIT, "selected class logit, scalar ()"]
-V: TypeAlias = Annotated[
-    Tensor, Field(Space.NONNEGATIVE), "one nonnegative concept field (H, W)"
-]
-W: TypeAlias = Annotated[Tensor, V, "all k concept fields (H, W, k)"]
 
-
-class ICE(Realization[X, Z, Y, W]):
+class ICE(Method):
     """ICE NMF.
 
     ICE uses one nonnegative dictionary across all grid cells.
@@ -46,6 +30,11 @@ class ICE(Realization[X, Z, Y, W]):
 
     Citation: <https://doi.org/10.1609/aaai.v35i13.17389>
     """
+
+    X = Space.IMAGE
+    Y = Space.LOGIT
+    Z = Field(Space.NONNEGATIVE_VECTOR)
+    Vi = Field(Space.NONNEGATIVE)
 
     h = Parameter(Layer)
     g = Parameter(GAP)
@@ -60,6 +49,9 @@ class ICE(Realization[X, Z, Y, W]):
     rho = ReferenceSum(g.bias)
     r_native = OnInputs(phi, lambda self, x: (self.representations(x),))
 
+    def __init__(self, h: Layer, g: GAP, dictionary: NMF):
+        super().__init__(h=h, g=g, dictionary=dictionary)
+
     def validate_parameters(self):
         if self.dictionary.U.shape[1] != len(self.g.weight):
             raise ValueError(
@@ -73,3 +65,10 @@ class ICE(Realization[X, Z, Y, W]):
             image_fields(model, inputs), k, seed=seed, max_iter=max_iter
         )
         return cls(Layer(model.h), model.g, dictionary=dictionary)
+
+    def fit_state(self):
+        return self.dictionary.state_dict()
+
+    @classmethod
+    def from_fit_state(cls, model, state):
+        return cls(Layer(model.h), model.g, NMF(**state))

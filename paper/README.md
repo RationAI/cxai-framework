@@ -1,52 +1,48 @@
-# Evaluation and paper exports
+# Evaluation
 
-Run from the repository root.
+Open [evaluation.ipynb](evaluation.ipynb) for the two experiments, the finite examples and the export check. Run all cells in the environment created by `uv sync` from the repository root. No model downloads or TeX installation are needed.
 
-```sh
-uv run python paper/build.py
-uv run python paper/build.py --check --verify
-```
+## From methods to results
 
-The first command writes only to [generated/](generated/). The second recomputes
-the reports in memory, checks the saved files and runs the evaluation tests.
-Neither command needs a manuscript checkout.
+1. [Method classes](../src/cxai/methods) declare spaces, operations and shared parameters. The choice of configuration, family and primary source come from the literature review. [Notation](notation.py) supplies display abbreviations and citation keys.
+2. [Dataset export](dataset.py) writes [coding.csv](generated/coding.csv) and [guarantees.csv](generated/guarantees.csv). The [structural checks](../src/cxai/evaluation/guarantees.py) and [evaluation protocol](assessment.py) inspect the actual components before abbreviation. [Numerical examples](examples.py) write [examples.csv](generated/examples.csv) with JSON values for arrays and scalars.
+3. [Analysis](analysis.py) joins the first two files on `key`. [Tables](tables.py), [worked comparisons](worked.py) and the [vector chart](chart.tex) use the reloaded data. [results.tex](generated/results.tex) contains the manuscript inputs. [audit.json](generated/audit.json) collects the joined records, group membership and totals.
 
-## What the evaluation reads
-
-The [method classes](../src/cxai/methods) declare their components and the
-parameters they share. Each class docstring starts with the display name and
-includes two ordinary lines for readers, `Family:` and `Citation:`. The report
-groups methods by family and counts distinct publication URLs. Methods from
-the same publication use the same citation URL.
-
-[Notation](notation.py) translates operations and spaces into table abbreviations.
-[Tables](tables.py) groups the results of the public comparison API. The
-[worked examples](examples.py) evaluate the vehicles, DCR rule and leakage examples.
+The published tables can be rebuilt using the Python standard library alone.
 
 ```python
-from cxai import compare, guarantees
-from cxai.methods import ICE
+from paper.analysis import load, recovery_groups, totals
+from paper.build import render
 
-print(guarantees(ICE))
-for name, result in compare("ice", "mcd", "tcav").items():
-    print(name, result.guarantees())
+rows, examples = load()
+print(recovery_groups(rows))
+print(totals(rows))
+tex = render(rows, examples)["results.tex"]
 ```
 
-A class guarantee applies to every admissible realization under the component
-contracts. A fitted object can satisfy additional conditions. An unknown
-result means the structural checks cannot establish the claim. Use
-[held-out evaluation](../experiments/study.md) to measure errors on data.
+## Reading a row
 
-## Outputs
+The families are supervised and unsupervised ante hoc (AS, AU) and post hoc (PS, PU). A dash leaves a component unspecified. A tilde marks a native scale, G a grid operation and a slash separates multiple operations at one position. The decoder D is paired with the encoder specified by Ei. Parameters shared by operations matter even when the printed codes are the same.
 
-- [guarantees.csv](generated/guarantees.csv) shows reconstruction, induced and
-  original recovery, additional assumptions, and available changes. The first
-  three results apply before changes.
-- [coding.csv](generated/coding.csv) records component codes and theorem marks.
-  G denotes a grid, ~ a native scale, vertical bars an absolute value, and a
-  dash an unspecified component. A slash separates operations.
-- [audit.json](generated/audit.json) contains the references, components, reasons,
-  totals and numerical examples.
-- [results.tex](generated/results.tex) contains table bodies, numerical values
-  and chart data. It omits the former construction catalogue and provenance
-  marks. Older drafts that use those macros need updating before importing it.
+The three exact checks report `guaranteed`, `unknown` or `unavailable`. Only the first establishes an identity. The transfer group adds missing affine terms and their recovery rule. Conditional results require a stronger assumption or a changed target or layer. Presence marks distinguish an available comparison (y), equal errors (=) and two zero errors (0). For a native-only score these marks refer to the invertible rescaling. The two map checks test opposite directions of dependence.
+
+The checks establish consequences of the reviewed contracts. They cannot verify that a class covers every realization allowed by a publication. The historical recoding is separate. Use [held-out evaluation](../experiments/study.md) to measure a fitted model on data.
+
+## Regenerate or check
+
+From the repository root run
+
+```sh
+uv run python -m paper.build
+uv run python -m paper.build --check --verify
+uv run jupyter lab paper/evaluation.ipynb
+```
+
+The first command updates the exports. Re-execute and save the notebook after changes. To publish to a manuscript checkout, pass the directory containing its main source.
+
+```sh
+uv run python -m paper.build --icml /path/to/icml2027
+uv run python -m paper.build --icml /path/to/icml2027 --check --verify
+```
+
+The publisher copies the three CSVs and the TeX definitions. Check mode compares both directories without writing. Verification runs the evaluation tests, including fitting, extension checks and agreement between the CSVs and rendered tables.

@@ -1,75 +1,101 @@
-"""ICML table bodies. Typesetting and abbreviations stay in the paper."""
+"""LaTeX tables from the exported records. No model or framework imports."""
 
-from pathlib import Path
+from .analysis import HERE, coverage, has, native, totals
 
-from notation import (
-    COLUMNS,
-    KEY,
-    LABELS,
-    SPACE_CODES,
-    SPACE_TEX,
-    Symbol,
-    family,
-    marks,
-    symbol,
-    title,
-)
-
-from cxai.components.channels import identity
-from cxai.evaluation.guarantees import Rule
-from cxai.review import compare, specifications
-
-HERE = Path(__file__).parent
-FAMILIES = {
-    "AS": "instantiations",
-    "AU": "learned",
-    "PS": "detection",
-    "PU": "discovery",
+SPACE_TEX = {
+    "I": r"$[0,1]$",
+    "simplex": r"$\Delta^{m-1}$",
+    "W": r"$\mathcal V$",
+    "R": r"$\mathbb R$",
+    "R2m": r"$\mathbb R^{2m}$",
+    "B": r"$B$",
+    "N": r"$\mathbb R_+$",
+    "R2": r"$\mathbb R^2$",
+    "NG": r"$\mathbb R_+^G$",
+    "IG": r"$[0,1]^G$",
+    "RG": r"$\mathbb R^G$",
+    "HiG": r"$H_i^G$",
+    "bit": r"$\{0,1\}$",
+    "Hi": r"$H_i$",
+    "BiG": r"$B_i^G$",
+    "VECG": r"$\mathrm{VEC}^G$",
+    "NONG": r"$\mathrm{NON}^G$",
 }
+
+
+def marks(r):
+    """Translate results into the marks used in Appendix D."""
+
+    def mark(established):
+        return "y" if established else "-"
+
+    transfer = r["rule"] == "transfer"
+    lower = "T" if transfer else mark(has(r, "Phi rho"))
+    exact = "T" if transfer else mark(r["induced"] == "guaranteed")
+    affine = mark(r["affine_head"] and r["affine_decoder"])
+    if r["condition"]:
+        exact = {"conservative": "S", "affine-head": "H"}.get(r["condition"], "A")
+    if r["alternative"]:
+        affine = "A"
+    elif r["condition"] == "affine-head":
+        affine = "H"
+    if r["rule"] == "residual":
+        exact = "-r"
+    suffix = "*" if native(r, "sigma") else ""
+    leakage = {"-": "-", "y": "B", "=": "B_0", "0": "B_0"}[r["presence"]]
+    return dict(
+        fidelity=mark((r["D"] != "-")),
+        exactState=mark(r["reconstruction"] == "guaranteed"),
+        lipschitz=r["lipschitz"],
+        affineResidual=mark((r["D"] != "-") and r["affine_head"]),
+        lower=lower,
+        upper=lower if (r["D"] != "-") else "-",
+        exactScore=exact,
+        affineRule=affine,
+        presence=r["presence"] + suffix,
+        leakage=leakage + suffix,
+    )
+
+
+FAMILIES = ("AS", "AU", "PS", "PU")
 NAMES = [
     "Supervised ante-hoc",
     "Unsupervised ante-hoc",
     "Supervised post-hoc",
     "Unsupervised post-hoc",
 ]
-SPECS = {s.key: s for s in specifications()}
-ORDER = tuple(SPECS)
-RESULTS = compare()
 DASH = r"\textemdash"
+GRID_CODES = {"AFFG", "CPG", "NMFG", "SUBG", "COMPG", "SAEG", "GROUPG"}
 
 
-def ref(key):
-    return r"\instantiationref{%s}{%s}" % (key, title(SPECS[key]))
+def ref(rows, key):
+    return r"\instantiationref{%s}{%s}" % (key, rows[key]["method"])
 
 
 def row(*cells):
     return " & ".join(map(str, cells)) + r"\\"
 
 
-def entry(op):
-    name = LABELS[op.key][0]
-    if op.absolute:
-        name = f"|{name}|"
-    flags = "G" * op.grid + r"\ddagger" * op.native
-    return name + (r"$^{%s}$" % flags if flags else "")
+def entry(code):
+    if code == "-":
+        return DASH
+    bare = code.rstrip("~")
+    grid = bare in GRID_CODES
+    flags = "G" * grid + r"\ddagger" * code.endswith("~")
+    text = bare[:-1] if grid else bare
+    return text + (r"$^{%s}$" % flags if flags else "")
 
 
-def cells(s):
+def cells(r):
     def group(*slots):
-        values = []
-        for slot in slots:
-            entries = s.entries(COLUMNS[slot])
-            values.extend(
-                [entry(symbol(e, s, COLUMNS[slot])) for e in entries] or [DASH]
-            )
+        values = [entry(code) for slot in slots for code in r[slot].split("/")]
         return ", ".join(values) if any(v != DASH for v in values) else DASH
 
-    def space(field):
-        code = SPACE_CODES[getattr(s, field)]
-        return SPACE_TEX.get(code, code)
+    def space(name):
+        return SPACE_TEX.get(r[name], r[name])
 
-    fields = [
-        ref(s.key),
+    return [
+        r"\hypertarget{inst-%s}{}%s~\citep{%s}" % (r["key"], r["method"], r["bibkey"]),
         space("X"),
         space("Y"),
         space("Z"),
@@ -77,14 +103,12 @@ def cells(s):
         group("g"),
         space("Vi"),
         group("Ei", "sigma"),
-        group("A"),
+        group("D"),
         group("r"),
         group("Phi", "rho", "tau"),
         group("ell", "alpha"),
+        group("ellAttr", "alphaAttr"),
     ]
-    if family(s)[0] == "P":
-        fields.append(group("ellAttr", "alphaAttr"))
-    return fields
 
 
 def mark(code):
@@ -101,8 +125,9 @@ def mark(code):
     return "$" + symbol + "^{+}" * code.endswith("*") + "$"
 
 
-def coverage():
-    groups = [[s for s in SPECS.values() if family(s) == f] for f in FAMILIES]
+def coverage_table(rows):
+    fields = coverage(rows)
+    groups = [[s for s in rows.values() if s["family"] == f] for f in FAMILIES]
     a, b, c, d = map(len, groups)
     yield rf"& \multicolumn{{2}}{{c}}{{Ante-hoc ({a+b})}} & \multicolumn{{2}}{{c}}{{Post-hoc ({c+d})}} & All\\"
     yield r"\cmidrule(lr){2-3}\cmidrule(lr){4-5}"
@@ -113,7 +138,7 @@ def coverage():
     for label, field in [
         (r"Bounded activation $\sigma_i$", "sigma"),
         (r"Native activation $\sigma_i^\ddagger$", "sigma~"),
-        ("Autoencoder $A$", "A"),
+        ("Decoder $D$", "D"),
         ("Bounded relevance $r$", "r"),
         (r"Native relevance $r^\ddagger$", "r~"),
         (r"Attribution $\Phi$", "Phi"),
@@ -127,15 +152,7 @@ def coverage():
         (r"Attribution aggregator $\alpha_{\rm attr}$", "alphaAttr"),
         (r"Relevance pair $(\ell_{\rm rel},\alpha_{\rm rel})$", "ellRel alphaRel"),
     ]:
-
-        def has(s):
-            return all(
-                s.entries(COLUMNS[f.rstrip("~")])
-                and s.native_only(COLUMNS[f.rstrip("~")]) == f.endswith("~")
-                for f in field.split()
-            )
-
-        counts = [sum(map(has, g)) for g in groups]
+        counts = [fields[field][family] for family in FAMILIES]
         yield row(
             label,
             *(r"\profilecell{%d}{%d}" % (n, len(g)) for n, g in zip(counts, groups)),
@@ -143,54 +160,8 @@ def coverage():
         )
 
 
-def totals():
-    results = list(RESULTS.values())
-
-    def count(f):
-        return sum(bool(f(a)) for a in results)
-
-    def both(f):
-        n = count(f)
-        return n, n
-
-    def presence(accepted):
-        return count(lambda a: a.presence in accepted and not a.native), count(
-            lambda a: a.presence in accepted
-        )
-
-    return {
-        "fidelity": both(lambda a: a.decoder),
-        "reconstruction": both(lambda a: a.exact_state),
-        "lipschitz": both(lambda a: a.lipschitz == "R"),
-        "residual": both(lambda a: a.decoder and a.affine_head),
-        "attribution": (
-            count(lambda a: a.recovery),
-            count(lambda a: a.recovery or a.rule == "transfer"),
-        ),
-        "upper": (
-            count(lambda a: a.recovery and a.decoder),
-            count(lambda a: a.decoder and (a.recovery or a.rule == "transfer")),
-        ),
-        "recovery": (
-            count(lambda a: a.induced),
-            count(lambda a: a.induced or a.rule == "transfer"),
-        ),
-        "original": (
-            count(lambda a: a.induced and a.exact_state),
-            count(lambda a: (a.induced or a.rule == "transfer") and a.exact_state),
-        ),
-        "affine": (
-            count(lambda a: a.rule == "affine"),
-            count(lambda a: a.rule in {"affine", "transfer"}),
-        ),
-        "presence": presence("y=0"),
-        "equal": presence("=0"),
-        "zero": presence("0"),
-    }
-
-
-def guarantee_table():
-    counts = totals()
+def guarantee_table(rows):
+    counts = totals(rows)
     for line in (HERE / "guarantees.tex").read_text().splitlines():
         if line.startswith("\\"):
             yield line
@@ -204,81 +175,119 @@ def guarantee_table():
             )
 
 
-def architecture():
-    def stats(keys):
-        return [
-            sum(SPECS[k].operation("D") is identity for k in keys),
-            sum(RESULTS[k].affine_head for k in keys),
-            sum(RESULTS[k].affine_decoder for k in keys),
-            sum(RESULTS[k].affine_head and RESULTS[k].affine_decoder for k in keys),
-        ]
+def names(rows, keys, notes=None):
+    return ", ".join(ref(rows, k) + (notes or {}).get(k, "") for k in keys)
 
-    for name, (code, anchor) in zip(NAMES, FAMILIES.items()):
-        keys = [k for k in ORDER if family(SPECS[k]) == code]
+
+def architecture(rows):
+    for code, label in [*zip(FAMILIES, NAMES), (None, "All methods")]:
+        group = [r for r in rows.values() if code is None or r["family"] == code]
+        selected = [r["key"] for r in group if r["Phi"] != "-"]
         yield row(
-            r"\hyperref[fig:literature-%s]{%s}" % (anchor, name),
-            *stats(keys),
-            ", ".join(ref(k) for k in keys if SPECS[k].operation("phi")),
+            label if code else r"\midrule " + label,
+            sum(r["D"] == "ID" for r in group),
+            sum(r["affine_head"] for r in group),
+            sum(r["affine_decoder"] for r in group),
+            sum(r["affine_head"] and r["affine_decoder"] for r in group),
+            names(rows, selected) if code else f"{len(selected)} methods",
         )
-    n = sum(bool(s.operation("phi")) for s in SPECS.values())
-    yield row(r"\midrule All methods", *stats(ORDER), f"{n} methods") + r"\bottomrule"
 
 
-def names(keys, notes=None):
-    return ", ".join(ref(k) + (notes or {}).get(k, "") for k in keys)
+def component_rows(rows):
+    for code, label in zip(FAMILIES, NAMES):
+        yield r"\multicolumn{13}{@{}l}{\textbf{%s}}\\" % label
+        for r in rows.values():
+            if r["family"] == code:
+                yield row(*cells(r))
+        yield r"\addlinespace[2pt]"
 
 
-def transfer():
+def check_rows(rows):
+    for code, label in zip(FAMILIES, NAMES):
+        yield r"\multicolumn{12}{@{}l}{\textbf{%s}}\\" % label
+        for k, r in rows.items():
+            if r["family"] != code:
+                continue
+            checks = list(marks(r).values())
+            original = (
+                "y"
+                if r["original"] == "guaranteed"
+                else (
+                    "T"
+                    if r["rule"] == "transfer" and r["reconstruction"] == "guaranteed"
+                    else "-"
+                )
+            )
+            checks.insert(7, original)
+            yield row(ref(rows, k), *map(mark, checks))
+        yield r"\addlinespace[2pt]"
+
+
+def conditions(rows):
+    for condition in sorted({r["condition"] for r in rows.values()} - {""}):
+        keys = [key for key, r in rows.items() if r["condition"] == condition]
+        yield row(names(rows, keys), rows[keys[0]]["reason"])
+
+
+def transfer(rows):
     for key, label in [
         ("affine", "Affine block terms"),
+        ("factored", "Composition"),
         ("pooled", "Pooled prototype terms"),
         ("paired", "Sum of products"),
         ("minimum", "Minimum"),
         ("transfer", "Added affine terms"),
     ]:
-        keys = [k for k in ORDER if RESULTS[k].rule == key]
+        keys = [k for k in rows if rows[k]["rule"] == key]
+        if not keys:
+            continue
         if key == "transfer":
             yield r"\midrule"
         note = {
             "paired": " (response times coefficient)",
             "minimum": " (gated literal truths)",
         }.get(key, "")
-        yield row(label, names(keys) + note, len(keys))
+        yield row(label, names(rows, keys) + note, len(keys))
 
 
-def maps():
+def maps(rows):
     for label, modes in [
         ("Direct", ["direct"]),
         ("Conditional", ["conditional"]),
-        ("Not established", ["unknown", "counterexample"]),
+        ("Not established", ["unknown"]),
+        ("Counterexample", ["counterexample"]),
     ]:
-        keys = [k for k in ORDER if RESULTS[k].score_from_map in modes]
+        keys = [k for k in rows if rows[k]["score_from_map"] in modes]
         notes = {
-            "spatial-max": " (maximum)",
-            "spatial-last": " (last token)",
-            "spatial-sum": " (sum under conservation)",
+            "MAX": " (maximum)",
+            "LAST": " (last token)",
+            "SUM": " (sum under conservation)",
         }
         yield row(
             label,
             len(keys),
             names(
+                rows,
                 keys,
-                {k: notes.get(KEY.get(SPECS[k].operation("alpha")), "") for k in keys},
+                {k: notes.get(rows[k]["alpha"].rstrip("~"), "") for k in keys},
             ),
         )
 
 
-def blocks():
-    for mode in ("direct", "conditional"):
-        keys = [k for k in ORDER if RESULTS[k].block_map == mode]
-        yield row(mode.capitalize(), len(keys), names(keys))
+def blocks(rows):
+    for mode in ("direct", "conditional", "unknown"):
+        keys = [k for k in rows if rows[k]["block_map"] == mode]
+        yield row(
+            "Not established" if mode == "unknown" else mode.capitalize(),
+            len(keys),
+            names(rows, keys),
+        )
     yield r"\midrule"
     for added in (False, True):
         keys = [
             k
-            for k in ORDER
-            if RESULTS[k].map_construction
-            and (SPECS[k].operation("ell") is None) == added
+            for k in rows
+            if rows[k]["map_construction"] and (rows[k]["ell"] == "-") == added
         ]
         labels = {
             "fixed-scale-norm": " (fixed scale)",
@@ -288,25 +297,16 @@ def blocks():
         yield row(
             "New map" if added else "Alternative map",
             len(keys),
-            names(keys, {k: labels[RESULTS[k].map_construction] for k in keys}),
+            names(rows, keys, {k: labels[rows[k]["map_construction"]] for k in keys}),
         )
 
 
-def tables():
-    for code in FAMILIES:
-        specs = [SPECS[k] for k in ORDER if family(SPECS[k]) == code]
-        yield "components-" + code, "\n".join(row(*cells(s)) for s in specs)
-        yield (
-            "checks-" + code,
-            "\n".join(
-                row(ref(s.key), *map(mark, marks(RESULTS[s.key]).values()))
-                for s in specs
-            ),
-        )
-    ice = cells(SPECS["ice"])
-    yield "example-ice", row(*(ice[i] for i in [0, 1, 5, 7, 8, 9, 10, 11]))
+def tables(rows):
     for name, make in [
-        ("coverage", coverage),
+        ("components", component_rows),
+        ("checks", check_rows),
+        ("conditions", conditions),
+        ("coverage", coverage_table),
         ("guarantees", guarantee_table),
         ("architecture", architecture),
         ("patterns", grouped_recovery),
@@ -314,86 +314,31 @@ def tables():
         ("native-scores", maps),
         ("block-maps", blocks),
     ]:
-        yield name, "\n".join(make())
-    before, after = totals()["recovery"]
-    conditional = after + sum(a.conditional_rule is not None for a in RESULTS.values())
-    yield (
-        "transfer-chart",
-        (HERE / "chart.tex")
-        .read_text()
-        .format_map(
-            dict(
-                before=before,
-                after=after,
-                conditional=conditional,
-                total=len(SPECS),
-                right=len(SPECS) + 1.4,
-                added=after - before,
-                extra=conditional - after,
-                mid=(before + after) / 2,
-                midextra=(after + conditional) / 2,
-            )
-        )
-        .strip(),
-    )
+        yield name, "\n".join(make(rows))
 
 
-def patterns():
-    """Group by actual construction, existing or added terms, and recovery bounds."""
-
+def patterns(rows):
+    """Group each certified method once at the reviewed layer and output."""
     groups = {}
-    for key in ORDER:
-        spec, a = SPECS[key], RESULTS[key]
-        if not (a.induced or a.rule == "transfer" or a.conditional_rule is Rule.AFFINE):
+    for key, r in rows.items():
+        added = r["rule"] == "transfer"
+        if not added and r["induced"] != "guaranteed":
             continue
-        # A pooled prototype head also has a second cut on the pooled responses.
-        for alternate in (
-            [False, True]
-            if a.alternative == "pooled"
-            else [a.conditional_rule is not None]
-        ):
-            added = not a.recovery
-            head = Symbol("affine-head") if alternate else symbol(spec.entries("g")[0])
-            decoder = symbol(spec.entries("D")[0], spec, "D")
-            phi = Symbol("class-term") if added else symbol(spec.entries("phi")[0])
-            rho = Symbol("recovery-sum") if added else symbol(spec.entries("rho")[0])
-            extra = alternate and not a.exact_state
-            group = (extra, head, decoder, phi, rho, added, a.exact_state)
-            primary, secondary = groups.setdefault(group, ([], []))
-            if alternate:
-                detail = a.alternative.replace("-", " ")
-                secondary.append(
-                    ref(key) + r"$^{*}$" + (" (" + detail + ")" if detail else "")
-                )
-            else:
-                primary.append(ref(key))
+        signature = (
+            r["g"],
+            r["D"],
+            "TERM" if added else r["Phi"],
+            "RS" if added else r["rho"],
+            added,
+            r["reconstruction"] == "guaranteed",
+        )
+        groups.setdefault(signature, []).append(key)
     return groups
 
 
-def grouped_recovery():
-    section = False
-
-    def order(group):
-        extra, g, d, phi, rho, added, state = group
-        return (
-            extra,
-            d.key != "identity-decoder",
-            g.key != "affine-head",
-            added,
-            g.key,
-            d.key,
-            phi.key,
-        )
-
-    for group, (base, alt) in sorted(
-        patterns().items(), key=lambda item: order(item[0])
-    ):
-        extra, g, d, phi, rho, added, state = group
-        if extra and not section:
-            yield r"\midrule"
-            yield r"\multicolumn{10}{@{}l}{\emph{Additional patterns under an affine head}}\\"
-            section = True
-        label = r"\newline ".join(", ".join(items) for items in (base, alt) if items)
+def grouped_recovery(rows):
+    for (g, d, phi, rho, added, state), keys in sorted(patterns(rows).items()):
+        # With exact induced recovery, ARE_f equals FE irrespective of reconstruction.
         errors = (
             [0] * 4
             if state
@@ -401,8 +346,8 @@ def grouped_recovery():
         )
         suffix = r"$^+$" if added else ""
         yield row(
-            label,
-            len(base) + len(alt),
+            names(rows, keys),
+            len(keys),
             entry(g),
             entry(d),
             entry(phi) + suffix,

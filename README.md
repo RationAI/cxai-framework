@@ -21,7 +21,7 @@ It trains a small classifier locally, fits both explanations to the logit for 3
 and evaluates score recovery on held-out digits. The dataset ships with scikit-learn.
 
 ```python
-from cxai import Realization, evaluate, explain, guarantees
+from cxai import Realization, evaluate, exact_original_recovery
 from cxai.components import fit_pca, spatial_mean
 from cxai.extensions.recipes import AffineAttribution, FromLocalization
 from cxai.methods import ICE
@@ -30,7 +30,7 @@ from cxai_demos.training import train_digits
 run = train_digits(target=3)
 ice = ICE.fit(run.model, run.target_images, k=3)
 coverage = ice.extend(FromLocalization(spatial_mean, size=(8, 8)))
-print(explain(coverage, run.test[0])["c"])
+print(coverage.presences(run.test[0]))
 
 pca = Realization(
     model=run.model,
@@ -39,7 +39,7 @@ pca = Realization(
 )
 for method in (ice, pca):
     print(method.components().keys())
-    print(guarantees(method))
+    print("Original score recovery", exact_original_recovery(method).value)
     print(evaluate(method, run.test))
 ```
 
@@ -56,11 +56,11 @@ for method in (ice, pca):
 The fitting API covers ICE, MCD, TCAV, CRAFT, PCA and sparse autoencoders.
 
 ```sh
-uv run python paper/build.py --check --verify
+uv run python -m paper.build --check --verify
 uv run cxai-study --digits --ice-presence mean --check-maps --output build/digits
 ```
 
-Compare [all 39 method classes and their guarantees](paper/generated/guarantees.csv). [Reproduce the ICML tables](paper/README.md) from executable method declarations and theorem checks. [Run your own experiment](experiments/study.md) on photographs or a custom model, save the fitted components and export per-input measurements and LaTeX tables. Use a fresh output directory for each run.
+[Explore the evaluation notebook](paper/evaluation.ipynb). Compare [all 39 method classes and their guarantees](paper/generated/guarantees.csv). [Reproduce the ICML tables](paper/README.md) from executable method declarations and theorem checks. [Run your own experiment](experiments/study.md) on photographs or a custom model, save the fitted components and export per-input measurements and LaTeX tables. Use a fresh output directory for each run.
 
 Run `uv run cxai-run mcd` to print one example or add `--extended` for its extension. Run `uv run pytest -q` for the tests.
 

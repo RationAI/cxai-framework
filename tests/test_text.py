@@ -4,6 +4,7 @@ import pytest
 import torch
 from cxai_demos.datasets import text
 from cxai_demos.models import text as text_model
+from cxai_demos.report import explain
 from cxai_demos.text_instances import (
     extend_text_axbench,
     extend_text_cbllm,
@@ -11,7 +12,6 @@ from cxai_demos.text_instances import (
     text_cbllm,
 )
 
-from cxai import explain
 from cxai.components.empirical import optimal_predictions, rmse
 from cxai.components.tokens import minmax_scores
 

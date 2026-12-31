@@ -3,10 +3,8 @@
 from collections.abc import Callable
 from dataclasses import dataclass
 from functools import cached_property
-from typing import Annotated, TypeAlias
 
 import torch
-from torch import Tensor
 
 from cxai.components.channels import AffineHead
 from cxai.components.definitions import OnInputs, Parameter
@@ -16,19 +14,9 @@ from cxai.components.positions import identity_readout
 from cxai.components.rules import sobol
 from cxai.components.spatial import GAP, NMF
 from cxai.components.vector import Suffix
-from cxai.framework import Realization
+from cxai.framework import Method
 from cxai.methods._parts import image_fields
 from cxai.spaces import Space
-
-X: TypeAlias = Annotated[Tensor, Space.IMAGE, "RGB image (height, width, 3)"]
-Z: TypeAlias = Annotated[
-    Tensor, Space.NONNEGATIVE_VECTOR, "pooled nonnegative feature vector"
-]
-Y: TypeAlias = Annotated[Tensor, Space.LOGIT, "selected class logit, scalar ()"]
-V: TypeAlias = Annotated[Tensor, Space.NONNEGATIVE, "nonnegative coefficient"]
-W: TypeAlias = Annotated[
-    Tensor, V, "product of k blocks on the final axis (nonnegative coefficient)"
-]
 
 
 @dataclass(frozen=True)
@@ -39,7 +27,7 @@ class PooledLayer:
         return self.features(x).mean((0, 1))
 
 
-class CRAFT(Realization[X, Z, Y, W]):
+class CRAFT(Method):
     """CRAFT.
 
     CRAFT encodes a pooled vector by nonnegative least squares.
@@ -51,6 +39,11 @@ class CRAFT(Realization[X, Z, Y, W]):
 
     Citation: <https://arxiv.org/abs/2211.10154>
     """
+
+    X = Space.IMAGE
+    Y = Space.LOGIT
+    Z = Space.NONNEGATIVE_VECTOR
+    Vi = Space.NONNEGATIVE
 
     features = Parameter(Callable)
     g = Parameter(Suffix)
@@ -70,6 +63,9 @@ class CRAFT(Realization[X, Z, Y, W]):
         ),
     )
     ell = OnInputs(detector_cam, lambda self, x, i: self._cam_inputs(x, i))
+
+    def __init__(self, features: Callable, g: Suffix, dictionary: NMF):
+        super().__init__(features=features, g=g, dictionary=dictionary)
 
     def validate_parameters(self):
         head = self.g.head if isinstance(self.g, Suffix) else self.g
@@ -123,3 +119,10 @@ class CRAFT(Realization[X, Z, Y, W]):
 
         head = AffineHead(model.g.weight, model.g.bias)
         return cls(model.h, Suffix(head) if cls.g.kind is Suffix else head, dictionary)
+
+    def fit_state(self):
+        return self.dictionary.state_dict()
+
+    @classmethod
+    def from_fit_state(cls, model, state):
+        return cls.from_dictionary(model, NMF(**state))

@@ -1,7 +1,6 @@
 """CAR at the fitted inference decomposition."""
 
 from collections.abc import Callable
-from typing import Annotated, TypeAlias
 
 import torch
 from torch import Tensor
@@ -11,19 +10,11 @@ from cxai.components.detectors import KernelProbe, density_sensitivity
 from cxai.components.model import Layer
 from cxai.components.rules import detector_ig
 from cxai.components.vector import Suffix, positive_decision, score_gradient
-from cxai.framework import Realization
+from cxai.framework import Method
 from cxai.spaces import Space
 
-X: TypeAlias = Annotated[Tensor, Space.IMAGE, "RGB image (height, width, 3)"]
-Z: TypeAlias = Annotated[Tensor, Space.VECTOR, "whole-image latent vector"]
-Y: TypeAlias = Annotated[Tensor, Space.LOGIT, "selected class logit, scalar ()"]
-V: TypeAlias = Annotated[Tensor, Space.REAL, "signed kernel decision score"]
-W: TypeAlias = Annotated[
-    Tensor, V, "product of k blocks on the final axis (signed kernel decision score)"
-]
 
-
-class CAR(Realization[X, Z, Y, W]):
+class CAR(Method):
     """CAR.
 
     A kernel classifier determines presence. Relevance compares the score gradient
@@ -35,6 +26,11 @@ class CAR(Realization[X, Z, Y, W]):
     Citation: <http://www.proceedings.com/068431-0188.html>
     """
 
+    X = Space.IMAGE
+    Y = Space.LOGIT
+    Z = Space.VECTOR
+    Vi = Space.REAL
+
     extractor = Parameter(Callable)
     head = Parameter(Callable)
     probe = Parameter(KernelProbe)
@@ -42,6 +38,23 @@ class CAR(Realization[X, Z, Y, W]):
     negative = Parameter(Tensor)
     h = Layer(extractor)
     g = Suffix(head)
+
+    def __init__(
+        self,
+        extractor: Callable,
+        head: Callable,
+        probe: KernelProbe,
+        positive: Tensor,
+        negative: Tensor,
+    ):
+        super().__init__(
+            extractor=extractor,
+            head=head,
+            probe=probe,
+            positive=positive,
+            negative=negative,
+            bound=dict(ell_native=self.ell_native, r_native=self.r_native),
+        )
 
     def k(self):
         return len(self.positive)

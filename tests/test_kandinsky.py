@@ -5,7 +5,6 @@ from pathlib import Path
 
 import pytest
 import torch
-
 from cxai_demos.kandinsky import TARGETS, scenes
 
 
@@ -73,7 +72,8 @@ def test_counting_examples_show_measured_decisions_and_full_recovery():
     import base64
     import gzip
 
-    from cxai_demos.triangle_count import TARGET, scenes as counts
+    from cxai_demos.triangle_count import TARGET
+    from cxai_demos.triangle_count import scenes as counts
 
     test = counts(128, 54)
     root = Path(__file__).resolve().parents[1]
@@ -145,9 +145,12 @@ def test_counting_examples_show_measured_decisions_and_full_recovery():
 
 
 def test_crp_conserves_each_channel_with_a_nonzero_classifier_bias():
-    from cxai import decompose, explain
     from cxai_demos.count_crp import counting_crp
-    from cxai_demos.triangle_count import network, scenes as counts
+    from cxai_demos.report import explain
+    from cxai_demos.triangle_count import network
+    from cxai_demos.triangle_count import scenes as counts
+
+    from cxai import decompose
 
     with torch.random.fork_rng(), torch.no_grad():
         torch.manual_seed(19)

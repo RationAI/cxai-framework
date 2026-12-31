@@ -1,7 +1,6 @@
 """NetworkDissection at the fitted inference decomposition."""
 
 from collections.abc import Callable
-from typing import Annotated, TypeAlias
 
 from torch import Tensor
 
@@ -11,19 +10,11 @@ from cxai.components.detectors import threshold_display
 from cxai.components.localization import ThresholdDisplay
 from cxai.components.model import Layer
 from cxai.components.vector import Suffix
-from cxai.framework import Realization
+from cxai.framework import Method
 from cxai.spaces import Field, Space
 
-X: TypeAlias = Annotated[Tensor, Space.IMAGE, "RGB image (height, width, 3)"]
-Z: TypeAlias = Annotated[Tensor, Field(Space.VECTOR), "spatial feature tensor (H,W,d)"]
-Y: TypeAlias = Annotated[Tensor, Space.LOGIT, "selected class logit, scalar ()"]
-V: TypeAlias = Annotated[Tensor, Field(Space.REAL), "one channel field"]
-W: TypeAlias = Annotated[
-    Tensor, V, "product of k blocks on the final axis (one channel field)"
-]
 
-
-class NetworkDissection(Realization[X, Z, Y, W]):
+class NetworkDissection(Method):
     """Network Dissection.
 
     Each channel is a concept field. Its fitted threshold determines the displayed
@@ -34,11 +25,19 @@ class NetworkDissection(Realization[X, Z, Y, W]):
     Citation: <https://arxiv.org/abs/1704.05796>
     """
 
+    X = Space.IMAGE
+    Y = Space.LOGIT
+    Z = Field(Space.VECTOR)
+    Vi = Field(Space.REAL)
+
     extractor = Parameter(Callable)
     head = Parameter(Callable)
     levels = Parameter(Tensor)
     h = Layer(extractor)
     g = Suffix(head)
+
+    def __init__(self, extractor: Callable, head: Callable, levels: Tensor):
+        super().__init__(extractor=extractor, head=head, levels=levels)
 
     def k(self):
         return len(self.levels)

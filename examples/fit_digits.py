@@ -2,7 +2,7 @@
 
 from cxai_demos.training import train_digits
 
-from cxai import evaluate, explain, guarantees
+from cxai import evaluate, exact_original_recovery
 from cxai.methods import ICE, MCD
 
 
@@ -16,14 +16,13 @@ def main():
     x = run.test[run.test_labels == run.target][0]
 
     for method in (ice, mcd):
-        prediction = explain(method, x)
         errors = evaluate(method, run.test)
         print(f"\n{type(method).__name__} ({method.k} blocks)")
-        print("Attributions", prediction["phi"].tolist())
-        print(f"Model score       {prediction['f']:.4f}")
-        print(f"Induced score     {prediction['f_A']:.4f}")
-        print(f"Recovered score   {prediction['recovered']:.4f}")
-        print("Original score recovery", guarantees(method)["exact_original_recovery"])
+        print("Attributions", method.attributions(x).tolist())
+        print(f"Model score       {method.predict(x):.4f}")
+        print(f"Induced score     {method.induced_predict(x):.4f}")
+        print(f"Recovered score   {method.recover_from_attributions(x):.4f}")
+        print("Original score recovery", exact_original_recovery(method).value)
         print(f"Test RMSE against the original score   {errors['ARE_f']:.4g}")
         print(f"Test RMSE against the induced score    {errors['ARE_f_A']:.4g}")
 

@@ -3,8 +3,8 @@
 import pytest
 import torch
 from cxai_demos.index import VARIANTS
+from cxai_demos.report import explain
 
-from cxai import explain
 from cxai.components.detectors import RuleGate
 from cxai.components.dictionaries import (
     SimilarityDictionary,
@@ -187,7 +187,7 @@ def test_variable_group_widths_decode_without_padding_artifacts():
 def test_senn_can_report_scores_when_region_localization_is_undefined():
     from cxai_demos.datasets import vehicles
 
-    from cxai.explanation import UndefinedLocalization
+    from cxai.components.localization import UndefinedLocalization
 
     case = cases["senn"]
     method = case.make()

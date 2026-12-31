@@ -1,9 +1,6 @@
 """ConceptSHAP at the fitted inference decomposition."""
 
 from collections.abc import Callable
-from typing import Annotated, TypeAlias
-
-from torch import Tensor
 
 from cxai.components.definitions import Parameter
 from cxai.components.dictionaries import (
@@ -11,21 +8,11 @@ from cxai.components.dictionaries import (
 )
 from cxai.components.model import Layer
 from cxai.components.vector import Suffix
-from cxai.framework import Realization
+from cxai.framework import Method
 from cxai.spaces import Field, Space
 
-X: TypeAlias = Annotated[Tensor, Space.IMAGE, "RGB image (height, width, 3)"]
-Z: TypeAlias = Annotated[Tensor, Field(Space.VECTOR), "field of latent vectors"]
-Y: TypeAlias = Annotated[Tensor, Space.LOGIT, "selected class logit, scalar ()"]
-V: TypeAlias = Annotated[
-    Tensor, Field(Space.UNIT_INTERVAL), "thresholded coefficient field"
-]
-W: TypeAlias = Annotated[
-    Tensor, V, "product of k blocks on the final axis (thresholded coefficient field)"
-]
 
-
-class ConceptSHAP(Realization[X, Z, Y, W]):
+class ConceptSHAP(Method):
     """ConceptSHAP.
 
     Encode each cell by thresholded concept similarities and apply the fitted
@@ -36,6 +23,11 @@ class ConceptSHAP(Realization[X, Z, Y, W]):
     Citation: <https://papers.nips.cc/paper_files/paper/2020/file/ecb287ff763c169694f682af52c1f309-Paper.pdf>
     """
 
+    X = Space.IMAGE
+    Y = Space.LOGIT
+    Z = Field(Space.VECTOR)
+    Vi = Field(Space.UNIT_INTERVAL)
+
     extractor = Parameter(Callable)
     head = Parameter(Callable)
     dictionary = Parameter(SimilarityDictionary)
@@ -44,3 +36,8 @@ class ConceptSHAP(Realization[X, Z, Y, W]):
     k = dictionary.k
     E = dictionary.encode
     D = dictionary.decode
+
+    def __init__(
+        self, extractor: Callable, head: Callable, dictionary: SimilarityDictionary
+    ):
+        super().__init__(extractor=extractor, head=head, dictionary=dictionary)

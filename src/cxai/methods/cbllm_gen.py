@@ -1,9 +1,6 @@
 """Generative CB-LLM, https://lilywenglab.github.io/CB-LLMs/."""
 
 from collections.abc import Callable
-from typing import Annotated, TypeAlias, TypeVar
-
-from torch import Tensor
 
 from cxai.components.channels import AffineHead, coordinate
 from cxai.components.definitions import Parameter
@@ -13,22 +10,11 @@ from cxai.components.positions import (
     identity_readout,
     last,
 )
-from cxai.framework import Realization
+from cxai.framework import Method
 from cxai.spaces import Space
 
-Prefix = TypeVar("Prefix")
-X: TypeAlias = Annotated[Prefix, Space.TEXT, "nonempty token prefix of length T"]
-Z: TypeAlias = Annotated[
-    Tensor, Space.WITH_CONTEXT, "final named and auxiliary activations (k + d_aux,)"
-]
-Y: TypeAlias = Annotated[Tensor, Space.LOGIT, "selected next-token logit, scalar ()"]
-V: TypeAlias = Annotated[
-    Tensor, Space.NONNEGATIVE, "one rectified concept response, scalar ()"
-]
-W: TypeAlias = Annotated[Tensor, V, "final named responses (k,)"]
 
-
-class GenerativeCBLLM(Realization[X, Z, Y, W]):
+class GenerativeCBLLM(Method):
     """CB-LLM generation.
 
     The selected vocabulary row reads named rectified coordinates followed by
@@ -42,6 +28,11 @@ class GenerativeCBLLM(Realization[X, Z, Y, W]):
     See also the [OpenReview discussion](https://openreview.net/forum?id=db1WNQ79wx).
     """
 
+    X = Space.TEXT
+    Y = Space.LOGIT
+    Z = Space.WITH_CONTEXT
+    Vi = Space.NONNEGATIVE
+
     token_states = Parameter(Callable)
     g = Parameter(AffineHead)
     k = Parameter(int)
@@ -52,6 +43,9 @@ class GenerativeCBLLM(Realization[X, Z, Y, W]):
     sigma_native = identity_readout
     ell_native = CoordinateHistory(token_states)
     alpha_native = last
+
+    def __init__(self, token_states: Callable, g: AffineHead, k: int):
+        super().__init__(token_states=token_states, g=g, k=k)
 
     def validate_parameters(self):
         if not 0 < self.k < self.g.k:

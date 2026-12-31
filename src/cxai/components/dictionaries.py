@@ -95,6 +95,9 @@ def is_linear_decoder(decoder):
 class Subspaces(ExactAutoencoder, LinearDecoder):
     """Oblique components in the supplied column bases plus the orthogonal residual."""
 
+    def state_dict(self):
+        return dict(bases=[basis for basis, _ in self.factors])
+
     def __init__(self, bases):
         bases = tuple(bases)
         if not bases or any(
@@ -141,6 +144,11 @@ class Subspaces(ExactAutoencoder, LinearDecoder):
 @dataclass
 class SparseDictionary(AffineDecoder):
     """Rectify affine analysis coefficients and synthesize with a fitted affine decoder."""
+
+    def state_dict(self):
+        return dict(
+            analysis=self.analysis, bias=self.bias, atoms=self.atoms, offset=self.offset
+        )
 
     analysis: Tensor
     bias: Tensor
@@ -264,6 +272,9 @@ class SimilarityDictionary:
 
 class PCA(LinearDictionary):
     """Center features and project onto the leading right singular vectors."""
+
+    def state_dict(self):
+        return dict(atoms=self.atoms, offset=self.offset)
 
     @classmethod
     def fit(cls, states, k):

@@ -1,3636 +1,2220 @@
 {
-  "counts": {
-    "fidelity": [
-      27,
-      27
+  "statistics": {
+    "fidelity-before": 27,
+    "fidelity-after": 27,
+    "reconstruction-before": 21,
+    "reconstruction-after": 21,
+    "lipschitz-before": 2,
+    "lipschitz-after": 2,
+    "residual-before": 14,
+    "residual-after": 14,
+    "attribution-before": 14,
+    "attribution-after": 20,
+    "upper-before": 14,
+    "upper-after": 20,
+    "recovery-before": 13,
+    "recovery-after": 19,
+    "original-before": 12,
+    "original-after": 18,
+    "affine-before": 8,
+    "affine-after": 14,
+    "presence-before": 9,
+    "presence-after": 26,
+    "equal-before": 5,
+    "equal-after": 18,
+    "zero-before": 4,
+    "zero-after": 14,
+    "method-count": 39,
+    "publication-count": 36,
+    "ante-count": 19,
+    "ante-exact": 17,
+    "pu-count": 13,
+    "pu-map": 10,
+    "pu-both": 0,
+    "native-count": 17,
+    "phi-count": 15,
+    "phi-extended": 21,
+    "linear-decoders": 26,
+    "map-count": 21,
+    "native-with-map": 9,
+    "relevance-count": 19,
+    "transfer-count": 6,
+    "extra-count": 6,
+    "conditional": 25,
+    "rescaled-equal": 13,
+    "inexact": 6,
+    "triplets": 0,
+    "block-direct": 7,
+    "score-direct": 2,
+    "block-conditional": 4,
+    "score-conditional": 1,
+    "block-unknown": 10,
+    "score-unknown": 5,
+    "block-counterexample": 0,
+    "score-counterexample": 1,
+    "pattern-count": 10
+  },
+  "recovery_groups": {
+    "supplied": [
+      "cbllm-cls",
+      "cbm-zero",
+      "dcr",
+      "dn-cbm",
+      "hu-mcd",
+      "ice",
+      "lf-cbm",
+      "mcd",
+      "pipnet",
+      "protopnet",
+      "protopool",
+      "selective-cbm",
+      "senn"
     ],
-    "reconstruction": [
-      21,
-      21
+    "extended": [
+      "cbm-logits",
+      "cbm-prob",
+      "graph-cbm",
+      "labo",
+      "pcbm",
+      "protgnn"
     ],
-    "lipschitz": [
-      2,
-      2
+    "conditional": [
+      "cem",
+      "craft",
+      "crp",
+      "face",
+      "residual-sae",
+      "sasa"
     ],
-    "residual": [
-      14,
-      14
-    ],
-    "attribution": [
-      14,
-      20
-    ],
-    "upper": [
-      14,
-      20
-    ],
-    "recovery": [
-      13,
-      19
-    ],
-    "original": [
-      12,
-      18
-    ],
-    "affine": [
-      8,
-      14
-    ],
-    "presence": [
-      9,
-      26
-    ],
-    "equal": [
-      5,
-      18
-    ],
-    "zero": [
-      4,
-      14
+    "open": [
+      "ace",
+      "axbench",
+      "car",
+      "cbllm-gen",
+      "classifsae",
+      "conceptshap",
+      "gcexplainer",
+      "ibd",
+      "mlp-sae",
+      "net2vec",
+      "network-dissection",
+      "pcbm-h",
+      "prototree",
+      "tcav"
     ]
   },
   "methods": {
     "ace": {
+      "key": "ace",
+      "id": "01",
+      "method": "ACE",
+      "X": "IM",
+      "Y": "LOG",
+      "Z": "VEC",
+      "Vi": "R",
+      "h": "LAY",
+      "g": "SUF",
+      "Ei": "AFF",
+      "sigma": "-",
+      "D": "-",
+      "r": "SENS~/POS",
+      "Phi": "-",
+      "rho": "-",
+      "tau": "-",
+      "ell": "UNION",
+      "alpha": "-",
+      "ellAttr": "-",
+      "alphaAttr": "-",
+      "ellRel": "-",
+      "alphaRel": "-",
+      "family": "PU",
+      "implementation": "ace.ACE",
+      "source": "https://proceedings.neurips.cc/paper/2019/hash/77d2afcb31f6493e350fca61764efb9a-Abstract.html",
+      "bibkey": "ghorbani_towards_2019",
+      "reconstruction": "unavailable",
+      "induced": "unavailable",
+      "original": "unavailable",
       "affine_head": false,
       "affine_decoder": false,
-      "exact_state": false,
-      "decoder": false,
-      "recovery": false,
       "rule": "unknown",
-      "induced": false,
-      "conditional_rule": null,
-      "condition": null,
+      "conditional_rule": "",
+      "condition": "",
       "lipschitz": "-",
       "alternative": "",
       "presence": "-",
-      "native": false,
       "block_map": "unknown",
       "score_from_map": "unavailable",
-      "map_construction": null,
-      "extensions": [
-        "fitted-decoder"
-      ],
-      "modifications": [],
-      "reason": "No sufficient recovery rule established.",
-      "source": "https://proceedings.neurips.cc/paper/2019/hash/77d2afcb31f6493e350fca61764efb9a-Abstract.html",
-      "implementation": "ace.ACE",
-      "components": {
-        "h": [
-          {
-            "key": "layer-extractor",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "g": [
-          {
-            "key": "suffix-head",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "Ei": [
-          {
-            "key": "decision",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "r": [
-          {
-            "key": "density-sensitivity",
-            "native": true,
-            "grid": false,
-            "absolute": false
-          },
-          {
-            "key": "positive-sensitivity",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "ell": [
-          {
-            "key": "union",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ]
-      },
-      "marks": {
-        "fidelity": "-",
-        "exactState": "-",
-        "lipschitz": "-",
-        "affineResidual": "-",
-        "lower": "-",
-        "upper": "-",
-        "exactScore": "-",
-        "affineRule": "-",
-        "presence": "-",
-        "leakage": "-"
-      }
+      "map_construction": "",
+      "extensions": "fitted-decoder",
+      "modifications": "",
+      "reason": "No sufficient recovery rule established."
     },
     "axbench": {
+      "key": "axbench",
+      "id": "02",
+      "method": "AxBench DiM",
+      "X": "TXT",
+      "Y": "LOG",
+      "Z": "VECG",
+      "Vi": "RG",
+      "h": "LAY",
+      "g": "SUF",
+      "Ei": "AFFG",
+      "sigma": "MAX~",
+      "D": "-",
+      "r": "-",
+      "Phi": "-",
+      "rho": "-",
+      "tau": "-",
+      "ell": "REP~",
+      "alpha": "MAX~",
+      "ellAttr": "-",
+      "alphaAttr": "-",
+      "ellRel": "-",
+      "alphaRel": "-",
+      "family": "PS",
+      "implementation": "axbench.AxBenchDiM",
+      "source": "https://arxiv.org/abs/2501.17148",
+      "bibkey": "wu2025axbench",
+      "reconstruction": "unavailable",
+      "induced": "unavailable",
+      "original": "unavailable",
       "affine_head": false,
       "affine_decoder": false,
-      "exact_state": false,
-      "decoder": false,
-      "recovery": false,
       "rule": "unknown",
-      "induced": false,
-      "conditional_rule": null,
-      "condition": null,
+      "conditional_rule": "",
+      "condition": "",
       "lipschitz": "-",
       "alternative": "",
       "presence": "y",
-      "native": true,
       "block_map": "direct",
       "score_from_map": "direct",
-      "map_construction": null,
-      "extensions": [
-        "fitted-decoder",
-        "invertible-rescaling"
-      ],
-      "modifications": [],
-      "reason": "No sufficient recovery rule established.",
-      "source": "https://arxiv.org/abs/2501.17148",
-      "implementation": "axbench.AxBenchDiM",
-      "components": {
-        "h": [
-          {
-            "key": "layer-extractor",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "g": [
-          {
-            "key": "suffix-head",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "Ei": [
-          {
-            "key": "decision",
-            "native": false,
-            "grid": true,
-            "absolute": false
-          }
-        ],
-        "sigma": [
-          {
-            "key": "spatial-max",
-            "native": true,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "ell": [
-          {
-            "key": "replicate",
-            "native": true,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "alpha": [
-          {
-            "key": "spatial-max",
-            "native": true,
-            "grid": false,
-            "absolute": false
-          }
-        ]
-      },
-      "marks": {
-        "fidelity": "-",
-        "exactState": "-",
-        "lipschitz": "-",
-        "affineResidual": "-",
-        "lower": "-",
-        "upper": "-",
-        "exactScore": "-",
-        "affineRule": "-",
-        "presence": "y*",
-        "leakage": "B*"
-      }
+      "map_construction": "",
+      "extensions": "fitted-decoder, invertible-rescaling",
+      "modifications": "",
+      "reason": "No sufficient recovery rule established."
     },
     "car": {
+      "key": "car",
+      "id": "03",
+      "method": "CAR",
+      "X": "IM",
+      "Y": "LOG",
+      "Z": "VEC",
+      "Vi": "R",
+      "h": "LAY",
+      "g": "SUF",
+      "Ei": "KER",
+      "sigma": "THR",
+      "D": "-",
+      "r": "SENS~",
+      "Phi": "-",
+      "rho": "-",
+      "tau": "-",
+      "ell": "IG~",
+      "alpha": "-",
+      "ellAttr": "-",
+      "alphaAttr": "-",
+      "ellRel": "-",
+      "alphaRel": "-",
+      "family": "PS",
+      "implementation": "car.CAR",
+      "source": "http://www.proceedings.com/068431-0188.html",
+      "bibkey": "crabbe2022car",
+      "reconstruction": "unavailable",
+      "induced": "unavailable",
+      "original": "unavailable",
       "affine_head": false,
       "affine_decoder": false,
-      "exact_state": false,
-      "decoder": false,
-      "recovery": false,
       "rule": "unknown",
-      "induced": false,
-      "conditional_rule": null,
-      "condition": null,
+      "conditional_rule": "",
+      "condition": "",
       "lipschitz": "-",
       "alternative": "",
       "presence": "y",
-      "native": false,
       "block_map": "unknown",
       "score_from_map": "unavailable",
-      "map_construction": null,
-      "extensions": [],
-      "modifications": [],
-      "reason": "No sufficient recovery rule established.",
-      "source": "http://www.proceedings.com/068431-0188.html",
-      "implementation": "car.CAR",
-      "components": {
-        "h": [
-          {
-            "key": "layer-extractor",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "g": [
-          {
-            "key": "suffix-head",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "Ei": [
-          {
-            "key": "kernel-score",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "sigma": [
-          {
-            "key": "indicator",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "r": [
-          {
-            "key": "density-sensitivity",
-            "native": true,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "ell": [
-          {
-            "key": "detector-ig",
-            "native": true,
-            "grid": false,
-            "absolute": false
-          }
-        ]
-      },
-      "marks": {
-        "fidelity": "-",
-        "exactState": "-",
-        "lipschitz": "-",
-        "affineResidual": "-",
-        "lower": "-",
-        "upper": "-",
-        "exactScore": "-",
-        "affineRule": "-",
-        "presence": "y",
-        "leakage": "B"
-      }
+      "map_construction": "",
+      "extensions": "",
+      "modifications": "",
+      "reason": "No sufficient recovery rule established."
     },
     "cbllm-cls": {
+      "key": "cbllm-cls",
+      "id": "04",
+      "method": "CB-LLM classification",
+      "X": "TXT",
+      "Y": "LOG",
+      "Z": "W",
+      "Vi": "N",
+      "h": "LAY",
+      "g": "AFF",
+      "Ei": "CP",
+      "sigma": "ID~",
+      "D": "ID",
+      "r": "TERM~",
+      "Phi": "TERM",
+      "rho": "RS",
+      "tau": "-",
+      "ell": "-",
+      "alpha": "-",
+      "ellAttr": "-",
+      "alphaAttr": "-",
+      "ellRel": "-",
+      "alphaRel": "-",
+      "family": "AS",
+      "implementation": "cbllm_cls.ClassifierCBLLM",
+      "source": "https://proceedings.iclr.cc/paper_files/paper/2025/hash/de4ce91dfe56b919ee1c228d6a78f866-Abstract-Conference.html",
+      "bibkey": "sun2025cbllm",
+      "reconstruction": "guaranteed",
+      "induced": "guaranteed",
+      "original": "guaranteed",
       "affine_head": true,
       "affine_decoder": true,
-      "exact_state": true,
-      "decoder": true,
-      "recovery": true,
       "rule": "affine",
-      "induced": true,
-      "conditional_rule": null,
-      "condition": null,
+      "conditional_rule": "",
+      "condition": "",
       "lipschitz": "-",
       "alternative": "",
       "presence": "0",
-      "native": true,
       "block_map": "unavailable",
       "score_from_map": "unavailable",
-      "map_construction": null,
-      "extensions": [
-        "relevance-from-attribution",
-        "invertible-rescaling"
-      ],
-      "modifications": [],
-      "reason": "Apply the linear part of the induced head to each block and add the shared offset once.",
-      "source": "https://proceedings.iclr.cc/paper_files/paper/2025/hash/de4ce91dfe56b919ee1c228d6a78f866-Abstract-Conference.html",
-      "implementation": "cbllm_cls.ClassifierCBLLM",
-      "components": {
-        "h": [
-          {
-            "key": "layer-extractor",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "g": [
-          {
-            "key": "affine-head",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "Ei": [
-          {
-            "key": "coordinate",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "sigma": [
-          {
-            "key": "identity-presence",
-            "native": true,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "A": [
-          {
-            "key": "identity-decoder",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "r": [
-          {
-            "key": "class-term",
-            "native": true,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "Phi": [
-          {
-            "key": "class-term",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "rho": [
-          {
-            "key": "recovery-sum",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ]
-      },
-      "marks": {
-        "fidelity": "y",
-        "exactState": "y",
-        "lipschitz": "-",
-        "affineResidual": "y",
-        "lower": "y",
-        "upper": "y",
-        "exactScore": "y",
-        "affineRule": "y",
-        "presence": "0*",
-        "leakage": "B_0*"
-      }
+      "map_construction": "",
+      "extensions": "relevance-from-attribution, invertible-rescaling",
+      "modifications": "",
+      "reason": "Apply the linear part of the induced head to each block and add the shared offset once."
     },
     "cbllm-gen": {
+      "key": "cbllm-gen",
+      "id": "05",
+      "method": "CB-LLM generation",
+      "X": "TXT",
+      "Y": "LOG",
+      "Z": "AUX",
+      "Vi": "N",
+      "h": "LAY",
+      "g": "AFF",
+      "Ei": "CP",
+      "sigma": "ID~",
+      "D": "-",
+      "r": "-",
+      "Phi": "-",
+      "rho": "-",
+      "tau": "-",
+      "ell": "REP~",
+      "alpha": "LAST~",
+      "ellAttr": "-",
+      "alphaAttr": "-",
+      "ellRel": "-",
+      "alphaRel": "-",
+      "family": "AS",
+      "implementation": "cbllm_gen.GenerativeCBLLM",
+      "source": "https://proceedings.iclr.cc/paper_files/paper/2025/hash/de4ce91dfe56b919ee1c228d6a78f866-Abstract-Conference.html",
+      "bibkey": "sun2025cbllm",
+      "reconstruction": "unavailable",
+      "induced": "unavailable",
+      "original": "unavailable",
       "affine_head": true,
       "affine_decoder": false,
-      "exact_state": false,
-      "decoder": false,
-      "recovery": false,
       "rule": "unknown",
-      "induced": false,
-      "conditional_rule": null,
-      "condition": null,
+      "conditional_rule": "",
+      "condition": "",
       "lipschitz": "-",
       "alternative": "",
       "presence": "=",
-      "native": true,
       "block_map": "unknown",
       "score_from_map": "direct",
-      "map_construction": null,
-      "extensions": [
-        "invertible-rescaling"
-      ],
-      "modifications": [],
-      "reason": "No sufficient recovery rule established.",
-      "source": "https://proceedings.iclr.cc/paper_files/paper/2025/hash/de4ce91dfe56b919ee1c228d6a78f866-Abstract-Conference.html",
-      "implementation": "cbllm_gen.GenerativeCBLLM",
-      "components": {
-        "h": [
-          {
-            "key": "layer-extractor",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "g": [
-          {
-            "key": "affine-head",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "Ei": [
-          {
-            "key": "coordinate",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "sigma": [
-          {
-            "key": "identity-presence",
-            "native": true,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "ell": [
-          {
-            "key": "replicate",
-            "native": true,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "alpha": [
-          {
-            "key": "spatial-last",
-            "native": true,
-            "grid": false,
-            "absolute": false
-          }
-        ]
-      },
-      "marks": {
-        "fidelity": "-",
-        "exactState": "-",
-        "lipschitz": "-",
-        "affineResidual": "-",
-        "lower": "-",
-        "upper": "-",
-        "exactScore": "-",
-        "affineRule": "-",
-        "presence": "=*",
-        "leakage": "B_0*"
-      }
+      "map_construction": "",
+      "extensions": "invertible-rescaling",
+      "modifications": "",
+      "reason": "No sufficient recovery rule established."
     },
     "cbm-logits": {
+      "key": "cbm-logits",
+      "id": "06",
+      "method": "CBM joint",
+      "X": "IM",
+      "Y": "LOG",
+      "Z": "W",
+      "Vi": "R",
+      "h": "LAY",
+      "g": "AFF",
+      "Ei": "CP",
+      "sigma": "SIG",
+      "D": "ID",
+      "r": "-",
+      "Phi": "-",
+      "rho": "-",
+      "tau": "-",
+      "ell": "-",
+      "alpha": "-",
+      "ellAttr": "-",
+      "alphaAttr": "-",
+      "ellRel": "-",
+      "alphaRel": "-",
+      "family": "AS",
+      "implementation": "cbm_logits.CBMLogits",
+      "source": "https://proceedings.mlr.press/v119/koh20a.html",
+      "bibkey": "koh2020concept",
+      "reconstruction": "guaranteed",
+      "induced": "unavailable",
+      "original": "unavailable",
       "affine_head": true,
       "affine_decoder": true,
-      "exact_state": true,
-      "decoder": true,
-      "recovery": false,
       "rule": "transfer",
-      "induced": false,
-      "conditional_rule": null,
-      "condition": null,
+      "conditional_rule": "",
+      "condition": "",
       "lipschitz": "-",
       "alternative": "",
       "presence": "0",
-      "native": false,
       "block_map": "unavailable",
       "score_from_map": "unavailable",
-      "map_construction": null,
-      "extensions": [
-        "affine-attribution"
-      ],
-      "modifications": [],
-      "reason": "The affine induced head permits adding block terms and a reference sum.",
-      "source": "https://proceedings.mlr.press/v119/koh20a.html",
-      "implementation": "cbm_logits.CBMLogits",
-      "components": {
-        "h": [
-          {
-            "key": "layer-extractor",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "g": [
-          {
-            "key": "affine-head",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "Ei": [
-          {
-            "key": "coordinate",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "sigma": [
-          {
-            "key": "sigmoid",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "A": [
-          {
-            "key": "identity-decoder",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ]
-      },
-      "marks": {
-        "fidelity": "y",
-        "exactState": "y",
-        "lipschitz": "-",
-        "affineResidual": "y",
-        "lower": "T",
-        "upper": "T",
-        "exactScore": "T",
-        "affineRule": "y",
-        "presence": "0",
-        "leakage": "B_0"
-      }
+      "map_construction": "",
+      "extensions": "affine-attribution",
+      "modifications": "",
+      "reason": "The affine induced head permits adding block terms and a reference sum."
     },
     "cbm-prob": {
+      "key": "cbm-prob",
+      "id": "07",
+      "method": "CBM independent",
+      "X": "IM",
+      "Y": "LOG",
+      "Z": "W",
+      "Vi": "I",
+      "h": "ATTR",
+      "g": "AFF",
+      "Ei": "CP",
+      "sigma": "ID",
+      "D": "ID",
+      "r": "-",
+      "Phi": "-",
+      "rho": "-",
+      "tau": "-",
+      "ell": "-",
+      "alpha": "-",
+      "ellAttr": "-",
+      "alphaAttr": "-",
+      "ellRel": "-",
+      "alphaRel": "-",
+      "family": "AS",
+      "implementation": "cbm_prob.CBMProbabilities",
+      "source": "https://proceedings.mlr.press/v119/koh20a.html",
+      "bibkey": "koh2020concept",
+      "reconstruction": "guaranteed",
+      "induced": "unavailable",
+      "original": "unavailable",
       "affine_head": true,
       "affine_decoder": true,
-      "exact_state": true,
-      "decoder": true,
-      "recovery": false,
       "rule": "transfer",
-      "induced": false,
-      "conditional_rule": null,
-      "condition": null,
+      "conditional_rule": "",
+      "condition": "",
       "lipschitz": "-",
       "alternative": "",
       "presence": "0",
-      "native": false,
       "block_map": "unavailable",
       "score_from_map": "unavailable",
-      "map_construction": null,
-      "extensions": [
-        "affine-attribution"
-      ],
-      "modifications": [],
-      "reason": "The affine induced head permits adding block terms and a reference sum.",
-      "source": "https://proceedings.mlr.press/v119/koh20a.html",
-      "implementation": "cbm_prob.CBMProbabilities",
-      "components": {
-        "h": [
-          {
-            "key": "attribute-extractor",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "g": [
-          {
-            "key": "affine-head",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "Ei": [
-          {
-            "key": "coordinate",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "sigma": [
-          {
-            "key": "identity-presence",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "A": [
-          {
-            "key": "identity-decoder",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ]
-      },
-      "marks": {
-        "fidelity": "y",
-        "exactState": "y",
-        "lipschitz": "-",
-        "affineResidual": "y",
-        "lower": "T",
-        "upper": "T",
-        "exactScore": "T",
-        "affineRule": "y",
-        "presence": "0",
-        "leakage": "B_0"
-      }
+      "map_construction": "",
+      "extensions": "affine-attribution",
+      "modifications": "",
+      "reason": "The affine induced head permits adding block terms and a reference sum."
     },
     "cbm-zero": {
+      "key": "cbm-zero",
+      "id": "08",
+      "method": "CBM-zero",
+      "X": "IM",
+      "Y": "CLOG",
+      "Z": "VEC",
+      "Vi": "R",
+      "h": "LAY",
+      "g": "AFF",
+      "Ei": "LEFT",
+      "sigma": "ID~",
+      "D": "LEFT",
+      "r": "TERM~",
+      "Phi": "TERM",
+      "rho": "RS",
+      "tau": "-",
+      "ell": "-",
+      "alpha": "-",
+      "ellAttr": "-",
+      "alphaAttr": "-",
+      "ellRel": "-",
+      "alphaRel": "-",
+      "family": "PS",
+      "implementation": "cbm_zero.CBMZero",
+      "source": "https://proceedings.mlr.press/v280/wang25b.html",
+      "bibkey": "wang2025zero",
+      "reconstruction": "guaranteed",
+      "induced": "guaranteed",
+      "original": "guaranteed",
       "affine_head": true,
       "affine_decoder": true,
-      "exact_state": true,
-      "decoder": true,
-      "recovery": true,
       "rule": "affine",
-      "induced": true,
-      "conditional_rule": null,
-      "condition": null,
+      "conditional_rule": "",
+      "condition": "",
       "lipschitz": "-",
       "alternative": "",
       "presence": "0",
-      "native": true,
       "block_map": "unavailable",
       "score_from_map": "unavailable",
-      "map_construction": null,
-      "extensions": [
-        "relevance-from-attribution",
-        "invertible-rescaling"
-      ],
-      "modifications": [],
-      "reason": "Apply the linear part of the induced head to each block and add the shared offset once.",
-      "source": "https://proceedings.mlr.press/v280/wang25b.html",
-      "implementation": "cbm_zero.CBMZero",
-      "components": {
-        "h": [
-          {
-            "key": "layer-extractor",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "g": [
-          {
-            "key": "affine-head",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "Ei": [
-          {
-            "key": "left-inverse-ae",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "sigma": [
-          {
-            "key": "identity-presence",
-            "native": true,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "A": [
-          {
-            "key": "left-inverse-ae",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "r": [
-          {
-            "key": "class-term",
-            "native": true,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "Phi": [
-          {
-            "key": "class-term",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "rho": [
-          {
-            "key": "recovery-sum",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ]
-      },
-      "marks": {
-        "fidelity": "y",
-        "exactState": "y",
-        "lipschitz": "-",
-        "affineResidual": "y",
-        "lower": "y",
-        "upper": "y",
-        "exactScore": "y",
-        "affineRule": "y",
-        "presence": "0*",
-        "leakage": "B_0*"
-      }
+      "map_construction": "",
+      "extensions": "relevance-from-attribution, invertible-rescaling",
+      "modifications": "",
+      "reason": "Apply the linear part of the induced head to each block and add the shared offset once."
     },
     "cem": {
+      "key": "cem",
+      "id": "09",
+      "method": "CEM",
+      "X": "IM",
+      "Y": "LOG",
+      "Z": "W",
+      "Vi": "R2m",
+      "h": "LAY",
+      "g": "SUF",
+      "Ei": "CP",
+      "sigma": "GATE",
+      "D": "ID",
+      "r": "-",
+      "Phi": "-",
+      "rho": "-",
+      "tau": "-",
+      "ell": "-",
+      "alpha": "-",
+      "ellAttr": "-",
+      "alphaAttr": "-",
+      "ellRel": "-",
+      "alphaRel": "-",
+      "family": "AS",
+      "implementation": "cem.CEM",
+      "source": "https://arxiv.org/abs/2209.09056",
+      "bibkey": "zarlenga2022concept",
+      "reconstruction": "guaranteed",
+      "induced": "unavailable",
+      "original": "unavailable",
       "affine_head": false,
       "affine_decoder": true,
-      "exact_state": true,
-      "decoder": true,
-      "recovery": false,
       "rule": "unknown",
-      "induced": false,
       "conditional_rule": "affine",
       "condition": "mixed-embeddings",
       "lipschitz": "-",
       "alternative": "mixed-embeddings",
       "presence": "y",
-      "native": false,
       "block_map": "unavailable",
       "score_from_map": "unavailable",
-      "map_construction": null,
-      "extensions": [],
-      "modifications": [],
-      "reason": "Use the mixed embeddings as the representation and their affine label head, then add the affine terms.",
-      "source": "https://arxiv.org/abs/2209.09056",
-      "implementation": "cem.CEM",
-      "components": {
-        "h": [
-          {
-            "key": "layer-extractor",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "g": [
-          {
-            "key": "suffix-head",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "Ei": [
-          {
-            "key": "coordinate",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "sigma": [
-          {
-            "key": "sigmoid-gate",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "A": [
-          {
-            "key": "identity-decoder",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ]
-      },
-      "marks": {
-        "fidelity": "y",
-        "exactState": "y",
-        "lipschitz": "-",
-        "affineResidual": "-",
-        "lower": "-",
-        "upper": "-",
-        "exactScore": "A",
-        "affineRule": "A",
-        "presence": "y",
-        "leakage": "B"
-      }
+      "map_construction": "",
+      "extensions": "",
+      "modifications": "",
+      "reason": "Use the mixed embeddings as the representation and their affine label head, then add the affine terms."
     },
     "classifsae": {
+      "key": "classifsae",
+      "id": "10",
+      "method": "ClassifSAE",
+      "X": "TXT",
+      "Y": "LOG",
+      "Z": "AUX",
+      "Vi": "N",
+      "h": "LAY",
+      "g": "SUF",
+      "Ei": "TOP",
+      "sigma": "ID~",
+      "D": "-",
+      "r": "-",
+      "Phi": "-",
+      "rho": "-",
+      "tau": "-",
+      "ell": "IG~",
+      "alpha": "-",
+      "ellAttr": "-",
+      "alphaAttr": "-",
+      "ellRel": "-",
+      "alphaRel": "-",
+      "family": "PU",
+      "implementation": "classifsae.ClassifSAE",
+      "source": "https://aclanthology.org/2026.findings-eacl.129/",
+      "bibkey": "lebail2026classifsae",
+      "reconstruction": "unavailable",
+      "induced": "unavailable",
+      "original": "unavailable",
       "affine_head": false,
       "affine_decoder": false,
-      "exact_state": false,
-      "decoder": false,
-      "recovery": false,
       "rule": "unknown",
-      "induced": false,
-      "conditional_rule": null,
-      "condition": null,
+      "conditional_rule": "",
+      "condition": "",
       "lipschitz": "-",
       "alternative": "",
       "presence": "=",
-      "native": true,
       "block_map": "unknown",
       "score_from_map": "unknown",
-      "map_construction": null,
-      "extensions": [
-        "invertible-rescaling"
-      ],
-      "modifications": [],
-      "reason": "No sufficient recovery rule established.",
-      "source": "https://aclanthology.org/2026.findings-eacl.129/",
-      "implementation": "classifsae.ClassifSAE",
-      "components": {
-        "h": [
-          {
-            "key": "layer-extractor",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "g": [
-          {
-            "key": "suffix-head",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "Ei": [
-          {
-            "key": "topk-ae",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "sigma": [
-          {
-            "key": "identity-presence",
-            "native": true,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "ell": [
-          {
-            "key": "detector-ig",
-            "native": true,
-            "grid": false,
-            "absolute": false
-          }
-        ]
-      },
-      "marks": {
-        "fidelity": "-",
-        "exactState": "-",
-        "lipschitz": "-",
-        "affineResidual": "-",
-        "lower": "-",
-        "upper": "-",
-        "exactScore": "-",
-        "affineRule": "-",
-        "presence": "=*",
-        "leakage": "B_0*"
-      }
+      "map_construction": "",
+      "extensions": "invertible-rescaling",
+      "modifications": "",
+      "reason": "No sufficient recovery rule established."
     },
     "conceptshap": {
+      "key": "conceptshap",
+      "id": "11",
+      "method": "ConceptSHAP",
+      "X": "IM",
+      "Y": "LOG",
+      "Z": "VECG",
+      "Vi": "IG",
+      "h": "LAY",
+      "g": "SUF",
+      "Ei": "SIM",
+      "sigma": "-",
+      "D": "SIM",
+      "r": "-",
+      "Phi": "-",
+      "rho": "-",
+      "tau": "-",
+      "ell": "-",
+      "alpha": "-",
+      "ellAttr": "-",
+      "alphaAttr": "-",
+      "ellRel": "-",
+      "alphaRel": "-",
+      "family": "PU",
+      "implementation": "conceptshap.ConceptSHAP",
+      "source": "https://papers.nips.cc/paper_files/paper/2020/file/ecb287ff763c169694f682af52c1f309-Paper.pdf",
+      "bibkey": "yeh2020completeness",
+      "reconstruction": "unknown",
+      "induced": "unavailable",
+      "original": "unavailable",
       "affine_head": false,
       "affine_decoder": false,
-      "exact_state": false,
-      "decoder": true,
-      "recovery": false,
       "rule": "unknown",
-      "induced": false,
-      "conditional_rule": null,
-      "condition": null,
+      "conditional_rule": "",
+      "condition": "",
       "lipschitz": "L",
       "alternative": "",
       "presence": "-",
-      "native": false,
       "block_map": "unavailable",
       "score_from_map": "unavailable",
       "map_construction": "cell-similarities",
-      "extensions": [
-        "cell-similarities"
-      ],
-      "modifications": [],
-      "reason": "No sufficient recovery rule established.",
-      "source": "https://papers.nips.cc/paper_files/paper/2020/file/ecb287ff763c169694f682af52c1f309-Paper.pdf",
-      "implementation": "conceptshap.ConceptSHAP",
-      "components": {
-        "h": [
-          {
-            "key": "layer-extractor",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "g": [
-          {
-            "key": "suffix-head",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "Ei": [
-          {
-            "key": "similarity-ae",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "A": [
-          {
-            "key": "similarity-ae",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ]
-      },
-      "marks": {
-        "fidelity": "y",
-        "exactState": "-",
-        "lipschitz": "L",
-        "affineResidual": "-",
-        "lower": "-",
-        "upper": "-",
-        "exactScore": "-",
-        "affineRule": "-",
-        "presence": "-",
-        "leakage": "-"
-      }
+      "extensions": "cell-similarities",
+      "modifications": "",
+      "reason": "No sufficient recovery rule established."
     },
     "craft": {
+      "key": "craft",
+      "id": "12",
+      "method": "CRAFT",
+      "X": "IM",
+      "Y": "LOG",
+      "Z": "NON",
+      "Vi": "N",
+      "h": "LAY",
+      "g": "SUF",
+      "Ei": "NMF",
+      "sigma": "ID~",
+      "D": "NMF",
+      "r": "SOB~",
+      "Phi": "-",
+      "rho": "-",
+      "tau": "-",
+      "ell": "GCAM",
+      "alpha": "-",
+      "ellAttr": "-",
+      "alphaAttr": "-",
+      "ellRel": "-",
+      "alphaRel": "-",
+      "family": "PU",
+      "implementation": "craft.CRAFT",
+      "source": "https://arxiv.org/abs/2211.10154",
+      "bibkey": "fel_craft_2023",
+      "reconstruction": "unknown",
+      "induced": "unavailable",
+      "original": "unavailable",
       "affine_head": false,
       "affine_decoder": true,
-      "exact_state": false,
-      "decoder": true,
-      "recovery": false,
       "rule": "unknown",
-      "induced": false,
       "conditional_rule": "affine",
       "condition": "affine-head",
       "lipschitz": "L",
       "alternative": "",
       "presence": "=",
-      "native": true,
       "block_map": "unknown",
       "score_from_map": "unknown",
-      "map_construction": null,
-      "extensions": [
-        "invertible-rescaling"
-      ],
-      "modifications": [],
-      "reason": "Require an affine scalar head on the decoded state and add the affine terms.",
-      "source": "https://arxiv.org/abs/2211.10154",
-      "implementation": "craft.CRAFT",
-      "components": {
-        "h": [
-          {
-            "key": "layer-extractor",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "g": [
-          {
-            "key": "suffix-head",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "Ei": [
-          {
-            "key": "nmf",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "sigma": [
-          {
-            "key": "identity-presence",
-            "native": true,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "A": [
-          {
-            "key": "nmf",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "r": [
-          {
-            "key": "sobol",
-            "native": true,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "ell": [
-          {
-            "key": "detector-gradcam",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ]
-      },
-      "marks": {
-        "fidelity": "y",
-        "exactState": "-",
-        "lipschitz": "L",
-        "affineResidual": "-",
-        "lower": "-",
-        "upper": "-",
-        "exactScore": "H",
-        "affineRule": "H",
-        "presence": "=*",
-        "leakage": "B_0*"
-      }
+      "map_construction": "",
+      "extensions": "invertible-rescaling",
+      "modifications": "",
+      "reason": "Require an affine scalar head on the decoded state and add the affine terms."
     },
     "crp": {
+      "key": "crp",
+      "id": "13",
+      "method": "CRP",
+      "X": "IM",
+      "Y": "LOG",
+      "Z": "W",
+      "Vi": "RG",
+      "h": "LAY",
+      "g": "SUF",
+      "Ei": "CP",
+      "sigma": "SUM~",
+      "D": "ID",
+      "r": "LRP~",
+      "Phi": "LRP",
+      "rho": "RS",
+      "tau": "-",
+      "ell": "SIGN~",
+      "alpha": "SUM~",
+      "ellAttr": "SIGN",
+      "alphaAttr": "SUM",
+      "ellRel": "-",
+      "alphaRel": "-",
+      "family": "PU",
+      "implementation": "crp.CRP",
+      "source": "https://doi.org/10.1038/s42256-023-00711-8",
+      "bibkey": "achtibat2023attribution",
+      "reconstruction": "guaranteed",
+      "induced": "unknown",
+      "original": "unknown",
       "affine_head": false,
       "affine_decoder": true,
-      "exact_state": true,
-      "decoder": true,
-      "recovery": true,
       "rule": "unknown",
-      "induced": false,
       "conditional_rule": "conserved",
       "condition": "conservative",
       "lipschitz": "-",
       "alternative": "",
       "presence": "y",
-      "native": true,
       "block_map": "unknown",
       "score_from_map": "conditional",
       "map_construction": "channel-field",
-      "extensions": [
-        "relevance-from-attribution",
-        "invertible-rescaling",
-        "channel-field"
-      ],
-      "modifications": [],
-      "reason": "Propagation from the selected output to the channel partition conserves the score up to its offset.",
-      "source": "https://doi.org/10.1038/s42256-023-00711-8",
-      "implementation": "crp.CRP",
-      "components": {
-        "h": [
-          {
-            "key": "layer-extractor",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "g": [
-          {
-            "key": "suffix-head",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "Ei": [
-          {
-            "key": "coordinate",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "sigma": [
-          {
-            "key": "spatial-sum",
-            "native": true,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "A": [
-          {
-            "key": "identity-decoder",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "r": [
-          {
-            "key": "lrp",
-            "native": true,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "Phi": [
-          {
-            "key": "lrp",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "rho": [
-          {
-            "key": "recovery-sum",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "ell": [
-          {
-            "key": "signed-sum",
-            "native": true,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "alpha": [
-          {
-            "key": "spatial-sum",
-            "native": true,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "ellAttr": [
-          {
-            "key": "signed-sum",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "alphaAttr": [
-          {
-            "key": "spatial-sum",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ]
-      },
-      "marks": {
-        "fidelity": "y",
-        "exactState": "y",
-        "lipschitz": "-",
-        "affineResidual": "-",
-        "lower": "y",
-        "upper": "y",
-        "exactScore": "S",
-        "affineRule": "-",
-        "presence": "y*",
-        "leakage": "B*"
-      }
+      "extensions": "relevance-from-attribution, invertible-rescaling, channel-field",
+      "modifications": "",
+      "reason": "Propagation from the selected output to the channel partition conserves the score up to its offset."
     },
     "dcr": {
+      "key": "dcr",
+      "id": "14",
+      "method": "DCR",
+      "X": "IM",
+      "Y": "I",
+      "Z": "W",
+      "Vi": "B",
+      "h": "LAY",
+      "g": "SUF",
+      "Ei": "CP",
+      "sigma": "PRES",
+      "D": "ID",
+      "r": "RG",
+      "Phi": "DCR",
+      "rho": "MIN",
+      "tau": "-",
+      "ell": "-",
+      "alpha": "-",
+      "ellAttr": "-",
+      "alphaAttr": "-",
+      "ellRel": "-",
+      "alphaRel": "-",
+      "family": "AS",
+      "implementation": "dcr.DCR",
+      "source": "https://proceedings.mlr.press/v202/barbiero23a.html",
+      "bibkey": "barbiero2023reasoning",
+      "reconstruction": "guaranteed",
+      "induced": "guaranteed",
+      "original": "guaranteed",
       "affine_head": false,
       "affine_decoder": true,
-      "exact_state": true,
-      "decoder": true,
-      "recovery": true,
       "rule": "minimum",
-      "induced": true,
-      "conditional_rule": null,
-      "condition": null,
+      "conditional_rule": "",
+      "condition": "",
       "lipschitz": "-",
       "alternative": "",
       "presence": "y",
-      "native": false,
       "block_map": "unavailable",
       "score_from_map": "unavailable",
-      "map_construction": null,
-      "extensions": [],
-      "modifications": [
-        "minimum-indicator"
-      ],
-      "reason": "The minimum of the gated literal truths is the class score.",
-      "source": "https://proceedings.mlr.press/v202/barbiero23a.html",
-      "implementation": "dcr.DCR",
-      "components": {
-        "h": [
-          {
-            "key": "layer-extractor",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "g": [
-          {
-            "key": "suffix-head",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "Ei": [
-          {
-            "key": "coordinate",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "sigma": [
-          {
-            "key": "stored-presence",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "A": [
-          {
-            "key": "identity-decoder",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "r": [
-          {
-            "key": "dcr-gate",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "Phi": [
-          {
-            "key": "rule-relevance",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "rho": [
-          {
-            "key": "recovery-min",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ]
-      },
-      "marks": {
-        "fidelity": "y",
-        "exactState": "y",
-        "lipschitz": "-",
-        "affineResidual": "-",
-        "lower": "y",
-        "upper": "y",
-        "exactScore": "y",
-        "affineRule": "-",
-        "presence": "y",
-        "leakage": "B"
-      }
+      "map_construction": "",
+      "extensions": "",
+      "modifications": "minimum-indicator",
+      "reason": "The minimum of the gated literal truths is the class score."
     },
     "dn-cbm": {
+      "key": "dn-cbm",
+      "id": "15",
+      "method": "DN-CBM",
+      "X": "IM",
+      "Y": "LOG",
+      "Z": "W",
+      "Vi": "N",
+      "h": "LAY",
+      "g": "AFF",
+      "Ei": "CP",
+      "sigma": "ID~",
+      "D": "ID",
+      "r": "TERM~",
+      "Phi": "TERM",
+      "rho": "RS",
+      "tau": "-",
+      "ell": "-",
+      "alpha": "-",
+      "ellAttr": "-",
+      "alphaAttr": "-",
+      "ellRel": "-",
+      "alphaRel": "-",
+      "family": "AU",
+      "implementation": "dn_cbm.DNCBM",
+      "source": "https://www.ecva.net/papers/eccv_2024/papers_ECCV/papers/09973.pdf",
+      "bibkey": "rao2024discover",
+      "reconstruction": "guaranteed",
+      "induced": "guaranteed",
+      "original": "guaranteed",
       "affine_head": true,
       "affine_decoder": true,
-      "exact_state": true,
-      "decoder": true,
-      "recovery": true,
       "rule": "affine",
-      "induced": true,
-      "conditional_rule": null,
-      "condition": null,
+      "conditional_rule": "",
+      "condition": "",
       "lipschitz": "-",
       "alternative": "",
       "presence": "0",
-      "native": true,
       "block_map": "unavailable",
       "score_from_map": "unavailable",
-      "map_construction": null,
-      "extensions": [
-        "relevance-from-attribution",
-        "invertible-rescaling"
-      ],
-      "modifications": [],
-      "reason": "Apply the linear part of the induced head to each block and add the shared offset once.",
-      "source": "https://www.ecva.net/papers/eccv_2024/papers_ECCV/papers/09973.pdf",
-      "implementation": "dn_cbm.DNCBM",
-      "components": {
-        "h": [
-          {
-            "key": "layer-extractor",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "g": [
-          {
-            "key": "affine-head",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "Ei": [
-          {
-            "key": "coordinate",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "sigma": [
-          {
-            "key": "identity-presence",
-            "native": true,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "A": [
-          {
-            "key": "identity-decoder",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "r": [
-          {
-            "key": "class-term",
-            "native": true,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "Phi": [
-          {
-            "key": "class-term",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "rho": [
-          {
-            "key": "recovery-sum",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ]
-      },
-      "marks": {
-        "fidelity": "y",
-        "exactState": "y",
-        "lipschitz": "-",
-        "affineResidual": "y",
-        "lower": "y",
-        "upper": "y",
-        "exactScore": "y",
-        "affineRule": "y",
-        "presence": "0*",
-        "leakage": "B_0*"
-      }
+      "map_construction": "",
+      "extensions": "relevance-from-attribution, invertible-rescaling",
+      "modifications": "",
+      "reason": "Apply the linear part of the induced head to each block and add the shared offset once."
     },
     "face": {
+      "key": "face",
+      "id": "16",
+      "method": "FACE",
+      "X": "IM",
+      "Y": "simplex",
+      "Z": "VEC",
+      "Vi": "R",
+      "h": "LAY",
+      "g": "PAFF",
+      "Ei": "LIN",
+      "sigma": "-",
+      "D": "LIN",
+      "r": "-",
+      "Phi": "-",
+      "rho": "-",
+      "tau": "-",
+      "ell": "-",
+      "alpha": "-",
+      "ellAttr": "-",
+      "alphaAttr": "-",
+      "ellRel": "-",
+      "alphaRel": "-",
+      "family": "PU",
+      "implementation": "face.FACE",
+      "source": "https://proceedings.neurips.cc/paper_files/paper/2025/hash/3e59c3d09840b4e40a21a1f2ea771f89-Abstract-Conference.html",
+      "bibkey": "bhusal2025face",
+      "reconstruction": "unknown",
+      "induced": "unavailable",
+      "original": "unavailable",
       "affine_head": false,
       "affine_decoder": true,
-      "exact_state": false,
-      "decoder": true,
-      "recovery": false,
       "rule": "unknown",
-      "induced": false,
       "conditional_rule": "affine",
       "condition": "pre-softmax",
       "lipschitz": "R",
       "alternative": "pre-softmax",
       "presence": "-",
-      "native": false,
       "block_map": "unavailable",
       "score_from_map": "unavailable",
-      "map_construction": null,
-      "extensions": [],
-      "modifications": [],
-      "reason": "Select a scalar linear logit before softmax and add the affine terms.",
-      "source": "https://proceedings.neurips.cc/paper_files/paper/2025/hash/3e59c3d09840b4e40a21a1f2ea771f89-Abstract-Conference.html",
-      "implementation": "face.FACE",
-      "components": {
-        "h": [
-          {
-            "key": "layer-extractor",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "g": [
-          {
-            "key": "probability-head",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "Ei": [
-          {
-            "key": "change-coordinates",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "A": [
-          {
-            "key": "change-coordinates",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ]
-      },
-      "marks": {
-        "fidelity": "y",
-        "exactState": "-",
-        "lipschitz": "R",
-        "affineResidual": "-",
-        "lower": "-",
-        "upper": "-",
-        "exactScore": "A",
-        "affineRule": "A",
-        "presence": "-",
-        "leakage": "-"
-      }
+      "map_construction": "",
+      "extensions": "",
+      "modifications": "",
+      "reason": "Select a scalar linear logit before softmax and add the affine terms."
     },
     "gcexplainer": {
+      "key": "gcexplainer",
+      "id": "17",
+      "method": "GCExplainer",
+      "X": "GRAPH",
+      "Y": "LOG",
+      "Z": "VEC",
+      "Vi": "bit",
+      "h": "LAY",
+      "g": "SUF",
+      "Ei": "NC",
+      "sigma": "ID",
+      "D": "-",
+      "r": "-",
+      "Phi": "-",
+      "rho": "-",
+      "tau": "-",
+      "ell": "-",
+      "alpha": "-",
+      "ellAttr": "-",
+      "alphaAttr": "-",
+      "ellRel": "-",
+      "alphaRel": "-",
+      "family": "PU",
+      "implementation": "gcexplainer.GCExplainer",
+      "source": "https://arxiv.org/abs/2107.11889",
+      "bibkey": "magister2021gcexplainer",
+      "reconstruction": "unavailable",
+      "induced": "unavailable",
+      "original": "unavailable",
       "affine_head": false,
       "affine_decoder": false,
-      "exact_state": false,
-      "decoder": false,
-      "recovery": false,
       "rule": "unknown",
-      "induced": false,
-      "conditional_rule": null,
-      "condition": null,
+      "conditional_rule": "",
+      "condition": "",
       "lipschitz": "-",
       "alternative": "",
       "presence": "=",
-      "native": false,
       "block_map": "unavailable",
       "score_from_map": "unavailable",
-      "map_construction": null,
-      "extensions": [],
-      "modifications": [],
-      "reason": "No sufficient recovery rule established.",
-      "source": "https://arxiv.org/abs/2107.11889",
-      "implementation": "gcexplainer.GCExplainer",
-      "components": {
-        "h": [
-          {
-            "key": "layer-extractor",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "g": [
-          {
-            "key": "suffix-head",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "Ei": [
-          {
-            "key": "nearest",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "sigma": [
-          {
-            "key": "identity-presence",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ]
-      },
-      "marks": {
-        "fidelity": "-",
-        "exactState": "-",
-        "lipschitz": "-",
-        "affineResidual": "-",
-        "lower": "-",
-        "upper": "-",
-        "exactScore": "-",
-        "affineRule": "-",
-        "presence": "=",
-        "leakage": "B_0"
-      }
+      "map_construction": "",
+      "extensions": "",
+      "modifications": "",
+      "reason": "No sufficient recovery rule established."
     },
     "graph-cbm": {
+      "key": "graph-cbm",
+      "id": "18",
+      "method": "Graph CBM",
+      "X": "GRAPH",
+      "Y": "LOG",
+      "Z": "W",
+      "Vi": "R",
+      "h": "LAY",
+      "g": "AFF",
+      "Ei": "CP",
+      "sigma": "ID~",
+      "D": "ID",
+      "r": "-",
+      "Phi": "-",
+      "rho": "-",
+      "tau": "-",
+      "ell": "SUPP",
+      "alpha": "-",
+      "ellAttr": "-",
+      "alphaAttr": "-",
+      "ellRel": "-",
+      "alphaRel": "-",
+      "family": "AS",
+      "implementation": "graph_cbm.GraphCBM",
+      "source": "https://arxiv.org/abs/2603.02025v1",
+      "bibkey": "niu2026gcbm",
+      "reconstruction": "guaranteed",
+      "induced": "unavailable",
+      "original": "unavailable",
       "affine_head": true,
       "affine_decoder": true,
-      "exact_state": true,
-      "decoder": true,
-      "recovery": false,
       "rule": "transfer",
-      "induced": false,
-      "conditional_rule": null,
-      "condition": null,
+      "conditional_rule": "",
+      "condition": "",
       "lipschitz": "-",
       "alternative": "",
       "presence": "0",
-      "native": true,
       "block_map": "unknown",
       "score_from_map": "unknown",
-      "map_construction": null,
-      "extensions": [
-        "affine-attribution",
-        "invertible-rescaling"
-      ],
-      "modifications": [],
-      "reason": "The affine induced head permits adding block terms and a reference sum.",
-      "source": "https://arxiv.org/abs/2603.02025v1",
-      "implementation": "graph_cbm.GraphCBM",
-      "components": {
-        "h": [
-          {
-            "key": "layer-extractor",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "g": [
-          {
-            "key": "affine-head",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "Ei": [
-          {
-            "key": "coordinate",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "sigma": [
-          {
-            "key": "identity-presence",
-            "native": true,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "A": [
-          {
-            "key": "identity-decoder",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "ell": [
-          {
-            "key": "support-scores",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ]
-      },
-      "marks": {
-        "fidelity": "y",
-        "exactState": "y",
-        "lipschitz": "-",
-        "affineResidual": "y",
-        "lower": "T",
-        "upper": "T",
-        "exactScore": "T",
-        "affineRule": "y",
-        "presence": "0*",
-        "leakage": "B_0*"
-      }
+      "map_construction": "",
+      "extensions": "affine-attribution, invertible-rescaling",
+      "modifications": "",
+      "reason": "The affine induced head permits adding block terms and a reference sum."
     },
     "hu-mcd": {
+      "key": "hu-mcd",
+      "id": "19",
+      "method": "HU-MCD",
+      "X": "MSK",
+      "Y": "LOG",
+      "Z": "VEC",
+      "Vi": "Hi",
+      "h": "LAY",
+      "g": "AFF",
+      "Ei": "SUB",
+      "sigma": "-",
+      "D": "COMP",
+      "r": "TERM~",
+      "Phi": "TERM",
+      "rho": "RS",
+      "tau": "-",
+      "ell": "SUPP~",
+      "alpha": "-",
+      "ellAttr": "SUPP",
+      "alphaAttr": "-",
+      "ellRel": "-",
+      "alphaRel": "-",
+      "family": "PU",
+      "implementation": "hu_mcd.HUMCD",
+      "source": "https://arxiv.org/abs/2503.18629",
+      "bibkey": "grobrugge2025human",
+      "reconstruction": "guaranteed",
+      "induced": "guaranteed",
+      "original": "guaranteed",
       "affine_head": true,
       "affine_decoder": true,
-      "exact_state": true,
-      "decoder": true,
-      "recovery": true,
       "rule": "affine",
-      "induced": true,
-      "conditional_rule": null,
-      "condition": null,
+      "conditional_rule": "",
+      "condition": "",
       "lipschitz": "-",
       "alternative": "",
       "presence": "-",
-      "native": false,
       "block_map": "unknown",
       "score_from_map": "unavailable",
-      "map_construction": null,
-      "extensions": [
-        "relevance-from-attribution"
-      ],
-      "modifications": [],
-      "reason": "Apply the linear part of the induced head to each block and add the shared offset once.",
-      "source": "https://arxiv.org/abs/2503.18629",
-      "implementation": "hu_mcd.HUMCD",
-      "components": {
-        "h": [
-          {
-            "key": "layer-extractor",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "g": [
-          {
-            "key": "affine-head",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "Ei": [
-          {
-            "key": "subspace",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "A": [
-          {
-            "key": "components",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "r": [
-          {
-            "key": "class-term",
-            "native": true,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "Phi": [
-          {
-            "key": "class-term",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "rho": [
-          {
-            "key": "recovery-sum",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "ell": [
-          {
-            "key": "support-scores",
-            "native": true,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "ellAttr": [
-          {
-            "key": "support-scores",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ]
-      },
-      "marks": {
-        "fidelity": "y",
-        "exactState": "y",
-        "lipschitz": "-",
-        "affineResidual": "y",
-        "lower": "y",
-        "upper": "y",
-        "exactScore": "y",
-        "affineRule": "y",
-        "presence": "-",
-        "leakage": "-"
-      }
+      "map_construction": "",
+      "extensions": "relevance-from-attribution",
+      "modifications": "",
+      "reason": "Apply the linear part of the induced head to each block and add the shared offset once."
     },
     "ibd": {
+      "key": "ibd",
+      "id": "20",
+      "method": "IBD",
+      "X": "IM",
+      "Y": "LOG",
+      "Z": "VECG",
+      "Vi": "RG",
+      "h": "LAY",
+      "g": "GAP",
+      "Ei": "AFFG",
+      "sigma": "-",
+      "D": "-",
+      "r": "TERM~",
+      "Phi": "TERM",
+      "rho": "-",
+      "tau": "-",
+      "ell": "INT~",
+      "alpha": "-",
+      "ellAttr": "CAM",
+      "alphaAttr": "-",
+      "ellRel": "-",
+      "alphaRel": "-",
+      "family": "PS",
+      "implementation": "ibd.IBD",
+      "source": "https://www.ecva.net/papers/eccv_2018/papers_ECCV/papers/Antonio_Torralba_Interpretable_Basis_Decomposition_ECCV_2018_paper.pdf",
+      "bibkey": "zhou2018ibd",
+      "reconstruction": "unavailable",
+      "induced": "unavailable",
+      "original": "unavailable",
       "affine_head": true,
       "affine_decoder": false,
-      "exact_state": false,
-      "decoder": false,
-      "recovery": false,
       "rule": "residual",
-      "induced": false,
-      "conditional_rule": null,
-      "condition": null,
+      "conditional_rule": "",
+      "condition": "",
       "lipschitz": "-",
       "alternative": "",
       "presence": "-",
-      "native": false,
       "block_map": "conditional",
       "score_from_map": "unavailable",
-      "map_construction": null,
-      "extensions": [
-        "fitted-decoder",
-        "relevance-from-attribution"
-      ],
-      "modifications": [],
-      "reason": "The published recovery also requires an input-dependent residual.",
-      "source": "https://www.ecva.net/papers/eccv_2018/papers_ECCV/papers/Antonio_Torralba_Interpretable_Basis_Decomposition_ECCV_2018_paper.pdf",
-      "implementation": "ibd.IBD",
-      "components": {
-        "h": [
-          {
-            "key": "layer-extractor",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "g": [
-          {
-            "key": "pooled-head",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "Ei": [
-          {
-            "key": "decision",
-            "native": false,
-            "grid": true,
-            "absolute": false
-          }
-        ],
-        "r": [
-          {
-            "key": "class-term",
-            "native": true,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "Phi": [
-          {
-            "key": "class-term",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "ell": [
-          {
-            "key": "interpolation",
-            "native": true,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "ellAttr": [
-          {
-            "key": "concept-cam",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ]
-      },
-      "marks": {
-        "fidelity": "-",
-        "exactState": "-",
-        "lipschitz": "-",
-        "affineResidual": "-",
-        "lower": "-",
-        "upper": "-",
-        "exactScore": "-r",
-        "affineRule": "-",
-        "presence": "-",
-        "leakage": "-"
-      }
+      "map_construction": "",
+      "extensions": "fitted-decoder, relevance-from-attribution",
+      "modifications": "",
+      "reason": "The published recovery also requires an input-dependent residual."
     },
     "ice": {
+      "key": "ice",
+      "id": "21",
+      "method": "ICE NMF",
+      "X": "IM",
+      "Y": "LOG",
+      "Z": "NONG",
+      "Vi": "NG",
+      "h": "LAY",
+      "g": "GAP",
+      "Ei": "NMFG",
+      "sigma": "MEAN~",
+      "D": "NMFG",
+      "r": "MEAN~",
+      "Phi": "MEAN",
+      "rho": "RS",
+      "tau": "-",
+      "ell": "MASK",
+      "alpha": "-",
+      "ellAttr": "-",
+      "alphaAttr": "-",
+      "ellRel": "-",
+      "alphaRel": "-",
+      "family": "PU",
+      "implementation": "ice.ICE",
+      "source": "https://doi.org/10.1609/aaai.v35i13.17389",
+      "bibkey": "zhang2021invertible",
+      "reconstruction": "unknown",
+      "induced": "guaranteed",
+      "original": "unknown",
       "affine_head": true,
       "affine_decoder": true,
-      "exact_state": false,
-      "decoder": true,
-      "recovery": true,
       "rule": "affine",
-      "induced": true,
-      "conditional_rule": null,
-      "condition": null,
+      "conditional_rule": "",
+      "condition": "",
       "lipschitz": "R",
       "alternative": "",
       "presence": "y",
-      "native": true,
       "block_map": "direct",
       "score_from_map": "counterexample",
-      "map_construction": null,
-      "extensions": [
-        "relevance-from-attribution",
-        "cell-contributions",
-        "invertible-rescaling",
-        "activation-from-map"
-      ],
-      "modifications": [],
-      "reason": "Apply the linear part of the induced head to each block and add the shared offset once.",
-      "source": "https://doi.org/10.1609/aaai.v35i13.17389",
-      "implementation": "ice.ICE",
-      "components": {
-        "h": [
-          {
-            "key": "layer-extractor",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "g": [
-          {
-            "key": "pooled-head",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "Ei": [
-          {
-            "key": "nmf",
-            "native": false,
-            "grid": true,
-            "absolute": false
-          }
-        ],
-        "sigma": [
-          {
-            "key": "coverage",
-            "native": true,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "A": [
-          {
-            "key": "nmf",
-            "native": false,
-            "grid": true,
-            "absolute": false
-          }
-        ],
-        "r": [
-          {
-            "key": "allocmean",
-            "native": true,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "Phi": [
-          {
-            "key": "allocmean",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "rho": [
-          {
-            "key": "recovery-sum",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "ell": [
-          {
-            "key": "concept-mask",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ]
-      },
-      "marks": {
-        "fidelity": "y",
-        "exactState": "-",
-        "lipschitz": "R",
-        "affineResidual": "y",
-        "lower": "y",
-        "upper": "y",
-        "exactScore": "y",
-        "affineRule": "y",
-        "presence": "y*",
-        "leakage": "B*"
-      }
+      "map_construction": "",
+      "extensions": "relevance-from-attribution, cell-contributions, invertible-rescaling, activation-from-map",
+      "modifications": "",
+      "reason": "Apply the linear part of the induced head to each block and add the shared offset once."
     },
     "labo": {
+      "key": "labo",
+      "id": "22",
+      "method": "LaBo",
+      "X": "IM",
+      "Y": "LOG",
+      "Z": "W",
+      "Vi": "R",
+      "h": "LAY",
+      "g": "AFF",
+      "Ei": "CP",
+      "sigma": "ID~",
+      "D": "ID",
+      "r": "-",
+      "Phi": "-",
+      "rho": "-",
+      "tau": "-",
+      "ell": "-",
+      "alpha": "-",
+      "ellAttr": "-",
+      "alphaAttr": "-",
+      "ellRel": "-",
+      "alphaRel": "-",
+      "family": "AS",
+      "implementation": "labo.LaBo",
+      "source": "https://arxiv.org/abs/2211.11158",
+      "bibkey": "yang2023language",
+      "reconstruction": "guaranteed",
+      "induced": "unavailable",
+      "original": "unavailable",
       "affine_head": true,
       "affine_decoder": true,
-      "exact_state": true,
-      "decoder": true,
-      "recovery": false,
       "rule": "transfer",
-      "induced": false,
-      "conditional_rule": null,
-      "condition": null,
+      "conditional_rule": "",
+      "condition": "",
       "lipschitz": "-",
       "alternative": "",
       "presence": "0",
-      "native": true,
       "block_map": "unavailable",
       "score_from_map": "unavailable",
-      "map_construction": null,
-      "extensions": [
-        "affine-attribution",
-        "invertible-rescaling"
-      ],
-      "modifications": [],
-      "reason": "The affine induced head permits adding block terms and a reference sum.",
-      "source": "https://arxiv.org/abs/2211.11158",
-      "implementation": "labo.LaBo",
-      "components": {
-        "h": [
-          {
-            "key": "layer-extractor",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "g": [
-          {
-            "key": "affine-head",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "Ei": [
-          {
-            "key": "coordinate",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "sigma": [
-          {
-            "key": "identity-presence",
-            "native": true,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "A": [
-          {
-            "key": "identity-decoder",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ]
-      },
-      "marks": {
-        "fidelity": "y",
-        "exactState": "y",
-        "lipschitz": "-",
-        "affineResidual": "y",
-        "lower": "T",
-        "upper": "T",
-        "exactScore": "T",
-        "affineRule": "y",
-        "presence": "0*",
-        "leakage": "B_0*"
-      }
+      "map_construction": "",
+      "extensions": "affine-attribution, invertible-rescaling",
+      "modifications": "",
+      "reason": "The affine induced head permits adding block terms and a reference sum."
     },
     "lf-cbm": {
+      "key": "lf-cbm",
+      "id": "23",
+      "method": "LF-CBM",
+      "X": "IM",
+      "Y": "LOG",
+      "Z": "W",
+      "Vi": "R",
+      "h": "LAY",
+      "g": "AFF",
+      "Ei": "CP",
+      "sigma": "ID~",
+      "D": "ID",
+      "r": "|TERM|~",
+      "Phi": "TERM",
+      "rho": "RS",
+      "tau": "-",
+      "ell": "-",
+      "alpha": "-",
+      "ellAttr": "-",
+      "alphaAttr": "-",
+      "ellRel": "-",
+      "alphaRel": "-",
+      "family": "AS",
+      "implementation": "lf_cbm.LFCBM",
+      "source": "https://arxiv.org/abs/2304.06129",
+      "bibkey": "oikarinen2023labelfree",
+      "reconstruction": "guaranteed",
+      "induced": "guaranteed",
+      "original": "guaranteed",
       "affine_head": true,
       "affine_decoder": true,
-      "exact_state": true,
-      "decoder": true,
-      "recovery": true,
       "rule": "affine",
-      "induced": true,
-      "conditional_rule": null,
-      "condition": null,
+      "conditional_rule": "",
+      "condition": "",
       "lipschitz": "-",
       "alternative": "",
       "presence": "0",
-      "native": true,
       "block_map": "unavailable",
       "score_from_map": "unavailable",
-      "map_construction": null,
-      "extensions": [
-        "relevance-from-attribution",
-        "invertible-rescaling"
-      ],
-      "modifications": [],
-      "reason": "Apply the linear part of the induced head to each block and add the shared offset once.",
-      "source": "https://arxiv.org/abs/2304.06129",
-      "implementation": "lf_cbm.LFCBM",
-      "components": {
-        "h": [
-          {
-            "key": "layer-extractor",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "g": [
-          {
-            "key": "affine-head",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "Ei": [
-          {
-            "key": "coordinate",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "sigma": [
-          {
-            "key": "identity-presence",
-            "native": true,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "A": [
-          {
-            "key": "identity-decoder",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "r": [
-          {
-            "key": "class-term",
-            "native": true,
-            "grid": false,
-            "absolute": true
-          }
-        ],
-        "Phi": [
-          {
-            "key": "class-term",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "rho": [
-          {
-            "key": "recovery-sum",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ]
-      },
-      "marks": {
-        "fidelity": "y",
-        "exactState": "y",
-        "lipschitz": "-",
-        "affineResidual": "y",
-        "lower": "y",
-        "upper": "y",
-        "exactScore": "y",
-        "affineRule": "y",
-        "presence": "0*",
-        "leakage": "B_0*"
-      }
+      "map_construction": "",
+      "extensions": "relevance-from-attribution, invertible-rescaling",
+      "modifications": "",
+      "reason": "Apply the linear part of the induced head to each block and add the shared offset once."
     },
     "mcd": {
+      "key": "mcd",
+      "id": "24",
+      "method": "MCD",
+      "X": "IM",
+      "Y": "LOG",
+      "Z": "VECG",
+      "Vi": "HiG",
+      "h": "LAY",
+      "g": "GAP",
+      "Ei": "SUBG",
+      "sigma": "-",
+      "D": "COMPG",
+      "r": "MEAN~",
+      "Phi": "MEAN",
+      "rho": "RS",
+      "tau": "-",
+      "ell": "NORM~",
+      "alpha": "-",
+      "ellAttr": "CAM",
+      "alphaAttr": "-",
+      "ellRel": "-",
+      "alphaRel": "-",
+      "family": "PU",
+      "implementation": "mcd.MCD",
+      "source": "https://openreview.net/forum?id=KxBQPz7HKh",
+      "bibkey": "vielhaben2023multidimensional",
+      "reconstruction": "guaranteed",
+      "induced": "guaranteed",
+      "original": "guaranteed",
       "affine_head": true,
       "affine_decoder": true,
-      "exact_state": true,
-      "decoder": true,
-      "recovery": true,
       "rule": "affine",
-      "induced": true,
-      "conditional_rule": null,
-      "condition": null,
+      "conditional_rule": "",
+      "condition": "",
       "lipschitz": "-",
       "alternative": "",
       "presence": "-",
-      "native": false,
       "block_map": "unknown",
       "score_from_map": "unavailable",
       "map_construction": "fixed-scale-norm",
-      "extensions": [
-        "relevance-from-attribution",
-        "fixed-scale-norm"
-      ],
-      "modifications": [],
-      "reason": "Apply the linear part of the induced head to each block and add the shared offset once.",
-      "source": "https://openreview.net/forum?id=KxBQPz7HKh",
-      "implementation": "mcd.MCD",
-      "components": {
-        "h": [
-          {
-            "key": "layer-extractor",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "g": [
-          {
-            "key": "pooled-head",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "Ei": [
-          {
-            "key": "subspace",
-            "native": false,
-            "grid": true,
-            "absolute": false
-          }
-        ],
-        "A": [
-          {
-            "key": "components",
-            "native": false,
-            "grid": true,
-            "absolute": false
-          }
-        ],
-        "r": [
-          {
-            "key": "allocmean",
-            "native": true,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "Phi": [
-          {
-            "key": "allocmean",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "rho": [
-          {
-            "key": "recovery-sum",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "ell": [
-          {
-            "key": "norm-map",
-            "native": true,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "ellAttr": [
-          {
-            "key": "concept-cam",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ]
-      },
-      "marks": {
-        "fidelity": "y",
-        "exactState": "y",
-        "lipschitz": "-",
-        "affineResidual": "y",
-        "lower": "y",
-        "upper": "y",
-        "exactScore": "y",
-        "affineRule": "y",
-        "presence": "-",
-        "leakage": "-"
-      }
+      "extensions": "relevance-from-attribution, fixed-scale-norm",
+      "modifications": "",
+      "reason": "Apply the linear part of the induced head to each block and add the shared offset once."
     },
     "mlp-sae": {
+      "key": "mlp-sae",
+      "id": "25",
+      "method": "MLP SAE",
+      "X": "TXT",
+      "Y": "LOG",
+      "Z": "AUX",
+      "Vi": "NG",
+      "h": "LAY",
+      "g": "SUF",
+      "Ei": "SAEG",
+      "sigma": "-",
+      "D": "-",
+      "r": "-",
+      "Phi": "-",
+      "rho": "-",
+      "tau": "-",
+      "ell": "REP~",
+      "alpha": "-",
+      "ellAttr": "-",
+      "alphaAttr": "-",
+      "ellRel": "-",
+      "alphaRel": "-",
+      "family": "PU",
+      "implementation": "mlp_sae.MLPSAE",
+      "source": "https://transformer-circuits.pub/2023/monosemantic-features/index.html",
+      "bibkey": "bricken2023monosemanticity",
+      "reconstruction": "unavailable",
+      "induced": "unavailable",
+      "original": "unavailable",
       "affine_head": false,
       "affine_decoder": false,
-      "exact_state": false,
-      "decoder": false,
-      "recovery": false,
       "rule": "unknown",
-      "induced": false,
-      "conditional_rule": null,
-      "condition": null,
+      "conditional_rule": "",
+      "condition": "",
       "lipschitz": "-",
       "alternative": "",
       "presence": "-",
-      "native": false,
       "block_map": "direct",
       "score_from_map": "unavailable",
-      "map_construction": null,
-      "extensions": [
-        "activation-from-map"
-      ],
-      "modifications": [],
-      "reason": "No sufficient recovery rule established.",
-      "source": "https://transformer-circuits.pub/2023/monosemantic-features/index.html",
-      "implementation": "mlp_sae.MLPSAE",
-      "components": {
-        "h": [
-          {
-            "key": "layer-extractor",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "g": [
-          {
-            "key": "suffix-head",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "Ei": [
-          {
-            "key": "sparseae",
-            "native": false,
-            "grid": true,
-            "absolute": false
-          }
-        ],
-        "ell": [
-          {
-            "key": "replicate",
-            "native": true,
-            "grid": false,
-            "absolute": false
-          }
-        ]
-      },
-      "marks": {
-        "fidelity": "-",
-        "exactState": "-",
-        "lipschitz": "-",
-        "affineResidual": "-",
-        "lower": "-",
-        "upper": "-",
-        "exactScore": "-",
-        "affineRule": "-",
-        "presence": "-",
-        "leakage": "-"
-      }
+      "map_construction": "",
+      "extensions": "activation-from-map",
+      "modifications": "",
+      "reason": "No sufficient recovery rule established."
     },
     "net2vec": {
+      "key": "net2vec",
+      "id": "26",
+      "method": "Net2Vec",
+      "X": "IM",
+      "Y": "LOG",
+      "Z": "VECG",
+      "Vi": "IG",
+      "h": "LAY",
+      "g": "SUF",
+      "Ei": "SEG",
+      "sigma": "-",
+      "D": "-",
+      "r": "-",
+      "Phi": "-",
+      "rho": "-",
+      "tau": "-",
+      "ell": "MASK",
+      "alpha": "-",
+      "ellAttr": "-",
+      "alphaAttr": "-",
+      "ellRel": "-",
+      "alphaRel": "-",
+      "family": "PS",
+      "implementation": "net2vec.Net2Vec",
+      "source": "https://arxiv.org/abs/1801.03454",
+      "bibkey": "fong2018net2vec",
+      "reconstruction": "unavailable",
+      "induced": "unavailable",
+      "original": "unavailable",
       "affine_head": false,
       "affine_decoder": false,
-      "exact_state": false,
-      "decoder": false,
-      "recovery": false,
       "rule": "unknown",
-      "induced": false,
-      "conditional_rule": null,
-      "condition": null,
+      "conditional_rule": "",
+      "condition": "",
       "lipschitz": "-",
       "alternative": "",
       "presence": "-",
-      "native": false,
       "block_map": "direct",
       "score_from_map": "unavailable",
-      "map_construction": null,
-      "extensions": [
-        "activation-from-map"
-      ],
-      "modifications": [],
-      "reason": "No sufficient recovery rule established.",
-      "source": "https://arxiv.org/abs/1801.03454",
-      "implementation": "net2vec.Net2Vec",
-      "components": {
-        "h": [
-          {
-            "key": "layer-extractor",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "g": [
-          {
-            "key": "suffix-head",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "Ei": [
-          {
-            "key": "segment-probe",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "ell": [
-          {
-            "key": "concept-mask",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ]
-      },
-      "marks": {
-        "fidelity": "-",
-        "exactState": "-",
-        "lipschitz": "-",
-        "affineResidual": "-",
-        "lower": "-",
-        "upper": "-",
-        "exactScore": "-",
-        "affineRule": "-",
-        "presence": "-",
-        "leakage": "-"
-      }
+      "map_construction": "",
+      "extensions": "activation-from-map",
+      "modifications": "",
+      "reason": "No sufficient recovery rule established."
     },
     "network-dissection": {
+      "key": "network-dissection",
+      "id": "27",
+      "method": "Network Dissection",
+      "X": "IM",
+      "Y": "LOG",
+      "Z": "VECG",
+      "Vi": "RG",
+      "h": "LAY",
+      "g": "SUF",
+      "Ei": "CPG",
+      "sigma": "-",
+      "D": "-",
+      "r": "-",
+      "Phi": "-",
+      "rho": "-",
+      "tau": "-",
+      "ell": "MASK",
+      "alpha": "-",
+      "ellAttr": "-",
+      "alphaAttr": "-",
+      "ellRel": "-",
+      "alphaRel": "-",
+      "family": "PS",
+      "implementation": "network_dissection.NetworkDissection",
+      "source": "https://arxiv.org/abs/1704.05796",
+      "bibkey": "bau2017network",
+      "reconstruction": "unavailable",
+      "induced": "unavailable",
+      "original": "unavailable",
       "affine_head": false,
       "affine_decoder": false,
-      "exact_state": false,
-      "decoder": false,
-      "recovery": false,
       "rule": "unknown",
-      "induced": false,
-      "conditional_rule": null,
-      "condition": null,
+      "conditional_rule": "",
+      "condition": "",
       "lipschitz": "-",
       "alternative": "",
       "presence": "-",
-      "native": false,
       "block_map": "direct",
       "score_from_map": "unavailable",
-      "map_construction": null,
-      "extensions": [
-        "activation-from-map"
-      ],
-      "modifications": [],
-      "reason": "No sufficient recovery rule established.",
-      "source": "https://arxiv.org/abs/1704.05796",
-      "implementation": "network_dissection.NetworkDissection",
-      "components": {
-        "h": [
-          {
-            "key": "layer-extractor",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "g": [
-          {
-            "key": "suffix-head",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "Ei": [
-          {
-            "key": "coordinate",
-            "native": false,
-            "grid": true,
-            "absolute": false
-          }
-        ],
-        "ell": [
-          {
-            "key": "concept-mask",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ]
-      },
-      "marks": {
-        "fidelity": "-",
-        "exactState": "-",
-        "lipschitz": "-",
-        "affineResidual": "-",
-        "lower": "-",
-        "upper": "-",
-        "exactScore": "-",
-        "affineRule": "-",
-        "presence": "-",
-        "leakage": "-"
-      }
+      "map_construction": "",
+      "extensions": "activation-from-map",
+      "modifications": "",
+      "reason": "No sufficient recovery rule established."
     },
     "pcbm": {
+      "key": "pcbm",
+      "id": "28",
+      "method": "PCBM",
+      "X": "IM",
+      "Y": "LOG",
+      "Z": "W",
+      "Vi": "R",
+      "h": "LAY",
+      "g": "AFF",
+      "Ei": "CP",
+      "sigma": "-",
+      "D": "ID",
+      "r": "-",
+      "Phi": "-",
+      "rho": "-",
+      "tau": "-",
+      "ell": "-",
+      "alpha": "-",
+      "ellAttr": "-",
+      "alphaAttr": "-",
+      "ellRel": "-",
+      "alphaRel": "-",
+      "family": "AS",
+      "implementation": "pcbm.PCBM",
+      "source": "https://openreview.net/forum?id=nA5AZ8CEyow",
+      "bibkey": "yuksekgonul2023posthoc",
+      "reconstruction": "guaranteed",
+      "induced": "unavailable",
+      "original": "unavailable",
       "affine_head": true,
       "affine_decoder": true,
-      "exact_state": true,
-      "decoder": true,
-      "recovery": false,
       "rule": "transfer",
-      "induced": false,
-      "conditional_rule": null,
-      "condition": null,
+      "conditional_rule": "",
+      "condition": "",
       "lipschitz": "-",
       "alternative": "",
       "presence": "-",
-      "native": false,
       "block_map": "unavailable",
       "score_from_map": "unavailable",
-      "map_construction": null,
-      "extensions": [
-        "affine-attribution"
-      ],
-      "modifications": [],
-      "reason": "The affine induced head permits adding block terms and a reference sum.",
-      "source": "https://openreview.net/forum?id=nA5AZ8CEyow",
-      "implementation": "pcbm.PCBM",
-      "components": {
-        "h": [
-          {
-            "key": "layer-extractor",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "g": [
-          {
-            "key": "affine-head",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "Ei": [
-          {
-            "key": "coordinate",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "A": [
-          {
-            "key": "identity-decoder",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ]
-      },
-      "marks": {
-        "fidelity": "y",
-        "exactState": "y",
-        "lipschitz": "-",
-        "affineResidual": "y",
-        "lower": "T",
-        "upper": "T",
-        "exactScore": "T",
-        "affineRule": "y",
-        "presence": "-",
-        "leakage": "-"
-      }
+      "map_construction": "",
+      "extensions": "affine-attribution",
+      "modifications": "",
+      "reason": "The affine induced head permits adding block terms and a reference sum."
     },
     "pcbm-h": {
+      "key": "pcbm-h",
+      "id": "29",
+      "method": "PCBM-h",
+      "X": "IM",
+      "Y": "LOG",
+      "Z": "AUX",
+      "Vi": "R",
+      "h": "LAY",
+      "g": "AFF",
+      "Ei": "CP",
+      "sigma": "-",
+      "D": "-",
+      "r": "-",
+      "Phi": "-",
+      "rho": "-",
+      "tau": "-",
+      "ell": "-",
+      "alpha": "-",
+      "ellAttr": "-",
+      "alphaAttr": "-",
+      "ellRel": "-",
+      "alphaRel": "-",
+      "family": "AS",
+      "implementation": "pcbm_h.HybridPCBM",
+      "source": "https://openreview.net/forum?id=nA5AZ8CEyow",
+      "bibkey": "yuksekgonul2023posthoc",
+      "reconstruction": "unavailable",
+      "induced": "unavailable",
+      "original": "unavailable",
       "affine_head": true,
       "affine_decoder": false,
-      "exact_state": false,
-      "decoder": false,
-      "recovery": false,
       "rule": "unknown",
-      "induced": false,
-      "conditional_rule": null,
-      "condition": null,
+      "conditional_rule": "",
+      "condition": "",
       "lipschitz": "-",
       "alternative": "",
       "presence": "-",
-      "native": false,
       "block_map": "unavailable",
       "score_from_map": "unavailable",
-      "map_construction": null,
-      "extensions": [],
-      "modifications": [],
-      "reason": "No sufficient recovery rule established.",
-      "source": "https://openreview.net/forum?id=nA5AZ8CEyow",
-      "implementation": "pcbm_h.HybridPCBM",
-      "components": {
-        "h": [
-          {
-            "key": "layer-extractor",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "g": [
-          {
-            "key": "affine-head",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "Ei": [
-          {
-            "key": "coordinate",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ]
-      },
-      "marks": {
-        "fidelity": "-",
-        "exactState": "-",
-        "lipschitz": "-",
-        "affineResidual": "-",
-        "lower": "-",
-        "upper": "-",
-        "exactScore": "-",
-        "affineRule": "-",
-        "presence": "-",
-        "leakage": "-"
-      }
+      "map_construction": "",
+      "extensions": "",
+      "modifications": "",
+      "reason": "No sufficient recovery rule established."
     },
     "pipnet": {
+      "key": "pipnet",
+      "id": "30",
+      "method": "PIP-Net",
+      "X": "IM",
+      "Y": "EVD",
+      "Z": "W",
+      "Vi": "IG",
+      "h": "LAY",
+      "g": "MP",
+      "Ei": "CP",
+      "sigma": "MAX",
+      "D": "ID",
+      "r": "TERM~",
+      "Phi": "TERM",
+      "rho": "RS",
+      "tau": "-",
+      "ell": "INT",
+      "alpha": "-",
+      "ellAttr": "-",
+      "alphaAttr": "-",
+      "ellRel": "-",
+      "alphaRel": "-",
+      "family": "AU",
+      "implementation": "pipnet.PIPNet",
+      "source": "https://openaccess.thecvf.com/content/CVPR2023/html/Nauta_PIP-Net_Patch-Based_Intuitive_Prototypes_for_Interpretable_Image_Classification_CVPR_2023_paper.html",
+      "bibkey": "nauta2023pipnet",
+      "reconstruction": "guaranteed",
+      "induced": "guaranteed",
+      "original": "guaranteed",
       "affine_head": false,
       "affine_decoder": true,
-      "exact_state": true,
-      "decoder": true,
-      "recovery": true,
       "rule": "pooled",
-      "induced": true,
-      "conditional_rule": null,
-      "condition": null,
+      "conditional_rule": "",
+      "condition": "",
       "lipschitz": "-",
       "alternative": "pooled",
       "presence": "0",
-      "native": false,
       "block_map": "conditional",
       "score_from_map": "unavailable",
-      "map_construction": null,
-      "extensions": [
-        "relevance-from-attribution"
-      ],
-      "modifications": [],
-      "reason": "The head uses pooled responses with the same weights and reference sum.",
-      "source": "https://openaccess.thecvf.com/content/CVPR2023/html/Nauta_PIP-Net_Patch-Based_Intuitive_Prototypes_for_Interpretable_Image_Classification_CVPR_2023_paper.html",
-      "implementation": "pipnet.PIPNet",
-      "components": {
-        "h": [
-          {
-            "key": "layer-extractor",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "g": [
-          {
-            "key": "max-pooled-head",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "Ei": [
-          {
-            "key": "coordinate",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "sigma": [
-          {
-            "key": "occurrence",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "A": [
-          {
-            "key": "identity-decoder",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "r": [
-          {
-            "key": "class-term",
-            "native": true,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "Phi": [
-          {
-            "key": "class-term",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "rho": [
-          {
-            "key": "recovery-sum",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "ell": [
-          {
-            "key": "interpolation",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ]
-      },
-      "marks": {
-        "fidelity": "y",
-        "exactState": "y",
-        "lipschitz": "-",
-        "affineResidual": "-",
-        "lower": "y",
-        "upper": "y",
-        "exactScore": "y",
-        "affineRule": "A",
-        "presence": "0",
-        "leakage": "B_0"
-      }
+      "map_construction": "",
+      "extensions": "relevance-from-attribution",
+      "modifications": "",
+      "reason": "The head uses pooled responses with the same weights and reference sum."
     },
     "protgnn": {
+      "key": "protgnn",
+      "id": "31",
+      "method": "ProtGNN",
+      "X": "GRAPH",
+      "Y": "LOG",
+      "Z": "W",
+      "Vi": "R",
+      "h": "LAY",
+      "g": "AFF",
+      "Ei": "CP",
+      "sigma": "ID~",
+      "D": "ID",
+      "r": "-",
+      "Phi": "-",
+      "rho": "-",
+      "tau": "-",
+      "ell": "-",
+      "alpha": "-",
+      "ellAttr": "-",
+      "alphaAttr": "-",
+      "ellRel": "-",
+      "alphaRel": "-",
+      "family": "AU",
+      "implementation": "protgnn.ProtGNN",
+      "source": "https://ojs.aaai.org/index.php/AAAI/article/view/20898",
+      "bibkey": "zhang2022protgnn",
+      "reconstruction": "guaranteed",
+      "induced": "unavailable",
+      "original": "unavailable",
       "affine_head": true,
       "affine_decoder": true,
-      "exact_state": true,
-      "decoder": true,
-      "recovery": false,
       "rule": "transfer",
-      "induced": false,
-      "conditional_rule": null,
-      "condition": null,
+      "conditional_rule": "",
+      "condition": "",
       "lipschitz": "-",
       "alternative": "",
       "presence": "0",
-      "native": true,
       "block_map": "unavailable",
       "score_from_map": "unavailable",
-      "map_construction": null,
-      "extensions": [
-        "affine-attribution",
-        "invertible-rescaling"
-      ],
-      "modifications": [],
-      "reason": "The affine induced head permits adding block terms and a reference sum.",
-      "source": "https://ojs.aaai.org/index.php/AAAI/article/view/20898",
-      "implementation": "protgnn.ProtGNN",
-      "components": {
-        "h": [
-          {
-            "key": "layer-extractor",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "g": [
-          {
-            "key": "affine-head",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "Ei": [
-          {
-            "key": "coordinate",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "sigma": [
-          {
-            "key": "identity-presence",
-            "native": true,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "A": [
-          {
-            "key": "identity-decoder",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ]
-      },
-      "marks": {
-        "fidelity": "y",
-        "exactState": "y",
-        "lipschitz": "-",
-        "affineResidual": "y",
-        "lower": "T",
-        "upper": "T",
-        "exactScore": "T",
-        "affineRule": "y",
-        "presence": "0*",
-        "leakage": "B_0*"
-      }
+      "map_construction": "",
+      "extensions": "affine-attribution, invertible-rescaling",
+      "modifications": "",
+      "reason": "The affine induced head permits adding block terms and a reference sum."
     },
     "protopnet": {
+      "key": "protopnet",
+      "id": "32",
+      "method": "ProtoPNet",
+      "X": "IM",
+      "Y": "LOG",
+      "Z": "W",
+      "Vi": "NG",
+      "h": "LAY",
+      "g": "MP",
+      "Ei": "CP",
+      "sigma": "MAX~",
+      "D": "ID",
+      "r": "TERM~",
+      "Phi": "TERM",
+      "rho": "RS",
+      "tau": "-",
+      "ell": "INT",
+      "alpha": "-",
+      "ellAttr": "-",
+      "alphaAttr": "-",
+      "ellRel": "-",
+      "alphaRel": "-",
+      "family": "AU",
+      "implementation": "protopnet.ProtoPNet",
+      "source": "https://proceedings.neurips.cc/paper/2019/hash/adf7ee2dcf142b0e11888e72b43fcb75-Abstract.html",
+      "bibkey": "chen2019looks",
+      "reconstruction": "guaranteed",
+      "induced": "guaranteed",
+      "original": "guaranteed",
       "affine_head": false,
       "affine_decoder": true,
-      "exact_state": true,
-      "decoder": true,
-      "recovery": true,
       "rule": "pooled",
-      "induced": true,
-      "conditional_rule": null,
-      "condition": null,
+      "conditional_rule": "",
+      "condition": "",
       "lipschitz": "-",
       "alternative": "pooled",
       "presence": "0",
-      "native": true,
       "block_map": "conditional",
       "score_from_map": "unknown",
-      "map_construction": null,
-      "extensions": [
-        "relevance-from-attribution",
-        "invertible-rescaling"
-      ],
-      "modifications": [],
-      "reason": "The head uses pooled responses with the same weights and reference sum.",
-      "source": "https://proceedings.neurips.cc/paper/2019/hash/adf7ee2dcf142b0e11888e72b43fcb75-Abstract.html",
-      "implementation": "protopnet.ProtoPNet",
-      "components": {
-        "h": [
-          {
-            "key": "layer-extractor",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "g": [
-          {
-            "key": "max-pooled-head",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "Ei": [
-          {
-            "key": "coordinate",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "sigma": [
-          {
-            "key": "occurrence",
-            "native": true,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "A": [
-          {
-            "key": "identity-decoder",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "r": [
-          {
-            "key": "class-term",
-            "native": true,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "Phi": [
-          {
-            "key": "class-term",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "rho": [
-          {
-            "key": "recovery-sum",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "ell": [
-          {
-            "key": "interpolation",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ]
-      },
-      "marks": {
-        "fidelity": "y",
-        "exactState": "y",
-        "lipschitz": "-",
-        "affineResidual": "-",
-        "lower": "y",
-        "upper": "y",
-        "exactScore": "y",
-        "affineRule": "A",
-        "presence": "0*",
-        "leakage": "B_0*"
-      }
+      "map_construction": "",
+      "extensions": "relevance-from-attribution, invertible-rescaling",
+      "modifications": "",
+      "reason": "The head uses pooled responses with the same weights and reference sum."
     },
     "protopool": {
+      "key": "protopool",
+      "id": "33",
+      "method": "ProtoPool",
+      "X": "IM",
+      "Y": "LOG",
+      "Z": "W",
+      "Vi": "NG",
+      "h": "LAY",
+      "g": "FOC",
+      "Ei": "CP",
+      "sigma": "FOC~",
+      "D": "ID",
+      "r": "TERM~",
+      "Phi": "TERM",
+      "rho": "RS",
+      "tau": "-",
+      "ell": "INT",
+      "alpha": "-",
+      "ellAttr": "-",
+      "alphaAttr": "-",
+      "ellRel": "-",
+      "alphaRel": "-",
+      "family": "AU",
+      "implementation": "protopool.ProtoPool",
+      "source": "https://www.ecva.net/papers/eccv_2022/papers_ECCV/html/3240_ECCV_2022_paper.php",
+      "bibkey": "rymarczyk2022protopool",
+      "reconstruction": "guaranteed",
+      "induced": "guaranteed",
+      "original": "guaranteed",
       "affine_head": false,
       "affine_decoder": true,
-      "exact_state": true,
-      "decoder": true,
-      "recovery": true,
       "rule": "pooled",
-      "induced": true,
-      "conditional_rule": null,
-      "condition": null,
+      "conditional_rule": "",
+      "condition": "",
       "lipschitz": "-",
       "alternative": "pooled",
       "presence": "0",
-      "native": true,
       "block_map": "conditional",
       "score_from_map": "unknown",
-      "map_construction": null,
-      "extensions": [
-        "relevance-from-attribution",
-        "invertible-rescaling"
-      ],
-      "modifications": [],
-      "reason": "The head uses pooled responses with the same weights and reference sum.",
-      "source": "https://www.ecva.net/papers/eccv_2022/papers_ECCV/html/3240_ECCV_2022_paper.php",
-      "implementation": "protopool.ProtoPool",
-      "components": {
-        "h": [
-          {
-            "key": "layer-extractor",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "g": [
-          {
-            "key": "focal-head",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "Ei": [
-          {
-            "key": "coordinate",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "sigma": [
-          {
-            "key": "focal-score",
-            "native": true,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "A": [
-          {
-            "key": "identity-decoder",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "r": [
-          {
-            "key": "class-term",
-            "native": true,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "Phi": [
-          {
-            "key": "class-term",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "rho": [
-          {
-            "key": "recovery-sum",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "ell": [
-          {
-            "key": "interpolation",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ]
-      },
-      "marks": {
-        "fidelity": "y",
-        "exactState": "y",
-        "lipschitz": "-",
-        "affineResidual": "-",
-        "lower": "y",
-        "upper": "y",
-        "exactScore": "y",
-        "affineRule": "A",
-        "presence": "0*",
-        "leakage": "B_0*"
-      }
+      "map_construction": "",
+      "extensions": "relevance-from-attribution, invertible-rescaling",
+      "modifications": "",
+      "reason": "The head uses pooled responses with the same weights and reference sum."
     },
     "prototree": {
+      "key": "prototree",
+      "id": "34",
+      "method": "ProtoTree",
+      "X": "IM",
+      "Y": "I",
+      "Z": "W",
+      "Vi": "I",
+      "h": "LAY",
+      "g": "SUF",
+      "Ei": "CP",
+      "sigma": "ID",
+      "D": "ID",
+      "r": "-",
+      "Phi": "-",
+      "rho": "-",
+      "tau": "-",
+      "ell": "INT",
+      "alpha": "-",
+      "ellAttr": "-",
+      "alphaAttr": "-",
+      "ellRel": "-",
+      "alphaRel": "-",
+      "family": "AU",
+      "implementation": "prototree.ProtoTree",
+      "source": "https://arxiv.org/abs/2012.02046",
+      "bibkey": "nauta2021neural",
+      "reconstruction": "guaranteed",
+      "induced": "unavailable",
+      "original": "unavailable",
       "affine_head": false,
       "affine_decoder": true,
-      "exact_state": true,
-      "decoder": true,
-      "recovery": false,
       "rule": "unknown",
-      "induced": false,
-      "conditional_rule": null,
-      "condition": null,
+      "conditional_rule": "",
+      "condition": "",
       "lipschitz": "-",
       "alternative": "",
       "presence": "0",
-      "native": false,
       "block_map": "unknown",
       "score_from_map": "unavailable",
-      "map_construction": null,
-      "extensions": [],
-      "modifications": [],
-      "reason": "No sufficient recovery rule established.",
-      "source": "https://arxiv.org/abs/2012.02046",
-      "implementation": "prototree.ProtoTree",
-      "components": {
-        "h": [
-          {
-            "key": "layer-extractor",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "g": [
-          {
-            "key": "suffix-head",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "Ei": [
-          {
-            "key": "coordinate",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "sigma": [
-          {
-            "key": "identity-presence",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "A": [
-          {
-            "key": "identity-decoder",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "ell": [
-          {
-            "key": "interpolation",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ]
-      },
-      "marks": {
-        "fidelity": "y",
-        "exactState": "y",
-        "lipschitz": "-",
-        "affineResidual": "-",
-        "lower": "-",
-        "upper": "-",
-        "exactScore": "-",
-        "affineRule": "-",
-        "presence": "0",
-        "leakage": "B_0"
-      }
+      "map_construction": "",
+      "extensions": "",
+      "modifications": "",
+      "reason": "No sufficient recovery rule established."
     },
     "residual-sae": {
+      "key": "residual-sae",
+      "id": "35",
+      "method": "Residual SAE",
+      "X": "TXT",
+      "Y": "LOG",
+      "Z": "VECG",
+      "Vi": "NG",
+      "h": "LAY",
+      "g": "SUF",
+      "Ei": "SAEG",
+      "sigma": "-",
+      "D": "SAEG",
+      "r": "-",
+      "Phi": "-",
+      "rho": "-",
+      "tau": "-",
+      "ell": "REP~",
+      "alpha": "-",
+      "ellAttr": "-",
+      "alphaAttr": "-",
+      "ellRel": "-",
+      "alphaRel": "-",
+      "family": "PU",
+      "implementation": "residual_sae.ResidualSAE",
+      "source": "https://transformer-circuits.pub/2024/scaling-monosemanticity/index.html",
+      "bibkey": "templeton2024scaling",
+      "reconstruction": "unknown",
+      "induced": "unavailable",
+      "original": "unavailable",
       "affine_head": false,
       "affine_decoder": true,
-      "exact_state": false,
-      "decoder": true,
-      "recovery": false,
       "rule": "unknown",
-      "induced": false,
       "conditional_rule": "affine",
       "condition": "affine-head",
       "lipschitz": "L",
       "alternative": "",
       "presence": "-",
-      "native": false,
       "block_map": "direct",
       "score_from_map": "unavailable",
-      "map_construction": null,
-      "extensions": [
-        "activation-from-map"
-      ],
-      "modifications": [],
-      "reason": "Require an affine scalar head on the decoded state and add the affine terms.",
-      "source": "https://transformer-circuits.pub/2024/scaling-monosemanticity/index.html",
-      "implementation": "residual_sae.ResidualSAE",
-      "components": {
-        "h": [
-          {
-            "key": "layer-extractor",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "g": [
-          {
-            "key": "suffix-head",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "Ei": [
-          {
-            "key": "sparseae",
-            "native": false,
-            "grid": true,
-            "absolute": false
-          }
-        ],
-        "A": [
-          {
-            "key": "sparseae",
-            "native": false,
-            "grid": true,
-            "absolute": false
-          }
-        ],
-        "ell": [
-          {
-            "key": "replicate",
-            "native": true,
-            "grid": false,
-            "absolute": false
-          }
-        ]
-      },
-      "marks": {
-        "fidelity": "y",
-        "exactState": "-",
-        "lipschitz": "L",
-        "affineResidual": "-",
-        "lower": "-",
-        "upper": "-",
-        "exactScore": "H",
-        "affineRule": "H",
-        "presence": "-",
-        "leakage": "-"
-      }
+      "map_construction": "",
+      "extensions": "activation-from-map",
+      "modifications": "",
+      "reason": "Require an affine scalar head on the decoded state and add the affine terms."
     },
     "sasa": {
+      "key": "sasa",
+      "id": "36",
+      "method": "SASA",
+      "X": "TXT",
+      "Y": "LOG",
+      "Z": "VECG",
+      "Vi": "BiG",
+      "h": "LAY",
+      "g": "SUF",
+      "Ei": "GROUPG",
+      "sigma": "-",
+      "D": "GROUPG",
+      "r": "-",
+      "Phi": "-",
+      "rho": "-",
+      "tau": "-",
+      "ell": "NORM~",
+      "alpha": "-",
+      "ellAttr": "-",
+      "alphaAttr": "-",
+      "ellRel": "-",
+      "alphaRel": "-",
+      "family": "PU",
+      "implementation": "sasa.SASA",
+      "source": "https://arxiv.org/abs/2606.06333",
+      "bibkey": "dalili2026subspace",
+      "reconstruction": "unknown",
+      "induced": "unavailable",
+      "original": "unavailable",
       "affine_head": false,
       "affine_decoder": true,
-      "exact_state": false,
-      "decoder": true,
-      "recovery": false,
       "rule": "unknown",
-      "induced": false,
       "conditional_rule": "affine",
       "condition": "affine-head",
       "lipschitz": "L",
       "alternative": "",
       "presence": "-",
-      "native": false,
       "block_map": "direct",
       "score_from_map": "unavailable",
-      "map_construction": null,
-      "extensions": [
-        "activation-from-map"
-      ],
-      "modifications": [],
-      "reason": "Require an affine scalar head on the decoded state and add the affine terms.",
-      "source": "https://arxiv.org/abs/2606.06333",
-      "implementation": "sasa.SASA",
-      "components": {
-        "h": [
-          {
-            "key": "layer-extractor",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "g": [
-          {
-            "key": "suffix-head",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "Ei": [
-          {
-            "key": "group-ae",
-            "native": false,
-            "grid": true,
-            "absolute": false
-          }
-        ],
-        "A": [
-          {
-            "key": "group-ae",
-            "native": false,
-            "grid": true,
-            "absolute": false
-          }
-        ],
-        "ell": [
-          {
-            "key": "norm-map",
-            "native": true,
-            "grid": false,
-            "absolute": false
-          }
-        ]
-      },
-      "marks": {
-        "fidelity": "y",
-        "exactState": "-",
-        "lipschitz": "L",
-        "affineResidual": "-",
-        "lower": "-",
-        "upper": "-",
-        "exactScore": "H",
-        "affineRule": "H",
-        "presence": "-",
-        "leakage": "-"
-      }
+      "map_construction": "",
+      "extensions": "activation-from-map",
+      "modifications": "",
+      "reason": "Require an affine scalar head on the decoded state and add the affine terms."
     },
     "selective-cbm": {
+      "key": "selective-cbm",
+      "id": "37",
+      "method": "Selective CBM",
+      "X": "IM",
+      "Y": "LOG",
+      "Z": "W",
+      "Vi": "N",
+      "h": "LAY",
+      "g": "AFF",
+      "Ei": "CP",
+      "sigma": "ID~",
+      "D": "ID",
+      "r": "|TERM|~",
+      "Phi": "TERM",
+      "rho": "RS",
+      "tau": "-",
+      "ell": "-",
+      "alpha": "-",
+      "ellAttr": "-",
+      "alphaAttr": "-",
+      "ellRel": "-",
+      "alphaRel": "-",
+      "family": "AU",
+      "implementation": "selective_cbm.SelectiveCBM",
+      "source": "https://openreview.net/forum?id=PMO30TLI4l",
+      "bibkey": "schrodi2025selective",
+      "reconstruction": "guaranteed",
+      "induced": "guaranteed",
+      "original": "guaranteed",
       "affine_head": true,
       "affine_decoder": true,
-      "exact_state": true,
-      "decoder": true,
-      "recovery": true,
       "rule": "affine",
-      "induced": true,
-      "conditional_rule": null,
-      "condition": null,
+      "conditional_rule": "",
+      "condition": "",
       "lipschitz": "-",
       "alternative": "",
       "presence": "0",
-      "native": true,
       "block_map": "unavailable",
       "score_from_map": "unavailable",
-      "map_construction": null,
-      "extensions": [
-        "relevance-from-attribution",
-        "invertible-rescaling"
-      ],
-      "modifications": [],
-      "reason": "Apply the linear part of the induced head to each block and add the shared offset once.",
-      "source": "https://openreview.net/forum?id=PMO30TLI4l",
-      "implementation": "selective_cbm.SelectiveCBM",
-      "components": {
-        "h": [
-          {
-            "key": "layer-extractor",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "g": [
-          {
-            "key": "affine-head",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "Ei": [
-          {
-            "key": "coordinate",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "sigma": [
-          {
-            "key": "identity-presence",
-            "native": true,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "A": [
-          {
-            "key": "identity-decoder",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "r": [
-          {
-            "key": "class-term",
-            "native": true,
-            "grid": false,
-            "absolute": true
-          }
-        ],
-        "Phi": [
-          {
-            "key": "class-term",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "rho": [
-          {
-            "key": "recovery-sum",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ]
-      },
-      "marks": {
-        "fidelity": "y",
-        "exactState": "y",
-        "lipschitz": "-",
-        "affineResidual": "y",
-        "lower": "y",
-        "upper": "y",
-        "exactScore": "y",
-        "affineRule": "y",
-        "presence": "0*",
-        "leakage": "B_0*"
-      }
+      "map_construction": "",
+      "extensions": "relevance-from-attribution, invertible-rescaling",
+      "modifications": "",
+      "reason": "Apply the linear part of the induced head to each block and add the shared offset once."
     },
     "senn": {
+      "key": "senn",
+      "id": "38",
+      "method": "SENN",
+      "X": "IM",
+      "Y": "LOG",
+      "Z": "W",
+      "Vi": "R2",
+      "h": "LAY",
+      "g": "SUF",
+      "Ei": "CP",
+      "sigma": "CP~",
+      "D": "ID",
+      "r": "COEF~",
+      "Phi": "PAIR",
+      "rho": "SP",
+      "tau": "-",
+      "ell": "-",
+      "alpha": "-",
+      "ellAttr": "-",
+      "alphaAttr": "-",
+      "ellRel": "-",
+      "alphaRel": "-",
+      "family": "AU",
+      "implementation": "senn.SENN",
+      "source": "https://proceedings.neurips.cc/paper_files/paper/2018/file/3e9f0fc9b2f89e043bc6233994dfcf76-Paper.pdf",
+      "bibkey": "alvarez2018senn",
+      "reconstruction": "guaranteed",
+      "induced": "guaranteed",
+      "original": "guaranteed",
       "affine_head": false,
       "affine_decoder": true,
-      "exact_state": true,
-      "decoder": true,
-      "recovery": true,
       "rule": "paired",
-      "induced": true,
-      "conditional_rule": null,
-      "condition": null,
+      "conditional_rule": "",
+      "condition": "",
       "lipschitz": "-",
       "alternative": "",
       "presence": "y",
-      "native": true,
       "block_map": "unavailable",
       "score_from_map": "unavailable",
-      "map_construction": null,
-      "extensions": [
-        "relevance-from-attribution",
-        "invertible-rescaling"
-      ],
-      "modifications": [],
-      "reason": "The score sums the products of the paired factors.",
-      "source": "https://proceedings.neurips.cc/paper_files/paper/2018/file/3e9f0fc9b2f89e043bc6233994dfcf76-Paper.pdf",
-      "implementation": "senn.SENN",
-      "components": {
-        "h": [
-          {
-            "key": "layer-extractor",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "g": [
-          {
-            "key": "suffix-head",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "Ei": [
-          {
-            "key": "coordinate",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "sigma": [
-          {
-            "key": "coordinate",
-            "native": true,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "A": [
-          {
-            "key": "identity-decoder",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "r": [
-          {
-            "key": "class-coefficient",
-            "native": true,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "Phi": [
-          {
-            "key": "paired-contribution",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "rho": [
-          {
-            "key": "recovery-product",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ]
-      },
-      "marks": {
-        "fidelity": "y",
-        "exactState": "y",
-        "lipschitz": "-",
-        "affineResidual": "-",
-        "lower": "y",
-        "upper": "y",
-        "exactScore": "y",
-        "affineRule": "-",
-        "presence": "y*",
-        "leakage": "B*"
-      }
+      "map_construction": "",
+      "extensions": "relevance-from-attribution, invertible-rescaling",
+      "modifications": "",
+      "reason": "The score sums the products of the paired factors."
     },
     "tcav": {
+      "key": "tcav",
+      "id": "39",
+      "method": "TCAV",
+      "X": "IM",
+      "Y": "LOG",
+      "Z": "VEC",
+      "Vi": "R",
+      "h": "LAY",
+      "g": "SUF",
+      "Ei": "AFF",
+      "sigma": "THR",
+      "D": "-",
+      "r": "SENS~/POS",
+      "Phi": "-",
+      "rho": "-",
+      "tau": "-",
+      "ell": "-",
+      "alpha": "-",
+      "ellAttr": "-",
+      "alphaAttr": "-",
+      "ellRel": "-",
+      "alphaRel": "-",
+      "family": "PS",
+      "implementation": "tcav.TCAV",
+      "source": "https://proceedings.mlr.press/v80/kim18d.html",
+      "bibkey": "kim2018interpretability",
+      "reconstruction": "unavailable",
+      "induced": "unavailable",
+      "original": "unavailable",
       "affine_head": false,
       "affine_decoder": false,
-      "exact_state": false,
-      "decoder": false,
-      "recovery": false,
       "rule": "unknown",
-      "induced": false,
-      "conditional_rule": null,
-      "condition": null,
+      "conditional_rule": "",
+      "condition": "",
       "lipschitz": "-",
       "alternative": "",
       "presence": "y",
-      "native": false,
       "block_map": "unavailable",
       "score_from_map": "unavailable",
-      "map_construction": null,
-      "extensions": [
-        "fitted-decoder"
-      ],
-      "modifications": [
-        "sigmoid"
-      ],
-      "reason": "No sufficient recovery rule established.",
-      "source": "https://proceedings.mlr.press/v80/kim18d.html",
-      "implementation": "tcav.TCAV",
-      "components": {
-        "h": [
-          {
-            "key": "layer-extractor",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "g": [
-          {
-            "key": "suffix-head",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "Ei": [
-          {
-            "key": "decision",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "sigma": [
-          {
-            "key": "indicator",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ],
-        "r": [
-          {
-            "key": "density-sensitivity",
-            "native": true,
-            "grid": false,
-            "absolute": false
-          },
-          {
-            "key": "positive-sensitivity",
-            "native": false,
-            "grid": false,
-            "absolute": false
-          }
-        ]
-      },
-      "marks": {
-        "fidelity": "-",
-        "exactState": "-",
-        "lipschitz": "-",
-        "affineResidual": "-",
-        "lower": "-",
-        "upper": "-",
-        "exactScore": "-",
-        "affineRule": "-",
-        "presence": "y",
-        "leakage": "B"
-      }
+      "map_construction": "",
+      "extensions": "fitted-decoder",
+      "modifications": "sigmoid",
+      "reason": "No sufficient recovery rule established."
     }
   },
   "examples": {
-    "binary": {
-      "RCE": 0.35355339059327373,
-      "PCE": 0.408248290463863,
-      "leakage_bits": 0.18872187554086706
-    },
-    "mask_sizes": [
-      [
-        702,
-        58,
-        0
+    "vehicle": {
+      "basket": [
+        0.0,
+        0.0,
+        1.0,
+        0.0
       ],
-      [
-        702,
-        58,
-        67
+      "pooled_logits": [
+        [
+          3.0,
+          1.0
+        ],
+        [
+          3.0,
+          4.0
+        ],
+        [
+          3.0,
+          4.0
+        ],
+        [
+          3.0,
+          4.0
+        ]
       ],
-      [
-        702,
-        58,
-        67
+      "logits": [
+        [
+          3.0,
+          1.0
+        ],
+        [
+          3.0,
+          4.0
+        ],
+        [
+          5.0,
+          4.0
+        ],
+        [
+          3.0,
+          4.0
+        ]
       ],
-      [
-        702,
-        0,
-        67
-      ]
-    ],
-    "coverage": {
-      "RCE": 0.35355339059327373,
-      "PCE": 0.35355339059327373,
-      "leakage_bits": 0.0
-    },
-    "logits": [
-      [
-        3.0,
-        1.0
+      "decisions": [
+        1.0,
+        0.0,
+        1.0,
+        0.0
       ],
-      [
-        3.0,
-        4.0
+      "C": [
+        [
+          1.0,
+          2.0,
+          0.0
+        ],
+        [
+          1.0,
+          2.0,
+          0.5
+        ],
+        [
+          1.0,
+          2.0,
+          0.5
+        ],
+        [
+          1.0,
+          0.0,
+          0.5
+        ]
       ],
-      [
-        5.0,
-        4.0
+      "c": [
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ]
       ],
-      [
-        3.0,
-        4.0
-      ]
-    ],
-    "pairs": {
-      "pipnet": {
-        "RCE": 0.0,
-        "PCE": 0.0,
+      "score_groups": {
+        "C": [
+          {
+            "indices": [
+              4
+            ],
+            "mean": [
+              3.0,
+              4.0
+            ],
+            "squared_error": 0.0
+          },
+          {
+            "indices": [
+              1
+            ],
+            "mean": [
+              3.0,
+              1.0
+            ],
+            "squared_error": 0.0
+          },
+          {
+            "indices": [
+              2,
+              3
+            ],
+            "mean": [
+              4.0,
+              4.0
+            ],
+            "squared_error": 2.0
+          }
+        ],
+        "c": [
+          {
+            "indices": [
+              4
+            ],
+            "mean": [
+              3.0,
+              4.0
+            ],
+            "squared_error": 0.0
+          },
+          {
+            "indices": [
+              1,
+              2,
+              3
+            ],
+            "mean": [
+              3.6666666666666665,
+              3.0
+            ],
+            "squared_error": 8.666666666666668
+          }
+        ]
+      },
+      "binary": {
+        "RCE": 0.35355339059327373,
+        "PCE": 0.408248290463863,
+        "leakage_bits": 0.18872187554086728
+      },
+      "occurrence_metrics": {
+        "RCE": 0.35355339059327373,
+        "PCE": 0.35355339059327373,
         "leakage_bits": 0.0
       },
-      "mcd": {
-        "RCE": 0.0,
-        "PCE": 0.5,
-        "leakage_bits": 1.0
-      }
+      "rescaled": {
+        "RCE": 0.35355339059327373,
+        "PCE": 0.35355339059327373,
+        "leakage_bits": 0.0
+      },
+      "coverage": {
+        "RCE": 0.35355339059327373,
+        "PCE": 0.35355339059327373,
+        "leakage_bits": 0.0
+      },
+      "mask_sizes": [
+        [
+          702,
+          58,
+          0
+        ],
+        [
+          702,
+          58,
+          67
+        ],
+        [
+          702,
+          58,
+          67
+        ],
+        [
+          702,
+          0,
+          67
+        ]
+      ],
+      "pixels": 5184,
+      "occurrence": 1.0,
+      "mask_mean": 0.012924382716049383,
+      "ICE": [
+        {
+          "f": 3.0,
+          "induced": 2.999999999999999,
+          "recovered": 2.999999999999999,
+          "terms": [
+            2.999999999999999,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "f": 3.0,
+          "induced": 2.999999999999999,
+          "recovered": 2.999999999999999,
+          "terms": [
+            2.999999999999999,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "f": 5.0,
+          "induced": 2.999999999999999,
+          "recovered": 2.999999999999999,
+          "terms": [
+            2.999999999999999,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "f": 3.0,
+          "induced": 2.999999999999999,
+          "recovered": 2.999999999999999,
+          "terms": [
+            2.999999999999999,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "MCD": [
+        {
+          "f": 3.0,
+          "induced": 3.0,
+          "recovered": 3.0,
+          "terms": [
+            3.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "f": 3.0,
+          "induced": 3.0,
+          "recovered": 3.0,
+          "terms": [
+            3.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "f": 5.0,
+          "induced": 5.0,
+          "recovered": 5.0,
+          "terms": [
+            3.0,
+            0.0,
+            0.0,
+            2.0
+          ]
+        },
+        {
+          "f": 3.0,
+          "induced": 3.0,
+          "recovered": 3.0,
+          "terms": [
+            3.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "pipnet": {
+      "C": [
+        [
+          [
+            0.9,
+            0.2
+          ],
+          [
+            0.1,
+            0.8
+          ]
+        ],
+        [
+          [
+            0.2,
+            0.9
+          ],
+          [
+            0.8,
+            0.1
+          ]
+        ]
+      ],
+      "c": [
+        [
+          0.9,
+          0.8
+        ],
+        [
+          0.9,
+          0.8
+        ]
+      ],
+      "f": [
+        2.6,
+        2.6
+      ],
+      "RCE": 0.0,
+      "PCE": 0.0,
+      "leakage_bits": 0.0
+    },
+    "mcd": {
+      "C": [
+        [
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0
+        ]
+      ],
+      "c": [
+        0.6666666666666666,
+        0.6666666666666666
+      ],
+      "f": [
+        0.0,
+        1.0
+      ],
+      "RCE": 0.0,
+      "PCE": 0.5,
+      "leakage_bits": 1.0
+    },
+    "nonbinary": {
+      "RCE": 0.7071067811865475,
+      "PCE": 0.7071067811865475,
+      "leakage_bits": 1.0
     },
     "four_states": {
       "MCD": {
@@ -3638,6 +2222,54 @@
         "PCE": 0.5,
         "leakage_bits": 1.0
       },
+      "states": [
+        [
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0
+        ],
+        [
+          0.0,
+          -1.0
+        ]
+      ],
+      "c": [
+        0.6666666666666666,
+        0.6666666666666666,
+        0.6666666666666666,
+        0.6666666666666666
+      ],
+      "f": [
+        0.0,
+        1.0,
+        1.0,
+        0.0
+      ],
+      "margin": [
+        2.0,
+        2.0,
+        3.0,
+        1.0
+      ],
+      "decisions": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "confidence": [
+        0.8807970779778823,
+        0.8807970779778823,
+        0.9525741268224334,
+        0.7310585786300049
+      ],
       "TCAV": {
         "RCE": 0.35355339059327373,
         "PCE": 0.5,
@@ -3648,6 +2280,29 @@
         "PCE": 0.35355339059327373,
         "leakage_bits": 0.0
       }
+    },
+    "dcr": {
+      "gates": [
+        0.5,
+        0.5,
+        0.5
+      ],
+      "agreement": [
+        0.8,
+        0.6,
+        0.9
+      ],
+      "terms": [
+        0.8,
+        0.6,
+        0.9
+      ],
+      "relevance": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "score": 0.6
     }
   }
 }

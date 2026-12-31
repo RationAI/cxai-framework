@@ -9,7 +9,7 @@ from torch import Tensor
 from torch.nn.functional import interpolate
 
 from cxai.components.definitions import OnInputs
-from cxai.explanation import UndefinedLocalization
+from cxai.components.localization import UndefinedLocalization
 
 from .attribution import AffineTerms
 from .contracts import AffineScore, LinearDecoder
@@ -38,7 +38,12 @@ class NMF(LinearDecoder):
     """With dictionary rows fixed, encode each cell by nonnegative least squares.
     Decode by summing the rows weighted by their coefficients. The CPU NNLS
     solver requires independent rows so each cell has a unique encoding.
+    With exact_rays, certify one-sparse solutions by exact reconstruction
+    before using them in scale-sensitive localization maps.
     """
+
+    def state_dict(self):
+        return dict(U=self.U, exact_rays=self.exact_rays)
 
     U: Tensor
     exact_rays: bool = False

@@ -1,17 +1,19 @@
 """One executable contract for every registered method, with and without its extension."""
 
 from importlib import import_module
-from inspect import getmembers, getmodule, isclass
+from inspect import getmembers, isclass
 from pkgutil import iter_modules
-from typing import get_args
 
 import pytest
 import torch
+from cxai_demos.components import inventory
 from cxai_demos.index import VARIANTS
+from cxai_demos.report import explain
 
-from cxai import attribution_recovery_error, evaluate, explain, methods
+from cxai import attribution_recovery_error, evaluate, methods
 from cxai.components.vector import IntegratedGradients
 from cxai.framework import Realization
+from cxai.spaces import Field, Space
 
 
 def test_index_covers_all_implemented_methods():
@@ -37,19 +39,18 @@ CASES = [
 @pytest.mark.parametrize("case,extended", CASES)
 def test_run_variant(case, extended):
     method, x = case.make(), case.sample()
-    # Tensor layout annotations live on the published method's module.
-    module = getmodule(type(method))
+    for name in ("X", "Z", "Y", "Vi"):
+        assert isinstance(getattr(type(method), name), (Field, Space))
     if extended:
         method = case.extend(method)
     assert method.extended == extended
-    inventory = method.inventory()
-    for name in ("X", "Z", "Y", "V", "W"):
-        assert isinstance(get_args(getattr(module, name))[-1], str)
-    for entry in inventory.values():
+    for entry in inventory(method).values():
         if entry:
             assert callable(entry.implementation)
 
     row = explain(method, x)
+    for i, block in enumerate(method._split(row["C"])):
+        torch.testing.assert_close(method.C_i(x, i), block)
     torch.testing.assert_close(row["f"], method.model(x))
     if method.D is not None:
         torch.testing.assert_close(row["f_A"], method.g(method.D(row["C"])))

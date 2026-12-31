@@ -6,6 +6,7 @@ import torch
 
 from cxai.components.channels import signed_field
 from cxai.components.definitions import OnInputs
+from cxai.components.localization import image_size
 from cxai.components.model import relevance_from_attribution
 from cxai.components.spatial import (
     allocate_relevance,
@@ -66,7 +67,8 @@ def scaled_maps(method, *, dims):
 def transferred_maps(method, cells):
     return dict(
         ell_attr=OnInputs(
-            transfer, lambda x: (cells(method.representations(x)), method.image_size(x))
+            transfer,
+            lambda x: (cells(method.representations(x)), image_size(method, x)),
         ),
         alpha_attr=spatial_sum,
     )

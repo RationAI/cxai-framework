@@ -1,30 +1,16 @@
 """ProtGNN at the fitted inference decomposition."""
 
 from collections.abc import Callable
-from typing import Annotated, TypeAlias, TypeVar
-
-from torch import Tensor
 
 from cxai.components.channels import AffineHead, identity
 from cxai.components.definitions import Parameter
 from cxai.components.model import Layer
 from cxai.components.positions import identity_readout
-from cxai.framework import Realization
+from cxai.framework import Method
 from cxai.spaces import Space
 
-Graph = TypeVar("Graph")
-X: TypeAlias = Annotated[Graph, Space.GRAPH, "finite labelled graph"]
-Z: TypeAlias = Annotated[
-    Tensor, Space.CONCEPTS, "vector of graph to prototype similarities"
-]
-Y: TypeAlias = Annotated[Tensor, Space.LOGIT, "selected class logit, scalar ()"]
-V: TypeAlias = Annotated[Tensor, Space.REAL, "graph to prototype similarity"]
-W: TypeAlias = Annotated[
-    Tensor, V, "product of k blocks on the final axis (graph to prototype similarity)"
-]
 
-
-class ProtGNN(Realization[X, Z, Y, W]):
+class ProtGNN(Method):
     """ProtGNN.
 
     The classifier reads graph similarities to learned prototypes. Each similarity
@@ -35,6 +21,11 @@ class ProtGNN(Realization[X, Z, Y, W]):
     Citation: <https://ojs.aaai.org/index.php/AAAI/article/view/20898>
     """
 
+    X = Space.GRAPH
+    Y = Space.LOGIT
+    Z = Space.CONCEPTS
+    Vi = Space.REAL
+
     extractor = Parameter(Callable)
     g = Parameter(AffineHead)
 
@@ -42,3 +33,6 @@ class ProtGNN(Realization[X, Z, Y, W]):
     k = g.k
     E = D = identity
     sigma_native = identity_readout
+
+    def __init__(self, extractor: Callable, g: AffineHead):
+        super().__init__(extractor=extractor, g=g)

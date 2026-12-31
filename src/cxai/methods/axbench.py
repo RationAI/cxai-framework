@@ -2,9 +2,6 @@
 
 from collections.abc import Callable
 from functools import partial
-from typing import Annotated, TypeAlias, TypeVar
-
-from torch import Tensor
 
 from cxai.components.channels import identity
 from cxai.components.definitions import Parameter
@@ -12,20 +9,11 @@ from cxai.components.localization import Aggregate, BlockDisplay
 from cxai.components.model import Layer
 from cxai.components.spatial import spatial_max
 from cxai.components.vector import AffineProbes, Suffix
-from cxai.framework import Realization
+from cxai.framework import Method
 from cxai.spaces import Field, Space
 
-Prefix = TypeVar("Prefix")
-X: TypeAlias = Annotated[Prefix, Space.TEXT, "nonempty token prefix of length T"]
-Z: TypeAlias = Annotated[Tensor, Field(Space.VECTOR), "all token states (T, d)"]
-Y: TypeAlias = Annotated[Tensor, Space.LOGIT, "selected next-token logit, scalar ()"]
-V: TypeAlias = Annotated[
-    Tensor, Field(Space.REAL), "one concept response per token (T,)"
-]
-W: TypeAlias = Annotated[Tensor, V, "token-by-concept responses (T, k)"]
 
-
-class AxBenchDiM(Realization[X, Z, Y, W]):
+class AxBenchDiM(Method):
     """AxBench DiM.
 
     Project each token state on the normalized difference between positive and
@@ -36,6 +24,11 @@ class AxBenchDiM(Realization[X, Z, Y, W]):
     Citation: <https://arxiv.org/abs/2501.17148>
     """
 
+    X = Space.TEXT
+    Y = Space.LOGIT
+    Z = Field(Space.VECTOR)
+    Vi = Field(Space.REAL)
+
     extractor = Parameter(Callable)
     head = Parameter(Callable)
     probes = Parameter(AffineProbes)
@@ -43,6 +36,9 @@ class AxBenchDiM(Realization[X, Z, Y, W]):
     g = Suffix(head)
     k = probes.k
     pi = probes.probe
+
+    def __init__(self, extractor: Callable, head: Callable, probes: AffineProbes):
+        super().__init__(extractor=extractor, head=head, probes=probes)
 
     @classmethod
     def from_means(cls, extractor, head, positive, comparison):

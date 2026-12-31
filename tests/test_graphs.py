@@ -3,8 +3,8 @@ import torch
 from cxai_demos.datasets import graphs
 from cxai_demos.graph_instances import extend_graph_gcexplainer, graph_gcexplainer
 from cxai_demos.models import graphs as graph_model
+from cxai_demos.report import explain
 
-from cxai import explain
 from cxai.components.cluster import NearestCentre
 
 

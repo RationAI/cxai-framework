@@ -1,40 +1,40 @@
-method,reconstruction,induced recovery,original recovery,additional assumption,extensions,modifications
-ACE,unavailable,unavailable,unavailable,,fitted-decoder,
-AxBench DiM,unavailable,unavailable,unavailable,,"fitted-decoder, invertible-rescaling",
-CAR,unavailable,unavailable,unavailable,,,
-CB-LLM classification,guaranteed,guaranteed,guaranteed,,"relevance-from-attribution, invertible-rescaling",
-CB-LLM generation,unavailable,unavailable,unavailable,,invertible-rescaling,
-CBM joint,guaranteed,unavailable,unavailable,,affine-attribution,
-CBM independent,guaranteed,unavailable,unavailable,,affine-attribution,
-CBM-zero,guaranteed,guaranteed,guaranteed,,"relevance-from-attribution, invertible-rescaling",
-CEM,guaranteed,unavailable,unavailable,mixed-embeddings,,
-ClassifSAE,unavailable,unavailable,unavailable,,invertible-rescaling,
-ConceptSHAP,unknown,unavailable,unavailable,,cell-similarities,
-CRAFT,unknown,unavailable,unavailable,affine-head,invertible-rescaling,
-CRP,guaranteed,unknown,unknown,conservative,"relevance-from-attribution, invertible-rescaling, channel-field",
-DCR,guaranteed,guaranteed,guaranteed,,,minimum-indicator
-DN-CBM,guaranteed,guaranteed,guaranteed,,"relevance-from-attribution, invertible-rescaling",
-FACE,unknown,unavailable,unavailable,pre-softmax,,
-GCExplainer,unavailable,unavailable,unavailable,,,
-Graph CBM,guaranteed,unavailable,unavailable,,"affine-attribution, invertible-rescaling",
-HU-MCD,guaranteed,guaranteed,guaranteed,,relevance-from-attribution,
-IBD,unavailable,unavailable,unavailable,,"fitted-decoder, relevance-from-attribution",
-ICE NMF,unknown,guaranteed,unknown,,"relevance-from-attribution, cell-contributions, invertible-rescaling, activation-from-map",
-LaBo,guaranteed,unavailable,unavailable,,"affine-attribution, invertible-rescaling",
-LF-CBM,guaranteed,guaranteed,guaranteed,,"relevance-from-attribution, invertible-rescaling",
-MCD,guaranteed,guaranteed,guaranteed,,"relevance-from-attribution, fixed-scale-norm",
-MLP SAE,unavailable,unavailable,unavailable,,activation-from-map,
-Net2Vec,unavailable,unavailable,unavailable,,activation-from-map,
-Network Dissection,unavailable,unavailable,unavailable,,activation-from-map,
-PCBM,guaranteed,unavailable,unavailable,,affine-attribution,
-PCBM-h,unavailable,unavailable,unavailable,,,
-PIP-Net,guaranteed,guaranteed,guaranteed,,relevance-from-attribution,
-ProtGNN,guaranteed,unavailable,unavailable,,"affine-attribution, invertible-rescaling",
-ProtoPNet,guaranteed,guaranteed,guaranteed,,"relevance-from-attribution, invertible-rescaling",
-ProtoPool,guaranteed,guaranteed,guaranteed,,"relevance-from-attribution, invertible-rescaling",
-ProtoTree,guaranteed,unavailable,unavailable,,,
-Residual SAE,unknown,unavailable,unavailable,affine-head,activation-from-map,
-SASA,unknown,unavailable,unavailable,affine-head,activation-from-map,
-Selective CBM,guaranteed,guaranteed,guaranteed,,"relevance-from-attribution, invertible-rescaling",
-SENN,guaranteed,guaranteed,guaranteed,,"relevance-from-attribution, invertible-rescaling",
-TCAV,unavailable,unavailable,unavailable,,fitted-decoder,sigmoid
+key,method,reconstruction,induced,original,affine_head,affine_decoder,rule,conditional_rule,condition,lipschitz,alternative,presence,block_map,score_from_map,map_construction,extensions,modifications,reason
+ace,ACE,unavailable,unavailable,unavailable,False,False,unknown,,,-,,-,unknown,unavailable,,fitted-decoder,,No sufficient recovery rule established.
+axbench,AxBench DiM,unavailable,unavailable,unavailable,False,False,unknown,,,-,,y,direct,direct,,"fitted-decoder, invertible-rescaling",,No sufficient recovery rule established.
+car,CAR,unavailable,unavailable,unavailable,False,False,unknown,,,-,,y,unknown,unavailable,,,,No sufficient recovery rule established.
+cbllm-cls,CB-LLM classification,guaranteed,guaranteed,guaranteed,True,True,affine,,,-,,0,unavailable,unavailable,,"relevance-from-attribution, invertible-rescaling",,Apply the linear part of the induced head to each block and add the shared offset once.
+cbllm-gen,CB-LLM generation,unavailable,unavailable,unavailable,True,False,unknown,,,-,,=,unknown,direct,,invertible-rescaling,,No sufficient recovery rule established.
+cbm-logits,CBM joint,guaranteed,unavailable,unavailable,True,True,transfer,,,-,,0,unavailable,unavailable,,affine-attribution,,The affine induced head permits adding block terms and a reference sum.
+cbm-prob,CBM independent,guaranteed,unavailable,unavailable,True,True,transfer,,,-,,0,unavailable,unavailable,,affine-attribution,,The affine induced head permits adding block terms and a reference sum.
+cbm-zero,CBM-zero,guaranteed,guaranteed,guaranteed,True,True,affine,,,-,,0,unavailable,unavailable,,"relevance-from-attribution, invertible-rescaling",,Apply the linear part of the induced head to each block and add the shared offset once.
+cem,CEM,guaranteed,unavailable,unavailable,False,True,unknown,affine,mixed-embeddings,-,mixed-embeddings,y,unavailable,unavailable,,,,"Use the mixed embeddings as the representation and their affine label head, then add the affine terms."
+classifsae,ClassifSAE,unavailable,unavailable,unavailable,False,False,unknown,,,-,,=,unknown,unknown,,invertible-rescaling,,No sufficient recovery rule established.
+conceptshap,ConceptSHAP,unknown,unavailable,unavailable,False,False,unknown,,,L,,-,unavailable,unavailable,cell-similarities,cell-similarities,,No sufficient recovery rule established.
+craft,CRAFT,unknown,unavailable,unavailable,False,True,unknown,affine,affine-head,L,,=,unknown,unknown,,invertible-rescaling,,Require an affine scalar head on the decoded state and add the affine terms.
+crp,CRP,guaranteed,unknown,unknown,False,True,unknown,conserved,conservative,-,,y,unknown,conditional,channel-field,"relevance-from-attribution, invertible-rescaling, channel-field",,Propagation from the selected output to the channel partition conserves the score up to its offset.
+dcr,DCR,guaranteed,guaranteed,guaranteed,False,True,minimum,,,-,,y,unavailable,unavailable,,,minimum-indicator,The minimum of the gated literal truths is the class score.
+dn-cbm,DN-CBM,guaranteed,guaranteed,guaranteed,True,True,affine,,,-,,0,unavailable,unavailable,,"relevance-from-attribution, invertible-rescaling",,Apply the linear part of the induced head to each block and add the shared offset once.
+face,FACE,unknown,unavailable,unavailable,False,True,unknown,affine,pre-softmax,R,pre-softmax,-,unavailable,unavailable,,,,Select a scalar linear logit before softmax and add the affine terms.
+gcexplainer,GCExplainer,unavailable,unavailable,unavailable,False,False,unknown,,,-,,=,unavailable,unavailable,,,,No sufficient recovery rule established.
+graph-cbm,Graph CBM,guaranteed,unavailable,unavailable,True,True,transfer,,,-,,0,unknown,unknown,,"affine-attribution, invertible-rescaling",,The affine induced head permits adding block terms and a reference sum.
+hu-mcd,HU-MCD,guaranteed,guaranteed,guaranteed,True,True,affine,,,-,,-,unknown,unavailable,,relevance-from-attribution,,Apply the linear part of the induced head to each block and add the shared offset once.
+ibd,IBD,unavailable,unavailable,unavailable,True,False,residual,,,-,,-,conditional,unavailable,,"fitted-decoder, relevance-from-attribution",,The published recovery also requires an input-dependent residual.
+ice,ICE NMF,unknown,guaranteed,unknown,True,True,affine,,,R,,y,direct,counterexample,,"relevance-from-attribution, cell-contributions, invertible-rescaling, activation-from-map",,Apply the linear part of the induced head to each block and add the shared offset once.
+labo,LaBo,guaranteed,unavailable,unavailable,True,True,transfer,,,-,,0,unavailable,unavailable,,"affine-attribution, invertible-rescaling",,The affine induced head permits adding block terms and a reference sum.
+lf-cbm,LF-CBM,guaranteed,guaranteed,guaranteed,True,True,affine,,,-,,0,unavailable,unavailable,,"relevance-from-attribution, invertible-rescaling",,Apply the linear part of the induced head to each block and add the shared offset once.
+mcd,MCD,guaranteed,guaranteed,guaranteed,True,True,affine,,,-,,-,unknown,unavailable,fixed-scale-norm,"relevance-from-attribution, fixed-scale-norm",,Apply the linear part of the induced head to each block and add the shared offset once.
+mlp-sae,MLP SAE,unavailable,unavailable,unavailable,False,False,unknown,,,-,,-,direct,unavailable,,activation-from-map,,No sufficient recovery rule established.
+net2vec,Net2Vec,unavailable,unavailable,unavailable,False,False,unknown,,,-,,-,direct,unavailable,,activation-from-map,,No sufficient recovery rule established.
+network-dissection,Network Dissection,unavailable,unavailable,unavailable,False,False,unknown,,,-,,-,direct,unavailable,,activation-from-map,,No sufficient recovery rule established.
+pcbm,PCBM,guaranteed,unavailable,unavailable,True,True,transfer,,,-,,-,unavailable,unavailable,,affine-attribution,,The affine induced head permits adding block terms and a reference sum.
+pcbm-h,PCBM-h,unavailable,unavailable,unavailable,True,False,unknown,,,-,,-,unavailable,unavailable,,,,No sufficient recovery rule established.
+pipnet,PIP-Net,guaranteed,guaranteed,guaranteed,False,True,pooled,,,-,pooled,0,conditional,unavailable,,relevance-from-attribution,,The head uses pooled responses with the same weights and reference sum.
+protgnn,ProtGNN,guaranteed,unavailable,unavailable,True,True,transfer,,,-,,0,unavailable,unavailable,,"affine-attribution, invertible-rescaling",,The affine induced head permits adding block terms and a reference sum.
+protopnet,ProtoPNet,guaranteed,guaranteed,guaranteed,False,True,pooled,,,-,pooled,0,conditional,unknown,,"relevance-from-attribution, invertible-rescaling",,The head uses pooled responses with the same weights and reference sum.
+protopool,ProtoPool,guaranteed,guaranteed,guaranteed,False,True,pooled,,,-,pooled,0,conditional,unknown,,"relevance-from-attribution, invertible-rescaling",,The head uses pooled responses with the same weights and reference sum.
+prototree,ProtoTree,guaranteed,unavailable,unavailable,False,True,unknown,,,-,,0,unknown,unavailable,,,,No sufficient recovery rule established.
+residual-sae,Residual SAE,unknown,unavailable,unavailable,False,True,unknown,affine,affine-head,L,,-,direct,unavailable,,activation-from-map,,Require an affine scalar head on the decoded state and add the affine terms.
+sasa,SASA,unknown,unavailable,unavailable,False,True,unknown,affine,affine-head,L,,-,direct,unavailable,,activation-from-map,,Require an affine scalar head on the decoded state and add the affine terms.
+selective-cbm,Selective CBM,guaranteed,guaranteed,guaranteed,True,True,affine,,,-,,0,unavailable,unavailable,,"relevance-from-attribution, invertible-rescaling",,Apply the linear part of the induced head to each block and add the shared offset once.
+senn,SENN,guaranteed,guaranteed,guaranteed,False,True,paired,,,-,,y,unavailable,unavailable,,"relevance-from-attribution, invertible-rescaling",,The score sums the products of the paired factors.
+tcav,TCAV,unavailable,unavailable,unavailable,False,False,unknown,,,-,,y,unavailable,unavailable,,fitted-decoder,sigmoid,No sufficient recovery rule established.

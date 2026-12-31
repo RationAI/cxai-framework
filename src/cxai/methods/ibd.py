@@ -1,7 +1,6 @@
 """IBD at the fitted inference decomposition."""
 
 from collections.abc import Callable
-from typing import Annotated, TypeAlias
 
 import torch
 from torch import Tensor
@@ -16,19 +15,11 @@ from cxai.components.localization import AlignedDisplay
 from cxai.components.model import Layer
 from cxai.components.spatial import GAP
 from cxai.components.vector import AffineProbes
-from cxai.framework import Realization
+from cxai.framework import Method
 from cxai.spaces import Field, Space
 
-X: TypeAlias = Annotated[Tensor, Space.IMAGE, "RGB image (height, width, 3)"]
-Z: TypeAlias = Annotated[Tensor, Field(Space.VECTOR), "spatial feature tensor"]
-Y: TypeAlias = Annotated[Tensor, Space.LOGIT, "selected class logit, scalar ()"]
-V: TypeAlias = Annotated[Tensor, Field(Space.REAL), "directional response field"]
-W: TypeAlias = Annotated[
-    Tensor, V, "product of k blocks on the final axis (directional response field)"
-]
 
-
-class IBD(Realization[X, Z, Y, W]):
+class IBD(Method):
     """IBD.
 
     Project each cell onto the concept directions, then weight their means. The
@@ -40,6 +31,11 @@ class IBD(Realization[X, Z, Y, W]):
     Citation: <https://www.ecva.net/papers/eccv_2018/papers_ECCV/papers/Antonio_Torralba_Interpretable_Basis_Decomposition_ECCV_2018_paper.pdf>
     """
 
+    X = Space.IMAGE
+    Y = Space.LOGIT
+    Z = Field(Space.VECTOR)
+    Vi = Field(Space.REAL)
+
     extractor = Parameter(Callable)
     g = Parameter(GAP)
     bank = Parameter(AffineProbes)
@@ -49,6 +45,17 @@ class IBD(Realization[X, Z, Y, W]):
     pi = bank.probe
     phi = ProjectedTerms(weights)
     r_native = OnInputs(phi, lambda self, x: (self.representations(x),))
+
+    def __init__(
+        self, extractor: Callable, g: GAP, bank: AffineProbes, weights: Tensor
+    ):
+        super().__init__(
+            extractor=extractor,
+            g=g,
+            bank=bank,
+            weights=weights,
+            bound=dict(ell_attr=self.ell_attr),
+        )
 
     def validate_parameters(self):
         if len(self.weights) != self.bank.k:

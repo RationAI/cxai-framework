@@ -3,9 +3,9 @@
 from dataclasses import dataclass
 from math import isclose
 
-from cxai import explain
 from cxai.agents.verbalization import additive_reference
 from cxai_demos.datasets import text
+from cxai_demos.report import explain
 from cxai_demos.text_instances import extend_text_axbench, text_axbench
 from cxai_demos.word_choice import compare_words, direction_pair, paired_evidence
 

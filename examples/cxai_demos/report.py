@@ -1,10 +1,7 @@
-"""Evaluate the available explanations, sharing intermediate results for one input."""
+"""Collect the fields used by the demo and worked examples."""
 
-from ._cache import shared_computations
-
-
-class UndefinedLocalization(ValueError):
-    """The localization rule has no value on this input."""
+from cxai._cache import shared_computations
+from cxai.components.localization import UndefinedLocalization
 
 
 class Explanation(dict):
@@ -15,41 +12,32 @@ class Explanation(dict):
         self.undefined_maps = {}
 
 
-def explain(
-    method, x, *, allow_undefined_maps=False, concepts_only=False
-) -> Explanation:
+def explain(method, x, *, allow_undefined_maps=False) -> Explanation:
     """Collect all available explanations for one input, reusing intermediate values.
 
     Missing components produce no entry. If allow_undefined_maps is true, a
     localization undefined on this input is recorded in result.undefined_maps.
-    Set concepts_only to skip the prediction, reconstruction and recovery branches.
     """
     with shared_computations(method, x):
-        result = Explanation()
-        if not concepts_only:
-            result.update(z=method.latent(x), f=method.predict(x))
-        has_representation = method.E is not None or method.pi is not None
-        if has_representation:
-            result["C"] = method.representations(x)
-            if not concepts_only and method.D is not None:
-                result["reconstructed"] = method.reconstruct(x)
-                result["f_A"] = method.induced_predict(x)
-            if method.phi is not None:
-                result["phi"] = method.attributions(x)
-                if not concepts_only and method.rho is not None:
-                    result["recovered"] = method.recover_from_attributions(x)
-            if method.sigma_native is not None:
-                result["native_scores"] = method.native_scores(x)
-            if method.sigma is not None:
-                result["c"] = method.presences(x)
+        result = Explanation(z=method.latent(x), f=method.predict(x))
+        result["C"] = method.representations(x)
+        if method.D is not None:
+            result["reconstructed"] = method.reconstruct(x)
+            result["f_A"] = method.induced_predict(x)
+        if method.phi is not None:
+            result["phi"] = method.attributions(x)
+            if method.rho is not None:
+                result["recovered"] = method.recover_from_attributions(x)
+        if method.sigma_native is not None:
+            result["native_scores"] = method.native_scores(x)
+        if method.sigma is not None:
+            result["c"] = method.presences(x)
         original_r = method._original_r
         if original_r is not None:
             result["original_relevance"] = original_r(x)
         if method.r_native is not None:
             result["native_relevance"] = method.native_relevance(x)
-        if method.r is not None or (
-            "phi" in result and method.tau is not None and method.r_dec is None
-        ):
+        if method.has_relevance:
             result["r"] = method.relevances(x)
         if method.r_dec is not None:
             result["r_dec"] = method.r_dec(x)

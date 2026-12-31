@@ -13,22 +13,30 @@ from cxai.components.detectors import PooledHead, sum_products
 from cxai.components.dictionaries import is_affine_decoder, is_linear_decoder
 from cxai.components.model import ReferenceSum
 from cxai.components.rules import Minimum
+from cxai.framework import Method, Realization
+
+
+class Guarantee(Enum):
+    """Only a proved identity is true in a boolean check."""
+
+    GUARANTEED = "guaranteed"
+    UNKNOWN = "unknown"
+    UNAVAILABLE = "unavailable"
+
+    def __bool__(self):
+        return self is Guarantee.GUARANTEED
 
 
 class Rule(str, Enum):
-    """The implication used, or the remaining obstacle to recovery."""
+    """The structural identity that proves recovery."""
 
     __str__ = str.__str__
 
-    CONSERVED = "conserved"
     AFFINE = "affine"
     POOLED = "pooled"
     PAIRED = "paired"
     MINIMUM = "minimum"
     FACTORED = "factored"
-    TRANSFER = "transfer"
-    RESIDUAL = "residual"
-    UNKNOWN = "unknown"
 
 
 def is_affine_head(head):
@@ -42,10 +50,6 @@ def exact_pair(encoder, decoder):
         return decoder is identity
     source = owner(encoder, "encode")
     return issubclass(kind(source), ExactAutoencoder) and same(decoder, source.decode)
-
-
-def reconstructs(method):
-    return exact_pair(method.E, method.D)
 
 
 def _matches_reference(head, decoder, rho):
@@ -98,8 +102,45 @@ def recovery_rule(head, decoder, phi, rho):
     return None
 
 
-def guarantees(method, *, assuming=None):
-    """Sufficient structural certificates, assuming the component contracts."""
-    from cxai.review import assess
+def exact_reconstruction(method: type[Method] | Realization) -> Guarantee:
+    """Check whether D(E(z)) = z for every admissible latent state.
 
-    return assess(method).guarantees(assuming=assuming)
+    The encoder and decoder must be a matched pair. A fitted instance is
+    checked using its actual operations, including any replacements.
+    """
+    decoder = method.D
+    if decoder is None:
+        return Guarantee.UNAVAILABLE
+    if exact_pair(method.E, decoder):
+        return Guarantee.GUARANTEED
+    return Guarantee.UNKNOWN
+
+
+def exact_induced_recovery(method: type[Method] | Realization) -> Guarantee:
+    """Check whether ρ(Φ(v)) = g(D(v)) for every admissible representation.
+
+    Only the supplied attribution and recovery rules count. Possible
+    extensions and additional assumptions do not establish this identity.
+    """
+    g, d, phi, rho = method.g, method.D, method.phi, method.rho
+    if d is None or phi is None or rho is None:
+        return Guarantee.UNAVAILABLE
+    if recovery_rule(g, d, phi, rho) is not None:
+        return Guarantee.GUARANTEED
+    return Guarantee.UNKNOWN
+
+
+def exact_original_recovery(method: type[Method] | Realization) -> Guarantee:
+    """Check whether ρ(Φ(E(h(x)))) = f(x) for every admissible input.
+
+    Exact reconstruction and induced recovery suffice. Without a decoder,
+    the question still makes sense if Φ and ρ exist, but this proof cannot apply.
+    """
+    if method.phi is None or method.rho is None:
+        return Guarantee.UNAVAILABLE
+    if (
+        exact_reconstruction(method) is Guarantee.GUARANTEED
+        and exact_induced_recovery(method) is Guarantee.GUARANTEED
+    ):
+        return Guarantee.GUARANTEED
+    return Guarantee.UNKNOWN

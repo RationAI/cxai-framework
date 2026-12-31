@@ -2,7 +2,6 @@
 
 from collections.abc import Iterable
 from functools import cached_property
-from typing import Annotated, TypeAlias
 
 import torch
 from torch import Tensor
@@ -19,19 +18,11 @@ from cxai.components.vector import (
     positive_sensitivity,
     score_gradient,
 )
-from cxai.framework import Realization
+from cxai.framework import Method
 from cxai.spaces import Space
 
-X: TypeAlias = Annotated[
-    Tensor, Space.IMAGE, "image in the feature extractor’s input layout"
-]
-Z: TypeAlias = Annotated[Tensor, Space.VECTOR, "selected latent vector (d,)"]
-Y: TypeAlias = Annotated[Tensor, Space.LOGIT, "selected class logit, scalar ()"]
-V: TypeAlias = Annotated[Tensor, Space.REAL, "one signed separator distance, scalar ()"]
-W: TypeAlias = Annotated[Tensor, V, "k signed separator distances (k,)"]
 
-
-class TCAV(Realization[X, Z, Y, W]):
+class TCAV(Method):
     """TCAV.
 
     TCAV uses oriented unit normals and normalized intercepts.
@@ -44,6 +35,11 @@ class TCAV(Realization[X, Z, Y, W]):
 
     Citation: <https://proceedings.mlr.press/v80/kim18d.html>
     """
+
+    X = Space.IMAGE
+    Y = Space.LOGIT
+    Z = Space.VECTOR
+    Vi = Space.REAL
 
     h = Parameter(Layer)
     g = Parameter(Suffix)
@@ -61,6 +57,9 @@ class TCAV(Realization[X, Z, Y, W]):
         ),
     )
     r = OnInputs(positive_sensitivity, lambda self, x: (self.sensitivities(x),))
+
+    def __init__(self, h: Layer, g: Suffix, separators: AffineProbes):
+        super().__init__(h=h, g=g, separators=separators)
 
     @cached_property
     def state_shape(self):
@@ -96,12 +95,24 @@ class TCAV(Realization[X, Z, Y, W]):
         result.state_shape = tuple(shape)
         return result
 
-    def sensitivities(self, x: X) -> Tensor:
+    def sensitivities(self, x: Tensor) -> Tensor:
         return self.separators.directions @ score_gradient(self.g, self.latent(x))
 
-    def cohort_score(self, class_examples: Iterable[X]) -> Tensor:
+    def cohort_score(self, class_examples: Iterable[Tensor]) -> Tensor:
         """Fraction of positive directional tests over examples of the selected class."""
         tests = [self.relevances(x) for x in class_examples]
         if not tests:
             raise ValueError("TCAV needs a nonempty class sample")
         return torch.stack(tests).mean(0)
+
+    def fit_state(self):
+        return dict(
+            normals=self.separators.normals,
+            intercepts=self.separators.intercepts,
+            shape=self.state_shape,
+        )
+
+    @classmethod
+    def from_fit_state(cls, model, state):
+        bank = AffineProbes(state["normals"], state["intercepts"])
+        return cls.from_separators(model, bank, state["shape"])

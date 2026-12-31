@@ -1,36 +1,16 @@
 """DCR at the fitted inference decomposition."""
 
-from typing import Annotated, TypeAlias
-
-from torch import Tensor
-
 from cxai.components.channels import identity
 from cxai.components.definitions import Compose, Parameter
 from cxai.components.detectors import LastCoordinate, RuleGate
 from cxai.components.model import Layer
 from cxai.components.rules import Minimum
 from cxai.components.vector import Suffix
-from cxai.framework import Realization
+from cxai.framework import Method
 from cxai.spaces import Space
 
-X: TypeAlias = Annotated[Tensor, Space.IMAGE, "RGB image (height, width, 3)"]
-Z: TypeAlias = Annotated[
-    Tensor, Space.CONCEPTS, "embeddings and predicted truth degrees (m+1,k)"
-]
-Y: TypeAlias = Annotated[
-    Tensor, Space.UNIT_INTERVAL, "selected class truth degree in [0,1]"
-]
-V: TypeAlias = Annotated[
-    Tensor, Space.EMBEDDING_AND_TRUTH, "embedding followed by truth degree"
-]
-W: TypeAlias = Annotated[
-    Tensor,
-    V,
-    "product of k blocks on the final axis (embedding followed by truth degree)",
-]
 
-
-class DCR(Realization[X, Z, Y, W]):
+class DCR(Method):
     """DCR.
 
     DCR keeps each embedding and its predicted truth degree.
@@ -44,6 +24,11 @@ class DCR(Realization[X, Z, Y, W]):
     Citation: <https://proceedings.mlr.press/v202/barbiero23a.html>
     """
 
+    X = Space.IMAGE
+    Y = Space.UNIT_INTERVAL
+    Z = Space.CONCEPTS
+    Vi = Space.EMBEDDING_AND_TRUTH
+
     h = Parameter(Layer)
     k = Parameter(int)
     rule = Parameter(RuleGate)
@@ -54,3 +39,6 @@ class DCR(Realization[X, Z, Y, W]):
     phi = rule.literals
     rho = Minimum()
     g = Suffix(Compose(rho, phi))
+
+    def __init__(self, h: Layer, k: int, rule: RuleGate):
+        super().__init__(h=h, k=k, rule=rule)

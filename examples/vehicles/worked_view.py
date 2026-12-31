@@ -3,10 +3,9 @@
 import torch
 from cxai_demos.datasets.vehicles import CONCEPTS
 from cxai_demos.models.vehicles import CHANNEL_NAMES, PART_NAMES
+from cxai_demos.report import explain
 from IPython.display import Markdown, display
 from vehicle_view import map_panel, rgb
-
-from cxai import explain
 
 
 def show_tcav(m, x, label):

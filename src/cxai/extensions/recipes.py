@@ -12,7 +12,12 @@ from cxai.components.channels import sigmoid
 from cxai.components.definitions import OnInputs, kind, owner
 from cxai.components.detectors import norm_map
 from cxai.components.dictionaries import Subspaces
-from cxai.components.localization import ActivationFromLocalization, BlockDisplay
+from cxai.components.localization import (
+    ActivationFromLocalization,
+    BlockDisplay,
+    check_grid,
+    image_size,
+)
 from cxai.components.model import ReferenceSum, relevance_from_attribution
 from cxai.components.positions import replicate
 from cxai.components.rules import rational_presence, rescale_native
@@ -26,22 +31,44 @@ from cxai.components.spatial import (
 from cxai.components.vector import AffineProbes, ProbeReconstruction
 
 
+class Recipe:
+    """A change declares its outputs and checks the operands it needs."""
+
+    def check(self, method, *, modify=False):
+        outputs = self.outputs(method)
+        occupied = {name for name in outputs if getattr(method, name) is not None}
+        if occupied and not modify:
+            raise ValueError(
+                f"{sorted(occupied)} already specified. Use modify() to replace a component"
+            )
+        if modify and not occupied:
+            raise ValueError("no component to replace. Use extend() to add components")
+        if occupied - {"r", "sigma"}:
+            raise ValueError("only bounded activation and relevance can be replaced")
+
+    def applicable(self, method, *, modify=False):
+        """Check structural requirements. Fitting still validates numerical inputs."""
+        try:
+            self.check(method, modify=modify)
+        except ValueError:
+            return False
+        return True
+
+
 @dataclass(frozen=True)
-class FromLocalization:
+class FromLocalization(Recipe):
     """Read presence from a bounded display of a single block, on a fixed grid."""
 
     aggregate: Callable
     size: tuple[int, int] | None = None
 
     def outputs(self, scope):
-        ell = scope.binding("ell")
+        ell = scope.ell
         if self.size is not None:
             if not isinstance(ell, BlockDisplay) or ell.apply is not mask:
                 raise ValueError("only a relative image mask accepts a grid here")
             Mask(self.size)
-        elif not isinstance(
-            ell, (_BlockLocalization, FixedScaleNorm)
-        ) or scope.native_only("ell"):
+        elif not isinstance(ell, (_BlockLocalization, FixedScaleNorm)):
             raise ValueError("need a display of one block on a fixed grid")
         return dict(sigma=ActivationFromLocalization, alpha=self.aggregate)
 
@@ -58,7 +85,7 @@ class FromLocalization:
 
 
 @dataclass(frozen=True)
-class BlockMap:
+class BlockMap(Recipe):
     """Display one concept block as a bounded field."""
 
     display: Callable
@@ -72,6 +99,9 @@ class BlockMap:
 
 @dataclass(frozen=True)
 class _BlockLocalization(BlockDisplay):
+    def validate_input(self, method, x):
+        check_grid(method, x, self.apply)
+
     @property
     def display(self):
         return self.apply
@@ -98,7 +128,7 @@ class Mask:
 
 
 @dataclass(frozen=True)
-class FixedScaleNorm:
+class FixedScaleNorm(Recipe):
     """Bound each cell norm using a fixed positive scale and align to the input."""
 
     size: tuple[int, int]
@@ -111,7 +141,7 @@ class FixedScaleNorm:
             raise ValueError("expected a finite positive scale")
 
     def outputs(self, scope):
-        if not issubclass(kind(owner(scope.binding("pi"), "probe")), Subspaces):
+        if not issubclass(kind(owner(scope.E, "encode")), Subspaces):
             raise ValueError("a fixed norm display requires spatial subspace blocks")
         return dict(ell=self)
 
@@ -124,17 +154,15 @@ class FixedScaleNorm:
 
 
 @dataclass(frozen=True)
-class AffineAttribution:
+class AffineAttribution(Recipe):
     """Request exact affine block terms and the corresponding reference sum."""
 
     def outputs(self, scope):
         from cxai.evaluation.guarantees import is_affine_decoder, is_affine_head
 
-        if not is_affine_head(scope.binding("g")) or not is_affine_decoder(
-            scope.binding("D")
-        ):
+        if not is_affine_head(scope.g) or not is_affine_decoder(scope.D):
             raise ValueError("affine attribution requires an affine head and decoder")
-        return self.terms(scope.binding("g"), scope.binding("D"))
+        return self.terms(scope.g, scope.D)
 
     @staticmethod
     def terms(head, decoder):
@@ -153,15 +181,15 @@ class AffineAttribution:
 
 
 @dataclass(frozen=True)
-class RelevanceFromAttribution:
+class RelevanceFromAttribution(Recipe):
     """Apply a bounded readout to the joint attribution vector."""
 
     readout: Callable
 
     def outputs(self, scope):
-        if not scope.binding("phi"):
+        if not scope.phi:
             raise ValueError("relevance from attribution requires attribution terms")
-        if scope.binding("tau"):
+        if scope.tau:
             raise ValueError("the attribution already has a relevance readout")
         return dict(tau=self.readout, r=relevance_from_attribution)
 
@@ -175,23 +203,23 @@ class RelevanceFromAttribution:
         )
 
 
-class RescaleNativeActivation:
+class RescaleNativeActivation(Recipe):
     """Retain the native scalar and add its invertible arctangent rescaling."""
 
     def outputs(self, scope):
-        if not scope.native_only("sigma"):
+        if scope.sigma_native is None or scope.sigma is not None:
             raise ValueError("expected a native activation without a bounded readout")
-        return dict(sigma=partial(rescale_native, scope.binding("sigma_native")))
+        return dict(sigma=partial(rescale_native, scope.sigma_native))
 
     def bind(self, method):
         return dict(sigma=partial(rescale_native, method.sigma_native))
 
 
-class SigmoidActivation:
+class SigmoidActivation(Recipe):
     """Read each signed separator margin as a soft presence."""
 
     def outputs(self, scope):
-        if not issubclass(kind(owner(scope.binding("pi"), "probe")), AffineProbes):
+        if not issubclass(kind(owner(scope.pi, "probe")), AffineProbes):
             raise ValueError("expected signed separator margins")
         return dict(sigma=sigmoid)
 
@@ -200,13 +228,18 @@ class SigmoidActivation:
 
 
 @dataclass(frozen=True)
-class FitProbeDecoder:
+class FitProbeDecoder(Recipe):
     """Fit an affine decoder on calibration states using the existing separators."""
 
     states: torch.Tensor
 
+    @staticmethod
+    def supports(method):
+        """Check the probe family before choosing calibration data."""
+        return issubclass(kind(owner(method.pi, "probe")), AffineProbes)
+
     def outputs(self, scope):
-        if not issubclass(kind(owner(scope.binding("pi"), "probe")), AffineProbes):
+        if not self.supports(scope):
             raise ValueError("expected a bank of affine separators")
         return dict(D=ProbeReconstruction)
 
@@ -214,15 +247,17 @@ class FitProbeDecoder:
         probes = method.pi.__self__
         if self.states.ndim != 2 or self.states.shape[1] != probes.directions.shape[1]:
             raise ValueError("calibration states must match the latent dimension")
-        decoder = ProbeReconstruction.fit(probes, self.states)
-        return dict(E=decoder.encode, D=decoder.decode)
+        decoder = ProbeReconstruction.fit(
+            method.representations_from_state, self.states
+        )
+        return dict(D=decoder.decode)
 
 
-class PixelRelevance:
+class PixelRelevance(Recipe):
     """Distribute bounded relevance using the magnitudes of pixel contributions."""
 
     def outputs(self, scope):
-        if not (scope.binding("ell_attr") and scope.binding("tau")):
+        if not (scope.ell_attr and scope.tau):
             raise ValueError(
                 "pixel relevance needs an attribution map and a relevance readout"
             )
@@ -237,11 +272,11 @@ class PixelRelevance:
         )
 
 
-class CellContributions:
+class CellContributions(Recipe):
     """Distribute the signed terms of a pooled dictionary over input pixels."""
 
     def outputs(self, scope):
-        if not callable(getattr(scope.binding("phi"), "per_cell", None)):
+        if not callable(getattr(scope.phi, "per_cell", None)):
             raise ValueError("expected pooled per-cell dictionary contributions")
         return dict(ell_attr=transfer, alpha_attr=spatial_sum)
 
@@ -251,7 +286,7 @@ class CellContributions:
                 transfer,
                 lambda x: (
                     method.phi.per_cell(method.representations(x)),
-                    method.image_size(x),
+                    image_size(method, x),
                 ),
             ),
             alpha_attr=spatial_sum,

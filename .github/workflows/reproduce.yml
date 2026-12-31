@@ -15,5 +15,5 @@ jobs:
       - uses: astral-sh/setup-uv@v6
       - run: uv sync --frozen --extra test --no-dev --group docs
       - run: uv run --no-sync mkdocs build --strict
-      - run: uv run --no-sync python paper/build.py --check --verify
+      - run: uv run --no-sync python -m paper.build --check --verify
       - run: uv run --no-sync cxai-study --digits --methods ice mcd --ice-presence mean --check-maps --output build/check

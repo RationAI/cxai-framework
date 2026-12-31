@@ -1,4 +1,4 @@
-"""Semantic types used in method annotations alongside the tensor layout."""
+"""Semantic spaces declared by method classes, independent of tensor layout."""
 
 from dataclasses import dataclass
 from enum import Enum, auto

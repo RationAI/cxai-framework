@@ -11,14 +11,71 @@ from statistics import mean
 
 import torch
 
-from . import Scope, fit, guarantees, load_fit, save_fit
+from cxai.components.localization import image_size
+
+from . import Scope, load_fit, save_fit
 from ._cache import shared_computations
+from .components.attribution import AffineTerms
 from .components.definitions import OnInputs
-from .components.dictionaries import Subspaces
+from .components.dictionaries import PCA, SparseDictionary, Subspaces
+from .components.fitting import fit_pca, fit_sparse_autoencoder
 from .components.spatial import GAP
 from .components.vector import positive_sensitivity
-from .evaluation import localization_errors
+from .evaluation import (
+    Guarantee,
+    exact_induced_recovery,
+    exact_original_recovery,
+    exact_reconstruction,
+    localization_errors,
+)
 from .evaluation.metrics import _squared_distance
+from .extensions.recipes import AffineAttribution
+from .framework import Realization
+from .methods import CRAFT, ICE, MCD, TCAV, ResidualSAE
+
+
+class DictionaryBaseline(Realization):
+    """Study baseline with an affine head on a reconstructed state."""
+
+    def __init__(self, model, dictionary):
+        super().__init__(
+            model=model, autoencoder=dictionary, recipes=(AffineAttribution(),)
+        )
+
+    def fit_state(self):
+        return self.dictionary.state_dict()
+
+    @classmethod
+    def from_fit_state(cls, model, state):
+        return cls(model, cls.dictionary_type(**state))
+
+
+class PCABaseline(DictionaryBaseline):
+    dictionary_type = PCA
+
+    @classmethod
+    def fit(cls, model, inputs, *, k):
+        return cls(model, fit_pca(model.latent(inputs), k))
+
+
+class SparseBaseline(DictionaryBaseline):
+    dictionary_type = SparseDictionary
+
+    @classmethod
+    def fit(cls, model, inputs, *, k, **options):
+        return cls(model, fit_sparse_autoencoder(model.latent(inputs), k, **options))
+
+
+# Names in the study configuration. Library callers use the classes directly.
+STUDY_METHODS = {
+    "ice": ICE,
+    "mcd": MCD,
+    "craft": CRAFT,
+    "tcav": TCAV,
+    "residual-sae": ResidualSAE,
+    "pca": PCABaseline,
+    "sae": SparseBaseline,
+}
 
 
 def _scalar(value):
@@ -35,11 +92,16 @@ def measure(method, samples, *, predict, check_maps=False, tolerance=1e-4):
         raise ValueError("invalid absolute tolerance")
     rows = []
     seen = set()
-    certificates = guarantees(method)
+    certificates = dict(
+        exact_reconstruction=exact_reconstruction(method),
+        exact_induced_recovery=exact_induced_recovery(method),
+        exact_original_recovery=exact_original_recovery(method),
+    )
     # Ad hoc realizations and declared subclasses carry the same fitted operations.
     has_residual_term = (
         isinstance(getattr(method, "dictionary", None), Subspaces)
-        and certificates["rule"] == "affine"
+        and isinstance(method.phi, AffineTerms)
+        and certificates["exact_induced_recovery"] is Guarantee.GUARANTEED
     )
     tests_sensitivity = (
         isinstance(method.r, OnInputs) and method.r.apply is positive_sensitivity
@@ -126,7 +188,7 @@ def measure(method, samples, *, predict, check_maps=False, tolerance=1e-4):
     deviations = {
         name: max(row[k] for row in rows)
         for name, k in checks.items()
-        if certificates[name] == "guaranteed"
+        if certificates[name] is Guarantee.GUARANTEED
     }
     deviations.update(
         {k: max(row[k] for row in rows) for k in rows[0] if k.endswith("_excess")}
@@ -144,7 +206,7 @@ def measure(method, samples, *, predict, check_maps=False, tolerance=1e-4):
             for k in rows[0]
             if k.endswith("_bound")
         },
-        guarantees=certificates,
+        guarantees={name: status.value for name, status in certificates.items()},
         max_deviation=deviations,
         map_max_abs=maps,
         positive_fractions=fractions,
@@ -211,7 +273,7 @@ def run_study(
         not crops or set(crops) & (set(test) | set(calibration or {}))
     ):
         raise ValueError("supply CRAFT crops from the training set only")
-    if set(recipes) - {"craft", "ice", "mcd", "pca", "sae", "tcav", "residual-sae"}:
+    if set(recipes) - STUDY_METHODS.keys():
         raise ValueError("unknown or incompatible study recipe")
     if "tcav" in recipes and (annotations is None or set(annotations) != set(train)):
         raise ValueError("TCAV needs one annotation per training ID")
@@ -261,18 +323,18 @@ def run_study(
         if name in {"ice", "mcd", "craft", "sae", "residual-sae"}:
             params.setdefault("seed", seed)
         if reuse is None:
-            method = fit(
-                name, model, (crops if name == "craft" else train).values(), **params
+            method = STUDY_METHODS[name].fit(
+                model, (crops if name == "craft" else train).values(), **params
             )
         else:
             with torch.no_grad():
                 device = model.h(test[next(iter(test))]).device
             method = load_fit(
+                STUDY_METHODS[name],
                 Path(reuse) / (name + ".pt"),
                 model,
                 scope=scope,
                 device=device,
-                expected=name,
             )
         save_fit(method, out / (name + ".pt"), scope=scope)
         if name == "ice" and ice_presence:
@@ -282,7 +344,7 @@ def run_study(
             if ice_presence == "native":
                 method = method.extend(RescaleNativeActivation())
             else:
-                size = tuple(method.image_size(next(iter(train.values()))))
+                size = tuple(image_size(method, next(iter(train.values()))))
                 read = spatial_mean if ice_presence == "mean" else spatial_max
                 method = method.extend(FromLocalization(read, size))
         result, rows = measure(

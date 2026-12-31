@@ -4,11 +4,11 @@ from math import fsum, isclose
 
 import torch
 
-from cxai import explain
-from cxai.methods.axbench import AxBenchDiM
 from cxai.agents.verbalization import additive_reference
+from cxai.methods.axbench import AxBenchDiM
 from cxai_demos.datasets import text
 from cxai_demos.models import text as predictor
+from cxai_demos.report import explain
 from cxai_demos.text_instances import extend_text_axbench
 
 READER = (

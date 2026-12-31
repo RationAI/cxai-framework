@@ -1,9 +1,6 @@
 """CBMZero at the fitted inference decomposition."""
 
 from collections.abc import Callable
-from typing import Annotated, TypeAlias
-
-from torch import Tensor
 
 from cxai.components.attribution import AffineSum, AffineTerms
 from cxai.components.channels import AffineHead
@@ -13,21 +10,11 @@ from cxai.components.dictionaries import (
 )
 from cxai.components.model import Layer
 from cxai.components.positions import identity_readout
-from cxai.framework import Realization
+from cxai.framework import Method
 from cxai.spaces import Space
 
-X: TypeAlias = Annotated[Tensor, Space.IMAGE, "RGB image (height, width, 3)"]
-Z: TypeAlias = Annotated[Tensor, Space.VECTOR, "original feature vector"]
-Y: TypeAlias = Annotated[
-    Tensor, Space.CENTERED_LOGIT, "selected logit minus mean logit"
-]
-V: TypeAlias = Annotated[Tensor, Space.REAL, "one affine concept coordinate"]
-W: TypeAlias = Annotated[
-    Tensor, V, "product of k blocks on the final axis (one affine concept coordinate)"
-]
 
-
-class CBMZero(Realization[X, Z, Y, W]):
+class CBMZero(Method):
     """CBM-zero.
 
     Center the selected logit across classes. A full-column-rank affine encoder
@@ -38,6 +25,11 @@ class CBMZero(Realization[X, Z, Y, W]):
 
     Citation: <https://proceedings.mlr.press/v280/wang25b.html>
     """
+
+    X = Space.IMAGE
+    Y = Space.CENTERED_LOGIT
+    Z = Space.VECTOR
+    Vi = Space.REAL
 
     extractor = Parameter(Callable)
     encoder = Parameter(LeftInverse)
@@ -50,6 +42,9 @@ class CBMZero(Realization[X, Z, Y, W]):
     phi = AffineTerms(g, D)
     rho = AffineSum(g, D)
     r_native = OnInputs(phi, lambda self, x: (self.representations(x),))
+
+    def __init__(self, extractor: Callable, encoder: LeftInverse, g: AffineHead):
+        super().__init__(extractor=extractor, encoder=encoder, g=g)
 
     @classmethod
     def from_classifier(cls, h, encoder, class_weights, class_bias, y):

@@ -2,7 +2,6 @@
 
 from collections.abc import Callable
 from functools import cached_property
-from typing import Annotated, TypeAlias, TypeVar
 
 from torch import Tensor
 
@@ -11,22 +10,11 @@ from cxai.components.definitions import Parameter
 from cxai.components.model import Layer
 from cxai.components.positions import identity_readout
 from cxai.components.vector import Suffix
-from cxai.framework import Realization
+from cxai.framework import Method
 from cxai.spaces import Space
 
-PointedGraph = TypeVar("PointedGraph")
-X: TypeAlias = Annotated[PointedGraph, Space.GRAPH, "graph with a designated node"]
-Z: TypeAlias = Annotated[
-    Tensor, Space.VECTOR, "final state of the designated node (d,)"
-]
-Y: TypeAlias = Annotated[Tensor, Space.LOGIT, "selected node-class logit, scalar ()"]
-V: TypeAlias = Annotated[
-    Tensor, Space.BINARY, "binary membership in one cluster, scalar ()"
-]
-W: TypeAlias = Annotated[Tensor, V, "one-hot cluster membership (k,)"]
 
-
-class GCExplainer(Realization[X, Z, Y, W]):
+class GCExplainer(Method):
     """GCExplainer.
 
     Explain a selected node score through membership in the nearest cluster of node
@@ -37,11 +25,21 @@ class GCExplainer(Realization[X, Z, Y, W]):
     Citation: <https://arxiv.org/abs/2107.11889>
     """
 
+    X = Space.GRAPH
+    Y = Space.LOGIT
+    Z = Space.VECTOR
+    Vi = Space.BINARY
+
     extractor = Parameter(Callable)
     head = Parameter(Callable)
     centres = Parameter(Tensor)
     h = Layer(extractor)
     g = Suffix(head)
+
+    def __init__(self, extractor: Callable, head: Callable, centres: Tensor):
+        super().__init__(
+            extractor=extractor, head=head, centres=centres, bound=dict(pi=self.pi)
+        )
 
     @cached_property
     def membership(self):

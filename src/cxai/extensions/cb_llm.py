@@ -34,7 +34,6 @@ def extend_cb_llm(method: GenerativeCBLLM, *, reference: Tensor):
     )
     method._install(
         dict(
-            E=decoder.encode,
             D=decoder.decode,
             sigma=sigmoid,
             ell=bounded_token_localizator(method.native_maps),

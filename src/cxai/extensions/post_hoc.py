@@ -34,17 +34,14 @@ from .compositions import (
 
 
 def fit_probe_decoder(method, states):
-    def encode(z):
-        return torch.stack([method.pi(z, i) for i in range(method.k)], -1)
-
-    return ProbeReconstruction.fit(encode, states)
+    return ProbeReconstruction.fit(method.representations_from_state, states)
 
 
 @extension
 def extend_vector_probe(method, states, replacement):
     fit = fit_probe_decoder(method, states)
     phi = IntegratedGradients(lambda w: method.g(fit.decode(w)))
-    extras = dict(E=fit.encode, D=fit.decode)
+    extras = dict(D=fit.decode)
     if method.sigma is None:
         extras.update(sigma=sigmoid)
 
@@ -76,7 +73,7 @@ def extend_spatial_probes(
 ):
     """Fit shared cellwise LS and use the exact same mask to define each activation."""
     fit = fit_probe_decoder(method, states)
-    extras = dict(E=fit.encode, D=fit.decode, alpha=spatial_max)
+    extras = dict(D=fit.decode, alpha=spatial_max)
     if directional:
 
         def display(v, i):
@@ -129,7 +126,6 @@ def extend_spatial_dictionary(
             ),
             E=dictionary.encode,
             D=dictionary.decode,
-            pi=dictionary.probe,
         )
 
         def score(w):
@@ -190,7 +186,7 @@ def extend_spatial_dictionary(
     extras.update(relevance(method, phi, dims=(0, 1)))
     method._install(
         extras,
-        alternatives=("model", "pi", "E", "D", "ell_attr")
+        alternatives=("model", "E", "D", "ell_attr")
         if kind == "face"
         else ("ell_attr",),
     )
@@ -259,14 +255,10 @@ def extend_token_dictionary(
     extras = {}
     if auxiliary is not None:
 
-        def encode(z):
-            return dictionary.encode(z[0])
-
         def decode(w):
             return dictionary.decode(w), auxiliary(w)
 
         extras.update(
-            E=encode,
             D=decode,
         )
     else:

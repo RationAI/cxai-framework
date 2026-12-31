@@ -9,10 +9,16 @@ import re
 from pathlib import Path
 
 import pytest
+from cxai_demos.components import Component, inventory, overview
 from cxai_demos.index import VARIANTS
 
-from cxai import evaluate, guarantees, specification
-from cxai.review import Component
+from cxai import (
+    Guarantee,
+    evaluate,
+    exact_induced_recovery,
+    exact_original_recovery,
+    exact_reconstruction,
+)
 from paper.notation import KEY, LABELS, family, symbol, title
 
 with Path(__file__).with_name("data").joinpath("coding.csv").open(newline="") as file:
@@ -21,17 +27,18 @@ with Path(__file__).with_name("data").joinpath("coding.csv").open(newline="") as
 
 def test_coding_is_exhaustive():
     assert len(VARIANTS) == len(RECORDS) == 39
-    assert {title(specification(case.id)) for case in VARIANTS} == RECORDS.keys()
+    assert {title(overview(case.id)) for case in VARIANTS} == RECORDS.keys()
 
 
 @pytest.mark.parametrize("case", VARIANTS, ids=lambda case: case.id)
 def test_coded_components(case):
-    row = RECORDS[title(specification(case.id))]
-    spec = specification(case.id)
+    row = RECORDS[title(overview(case.id))]
+    spec = overview(case.id)
     assert row["family"] == family(spec)
     method = case.make()
-    spec.check_inventory(method)
-    inv = method.inventory()
+    for slot in inventory(method):
+        assert spec.operation(slot) == overview(method).operation(slot), slot
+    inv = inventory(method)
     for slot, column in (
         ("h", "h"),
         ("g", "g"),
@@ -49,9 +56,7 @@ def test_coded_components(case):
     ):
         expected = row[column].replace("+", "")
         entries = [inv[key] for key in (slot + "_native", slot) if inv.get(key)]
-        codes = [
-            symbol(Component(e.operation, e.native_scale), spec, slot) for e in entries
-        ]
+        codes = [symbol(Component(e.operation, e.native), spec, slot) for e in entries]
         if slot == "r" and any(c.absolute for c in codes):
             assert (method.native_relevance(case.sample()) >= 0).all()
         actual = "/".join(c.code() for c in codes) or "-"
@@ -89,24 +94,21 @@ def tables():
 
 
 def test_exported_methods(tables):
-    for group in ("components", "checks"):
-        ids = [
-            key
-            for name, body in tables.items()
-            if name.startswith(group + "-")
-            for key in re.findall(r"^\\instantiationref\{([^}]+)\}", body, re.M)
-        ]
+    for name, pattern in [
+        ("components", r"^\\hypertarget\{inst-([^}]+)\}"),
+        ("checks", r"^\\instantiationref\{([^}]+)\}"),
+    ]:
+        ids = re.findall(pattern, tables[name], re.M)
         assert sorted(ids) == sorted(case.id for case in VARIANTS)
 
 
 @pytest.mark.parametrize("case", VARIANTS, ids=lambda case: case.id)
 def test_exported_components(tables, case):
-    record = RECORDS[title(specification(case.id))]
-    body = tables["components-" + record["family"]]
+    body = tables["components"]
     row = next(
         line
         for line in body.splitlines()
-        if line.startswith(r"\instantiationref{" + case.id + "}")
+        if line.startswith(r"\hypertarget{inst-" + case.id + "}")
     )
     cells = row.removesuffix(r"\\").split(" & ")
     slots = [
@@ -118,12 +120,11 @@ def test_exported_components(tables, case):
         ("phi", "rho", "tau"),
         ("ell", "alpha"),
     ]
-    if record["family"].startswith("P"):
-        slots.append(("ell_attr", "alpha_attr"))
-    inv = case.make().inventory()
+    slots.append(("ell_attr", "alpha_attr"))
+    inv = inventory(case.make())
     for cell, group in zip([*cells[4:6], *cells[7:]], slots, strict=True):
         entries = [inv[k] for k in group if inv.get(k)]
-        assert cell.count(r"\ddagger") == sum(e.native_scale for e in entries)
+        assert cell.count(r"\ddagger") == sum(e.native for e in entries)
         if not entries:
             assert cell == r"\textemdash"
         else:
@@ -143,20 +144,19 @@ def test_guarantees_and_transfer(case):
     from cxai.extensions.recipes import AffineAttribution
 
     method = case.make()
-    row = RECORDS[title(specification(case.id))]
-    results = guarantees(method)
-    assert (results["exact_reconstruction"] == "guaranteed") == (
+    row = RECORDS[title(overview(case.id))]
+    assert (exact_reconstruction(method) is Guarantee.GUARANTEED) == (
         row["exactState"] == "y"
     )
-    assert (results["exact_induced_recovery"] == "guaranteed") == (
+    assert (exact_induced_recovery(method) is Guarantee.GUARANTEED) == (
         row["exactScore"] == "y"
     )
     if row["exactScore"] == "T":
         method = method.extend(AffineAttribution())
-        assert guarantees(method)["exact_induced_recovery"] == "guaranteed"
+        assert exact_induced_recovery(method) is Guarantee.GUARANTEED
     errors = evaluate(method, [case.sample()])
     if row["exactScore"] in {"y", "T"}:
         assert errors["ARE_f_A"] < 1e-7
         assert errors["ARE_f"] == pytest.approx(errors["FE"], abs=1e-7)
-        original = guarantees(method)["exact_original_recovery"]
-        assert (original == "guaranteed") == (row["exactState"] == "y")
+        original = exact_original_recovery(method)
+        assert (original is Guarantee.GUARANTEED) == (row["exactState"] == "y")

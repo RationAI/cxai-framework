@@ -8,7 +8,7 @@ import numpy as np
 from IPython.display import HTML, display
 from PIL import Image, ImageDraw
 
-from cxai.inventory import compare_components
+from cxai_demos.components import compare_components
 from cxai_demos.datasets import graphs, text, vehicles
 from cxai_demos.models.vehicles import spatial_parts
 from cxai_demos.review import concept_names, run_pair, score_name, target_choices
@@ -168,7 +168,7 @@ def _show_inventory(case, original, extended, expand):
         if not item:
             return "—"
         label = escape(item.implementation.__qualname__)
-        if item.native_scale:
+        if item.native:
             label += " (native)"
         return label
 

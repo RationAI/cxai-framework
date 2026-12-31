@@ -106,8 +106,8 @@ def test_distinct_photo_references_are_named_independently():
 
 def test_vehicle_mcd_keeps_the_basket_that_ice_discards():
     from cxai_demos.image_review import mcd
+    from cxai_demos.report import explain
     from cxai_demos.review_extensions import extended
-    from cxai import explain
 
     for target in (0, 1):
         ice = vehicle_ice(target)
@@ -144,7 +144,8 @@ def test_six_crop_consensus_does_not_invent_a_color_shape_pair():
 def test_representative_crops_match_the_recorded_independent_calls():
     import json
     from pathlib import Path
-    from cxai_demos.visual_naming import shape_consensus, photo_observations
+
+    from cxai_demos.visual_naming import photo_observations, shape_consensus
 
     file = Path(__file__).resolve().parents[1] / "examples/web/representatives.json"
     runs = json.loads(file.read_text())

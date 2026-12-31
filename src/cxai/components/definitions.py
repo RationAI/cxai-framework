@@ -3,8 +3,7 @@
 from collections.abc import Callable
 from dataclasses import dataclass
 from functools import partial
-from inspect import Parameter as Argument
-from inspect import getattr_static, isfunction, ismethod
+from inspect import isfunction, ismethod
 
 
 @dataclass(frozen=True)
@@ -47,7 +46,6 @@ class Parameter:
     """One typed constructor argument, shared wherever the declaration uses it."""
 
     kind: type
-    default: object = Argument.empty
 
     def __getattr__(self, name):
         if name.startswith("_"):
@@ -61,40 +59,6 @@ class Attribute:
 
     owner: Parameter
     name: str
-
-
-def implementation(op):
-    """Return the function or class behind a declaration or a fitted component."""
-    from .localization import Aggregate, BlockDisplay
-
-    if isinstance(op, Aggregate):
-        return implementation(op.apply)
-    if isinstance(op, BlockDisplay):
-        from .channels import identity
-
-        if op.apply is identity:
-            return BlockDisplay
-        return implementation(op.apply)
-    if isinstance(op, Parameter):
-        return op.kind
-    if isinstance(op, Attribute):
-        owner = op.owner.kind
-        if op.name in ("encode", "decode", "probe") and not isinstance(
-            getattr_static(owner, op.name), staticmethod
-        ):
-            return owner
-        return getattr(owner, op.name)
-    if isinstance(op, partial):
-        return implementation(op.func)
-    if isinstance(op, Compose):
-        return implementation(op.outer)
-    if isinstance(op, OnInputs):
-        return implementation(op.apply)
-    if ismethod(op):
-        if op.__name__ in ("encode", "decode", "probe"):
-            return type(op.__self__)
-        return op.__func__
-    return op if isinstance(op, type) or isfunction(op) else type(op)
 
 
 def kind(op):
@@ -122,3 +86,59 @@ def owner(op, member):
     if ismethod(op) and same(op, getattr(op.__self__, member, None)):
         return op.__self__
     return None
+
+
+def bind_components(method, cls, values, callbacks):
+    """Bind the parameters in a class's component expressions, preserving sharing."""
+    from dataclasses import fields, is_dataclass, replace
+
+    from ..framework import COMPONENTS
+    from .localization import BlockDisplay
+
+    bound = {}
+
+    def resolve(op):
+        if isinstance(op, Parameter):
+            return values[op]
+        if isinstance(op, Attribute):
+            if op in values:
+                return values[op]
+            values[op] = getattr(values[op.owner], op.name)
+            return values[op]
+        if isinstance(op, Compose) and op.inner is cls.h:
+            return Compose(resolve(op.outer), method.latent)
+        if isinstance(op, partial):
+            if id(op) not in bound:
+                bound[id(op)] = partial(
+                    op.func,
+                    *(resolve(a) for a in op.args),
+                    **{key: resolve(v) for key, v in op.keywords.items()},
+                )
+            return bound[id(op)]
+        if isinstance(op, OnInputs):
+            return type(op)(resolve(op.apply), partial(op.arguments, method))
+        if is_dataclass(op) and not isinstance(op, type):
+            # Bind shared operations once, including phi reused as native relevance.
+            key = id(op)
+            if key not in bound:
+                args = {
+                    f.name: resolve(getattr(op, f.name)) for f in fields(op) if f.init
+                }
+                if isinstance(op, BlockDisplay):
+                    args["method"] = method
+                bound[key] = replace(op, **args)
+            return bound[key]
+        return op
+
+    result = {}
+    for name in (*COMPONENTS, "k"):
+        if name not in vars(cls):
+            continue
+        op = getattr(cls, name)
+        if name in callbacks:
+            result[name] = callbacks[name]
+        elif name == "k" and isfunction(op):
+            result[name] = method.k()
+        else:
+            result[name] = resolve(op)
+    return result

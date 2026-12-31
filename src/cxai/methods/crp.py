@@ -2,9 +2,6 @@
 
 from collections.abc import Callable
 from numbers import Real
-from typing import Annotated, TypeAlias
-
-from torch import Tensor
 
 from cxai.components.channels import (
     ChannelAttribution,
@@ -18,19 +15,11 @@ from cxai.components.localization import Aggregate
 from cxai.components.model import Layer, ReferenceSum
 from cxai.components.spatial import spatial_sum
 from cxai.components.vector import Suffix
-from cxai.framework import Realization
+from cxai.framework import Method
 from cxai.spaces import Field, Space
 
-X: TypeAlias = Annotated[Tensor, Space.IMAGE, "RGB image (height, width, 3)"]
-Z: TypeAlias = Annotated[
-    Tensor, Space.CONCEPTS, "selected layer with k channels (H, W, k)"
-]
-Y: TypeAlias = Annotated[Tensor, Space.LOGIT, "selected class logit, scalar ()"]
-V: TypeAlias = Annotated[Tensor, Field(Space.REAL), "one channel field (H, W)"]
-W: TypeAlias = Annotated[Tensor, V, "all channel fields (H, W, k)"]
 
-
-class CRP(Realization[X, Z, Y, W]):
+class CRP(Method):
     """CRP.
 
     Condition propagation on each channel. The layer rule propagates the selected
@@ -42,14 +31,37 @@ class CRP(Realization[X, Z, Y, W]):
     Citation: <https://doi.org/10.1038/s42256-023-00711-8>
     """
 
+    X = Space.IMAGE
+    Y = Space.LOGIT
+    Z = Space.CONCEPTS
+    Vi = Field(Space.REAL)
+
     extractor = Parameter(Callable)
     head = Parameter(Callable)
     channels = Parameter(int)
     to_layer = Parameter(Callable)
     to_input = Parameter(Callable)
-    reference = Parameter(Real, default=0.0)
+    reference = Parameter(Real)
     h = Layer(extractor)
     g = Suffix(head)
+
+    def __init__(
+        self,
+        extractor: Callable,
+        head: Callable,
+        channels: int,
+        to_layer: Callable,
+        to_input: Callable,
+        reference: Real = 0.0,
+    ):
+        super().__init__(
+            extractor=extractor,
+            head=head,
+            channels=channels,
+            to_layer=to_layer,
+            to_input=to_input,
+            reference=reference,
+        )
 
     def k(self):
         return self.channels

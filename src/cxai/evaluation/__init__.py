@@ -1,9 +1,13 @@
 """Structural guarantees and empirical errors are reported separately."""
 
-from .validation import heldout_recovery, localization_errors
-
-from .guarantees import guarantees
+from .guarantees import (
+    Guarantee,
+    exact_induced_recovery,
+    exact_original_recovery,
+    exact_reconstruction,
+)
 from .metrics import attribution_recovery_error, completeness, evaluate
+from .validation import heldout_recovery, localization_errors
 
 __all__ = [
     "heldout_recovery",
@@ -11,5 +15,8 @@ __all__ = [
     "attribution_recovery_error",
     "completeness",
     "evaluate",
-    "guarantees",
+    "Guarantee",
+    "exact_reconstruction",
+    "exact_induced_recovery",
+    "exact_original_recovery",
 ]

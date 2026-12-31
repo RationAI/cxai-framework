@@ -10,7 +10,6 @@ from cxai import (
     Scope,
     decompose,
     evaluate,
-    fit,
     heldout_recovery,
     load_fit,
     localization_errors,
@@ -24,7 +23,8 @@ from cxai.extensions.recipes import (
     PixelRelevance,
     RelevanceFromAttribution,
 )
-from cxai.study import measure, run_study
+from cxai.methods import CRAFT, ICE, ResidualSAE
+from cxai.study import PCABaseline, measure, run_study
 
 
 @pytest.fixture
@@ -81,7 +81,9 @@ def test_image_experiment_and_reload(study, tmp_path):
         results["ice"]["rmse"]["ARE_f"]
         <= results["ice"]["bounds"]["ARE_f_bound"] + 1e-5
     )
-    craft = load_fit(tmp_path / "a" / "craft.pt", study["model"], scope=study["scope"])
+    craft = load_fit(
+        CRAFT, tmp_path / "a" / "craft.pt", study["model"], scope=study["scope"]
+    )
     x = next(iter(study["test"].values()))
     assert craft.concept_localizations(x).shape == (5, 4, 2)
     assert results["mcd"]["rmse"]["ARE_f"] < 1e-5
@@ -99,7 +101,7 @@ def test_image_experiment_and_reload(study, tmp_path):
 
 def test_native_activation_and_map_extension(study, tmp_path):
     model = study["model"]
-    m = fit("ice", model, study["train"].values(), k=2)
+    m = ICE.fit(model, study["train"].values(), k=2)
     xs = study["test"].values()
     with pytest.raises(ValueError, match="bounded"):
         heldout_recovery(m, study["calibration"].values(), xs)
@@ -130,13 +132,13 @@ def test_native_activation_and_map_extension(study, tmp_path):
 
 def test_invalid_scope_and_split(study, tmp_path):
     model = study["model"]
-    m = fit("pca", model, study["train"].values(), k=2)
+    m = PCABaseline.fit(model, study["train"].values(), k=2)
     path = tmp_path / "pca.pt"
     save_fit(m, path, scope=study["scope"])
     with pytest.raises(ValueError, match="mismatch"):
-        load_fit(path, model, scope=Scope("model", "features", "0"))
+        load_fit(PCABaseline, path, model, scope=Scope("model", "features", "0"))
     with pytest.raises(ValueError, match="expected"):
-        load_fit(path, model, scope=study["scope"], expected="ice")
+        load_fit(ICE, path, model, scope=study["scope"])
     with pytest.raises(ValueError, match="differs"):
         measure(m, study["test"].items(), predict=lambda x: m.predict(x) + 1)
     with pytest.raises(ValueError, match="disjoint"):
@@ -154,9 +156,9 @@ def test_variable_prefixes(tmp_path):
         inputs = [torch.randn(n, 4) for n in (1, 3, 7, 5)]
     model = token_model(lambda x: x, head, target=2)
     scope = Scope("text", "final", "2")
-    m = fit("residual-sae", model, inputs[:3], k=5, steps=4)
+    m = ResidualSAE.fit(model, inputs[:3], k=5, steps=4)
     save_fit(m, tmp_path / "sae.pt", scope=scope)
-    replay = load_fit(tmp_path / "sae.pt", model, scope=scope)
+    replay = load_fit(ResidualSAE, tmp_path / "sae.pt", model, scope=scope)
     assert evaluate(replay, inputs) == evaluate(m, inputs)
     assert replay.native_maps(inputs[-1]).shape == (5, 5)
     result, _ = measure(

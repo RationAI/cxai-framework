@@ -2,7 +2,9 @@ import math
 
 import pytest
 import torch
+from cxai_demos.components import inventory
 from cxai_demos.datasets.vehicles import DTYPE, dataset
+from cxai_demos.report import explain
 from cxai_demos.vehicle_figure import (
     FIGURE,
     FIGURE_MODEL,
@@ -11,7 +13,6 @@ from cxai_demos.vehicle_figure import (
 )
 from cxai_demos.vehicle_instances import extend_vehicle_ice, vehicle_ice
 
-from cxai import explain
 from cxai.components import Layer
 from cxai.components.spatial import (
     GAP,
@@ -90,7 +91,7 @@ def test_ice_and_extension(y, alpha):
         same(result["f"], FIGURE_MODEL(x)[y])
         same(result["f_A"], FIGURE.induced_predict(x)[y])
         for i in range(3):
-            assert ice.sigma(ice.pi(result["z"], i), i) == pytest.approx(
+            assert ice.sigma(ice.E_i(result["z"], i), i) == pytest.approx(
                 ice.alpha(ice.ell(x, i))
             )
             same(result["c"][i], ice.alpha(original["concept_maps"][..., i]))
@@ -110,7 +111,7 @@ def test_ice_and_extension(y, alpha):
 def test_extensions_share_the_published_fit():
     original = vehicle_ice(0)
     x = dataset()["x3"]
-    published = original.inventory()
+    published = inventory(original)
     before = explain(original, x)
     added = {slot for slot, entry in published.items() if entry is None}
     assert added == {
@@ -125,8 +126,8 @@ def test_extensions_share_the_published_fit():
         ice = extend_vehicle_ice(original, alpha=aggregate)
         assert ice.dictionary is original.dictionary
         assert all(callable(getattr(ice, slot)) for slot in added)
-        assert ice.inventory()["alpha"].implementation is aggregate
-        assert original.inventory()["sigma"].native_scale
+        assert inventory(ice)["alpha"].implementation is aggregate
+        assert inventory(original)["sigma"].native
         after = explain(ice, x)
         assert after.keys() - before.keys() == {
             "c",
@@ -135,19 +136,19 @@ def test_extensions_share_the_published_fit():
             "relevance_maps",
         }
         assert all(getattr(original, slot) is None for slot in added)
-        assert original.inventory() == published
+        assert inventory(original) == published
         restored = explain(original, x)
         assert restored.keys() == before.keys()
         for key in before:
             same(restored[key], before[key])
 
 
-def test_catalogue_definitions_follow_the_selected_operations():
+def test_display_uses_the_single_fitted_encoder():
     ice = vehicle_ice(0)
-    slots = ice.inventory()
+    slots = inventory(ice)
     nmf = ice.E.__self__
     for slot, method in (
-        ("pi", nmf.probe),
+        ("pi", nmf.encode),
         ("E", nmf.encode),
         ("D", nmf.decode),
     ):
@@ -157,7 +158,7 @@ def test_catalogue_definitions_follow_the_selected_operations():
 
     for aggregate in (spatial_max, spatial_mean):
         extended = extend_vehicle_ice(ice, alpha=aggregate)
-        entry = extended.inventory()["alpha"]
+        entry = inventory(extended)["alpha"]
         assert entry.operation is extended.alpha is aggregate
         assert entry.implementation is aggregate
 
@@ -174,7 +175,7 @@ def test_callable_aggregator_updates_activation_atomically():
     ice = extend_vehicle_ice(original, alpha=coverage_squared)
     for i, presence in enumerate(ice.presences(x)):
         same(presence, coverage_squared(ice.ell(x, i)))
-    assert ice.inventory()["alpha"].operation is coverage_squared
+    assert inventory(ice)["alpha"].operation is coverage_squared
     assert original_sigma.aggregate is spatial_max
     with pytest.raises(TypeError, match="callable"):
         extend_vehicle_ice(original, alpha="MEAN")
@@ -222,7 +223,7 @@ def test_inventory_operations_reproduce_explanation():
     x = dataset()["x3"]
     ice = vehicle_ice(0)
     ice = extend_vehicle_ice(ice)
-    slots = ice.inventory()
+    slots = inventory(ice)
     op = {key: entry.operation for key, entry in slots.items()}
     row = explain(ice, x)
     z = op["h"](x)
@@ -230,7 +231,7 @@ def test_inventory_operations_reproduce_explanation():
     same(op["g"](op["D"](w)), row["f_A"])
     same(op["tau"](op["phi"](w)), op["r"](x))
     for i in range(3):
-        assert op["sigma"](op["pi"](z, i), i) == op["alpha"](op["ell"](x, i))
+        assert op["sigma"](ice.E_i(z, i), i) == op["alpha"](op["ell"](x, i))
     same(op["alpha_attr"](op["ell_attr"](x)), op["phi"](w))
     same(op["alpha_rel"](op["ell_rel"](x)), op["r"](x))
 
@@ -282,7 +283,7 @@ def test_configured_ice_and_shared_operations():
     with pytest.raises(ValueError, match="native_relevance"):
         method.relevances(x)
 
-    before = method.inventory()
+    before = inventory(method)
     original = method
     method = extend_vehicle_ice(original)
     explanation = explain(method, x)
@@ -303,7 +304,7 @@ def test_configured_ice_and_shared_operations():
     same(method.recover_from_attributions(x), explanation["f_A"])
     with pytest.raises(ValueError, match="fixed localization grid"):
         method.presences(x[:36])
-    assert original.inventory() == before
+    assert inventory(original) == before
     with pytest.raises(ValueError, match="feature channels"):
         ICE(Layer(extract), template.g, dictionary=NMF(torch.eye(2, dtype=DTYPE)))
 

@@ -10,9 +10,14 @@ import torch
 from threadpoolctl import threadpool_limits
 from torch import nn
 
-from cxai import Realization, evaluate, explain, token_model
+from cxai import Realization, evaluate, token_model
 from cxai.components import fit_sparse_autoencoder, magnitude, spatial_max
-from cxai.extensions.recipes import AffineAttribution, FromLocalization
+from cxai.extensions.recipes import (
+    AffineAttribution,
+    BlockMap,
+    FromLocalization,
+    RelevanceFromAttribution,
+)
 
 
 def run(text, k, seed):
@@ -58,15 +63,18 @@ def run(text, k, seed):
     method = Realization(
         model=model,
         autoencoder=ae,
-        attribution=AffineAttribution(),
-        localization=lambda v: -torch.expm1(-v),
-        activation=FromLocalization(spatial_max),
-        relevance=magnitude,
+        recipes=(
+            AffineAttribution(),
+            BlockMap(lambda v: -torch.expm1(-v)),
+            FromLocalization(spatial_max),
+            RelevanceFromAttribution(magnitude),
+        ),
     )
     x = test[0]
-    example = explain(method, x)
-    torch.testing.assert_close(example["f"], head(hidden(x))[-1, target])
-    torch.testing.assert_close(example["concept_maps"].amax(0), example["c"])
+    torch.testing.assert_close(method.predict(x), head(hidden(x))[-1, target])
+    torch.testing.assert_close(
+        method.concept_localizations(x).amax(0), method.presences(x)
+    )
     return dict(
         seed=seed,
         target=vocab[target],

@@ -7,11 +7,10 @@ from pathlib import Path
 import torch
 from threadpoolctl import threadpool_limits
 
-from cxai import Realization, decompose, evaluate, explain
+from cxai import Realization, decompose, evaluate
 from cxai.components import (
     fit_pca,
     fit_sparse_autoencoder,
-    magnitude,
     spatial_max,
     spatial_mean,
 )
@@ -88,23 +87,21 @@ def compare(model, network, target, fit, test, k, seed):
     ice = ICE.fit(model, fit, k=k, seed=seed)
     mcd = MCD.fit(model, fit, k=k, seed=seed, max_cells=240)
     pca = Realization(
-        model=model, autoencoder=fit_pca(states, k), attribution=AffineAttribution()
+        model=model, autoencoder=fit_pca(states, k), recipes=(AffineAttribution(),)
     )
     sae = Realization(
         model=model,
         autoencoder=fit_sparse_autoencoder(states, k, seed=seed),
-        attribution=AffineAttribution(),
+        recipes=(AffineAttribution(),),
     )
     with torch.no_grad():
         for name, method in [("ICE", ice), ("MCD", mcd), ("PCA", pca), ("SAE", sae)]:
             results[name] = dict(blocks=method.k, **evaluate(method, test))
         for readout in (spatial_mean, spatial_max):
             extended = ice.extend(
-                activation=FromLocalization(readout, size=test[0].shape[-2:]),
-                relevance=magnitude,
+                FromLocalization(readout, size=test[0].shape[-2:]),
             )
-            example = explain(extended, test[0])
-            results[readout.__name__] = example["c"].tolist()
+            results[readout.__name__] = extended.presences(test[0]).tolist()
     return results
 
 

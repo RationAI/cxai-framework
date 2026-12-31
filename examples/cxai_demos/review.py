@@ -1,9 +1,9 @@
 """Shared configurations for the offline explorer and the interactive notebook."""
 
-from cxai import explain
 from cxai_demos.datasets import graphs, text, vehicles
 from cxai_demos.index import masked_image
 from cxai_demos.models.vehicles import CHANNEL_NAMES, PART_NAMES
+from cxai_demos.report import explain
 
 
 def concept_names(case, k):

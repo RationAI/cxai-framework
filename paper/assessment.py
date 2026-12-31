@@ -1,9 +1,12 @@
-"""Sufficient conditions on component contracts in exact arithmetic."""
+"""Collect structural checks, conditional cases and suggestions for the paper."""
 
 from dataclasses import dataclass
 from enum import Enum
 from functools import partial
 
+from cxai_demos.components import overview, specifications
+
+from cxai import Guarantee, exact_induced_recovery, exact_reconstruction
 from cxai.components import (
     channels,
     detectors,
@@ -26,16 +29,99 @@ from cxai.components.localization import Aggregate, AlignedDisplay, BlockDisplay
 from cxai.components.model import ReferenceSum
 from cxai.evaluation.guarantees import (
     Rule,
-    exact_pair,
     is_affine_decoder,
     is_affine_head,
     recovery_rule,
 )
-from cxai.extensions.recipes import AffineAttribution, FixedScaleNorm, Mask
+from cxai.extensions.recipes import (
+    AffineAttribution,
+    CellContributions,
+    FitProbeDecoder,
+    FixedScaleNorm,
+    Mask,
+    RelevanceFromAttribution,
+    RescaleNativeActivation,
+    SigmoidActivation,
+)
 from cxai.framework import Realization
 from cxai.spaces import Space
 
-from .specifications import specification, specifications
+
+def map_extension(scope):
+    """Suggest a map derived from the representation of one concept."""
+    ell = scope.binding("ell")
+    if isinstance(ell, OnInputs) and ell.apply is detectors.relative_norm:
+        return "fixed-scale-norm"
+    if (
+        isinstance(ell, channels.ChannelMap)
+        and same(ell.layer, scope.binding("h"))
+        and scope.binding("E") is channels.identity
+    ):
+        return "channel-field"
+    if ell is None and issubclass(
+        kind(owner(scope.binding("E"), "encode")), dictionaries.SimilarityDictionary
+    ):
+        return "cell-similarities"
+    return None
+
+
+def can_add_affine_attribution(method):
+    """Check that the proposed block terms would recover the induced score."""
+    method = overview(method).method
+    recipe = AffineAttribution()
+    if not recipe.applicable(method):
+        return False
+    return recovery_rule(method.g, method.D, **recipe.outputs(method)) is Rule.AFFINE
+
+
+def applicable_extensions(method):
+    """List possible additions without changing existing components."""
+    s = overview(method)
+    method = s.method
+    extensions = []
+    if can_add_affine_attribution(method):
+        extensions.append("affine-attribution")
+    if method.D is None and FitProbeDecoder.supports(method):
+        extensions.append("fitted-decoder")
+    if RelevanceFromAttribution(spatial.magnitude).applicable(method):
+        extensions.append("relevance-from-attribution")
+    if CellContributions().applicable(method):
+        extensions.append("cell-contributions")
+    if RescaleNativeActivation().applicable(method):
+        extensions.append("invertible-rescaling")
+    # The paper also considers possible readouts after choosing a fixed
+    # grid or bounding a native map. These require additional input.
+    ell = s.binding("ell")
+    if (
+        isinstance(ell, (BlockDisplay, FixedScaleNorm))
+        and not isinstance(ell, AlignedDisplay)
+        and (s.binding("sigma") is None or s.native_only("sigma"))
+        and s.binding("alpha") is None
+    ):
+        extensions.append("activation-from-map")
+    if construction := map_extension(s):
+        extensions.append(construction)
+    return tuple(extensions)
+
+
+def applicable_modifications(method):
+    """List alternative readouts that replace an existing component."""
+    s = overview(method)
+    modifications = []
+    if (
+        RelevanceFromAttribution(rules.minimum_indicator).applicable(
+            s.method, modify=True
+        )
+        and recovery_rule(*(s.binding(k) for k in ("g", "D", "phi", "rho")))
+        is Rule.MINIMUM
+    ):
+        modifications.append("minimum-indicator")
+    if (
+        SigmoidActivation().applicable(s.method, modify=True)
+        and s.binding("sigma") is vector.positive_decision
+    ):
+        modifications.append("sigmoid")
+    return tuple(modifications)
 
 
 class Assumption(str, Enum):
@@ -72,9 +158,9 @@ class Assessment:
     exact_state: bool
     decoder: bool
     recovery: bool
-    rule: Rule
+    rule: str
     induced: bool
-    conditional_rule: Rule | None
+    conditional_rule: str | None
     condition: Assumption | None
     lipschitz: str
     alternative: str
@@ -86,60 +172,9 @@ class Assessment:
     extensions: tuple[str, ...]
     modifications: tuple[str, ...]
 
-    scope = "reviewed"
-
     @property
     def reason(self):
         return CONDITIONS[self.condition] if self.condition else CONSTRUCTION[self.rule]
-
-    def guarantees(self, *, assuming=None):
-        """Apply one explicitly named additional hypothesis in its changed scope."""
-        if assuming is not None and self.scope == "fitted":
-            raise ValueError("use a method specification for conditional guarantees")
-        if assuming is not None and assuming != self.condition:
-            raise ValueError(f"Expected {self.condition!r} for this scope")
-        exact = self.induced if assuming is None else self.conditional_rule is not None
-
-        def status(available, proved):
-            return "guaranteed" if proved else "unknown" if available else "unavailable"
-
-        return dict(
-            exact_reconstruction=status(self.decoder, self.exact_state),
-            exact_induced_recovery=status(
-                self.recovery and self.decoder or exact, exact
-            ),
-            exact_original_recovery=status(
-                self.recovery or exact, exact and self.exact_state
-            ),
-            rule=self.rule.value,
-            condition=self.condition.value if self.condition else None,
-            reason=self.reason,
-            extensions=list(self.extensions),
-            modifications=list(self.modifications),
-            scope=assuming or self.scope,
-        )
-
-
-class FittedAssessment(Assessment):
-    scope = "fitted"
-
-
-class FittedContract:
-    """Inspect active bindings. A fitted object need not have a reviewed class."""
-
-    def __init__(self, method):
-        self.inventory = method.inventory()
-        self.method = method
-
-    def binding(self, slot):
-        if slot.endswith("_native"):
-            return getattr(self.method, slot, None)
-        entry = self.inventory[slot]
-        return entry.operation if entry else None
-
-    def native_only(self, field):
-        entry = self.inventory[field]
-        return bool(entry and entry.native_scale)
 
 
 def _conditional(scope, head, decoder, phi, rho):
@@ -151,14 +186,14 @@ def _conditional(scope, head, decoder, phi, rho):
         and decoder is channels.identity
     ):
         # Conservation is an explicit hypothesis about this propagation and reference.
-        return Assumption.CONSERVATION, Rule.CONSERVED
+        return Assumption.CONSERVATION, "conserved"
     if phi is not None or rho is not None or not is_affine_decoder(decoder):
         return None, None
     if isinstance(head, detectors.MixedHead) and decoder is channels.identity:
         assumption = Assumption.MIXTURE
     elif issubclass(kind(head), detectors.ProbabilityHead):
         assumption = Assumption.LOGIT
-    elif kind(head) is vector.Suffix and scope.Y is Space.LOGIT:
+    elif kind(head) is vector.Suffix and scope.method.Y is Space.LOGIT:
         assumption = Assumption.AFFINE
     else:
         return None, None
@@ -170,7 +205,9 @@ def _conditional(scope, head, decoder, phi, rho):
 
 
 def _presence(scope, head, state):
-    sigma = scope.binding("sigma")
+    sigma = scope.binding("sigma") if scope.method.sigma is not None else None
+    if sigma is None and RescaleNativeActivation().applicable(scope.method):
+        sigma = RescaleNativeActivation().outputs(scope.method)["sigma"]
     if sigma is None:
         return "-"
     if (
@@ -191,7 +228,7 @@ def _presence(scope, head, state):
     return "y"
 
 
-def _localization(scope, extensions):
+def _localization(scope):
     ell = scope.binding("ell")
     sigma = scope.binding("sigma_native")
     alpha = scope.binding("alpha_native")
@@ -200,13 +237,8 @@ def _localization(scope, extensions):
         block = "conditional"
     elif isinstance(ell, (BlockDisplay, FixedScaleNorm)):
         block = "direct"
-        if (
-            scope.binding("sigma") is None or scope.native_only("sigma")
-        ) and scope.binding("alpha") is None:
-            extensions.append("activation-from-map")
-
     score = "unavailable" if sigma is None or ell is None else "unknown"
-    construction = None
+    construction = map_extension(scope)
     same_reduction = isinstance(sigma, Aggregate) and same(alpha, sigma.apply)
     if isinstance(ell, BlockDisplay):
         if ell.apply is channels.identity and same_reduction:
@@ -216,16 +248,12 @@ def _localization(scope, extensions):
         ) and sigma is rules.coverage:
             # Positive scaling preserves the relative mask but changes the mean.
             score = "counterexample"
-    if isinstance(ell, OnInputs) and ell.apply is detectors.relative_norm:
-        construction = "fixed-scale-norm"
     if (
-        isinstance(ell, channels.ChannelMap)
-        and same(ell.layer, scope.binding("h"))
-        and scope.binding("E") is channels.identity
+        construction == "channel-field"
+        and same_reduction
+        and alpha is spatial.spatial_sum
     ):
-        construction = "channel-field"
-        if same_reduction and alpha is spatial.spatial_sum:
-            score = "conditional"
+        score = "conditional"
     if isinstance(ell, positions.CoordinateHistory):
         # Taking the final position and selecting a coordinate commute.
         h = scope.binding("h")
@@ -237,100 +265,60 @@ def _localization(scope, extensions):
             and sigma is positions.identity_readout
         ):
             score = "direct"
-    if ell is None and issubclass(
-        kind(owner(scope.binding("pi"), "probe")), dictionaries.SimilarityDictionary
-    ):
-        construction = "cell-similarities"
-    if construction:
-        extensions.append(construction)
     return block, score, construction
 
 
 def assess(method):
     """Apply the same implications to class contracts or concrete bindings."""
 
+    s = overview(method)
+    method = s.method
     fitted = isinstance(method, Realization)
-    s = FittedContract(method) if fitted else specification(method)
-    g, e, d, sigma, phi, rho = (
-        s.binding(k) for k in ("g", "pi", "D", "sigma", "phi", "rho")
-    )
+    g, d, phi, rho = (s.binding(k) for k in ("g", "D", "phi", "rho"))
     affine = is_affine_head(g)
     affine_decode = is_affine_decoder(d)
-    state = exact_pair(s.binding("E"), d)
+    state = exact_reconstruction(method) is Guarantee.GUARANTEED
     bound = "-"
     if d is not None and not state:
         bound = "R" if affine or issubclass(kind(g), detectors.ProbabilityHead) else "L"
     proof = recovery_rule(g, d, phi, rho)
-    rule = proof or Rule.UNKNOWN
+    rule = proof or "unknown"
     condition, conditional_rule = (
         (None, None) if fitted else _conditional(s, g, d, phi, rho)
     )
-    extensions = []
-    modifications = []
-    if rule is Rule.MINIMUM and s.binding("tau") is None:
-        modifications.append("minimum-indicator")
-    if phi is None and rho is None and affine and affine_decode:
-        if recovery_rule(g, d, **AffineAttribution.terms(g, d)):
-            rule = Rule.TRANSFER
-            extensions.append("affine-attribution")
+    if can_add_affine_attribution(method):
+        rule = "transfer"
     if isinstance(phi, detectors.ProjectedTerms) and d is None and rho is None:
-        rule = Rule.RESIDUAL
+        rule = "residual"
     alternative = ""
     if rule is Rule.POOLED:
         alternative = "pooled"
     elif condition in (Assumption.MIXTURE, Assumption.LOGIT):
         alternative = condition.value
 
-    if issubclass(kind(owner(e, "probe")), vector.AffineProbes):
-        if d is None:
-            extensions.append("fitted-decoder")
-        if sigma is vector.positive_decision:
-            modifications.append("sigmoid")
-    if (
-        phi is not None
-        and (s.binding("r") is None or s.native_only("r"))
-        and s.binding("tau") is None
-    ):
-        extensions.append("relevance-from-attribution")
-    if callable(getattr(phi, "per_cell", None)) and s.binding("ell_attr") is None:
-        extensions.append("cell-contributions")
-    native = s.native_only("sigma")
-    if native:
-        extensions.append("invertible-rescaling")
-    block, score, construction = _localization(s, extensions)
-    cls = FittedAssessment if fitted else Assessment
-    return cls(
+    block, score, construction = _localization(s)
+    return Assessment(
         affine_head=affine,
         affine_decoder=affine_decode,
         exact_state=state,
         decoder=d is not None,
         recovery=phi is not None and rho is not None,
         rule=rule,
-        induced=proof is not None,
+        induced=exact_induced_recovery(method) is Guarantee.GUARANTEED,
         conditional_rule=conditional_rule,
         condition=condition,
         lipschitz=bound,
         alternative=alternative,
         presence=_presence(s, unwrap(g), state),
-        native=native,
+        native=s.native_only("sigma"),
         block_map=block,
         score_from_map=score,
         map_construction=construction,
-        extensions=tuple(extensions),
-        modifications=tuple(modifications),
+        extensions=applicable_extensions(method),
+        modifications=applicable_modifications(method),
     )
-
-
-def applicable_extensions(method):
-    """List compatible additions that leave specified components intact."""
-    return assess(method).extensions
-
-
-def applicable_modifications(method):
-    """List alternative readouts that replace an existing component."""
-    return assess(method).modifications
 
 
 def compare(*methods):
     """Compare selected methods, or the entire review when no methods are supplied."""
-    return {specification(m).key: assess(m) for m in methods or specifications()}
+    return {overview(m).key: assess(m) for m in methods or specifications()}

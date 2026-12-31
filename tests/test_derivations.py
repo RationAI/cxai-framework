@@ -4,7 +4,9 @@ from functools import partial
 
 import pytest
 import torch
+from cxai_demos.components import declared_methods, inventory, overview
 from cxai_demos.index import VARIANTS as cases
+from cxai_demos.report import explain
 from cxai_demos.variants import (
     VARIANTS,
     AffineCRAFT,
@@ -19,13 +21,12 @@ from cxai_demos.variants import (
 )
 
 from cxai import (
+    Guarantee,
+    Method,
     Realization,
-    applicable_extensions,
-    applicable_modifications,
-    explain,
-    fit,
-    guarantees,
-    specification,
+    exact_induced_recovery,
+    exact_original_recovery,
+    exact_reconstruction,
 )
 from cxai.components import (
     GAP,
@@ -54,14 +55,13 @@ from cxai.extensions.recipes import (
     SigmoidActivation,
 )
 from cxai.methods import CRAFT, DCR, ICE, MCD, TCAV
-from cxai.review import assess
-from cxai.review.specifications import declared_methods
 from cxai.study import measure
+from paper.assessment import applicable_extensions, applicable_modifications, assess
 
 
 @pytest.mark.parametrize("cls", VARIANTS)
 def test_declaration_matches_direct_construction(cls):
-    case = next(c for c in cases if c.id == cls._base_spec.key)
+    case = next(c for c in cases if c.id == overview(cls._root).key)
     base, x = case.make(), case.sample()
     original = explain(base, x)
     named = cls.from_realization(base)
@@ -69,7 +69,7 @@ def test_declaration_matches_direct_construction(cls):
     assert named.h is base.h
     assert named.g is (base.g.head if issubclass(cls, AffineCRAFT) else base.g)
     assert named.model.g is named.g
-    assert specification(cls) is cls.specification
+    assert overview(cls).method is cls
     from cxai_demos.datasets.vehicles import IMAGE_SIZE
 
     coverage = FromLocalization(spatial_mean, size=IMAGE_SIZE)
@@ -90,20 +90,20 @@ def test_declaration_matches_direct_construction(cls):
         AttributedCRAFT: lambda: base.extend(AffineAttribution()),
         LimitingDCR: lambda: base.modify(RelevanceFromAttribution(minimum_indicator)),
     }[cls]()
-    cls.specification.validate(direct)
+    assert assess(cls).induced == assess(direct).induced
     torch.testing.assert_close(explain(named, x), explain(direct, x))
     torch.testing.assert_close(explain(base, x), original)
     samples = [("held-out", x)]
     assert measure(named, samples, predict=base.predict) == measure(
         direct, samples, predict=base.predict
     )
-    assert guarantees(cls)["rule"] == guarantees(direct)["rule"]
-    for key in (
-        "exact_reconstruction",
-        "exact_induced_recovery",
-        "exact_original_recovery",
+    assert assess(cls).rule == assess(direct).rule
+    for check in (
+        exact_reconstruction,
+        exact_induced_recovery,
+        exact_original_recovery,
     ):
-        assert guarantees(cls)[key] == guarantees(named)[key] == guarantees(direct)[key]
+        assert check(cls) is check(named) is check(direct)
 
 
 def test_fitting_and_reusing_an_intermediate_class():
@@ -119,7 +119,7 @@ def test_fitting_and_reusing_an_intermediate_class():
         explain(base.extend(**fields), sample), explain(coverage, sample)
     )
     assert base.sigma is None and base.alpha is None
-    assert coverage.inventory()["sigma_native"].operation is base.sigma_native
+    assert inventory(coverage)["sigma_native"].operation is base.sigma_native
     assert (
         assess(ICECoverage).score_from_map
         == assess(coverage).score_from_map
@@ -145,8 +145,8 @@ def test_recovery_requires_the_fitted_bias():
         phi=ice.phi,
         rho=partial(reference_sum, reference=ice.g.bias + 1),
     )
-    assert guarantees(ice)["exact_induced_recovery"] == "guaranteed"
-    assert guarantees(mismatched)["exact_induced_recovery"] == "unknown"
+    assert exact_induced_recovery(ice) is Guarantee.GUARANTEED
+    assert exact_induced_recovery(mismatched) is Guarantee.UNKNOWN
 
 
 def test_craft_head_restriction_and_extension():
@@ -158,13 +158,13 @@ def test_craft_head_restriction_and_extension():
         torch.ones(1, 2, 2),
         torch.tensor([[[1.0, 0.0]]]),
     ]
-    method = fit(AttributedCRAFT, model, crops, k=1)
+    method = AttributedCRAFT.fit(model, crops, k=1)
     assert type(method) is AttributedCRAFT
-    assert guarantees(CRAFT)["condition"] == "affine-head"
-    assert guarantees(AffineCRAFT)["exact_induced_recovery"] == "unavailable"
+    assert assess(CRAFT).condition == "affine-head"
+    assert exact_induced_recovery(AffineCRAFT) is Guarantee.UNAVAILABLE
     assert "affine-attribution" in applicable_extensions(AffineCRAFT)
-    assert guarantees(AttributedCRAFT)["exact_induced_recovery"] == "guaranteed"
-    assert guarantees(method)["exact_original_recovery"] == "unknown"
+    assert exact_induced_recovery(AttributedCRAFT) is Guarantee.GUARANTEED
+    assert exact_original_recovery(method) is Guarantee.UNKNOWN
     for x in crops:
         torch.testing.assert_close(
             method.induced_predict(x), method.recover_from_attributions(x)
@@ -209,7 +209,7 @@ def test_dcr_only_changes_explanation_and_keeps_all_ties():
     torch.testing.assert_close(dcr.relevances(x), x.new_full((3,), 0.5))
     torch.testing.assert_close(modified.predict(x), dcr.predict(x))
     torch.testing.assert_close(modified.attributions(x), dcr.attributions(x))
-    assert guarantees(modified)["exact_original_recovery"] == "guaranteed"
+    assert exact_original_recovery(modified) is Guarantee.GUARANTEED
 
 
 def test_mcd_fixed_scale_is_blockwise():
@@ -239,10 +239,11 @@ def test_tcav_calibration_is_independent_of_activation():
     )
     decoder = FitProbeDecoder(states)
     extended = m.extend(decoder)
-    assert guarantees(extended)["exact_reconstruction"] == "unknown"
+    assert extended.pi is m.pi and extended.E is None
+    assert exact_reconstruction(extended) is Guarantee.UNKNOWN
     attributed = extended.extend(AffineAttribution())
-    assert guarantees(attributed)["exact_induced_recovery"] == "guaranteed"
-    assert guarantees(attributed)["exact_original_recovery"] == "unknown"
+    assert exact_induced_recovery(attributed) is Guarantee.GUARANTEED
+    assert exact_original_recovery(attributed) is Guarantee.UNKNOWN
     assert m.D is None
     soft = m.modify(SigmoidActivation())
     for z in states:
@@ -315,7 +316,10 @@ def test_declaration_tracks_the_actual_dictionary_and_reference():
     from cxai.components import NMF
     from cxai.components.spatial import SpatialTerms
 
-    class SeparateTerms(Realization):
+    class SeparateTerms(Method):
+        def __init__(self, h, g, dictionary, other):
+            super().__init__(h=h, g=g, dictionary=dictionary, other=other)
+
         h = Parameter(Layer)
         g = Parameter(GAP)
         dictionary = Parameter(NMF)
@@ -327,11 +331,9 @@ def test_declaration_tracks_the_actual_dictionary_and_reference():
         rho = ReferenceSum(g.bias)
 
     for slot in ("g", "E", "D", "pi", "phi", "rho"):
-        assert specification(SeparateTerms).operation(slot) == specification(
-            ICE
-        ).operation(slot)
-    assert guarantees(SeparateTerms)["exact_induced_recovery"] == "unknown"
-    assert guarantees(ICE)["exact_induced_recovery"] == "guaranteed"
+        assert overview(SeparateTerms).operation(slot) == overview(ICE).operation(slot)
+    assert exact_induced_recovery(SeparateTerms) is Guarantee.UNKNOWN
+    assert exact_induced_recovery(ICE) is Guarantee.GUARANTEED
 
     dictionary = NMF(torch.eye(2))
     head = GAP(torch.ones(2), 0.1)
@@ -340,9 +342,9 @@ def test_declaration_tracks_the_actual_dictionary_and_reference():
     )
     same = SeparateTerms(Layer(lambda x: x), head, dictionary, dictionary)
     x = torch.ones(1, 1, 2)
-    assert guarantees(different)["exact_induced_recovery"] == "unknown"
+    assert exact_induced_recovery(different) is Guarantee.UNKNOWN
     assert different.recover_from_attributions(x) != different.induced_predict(x)
-    assert guarantees(same)["exact_induced_recovery"] == "guaranteed"
+    assert exact_induced_recovery(same) is Guarantee.GUARANTEED
     torch.testing.assert_close(
         same.recover_from_attributions(x), same.induced_predict(x)
     )
@@ -353,7 +355,7 @@ def test_a_fixed_zero_reference_does_not_cover_arbitrary_bias():
     from cxai.components import NMF
     from cxai.components.spatial import SpatialTerms
 
-    class NoBias(Realization):
+    class NoBias(Method):
         h = Parameter(Layer)
         g = Parameter(GAP)
         dictionary = Parameter(NMF)
@@ -363,7 +365,7 @@ def test_a_fixed_zero_reference_does_not_cover_arbitrary_bias():
         phi = SpatialTerms(g, dictionary.decode)
         rho = ReferenceSum(0)
 
-    assert guarantees(NoBias)["exact_induced_recovery"] == "unknown"
+    assert exact_induced_recovery(NoBias) is Guarantee.UNKNOWN
     with pytest.raises(TypeError, match="override"):
 
         class Invalid(ICE):
@@ -375,7 +377,7 @@ def test_two_gates_do_not_certify_the_dcr_minimum():
     from cxai.components.channels import identity
     from cxai.components.rules import Minimum
 
-    class TwoRules(Realization):
+    class TwoRules(Method):
         h = Parameter(Layer)
         k = Parameter(int)
         first = Parameter(RuleGate)
@@ -385,28 +387,30 @@ def test_two_gates_do_not_certify_the_dcr_minimum():
         phi = second.literals
         rho = Minimum()
 
-    assert guarantees(TwoRules)["exact_original_recovery"] == "unknown"
-    assert guarantees(DCR)["exact_original_recovery"] == "guaranteed"
+    assert exact_original_recovery(TwoRules) is Guarantee.UNKNOWN
+    assert exact_original_recovery(DCR) is Guarantee.GUARANTEED
 
 
 @pytest.mark.parametrize("cls", [ICE, MCD])
 def test_shared_terms_are_built_once(cls):
-    fitted = next(c for c in cases if c.id == specification(cls).key).make()
+    fitted = next(c for c in cases if c.id == overview(cls).key).make()
     assert fitted.r_native.apply is fitted.phi
-    assert fitted.pi.__self__ is fitted.E.__self__ is fitted.dictionary
+    assert fitted.pi is None
+    assert fitted.E.__self__ is fitted.dictionary
+    assert fitted.phi.decoder is fitted.D
     assert fitted.g is fitted.model.g
     assert fitted.h is fitted.model.h
 
 
 @pytest.mark.parametrize("cls", [ICE, MCD, CRAFT, DCR, TCAV])
 def test_probe_and_joint_representation_agree(cls):
-    case = next(c for c in cases if c.id == specification(cls).key)
+    case = next(c for c in cases if c.id == overview(cls).key)
     fitted, x = case.make(), case.sample()
     z = fitted.latent(x)
     blocks = fitted.representations_from_state(z)
     assert (fitted.E is None) == (cls is TCAV)
     for i in range(fitted.k):
-        torch.testing.assert_close(fitted.pi(z, i), blocks[..., i])
+        torch.testing.assert_close(fitted.E_i(z, i), blocks[..., i])
 
 
 def test_explicit_constructor_rejects_untyped_inputs():
@@ -420,7 +424,7 @@ def test_explicit_constructor_rejects_untyped_inputs():
         ICE(Layer(lambda x: x), head, torch.eye(2))
     with pytest.raises(TypeError, match="either E or pi"):
 
-        class Redundant(Realization):
+        class Redundant(Method):
             dictionary = Parameter(NMF)
             pi = dictionary.probe
             E = dictionary.encode
@@ -428,20 +432,21 @@ def test_explicit_constructor_rejects_untyped_inputs():
 
 @pytest.mark.parametrize("cls", declared_methods())
 def test_docstrings_do_not_affect_declarations_or_guarantees(cls, monkeypatch):
-    spec = specification(cls)
-    assert spec.components and all((spec.X, spec.Y, spec.Z, spec.Vi))
+    spec = overview(cls)
+    assert spec.entries("pi") and all((cls.X, cls.Y, cls.Z, cls.Vi))
     assert spec.method is cls
     assert not hasattr(spec, "family") and not hasattr(spec, "source")
     result = assess(cls)
     monkeypatch.setattr(cls, "__doc__", None)
-    assert specification(spec.key) is spec
+    assert overview(spec.key) == spec
     assert assess(cls) == assess(spec.key) == result
 
 
 def test_declared_affine_terms_share_the_head_decoder_and_offset():
     import inspect
 
-    assert inspect.signature(AttributedCRAFT).parameters["g"].annotation is AffineHead
+    assert AttributedCRAFT.g.kind is AffineHead
+    assert inspect.signature(AttributedCRAFT) == inspect.signature(CRAFT)
     base = next(case for case in cases if case.id == "craft").make()
     fitted = AttributedCRAFT(base.features, base.g.head, base.dictionary)
     assert fitted.phi.head is fitted.g is base.g.head
@@ -453,4 +458,16 @@ def test_declared_affine_terms_share_the_head_decoder_and_offset():
         phi = AffineTerms(AffineCRAFT.g, CRAFT.D)
         rho = ReferenceSum(0)
 
-    assert guarantees(WrongOffset)["exact_induced_recovery"] == "unknown"
+    assert exact_induced_recovery(WrongOffset) is Guarantee.UNKNOWN
+
+
+def test_recipe_requirements_on_classes_and_fits():
+    tcav = next(c for c in cases if c.id == "tcav").make()
+    for method in (TCAV, tcav):
+        assert not AffineAttribution().applicable(method)
+        assert not SigmoidActivation().applicable(method)
+        assert SigmoidActivation().applicable(method, modify=True)
+    assert AffineAttribution().applicable(AffineCRAFT)
+    assert not AffineAttribution().applicable(AttributedCRAFT)
+    assert not AffineAttribution().applicable(CRAFT)
+    assert not AffineAttribution().applicable(ICE)

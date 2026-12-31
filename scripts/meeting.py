@@ -12,12 +12,12 @@ HERE = WEB / "meeting"
 
 
 def text_samples():
-    from meeting_realizations import original_report
     from build_explorer import inventory, sample_data
     from cxai_demos.datasets import text
     from cxai_demos.index import VARIANTS
     from cxai_demos.models.text import sequence_model
     from cxai_demos.word_choice import direction_sample, paired_evidence
+    from meeting_realizations import original_report
 
     cases = {}
     for key in ("into", "from", "water"):
@@ -68,8 +68,8 @@ def text_samples():
 def digit_samples():
     """Reconstruct all the concept columns, including zero terms omitted by readers."""
     import torch
-    from cxai import explain
     from cxai_demos.digit_sums import fit, methods
+    from cxai_demos.report import explain
 
     digits = read("sums")
     threads = torch.get_num_threads()

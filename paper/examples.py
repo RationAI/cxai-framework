@@ -1,108 +1,129 @@
-"""Compute illustrative LaTeX rows on the finite supports in the paper."""
-
-from fractions import Fraction
+"""Compute numerical examples on the finite supports in the paper."""
 
 import torch
 from cxai_demos.image_review import mcd
+from cxai_demos.models.vehicles import pooled_part_model
 from cxai_demos.variants import ICECoverage, ICEOccurrence, LimitingDCR, SoftTCAV
 from cxai_demos.vehicle_instances import vehicle_ice, vehicles
-from tables import row
 
-from cxai import completeness, explain
+from cxai import completeness
 from cxai.components import AffineProbes, Layer, Suffix
-from cxai.components.detectors import RuleGate
+from cxai.components.detectors import MaxHead, RuleGate
 from cxai.extensions.recipes import FixedScaleNorm
-from cxai.methods import DCR, TCAV
+from cxai.methods import DCR, TCAV, PIPNet
 
 
-def fraction(n):
-    return str(Fraction(float(n)).limit_denominator(10000))
-
-
-def vector(a):
-    return "(" + ",".join(f"{float(x):g}" for x in a) + ")"
+def score_groups(inputs, scores):
+    """Least-squares readouts on the empirical partition induced by the inputs."""
+    labels = inputs.unique(dim=0, return_inverse=True)[1]
+    groups = []
+    for group in labels.unique():
+        selected = labels == group
+        values = scores[selected]
+        mean = values.mean(dim=0)
+        groups.append(
+            dict(
+                indices=(selected.nonzero().flatten() + 1).tolist(),
+                mean=mean.tolist(),
+                squared_error=float((values - mean).square().sum()),
+            )
+        )
+    return groups
 
 
 def vehicle():
     inputs = list(vehicles.dataset().values())
-    from dataclasses import replace
-
-    from cxai.methods import ICE
-
-    base = vehicle_ice(0)
-    ice = ICE(base.h, base.g, dictionary=replace(base.dictionary, exact_rays=True))
-    other = vehicle_ice(1)
-    methods = {"ICE": ice, "MCD": mcd()}
-    outputs = {k: [explain(m, x) for x in inputs] for k, m in methods.items()}
+    ice = vehicle_ice(0, exact_rays=True)
+    other = vehicle_ice(1, exact_rays=True)
     original = torch.stack(
-        [
-            torch.stack((r["f"], other.predict(x)))
-            for r, x in zip(outputs["ICE"], inputs)
-        ]
+        [torch.stack((ice.predict(x), other.predict(x))) for x in inputs]
     )
     bicycle = (original[:, 0] >= original[:, 1]).double()
-    # Coefficients here are multiples of 1/2 by construction. Check before
-    # partitioning, since exact equality on raw floats would split ties.
-    raw = torch.stack([r["native_scores"] for r in outputs["ICE"]])
-    C = (2 * raw).round() / 2
-    torch.testing.assert_close(C, raw, rtol=0, atol=1e-12)
+
+    # Evaluate each exact pooled part response directly. Solver roundoff
+    # in the equivalent NNLS means would split ties in the empirical partitions.
+    heads = [pooled_part_model(y) for y in range(original.shape[1])]
+    parts = torch.stack([heads[0].h(x) for x in inputs])
+    C = parts[:, :-1]
+    torch.testing.assert_close(
+        C, torch.stack([ice.native_scores(x) for x in inputs]), rtol=0, atol=1e-12
+    )
     c = (C >= 1).double()
-    maps = torch.stack([r["concept_maps"] for r in outputs["ICE"]])
+    maps = torch.stack([ice.concept_localizations(x) for x in inputs])
     mask = maps[1, ..., 2]
     occurrence = ICEOccurrence.from_realization(ice).presences(inputs[1])[2]
     coverage = ICECoverage.from_realization(ice).presences(inputs[1])[2]
     torch.testing.assert_close(occurrence, mask.max())
     torch.testing.assert_close(coverage, mask.mean())
-    rows = [
-        row(
-            r"Original score $f(x)$",
-            fraction(original[1, 0]),
-            r"\textbf{%s}" % fraction(original[2, 0]),
-        )
-        + r"\midrule"
-    ]
-    for name, results in outputs.items():
-        terms = []
-        for i in [1, 2]:
-            r = results[i]
-            torch.testing.assert_close(r["f"], original[i, 0])
-            torch.testing.assert_close(r["recovered"], r["f_A"])
-            score = fraction(r["recovered"])
-            if i == 2:
-                score = r"\mathbf{%s}" % score
-            terms.append(r"$%s\to %s$" % (vector(r["phi"]), score))
-        rows.append(row(name, *terms))
-    readings = [
-        row("Occurrence (mask maximum)", "$%s$" % fraction(occurrence)),
-        row("Coverage (mask mean)", "$%d/%d$" % (mask.sum(), mask.numel())),
-    ]
-    partitions = [
-        row("Model decision", *("Bicycle" if y else "Motorcycle" for y in bicycle)),
-        row("Representation $C(x)$", *("$" + vector(v) + "$" for v in C)),
-        row("Reported presences $c(x)$", *("$" + vector(v) + "$" for v in c)),
-    ]
-    data = {
-        "binary": completeness(C, c, bicycle),
-        "mask_sizes": maps.sum((1, 2)).int().tolist(),
-        "coverage": completeness(C, maps.mean((1, 2)), bicycle),
-        "logits": original.tolist(),
-    }
-    return {
-        "vehicle": "\n".join(rows),
-        "mask": "\n".join(readings),
-        "partition": "\n".join(partitions),
-    }, data
+
+    reduced = parts.clone()
+    reduced[:, -1] = 0
+    reconstructed = torch.stack(
+        [torch.stack([model.g(z) for model in heads]) for z in reduced]
+    )
+    torch.testing.assert_close(
+        reconstructed[:, 0], torch.stack([ice.induced_predict(x) for x in inputs])
+    )
+    data = dict(
+        basket=parts[:, -1].tolist(),
+        pooled_logits=reconstructed.tolist(),
+        logits=original.tolist(),
+        decisions=bicycle.tolist(),
+        C=C.tolist(),
+        c=c.tolist(),
+        score_groups={"C": score_groups(C, original), "c": score_groups(c, original)},
+        binary=completeness(C, c, bicycle),
+        occurrence_metrics=completeness(C, maps.amax((1, 2)), bicycle),
+        rescaled=completeness(C, C / (1 + C), bicycle),
+        coverage=completeness(C, maps.mean((1, 2)), bicycle),
+        mask_sizes=maps.sum((1, 2)).int().tolist(),
+        pixels=mask.numel(),
+        occurrence=float(occurrence),
+        mask_mean=float(coverage),
+    )
+    for name, method in [("ICE", ice), ("MCD", mcd())]:
+        data[name] = []
+        for x in inputs:
+            recovered = method.recover_from_attributions(x)
+            induced = method.induced_predict(x)
+            torch.testing.assert_close(recovered, induced)
+            data[name].append(
+                dict(
+                    f=float(method.predict(x)),
+                    induced=float(induced),
+                    recovered=float(recovered),
+                    terms=method.attributions(x).tolist(),
+                )
+            )
+    return data
 
 
 def examples():
-    tables, data = vehicle()
+    data = {"vehicle": vehicle()}
     z = torch.tensor(
         [[1.0, 0.0], [-1.0, 0.0], [0.0, 1.0], [0.0, -1.0]], dtype=torch.double
     )
     f = (1 - z[:, 0] + z[:, 1]) / 2
     display = FixedScaleNorm(size=(1, 1), scale=0.5)
     c = torch.stack([display(v.view(1, 1, -1)).max() for v in z])
-    tables["pairs"], data["pairs"] = pairs(z, c, f)
+    patch = torch.tensor(
+        [[[0.9, 0.2], [0.1, 0.8]], [[0.2, 0.9], [0.8, 0.1]]], dtype=torch.double
+    )
+    # Each input stores a row per prototype. Spatial axes precede channels.
+    pipnet = PIPNet(lambda x: x.T.unsqueeze(0), MaxHead(patch.new_tensor([2.0, 1.0])))
+    maxima = torch.stack([pipnet.presences(x) for x in patch])
+    scores = torch.stack([pipnet.predict(x) for x in patch])
+
+    for name, blocks, presence, prediction in (
+        ("pipnet", patch, maxima, scores),
+        ("mcd", z[:2], c[:2], f[:2]),
+    ):
+        torch.testing.assert_close(presence[0], presence[1])
+        metrics = completeness(blocks, presence, prediction)
+        data[name] = dict(
+            C=blocks.tolist(), c=presence.tolist(), f=prediction.tolist(), **metrics
+        )
+    data["nonbinary"] = completeness([0, 0, 1, 1], [0] * 4, [0, 0, -1, 1])
     m = completeness(z, c, f)
     tcav = TCAV(
         Layer(lambda v: v),
@@ -115,31 +136,15 @@ def examples():
     confidence = torch.stack([soft.presences(v)[0] for v in z])
     data["four_states"] = {
         "MCD": m,
+        "states": z.tolist(),
+        "c": c.tolist(),
+        "f": f.tolist(),
+        "margin": margin.tolist(),
+        "decisions": decisions.tolist(),
+        "confidence": confidence.tolist(),
         "TCAV": completeness(margin, decisions, f),
         "sigmoid": completeness(margin, confidence, f),
     }
-    tables["leakage-table"] = "\n".join(
-        four_state_table(z, c, f, margin, data["four_states"])
-    )
-    tables["four-states"] = "\n".join(
-        [
-            row("MCD vector", *("$" + vector(v) + "$" for v in z)),
-            row("Our activation", *("$" + fraction(v) + "$" for v in c)),
-            row("Prediction", *(r"\textbf{%d}" % y for y in f)) + r"\midrule",
-            row(
-                r"\multicolumn{4}{@{}l}{Best error from the vector}",
-                "$" + fraction(m["RCE"]) + "$",
-            ),
-            row(
-                r"\multicolumn{4}{@{}l}{Best error from presence}",
-                "$" + fraction(m["PCE"]) + "$",
-            ),
-            row(
-                r"\multicolumn{4}{@{}l}{Predictive information lost}",
-                fraction(m["leakage_bits"]) + " bit",
-            ),
-        ]
-    )
     w = torch.tensor([[0.8, 0.6, 0.9]], dtype=torch.double)
     rule = RuleGate(
         lambda x: torch.ones_like(x[-1]), lambda x: torch.full_like(x[-1], 0.5)
@@ -150,126 +155,11 @@ def examples():
     r = limiting.relevances(w)
     torch.testing.assert_close(base.predict(w), limiting.recover_from_attributions(w))
 
-    def highlight(values):
-        return [
-            r"\textbf{%s}" % v if mark else v
-            for mark, v in zip(r, [f"{float(v):g}" for v in values])
-        ]
-
-    tables["dcr"] = "\n".join(
-        [
-            row(r"Relevance gate $q_i$", *(f"{v:g}" for v in base.relevances(w))),
-            row(r"Agreement $\delta_i$", *(f"{v:g}" for v in w[0])) + r"\midrule",
-            row(r"\textcolor{MethodLink}{Our attribution $a_i$}", *highlight(a)),
-            row(r"\textcolor{MethodLink}{Our relevance $\tilde r_i$}", *highlight(r))
-            + r"\bottomrule",
-        ]
+    data["dcr"] = dict(
+        gates=base.relevances(w).tolist(),
+        agreement=w[0].tolist(),
+        terms=a.tolist(),
+        relevance=r.tolist(),
+        score=float(limiting.recover_from_attributions(w)),
     )
-    tables["minimum"] = f"{limiting.recover_from_attributions(w):g}"
-    return tables, data
-
-
-def pairs(z, c, f):
-    """Two-point experiments. A constant score has zero information under every conditioning."""
-    from tables import ref
-
-    patch = torch.tensor(
-        [[[0.9, 0.2], [0.1, 0.8]], [[0.2, 0.9], [0.8, 0.1]]], dtype=torch.double
-    )
-    maxima = patch.amax(-1)
-    scores = maxima @ torch.tensor([2.0, 1.0], dtype=patch.dtype)
-
-    def decimal(x):
-        return f"{float(x):g}".lstrip("0") if 0 < x < 1 else f"{float(x):g}"
-
-    def mat(v):
-        def cell(x, peak):
-            value = decimal(x)
-            return r"\mathbf{%s}" % value if x == peak else value
-
-        return (
-            r"\left(\begin{smallmatrix}"
-            + r"\\".join("&".join(cell(x, block.max()) for x in block) for block in v)
-            + r"\end{smallmatrix}\right)"
-        )
-
-    records = {}
-    lines = []
-    for name, C, activation, prediction, display, shared in [
-        (
-            "pipnet",
-            patch,
-            maxima,
-            scores,
-            r",\ ".join(map(mat, patch)),
-            "(" + ",".join(map(decimal, maxima[0])) + ")",
-        ),
-        (
-            "mcd",
-            z[:2],
-            c[:2],
-            f[:2],
-            r",\ ".join(vector(v).replace("(1,", "(+1,") for v in z[:2]),
-            fraction(c[0]),
-        ),
-    ]:
-        torch.testing.assert_close(activation[0], activation[1])
-        metrics = completeness(C, activation, prediction)
-        if prediction[0] == prediction[1]:
-            metrics["leakage_bits"] = 0.0
-        records[name] = metrics
-        bits = metrics["leakage_bits"]
-        lines.append(
-            row(
-                ref(name),
-                "$" + display + "$",
-                "$" + shared + "$",
-                "$" + r",\ ".join(map(decimal, prediction)) + "$",
-                "$" + fraction(metrics["RCE"]) + "$",
-                "$" + fraction(metrics["PCE"]) + "$",
-                fraction(bits) + (" bit" if bits == 1 else " bits"),
-            )
-        )
-    return "\n".join(lines), records
-
-
-def four_state_table(z, c, f, margin, metrics):
-    def error(value):
-        if abs(value**2 - 1 / 8) < 1e-14:
-            return r"$1/\sqrt{8}$"
-        return "$" + fraction(value) + "$"
-
-    def activation(label, values, key):
-        record = metrics[key]
-        bits = record["leakage_bits"]
-        unit = " bits" if bits == 0 else " bit"
-        return row(
-            r"\quad " + label,
-            *("$" + v + "$" for v in values),
-            error(record["RCE"]),
-            error(record["PCE"]),
-            ("$" + fraction(bits) + "$" if bits % 1 else str(int(bits))) + unit,
-        )
-
-    yield (
-        row(
-            "Block or presence",
-            *(f"$f(t_{i})={int(value)}$" for i, value in enumerate(f, 1)),
-            r"$\repcomp$",
-            r"$\prescomp$",
-            "Leakage",
-        )
-        + r"\midrule"
-    )
-    yield row("MCD block $C(x)$", *("$" + vector(v) + "$" for v in z))
-    yield activation("Our activation", map(fraction, c), "MCD") + r"\midrule"
-    yield row("TCAV margin $C(x)$", *("$" + fraction(v) + "$" for v in margin))
-    yield activation(
-        "Sigmoid alternative",
-        (r"\sigma_{\rm sig}(%s)" % fraction(v) for v in margin),
-        "sigmoid",
-    )
-    yield (
-        activation("Separator decision", (str(int(v > 0)) for v in margin), "TCAV")
-        + r"\bottomrule"
-    )
+    return data

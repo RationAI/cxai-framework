@@ -8,9 +8,10 @@ from sys import float_info
 
 import torch
 
+from .._cache import shared_computations
+from ..components.localization import UndefinedLocalization
 from ..components.model import ReferenceSum, reference_sum
 from ..components.rules import relative
-from ..explanation import explain
 from .exemplars import ExemplarName, block_name
 from .reading import Call
 
@@ -435,7 +436,26 @@ def verbalize(
     """Explain one input and return the evidence, raw reader outputs and summary."""
     if len(names) != method.k:
         raise ValueError("provide a name for each concept")
-    report = explain(method, x, allow_undefined_maps=True, concepts_only=True)
+    report = {}
+    with shared_computations(method, x):
+        if method.sigma is not None:
+            report["c"] = method.presences(x)
+        if method.sigma_native is not None:
+            report["native_scores"] = method.native_scores(x)
+        if method.phi is not None:
+            report["phi"] = method.attributions(x)
+        if method.has_relevance:
+            report["r"] = method.relevances(x)
+        for key, op, read in (
+            ("concept_maps", method.ell, method.concept_localizations),
+            ("attribution_maps", method.ell_attr, method.attribution_localization),
+            ("relevance_maps", method.ell_rel, method.relevance_localization),
+        ):
+            if op is not None:
+                try:
+                    report[key] = read(x)
+                except UndefinedLocalization:
+                    continue
     reference = additive_reference(method)
     if additive_bias is not None and float(additive_bias) != reference:
         raise ValueError("additive_bias must match the configured reference sum")

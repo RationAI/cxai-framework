@@ -8,13 +8,13 @@ import torch
 from build_explorer import example_file, inventory, pack
 from cxai_demos.kandinsky import COLORS, SHAPES, fit, scenes
 from cxai_demos.language_agent import VisualNamer
+from cxai_demos.report import explain
+from cxai_demos.shape_concepts import REGION_METHODS, method_input
 from cxai_demos.visual_naming import image_data, shape_name
 from name_concepts import name_group
 from threadpoolctl import threadpool_limits
 
-from cxai import explain
 from cxai.agents.verbalization import additive_reference
-from cxai_demos.shape_concepts import method_input, REGION_METHODS
 from cxai.methods import MCD
 from cxai.methods.ace import ACE
 from cxai.methods.craft import CRAFT

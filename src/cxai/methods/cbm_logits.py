@@ -1,24 +1,15 @@
 """Concept-logit bottleneck of Koh et al. (2020), https://proceedings.mlr.press/v119/koh20a.html."""
 
 from collections.abc import Callable
-from typing import Annotated, TypeAlias
-
-from torch import Tensor
 
 from cxai.components.channels import AffineHead, identity, sigmoid
 from cxai.components.definitions import Parameter
 from cxai.components.model import Layer
-from cxai.framework import Realization
+from cxai.framework import Method
 from cxai.spaces import Space
 
-X: TypeAlias = Annotated[Tensor, Space.IMAGE, "RGB image (height, width, 3)"]
-Z: TypeAlias = Annotated[Tensor, Space.CONCEPTS, "k named concept logits (k,)"]
-Y: TypeAlias = Annotated[Tensor, Space.LOGIT, "selected class logit, scalar ()"]
-V: TypeAlias = Annotated[Tensor, Space.REAL, "one named concept logit, scalar ()"]
-W: TypeAlias = Annotated[Tensor, V, "k named concept logits (k,)"]
 
-
-class CBMLogits(Realization[X, Z, Y, W]):
+class CBMLogits(Method):
     """CBM joint.
 
     The affine classifier consumes concept logits. Applying a sigmoid to each logit
@@ -29,6 +20,11 @@ class CBMLogits(Realization[X, Z, Y, W]):
     Citation: <https://proceedings.mlr.press/v119/koh20a.html>
     """
 
+    X = Space.IMAGE
+    Y = Space.LOGIT
+    Z = Space.CONCEPTS
+    Vi = Space.REAL
+
     extractor = Parameter(Callable)
     g = Parameter(AffineHead)
 
@@ -36,3 +32,6 @@ class CBMLogits(Realization[X, Z, Y, W]):
     k = g.k
     E = D = identity
     sigma = sigmoid
+
+    def __init__(self, extractor: Callable, g: AffineHead):
+        super().__init__(extractor=extractor, g=g)

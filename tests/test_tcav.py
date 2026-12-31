@@ -1,13 +1,14 @@
 import pytest
 import torch
+from cxai_demos.components import inventory
 from cxai_demos.datasets.vehicles import COLORS, dataset
+from cxai_demos.report import explain
 from cxai_demos.vehicle_instances import (
     extend_vehicle_tcav,
     vehicle_regions,
     vehicle_tcav,
 )
 
-from cxai import explain
 from cxai.components import AffineProbes, Layer, Suffix
 from cxai.components.spatial import RegionReplacement
 from cxai.components.vector import IntegratedGradients, ProbeReconstruction
@@ -31,7 +32,7 @@ def test_tcav_uses_oriented_unit_normals_and_original_target():
     torch.testing.assert_close(model.cohort_score([x, -x]), torch.tensor([0.5, 1.0]))
     assert set(row) == {"z", "f", "C", "c", "r", "native_relevance"}
     torch.testing.assert_close(row["native_relevance"], model.sensitivities(x))
-    assert model.inventory()["sigma"].operation is model.sigma
+    assert inventory(model)["sigma"].operation is model.sigma
     with pytest.raises(ValueError, match="nonempty"):
         model.cohort_score([])
 
@@ -40,7 +41,7 @@ def test_tcav_uses_oriented_unit_normals_and_original_target():
 def test_extended_tcav_targets_maps_and_original(y):
     model = vehicle_tcav(y)
     original = model
-    published = original.inventory()
+    published = inventory(original)
     model = extend_vehicle_tcav(model)
     for name, image in dataset().items():
         row = explain(model, image)
@@ -60,7 +61,7 @@ def test_extended_tcav_targets_maps_and_original(y):
             )
         if y == 0 and name == "x3":
             assert row["f"].item() == 5 and row["f_A"].item() == pytest.approx(3)
-    assert original.inventory() == published
+    assert inventory(original) == published
     assert "r_dec" not in explain(original, image)
     assert "r_dec" in explain(model, image)
 

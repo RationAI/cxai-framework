@@ -1,29 +1,16 @@
 """CEM at the fitted inference decomposition."""
 
 from collections.abc import Callable
-from typing import Annotated, TypeAlias
-
-from torch import Tensor
 
 from cxai.components.channels import identity
 from cxai.components.definitions import Parameter
 from cxai.components.detectors import MixedHead, SigmoidGate
 from cxai.components.model import Layer
-from cxai.framework import Realization
+from cxai.framework import Method
 from cxai.spaces import Space
 
-X: TypeAlias = Annotated[Tensor, Space.IMAGE, "RGB image (height, width, 3)"]
-Z: TypeAlias = Annotated[
-    Tensor, Space.CONCEPTS, "positive and negative embedding pairs (2m, k)"
-]
-Y: TypeAlias = Annotated[Tensor, Space.LOGIT, "selected class logit, scalar ()"]
-V: TypeAlias = Annotated[Tensor, Space.EMBEDDING_PAIR, "one embedding pair (2m,)"]
-W: TypeAlias = Annotated[
-    Tensor, V, "product of k blocks on the final axis (one embedding pair (2m,))"
-]
 
-
-class CEM(Realization[X, Z, Y, W]):
+class CEM(Method):
     """CEM.
 
     A sigmoid gate mixes each pair of concept embeddings. An affine classifier on
@@ -34,6 +21,11 @@ class CEM(Realization[X, Z, Y, W]):
     Citation: <https://arxiv.org/abs/2209.09056>
     """
 
+    X = Space.IMAGE
+    Y = Space.LOGIT
+    Z = Space.CONCEPTS
+    Vi = Space.EMBEDDING_PAIR
+
     extractor = Parameter(Callable)
     k = Parameter(int)
     sigma = Parameter(SigmoidGate)
@@ -43,3 +35,8 @@ class CEM(Realization[X, Z, Y, W]):
     E = D = identity
 
     g = MixedHead(sigma, classifier)
+
+    def __init__(
+        self, extractor: Callable, k: int, sigma: SigmoidGate, classifier: Callable
+    ):
+        super().__init__(extractor=extractor, k=k, sigma=sigma, classifier=classifier)

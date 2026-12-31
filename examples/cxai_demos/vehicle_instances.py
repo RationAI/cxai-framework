@@ -73,7 +73,7 @@ def extend_vehicle_tcav(method: TCAV) -> TCAV:
     )
 
 
-def vehicle_ice(y: int) -> ICE:
+def vehicle_ice(y: int, *, exact_rays: bool = False) -> ICE:
     model = vehicle_model.spatial_model(y)
     fitting_image = vehicles.dataset()["x2"]
     features = model.h(fitting_image)
@@ -91,7 +91,11 @@ def vehicle_ice(y: int) -> ICE:
         raise ValueError(
             "Expected distinct fitted directions for wheels, pedals and helmet."
         )
-    return ICE(Layer(model.h), model.g, dictionary=NMF(dictionary[order]))
+    return ICE(
+        Layer(model.h),
+        model.g,
+        dictionary=NMF(dictionary[order], exact_rays=exact_rays),
+    )
 
 
 def extend_vehicle_ice(method: ICE, *, alpha=spatial_max) -> Realization:

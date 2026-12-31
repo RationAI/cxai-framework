@@ -1,9 +1,6 @@
 """SelectiveCBM at the fitted inference decomposition."""
 
 from collections.abc import Callable
-from typing import Annotated, TypeAlias
-
-from torch import Tensor
 
 from cxai.components.attribution import AffineTerms
 from cxai.components.channels import AffineHead, identity
@@ -11,19 +8,11 @@ from cxai.components.definitions import Compose, Parameter
 from cxai.components.model import Layer, ReferenceSum
 from cxai.components.positions import identity_readout
 from cxai.components.tokens import absolute_terms
-from cxai.framework import Realization
+from cxai.framework import Method
 from cxai.spaces import Space
 
-X: TypeAlias = Annotated[Tensor, Space.IMAGE, "RGB image (height, width, 3)"]
-Z: TypeAlias = Annotated[Tensor, Space.CONCEPTS, "rectified similarity excesses"]
-Y: TypeAlias = Annotated[Tensor, Space.LOGIT, "selected class logit, scalar ()"]
-V: TypeAlias = Annotated[Tensor, Space.NONNEGATIVE, "one nonnegative excess"]
-W: TypeAlias = Annotated[
-    Tensor, V, "product of k blocks on the final axis (one nonnegative excess)"
-]
 
-
-class SelectiveCBM(Realization[X, Z, Y, W]):
+class SelectiveCBM(Method):
     """Selective CBM.
 
     An affine head scores the selected concept coordinates. The native importance
@@ -33,6 +22,11 @@ class SelectiveCBM(Realization[X, Z, Y, W]):
 
     Citation: <https://openreview.net/forum?id=PMO30TLI4l>
     """
+
+    X = Space.IMAGE
+    Y = Space.LOGIT
+    Z = Space.CONCEPTS
+    Vi = Space.NONNEGATIVE
 
     extractor = Parameter(Callable)
     g = Parameter(AffineHead)
@@ -44,3 +38,6 @@ class SelectiveCBM(Realization[X, Z, Y, W]):
     phi = AffineTerms(g, D)
     rho = ReferenceSum(g.bias)
     r_native = Compose(absolute_terms, Compose(phi, h))
+
+    def __init__(self, extractor: Callable, g: AffineHead):
+        super().__init__(extractor=extractor, g=g)

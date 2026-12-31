@@ -4,11 +4,12 @@ import json
 
 import torch
 from build_explorer import WEB, image_data, inventory, pack
+from cxai_demos.report import explain
 from PIL import Image
 from sklearn.datasets import load_sample_images
 from threadpoolctl import threadpool_limits
 
-from cxai import decompose, explain
+from cxai import decompose
 from cxai.components import Layer, magnitude, spatial_mean
 from cxai.extensions.recipes import (
     CellContributions,

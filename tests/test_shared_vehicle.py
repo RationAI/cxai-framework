@@ -2,6 +2,7 @@ import pytest
 import torch
 from cxai_demos.datasets.vehicles import COLORS, dataset
 from cxai_demos.models.vehicles import propagate_to_rgb
+from cxai_demos.report import explain
 from cxai_demos.vehicle_instances import (
     extend_vehicle_ice,
     vehicle_cbm,
@@ -9,8 +10,6 @@ from cxai_demos.vehicle_instances import (
     vehicle_ice,
     vehicle_tcav,
 )
-
-from cxai import explain
 
 
 @pytest.mark.parametrize("y", [0, 1])

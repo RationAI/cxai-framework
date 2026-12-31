@@ -63,7 +63,6 @@ def extend_mean_head(
     if hybrid:
         ae = FixedAuxiliary(method.k, method.g.weight[method.k :] * 0)
         extras.update(
-            E=ae.encode,
             D=ae.decode,
             r=OnInputs.after(
                 partial(replacement_relevance, k=method.k, head=method.g),

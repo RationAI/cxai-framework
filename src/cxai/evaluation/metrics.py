@@ -100,8 +100,9 @@ def evaluate(method, inputs, *, output_index: int | None = None):
 def completeness(representations, presences, targets):
     """Exact empirical RCE/PCE for scalar outputs and unrestricted squared-loss readouts.
 
-    For binary targets also report I(f;C | c) in bits. Exact duplicate rows
-    define the partitions. These are sample quantities, not held-out estimates.
+    Report I(f;C | c) in bits for the empirical distribution on these rows.
+    Exact duplicates define the partitions, including for the scalar target.
+    Equality of the two RMSEs implies zero leakage only for binary targets.
     """
     f = torch.as_tensor(targets).detach().cpu().double()
     if f.ndim != 1 or not len(f) or not f.isfinite().all():
@@ -137,10 +138,13 @@ def completeness(representations, presences, targets):
         "RCE": float((a - f).square().mean().sqrt()),
         "PCE": float((b - f).square().mean().sqrt()),
     }
-    if ((f == 0) | (f == 1)).all():
+    # Since c is a function of C, I(f;C|c) = H(f|c) - H(f|C).
+    labels = partition(f)
 
-        def entropy(p):
-            return -torch.where(f.bool(), p, 1 - p).log2().mean()
+    def conditional_entropy(groups):
+        joint = partition(torch.stack((groups, labels), dim=1))
+        probability = joint.bincount()[joint].double() / groups.bincount()[groups]
+        return -probability.log2().mean()
 
-        result["leakage_bits"] = float(entropy(b) - entropy(a))
+    result["leakage_bits"] = float(conditional_entropy(c) - conditional_entropy(C))
     return result

@@ -1,32 +1,17 @@
 """Net2Vec at the fitted inference decomposition."""
 
 from collections.abc import Callable
-from typing import Annotated, TypeAlias
-
-from torch import Tensor
 
 from cxai.components.definitions import Parameter
 from cxai.components.detectors import SegmentProbe, threshold_display
 from cxai.components.localization import ThresholdDisplay
 from cxai.components.model import Layer
 from cxai.components.vector import Suffix
-from cxai.framework import Realization
+from cxai.framework import Method
 from cxai.spaces import Field, Space
 
-X: TypeAlias = Annotated[Tensor, Space.IMAGE, "RGB image (height, width, 3)"]
-Z: TypeAlias = Annotated[Tensor, Field(Space.VECTOR), "spatial feature tensor (H,W,d)"]
-Y: TypeAlias = Annotated[Tensor, Space.LOGIT, "selected class logit, scalar ()"]
-V: TypeAlias = Annotated[
-    Tensor, Field(Space.UNIT_INTERVAL), "cellwise segmentation probability"
-]
-W: TypeAlias = Annotated[
-    Tensor,
-    V,
-    "product of k blocks on the final axis (cellwise segmentation probability)",
-]
 
-
-class Net2Vec(Realization[X, Z, Y, W]):
+class Net2Vec(Method):
     """Net2Vec.
 
     A logistic probe reads thresholded feature channels. Display a binary mask by
@@ -37,11 +22,19 @@ class Net2Vec(Realization[X, Z, Y, W]):
     Citation: <https://arxiv.org/abs/1801.03454>
     """
 
+    X = Space.IMAGE
+    Y = Space.LOGIT
+    Z = Field(Space.VECTOR)
+    Vi = Field(Space.UNIT_INTERVAL)
+
     extractor = Parameter(Callable)
     head = Parameter(Callable)
     detector = Parameter(SegmentProbe)
     h = Layer(extractor)
     g = Suffix(head)
+
+    def __init__(self, extractor: Callable, head: Callable, detector: SegmentProbe):
+        super().__init__(extractor=extractor, head=head, detector=detector)
 
     def k(self):
         return len(self.detector.bias)

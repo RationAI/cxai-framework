@@ -41,7 +41,8 @@ Keep `--k` fixed across methods to match the number of learned blocks. MCD has a
 ## Bring a model
 
 ```python
-from cxai import Scope, decompose, fit, save_fit, load_fit
+from cxai import Scope, decompose, save_fit, load_fit
+from cxai.methods import ICE
 from cxai.study import run_study
 
 # net is a frozen torchvision ResNet. Each mapping holds one preprocessed CHW
@@ -50,9 +51,9 @@ net.eval()
 target = 340
 scope = Scope("resnet50-v1", "layer4", str(target))
 model = decompose(net, layer=scope.layer, target=target)
-ice = fit("ice", model, train.values(), k=3, seed=13)
+ice = ICE.fit(model, train.values(), k=3, seed=13)
 save_fit(ice, "ice.pt", scope=scope)
-ice = load_fit("ice.pt", model, scope=scope, expected="ice")
+ice = load_fit(ICE, "ice.pt", model, scope=scope)
 
 results = run_study(
     model, scope=scope, predict=lambda x: net(x[None])[0, target],

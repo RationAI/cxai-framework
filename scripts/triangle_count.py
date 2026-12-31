@@ -5,19 +5,18 @@ import json
 from functools import lru_cache
 
 import torch
-from build_explorer import WEB, inventory, pack, compact_maps
+from build_explorer import WEB, compact_maps, inventory, pack
 from cxai_demos.language_agent import VisualNamer
+from cxai_demos.report import explain
+from cxai_demos.shape_concepts import method_input
 from cxai_demos.triangle_count import TARGET, fit, highlights, outcomes, scenes
 from cxai_demos.visual_naming import image_data, photo_observations, shape_name
 from name_concepts import name_group
 from threadpoolctl import threadpool_limits
 
-from cxai import explain
 from cxai.agents.verbalization import additive_reference
-from cxai_demos.shape_concepts import method_input
 from cxai.methods import MCD
 from cxai.methods.crp import CRP
-
 
 CROP_PROMPT = "Name the most prominent colored shape. Ignore faded shapes. Reply only with a color and shape, or mixed if unclear."
 

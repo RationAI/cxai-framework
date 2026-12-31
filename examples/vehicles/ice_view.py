@@ -1,10 +1,9 @@
 """Presentation helpers for the ICE notebook. All scores and maps come from cxai."""
 
 from cxai_demos.datasets.vehicles import CONCEPTS
+from cxai_demos.report import explain
 from IPython.display import Markdown, display
 from vehicle_view import map_panel, rgb
-
-from cxai import explain
 
 
 def show_ice(ice, x, label):

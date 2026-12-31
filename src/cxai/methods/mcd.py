@@ -1,9 +1,6 @@
 """MCD at the fitted inference decomposition."""
 
-from typing import Annotated, TypeAlias
-
 import torch
-from torch import Tensor
 
 from cxai.components.definitions import OnInputs, Parameter
 from cxai.components.detectors import (
@@ -13,28 +10,15 @@ from cxai.components.detectors import (
 )
 from cxai.components.dictionaries import Subspaces
 from cxai.components.fitting import fit_subspaces
+from cxai.components.localization import image_size
 from cxai.components.model import Layer, ReferenceSum
 from cxai.components.spatial import GAP, SpatialTerms
-from cxai.framework import Realization
+from cxai.framework import Method
 from cxai.methods._parts import image_fields
 from cxai.spaces import Field, Space
 
-X: TypeAlias = Annotated[
-    Tensor, Space.IMAGE, "image in the feature extractor’s input layout"
-]
-Z: TypeAlias = Annotated[Tensor, Field(Space.VECTOR), "spatial feature tensor"]
-Y: TypeAlias = Annotated[Tensor, Space.LOGIT, "selected class logit, scalar ()"]
-V: TypeAlias = Annotated[
-    Tensor, Field(Space.SUBSPACE), "field of ambient component vectors"
-]
-W: TypeAlias = Annotated[
-    Tensor,
-    V,
-    "product of k blocks on the final axis (field of ambient component vectors)",
-]
 
-
-class MCD(Realization[X, Z, Y, W]):
+class MCD(Method):
     """MCD.
 
     MCD decomposes each cell into subspace components and a residual.
@@ -47,6 +31,11 @@ class MCD(Realization[X, Z, Y, W]):
     Citation: <https://openreview.net/forum?id=KxBQPz7HKh>
     """
 
+    X = Space.IMAGE
+    Y = Space.LOGIT
+    Z = Field(Space.VECTOR)
+    Vi = Field(Space.SUBSPACE)
+
     h = Parameter(Layer)
     g = Parameter(GAP)
     dictionary = Parameter(Subspaces)
@@ -57,6 +46,11 @@ class MCD(Realization[X, Z, Y, W]):
     phi = SpatialTerms(g, D)
     rho = ReferenceSum(g.bias)
     r_native = OnInputs(phi, lambda self, x: (self.representations(x),))
+
+    def __init__(self, h: Layer, g: GAP, dictionary: Subspaces):
+        super().__init__(
+            h=h, g=g, dictionary=dictionary, bound=dict(ell_attr=self.ell_attr)
+        )
 
     def validate_parameters(self):
         if len(self.dictionary.factors[0][0]) != len(self.g.weight):
@@ -69,14 +63,14 @@ class MCD(Realization[X, Z, Y, W]):
         lambda self, x, i: (
             self.representations(x)[..., i],
             self.latent(x),
-            self.image_size(x),
+            image_size(self, x),
         ),
     )
 
     def ell_attr(self, x):
         fields = component_terms(self.representations(x), weight=self.g.weight)
         return torch.stack(
-            [concept_cam(v, self.image_size(x)) for v in fields.unbind(-1)], -1
+            [concept_cam(v, image_size(self, x)) for v in fields.unbind(-1)], -1
         )
 
     @classmethod
@@ -91,3 +85,10 @@ class MCD(Realization[X, Z, Y, W]):
             sparsity=sparsity,
         )
         return cls(Layer(model.h), model.g, spaces)
+
+    def fit_state(self):
+        return self.dictionary.state_dict()
+
+    @classmethod
+    def from_fit_state(cls, model, state):
+        return cls(Layer(model.h), model.g, Subspaces(**state))

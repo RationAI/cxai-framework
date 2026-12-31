@@ -1,7 +1,6 @@
 """ProtoTree at the fitted inference decomposition."""
 
 from collections.abc import Callable, Sequence
-from typing import Annotated, TypeAlias
 
 import torch
 from torch import Tensor
@@ -12,21 +11,11 @@ from cxai.components.detectors import (
     relative_display,
 )
 from cxai.components.positions import identity_readout
-from cxai.framework import Realization
+from cxai.framework import Method
 from cxai.spaces import Space
 
-X: TypeAlias = Annotated[Tensor, Space.IMAGE, "RGB image (height, width, 3)"]
-Z: TypeAlias = Annotated[
-    Tensor, Space.CONCEPTS, "right-branch probabilities at internal nodes"
-]
-Y: TypeAlias = Annotated[Tensor, Space.UNIT_INTERVAL, "selected class probability"]
-V: TypeAlias = Annotated[Tensor, Space.UNIT_INTERVAL, "maximum patch response in [0,1]"]
-W: TypeAlias = Annotated[
-    Tensor, V, "product of k blocks on the final axis (maximum patch response in [0,1])"
-]
 
-
-class ProtoTree(Realization[X, Z, Y, W]):
+class ProtoTree(Method):
     """ProtoTree.
 
     Each node routes on a maximum patch probability. A path is a sequence of node
@@ -38,9 +27,24 @@ class ProtoTree(Realization[X, Z, Y, W]):
     Citation: <https://arxiv.org/abs/2012.02046>
     """
 
+    X = Space.IMAGE
+    Y = Space.UNIT_INTERVAL
+    Z = Space.CONCEPTS
+    Vi = Space.UNIT_INTERVAL
+
     patch_probabilities = Parameter(Callable)
     paths = Parameter(Sequence)
     leaf_probabilities = Parameter(Tensor)
+
+    def __init__(
+        self, patch_probabilities: Callable, paths: Sequence, leaf_probabilities: Tensor
+    ):
+        super().__init__(
+            patch_probabilities=patch_probabilities,
+            paths=paths,
+            leaf_probabilities=leaf_probabilities,
+            bound=dict(h=self.h, g=self.g),
+        )
 
     def k(self):
         return 1 + max(index for path in self.paths for index, _ in path)

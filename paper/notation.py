@@ -45,7 +45,7 @@ COLUMNS = dict(
     g="g",
     Ei="pi",
     sigma="sigma",
-    A="D",
+    D="D",
     r="r",
     Phi="phi",
     rho="rho",
@@ -87,26 +87,6 @@ SPACE_CODES = {
     Field(Space.UNIT_INTERVAL): "IG",
     Field(Space.NONNEGATIVE): "NG",
     Field(Space.REAL): "RG",
-}
-
-SPACE_TEX = {
-    "I": r"$[0,1]$",
-    "simplex": r"$\Delta^{m-1}$",
-    "W": r"$\mathcal V$",
-    "R": r"$\mathbb R$",
-    "R2m": r"$\mathbb R^{2m}$",
-    "B": r"$B$",
-    "N": r"$\mathbb R_+$",
-    "R2": r"$\mathbb R^2$",
-    "NG": r"$\mathbb R_+^G$",
-    "IG": r"$[0,1]^G$",
-    "RG": r"$\mathbb R^G$",
-    "HiG": r"$H_i^G$",
-    "bit": r"$\{0,1\}$",
-    "Hi": r"$H_i$",
-    "BiG": r"$B_i^G$",
-    "VECG": r"$\mathrm{VEC}^G$",
-    "NONG": r"$\mathrm{NON}^G$",
 }
 
 # Label, then implementations sharing that label in the paper.
@@ -239,13 +219,14 @@ def symbol(op, spec=None, slot=None):
     """Mark cellwise operations and absolute values in printed tables."""
     grid = (
         slot in {"pi", "E", "D"}
-        and isinstance(spec.Vi, Field)
-        and spec.Z is not Space.CONCEPTS
+        and isinstance(spec.method.Vi, Field)
+        and spec.method.Z is not Space.CONCEPTS
         and op.implementation
         not in {detectors.SegmentProbe, dictionaries.SimilarityDictionary}
     )
     absolute = (
-        isinstance(op.binding, Compose) and op.binding.outer is tokens.absolute_terms
+        isinstance(op.operation, Compose)
+        and op.operation.outer is tokens.absolute_terms
     )
     return Symbol(KEY[op.implementation], op.native, grid, absolute)
 
@@ -253,44 +234,52 @@ def symbol(op, spec=None, slot=None):
 def coding(spec, number):
     row = dict(id=f"{number:02d}", method=title(spec))
     for name in ("X", "Y", "Z", "Vi"):
-        row[name] = SPACE_CODES[getattr(spec, name)]
+        row[name] = SPACE_CODES[getattr(spec.method, name)]
     for field, slot in COLUMNS.items():
         entries = spec.entries(slot)
-        if field in ("ellRel", "alphaRel") and not entries:
-            continue
         row[field] = "/".join(symbol(op, spec, slot).code() for op in entries) or "-"
     return dict(row, family=family(spec))
 
 
-def marks(result):
-    """Translate results into the marks used in Appendix D."""
-
-    def mark(established):
-        return "y" if established else "-"
-
-    transfer = result.rule == "transfer"
-    lower = "T" if transfer else mark(result.recovery)
-    exact = "T" if transfer else mark(result.induced)
-    affine = mark(result.affine_head and result.affine_decoder)
-    if result.condition:
-        exact = {"conservative": "S", "affine-head": "H"}.get(result.condition, "A")
-    if result.alternative:
-        affine = "A"
-    elif result.condition == "affine-head":
-        affine = "H"
-    if result.rule == "residual":
-        exact = "-r"
-    suffix = "*" if result.native else ""
-    leakage = {"-": "-", "y": "B", "=": "B_0", "0": "B_0"}[result.presence]
-    return dict(
-        fidelity=mark(result.decoder),
-        exactState=mark(result.exact_state),
-        lipschitz=result.lipschitz,
-        affineResidual=mark(result.decoder and result.affine_head),
-        lower=lower,
-        upper=lower if result.decoder else "-",
-        exactScore=exact,
-        affineRule=affine,
-        presence=result.presence + suffix,
-        leakage=leakage + suffix,
-    )
+# Bibliography keys for the reviewed publications in the anonymous paper.
+BIBKEYS = {
+    "ace": "ghorbani_towards_2019",
+    "axbench": "wu2025axbench",
+    "car": "crabbe2022car",
+    "cbllm-cls": "sun2025cbllm",
+    "cbllm-gen": "sun2025cbllm",
+    "cbm-logits": "koh2020concept",
+    "cbm-prob": "koh2020concept",
+    "cbm-zero": "wang2025zero",
+    "cem": "zarlenga2022concept",
+    "classifsae": "lebail2026classifsae",
+    "conceptshap": "yeh2020completeness",
+    "craft": "fel_craft_2023",
+    "crp": "achtibat2023attribution",
+    "dcr": "barbiero2023reasoning",
+    "dn-cbm": "rao2024discover",
+    "face": "bhusal2025face",
+    "gcexplainer": "magister2021gcexplainer",
+    "graph-cbm": "niu2026gcbm",
+    "hu-mcd": "grobrugge2025human",
+    "ibd": "zhou2018ibd",
+    "ice": "zhang2021invertible",
+    "labo": "yang2023language",
+    "lf-cbm": "oikarinen2023labelfree",
+    "mcd": "vielhaben2023multidimensional",
+    "mlp-sae": "bricken2023monosemanticity",
+    "net2vec": "fong2018net2vec",
+    "network-dissection": "bau2017network",
+    "pcbm": "yuksekgonul2023posthoc",
+    "pcbm-h": "yuksekgonul2023posthoc",
+    "pipnet": "nauta2023pipnet",
+    "protgnn": "zhang2022protgnn",
+    "protopnet": "chen2019looks",
+    "protopool": "rymarczyk2022protopool",
+    "prototree": "nauta2021neural",
+    "residual-sae": "templeton2024scaling",
+    "sasa": "dalili2026subspace",
+    "selective-cbm": "schrodi2025selective",
+    "senn": "alvarez2018senn",
+    "tcav": "kim2018interpretability",
+}

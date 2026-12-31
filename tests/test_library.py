@@ -4,17 +4,19 @@ import math
 
 import pytest
 import torch
+from cxai_demos.report import explain
 from threadpoolctl import threadpool_limits
 from torch import nn
 
 from cxai import (
     Decomposition,
+    Guarantee,
     Realization,
     completeness,
     decompose,
     evaluate,
-    explain,
-    guarantees,
+    exact_induced_recovery,
+    exact_original_recovery,
     token_model,
 )
 from cxai.components import (
@@ -38,6 +40,12 @@ from cxai.extensions.recipes import (
     RelevanceFromAttribution,
 )
 from cxai.methods import ICE, MCD, TCAV
+
+
+def test_only_established_guarantees_pass_a_boolean_check():
+    assert exact_induced_recovery(ICE)
+    assert not exact_original_recovery(ICE)  # unknown
+    assert not exact_induced_recovery(TCAV)  # unavailable
 
 
 @pytest.fixture
@@ -102,7 +110,7 @@ def test_same_dictionary_custom_method(images):
     row = explain(method, x[-1])
     torch.testing.assert_close(row["recovered"], row["f_A"])
     # Correct on one input does not establish a theorem about a user-supplied readout.
-    assert guarantees(method)["exact_induced_recovery"] == "unknown"
+    assert exact_induced_recovery(method) is Guarantee.UNKNOWN
     assert explain(method.extend(RelevanceFromAttribution(magnitude)), x[-1])[
         "r"
     ].shape == (2,)
@@ -116,7 +124,7 @@ def test_mcd_retains_residual(images):
     assert result["C"].shape == (5, 4, 5, 3)
     assert result["native_maps"].shape == (5, 4, 3)
     assert "native_scores" not in result
-    assert guarantees(mcd)["exact_original_recovery"] == "guaranteed"
+    assert exact_original_recovery(mcd) is Guarantee.GUARANTEED
     assert max(evaluate(mcd, x[8:]).values()) < 1e-4
     with pytest.raises(ValueError, match="one block"):
         mcd.extend(FromLocalization(spatial_max))
@@ -131,7 +139,7 @@ def test_tcav_fit_orients_normals(images):
     assert pos.mean() > neg.mean()
     row = explain(m, x[0])
     torch.testing.assert_close(row["r"], (row["native_relevance"] > 0).float())
-    assert guarantees(m)["exact_induced_recovery"] == "unavailable"
+    assert exact_induced_recovery(m) is Guarantee.UNAVAILABLE
     with pytest.raises(ValueError, match="positive and negative"):
         TCAV.fit(model, x, [1] * len(x))
 
@@ -172,6 +180,13 @@ def test_completeness_and_leakage():
     )
     with pytest.raises(ValueError, match="functions"):
         completeness([1] * 4, [0, 1, 1, 1], f)
+
+
+def test_equal_errors_can_hide_nonbinary_leakage():
+    assert completeness([0, 0, 1, 1], [0] * 4, [0, 0, -1, 1]) == pytest.approx(
+        {"RCE": 1 / math.sqrt(2), "PCE": 1 / math.sqrt(2), "leakage_bits": 1}
+    )
+    assert completeness([0, 1], [0, 0], [2.6, 2.6])["leakage_bits"] == 0
 
 
 def test_incompatible_components():
@@ -222,7 +237,7 @@ def test_reuse_an_attribution_without_a_decoder():
     assert result["recovered"] == result["f"] == -0.25
     assert result["r"] == (0.25, 0.5)
     assert evaluate(method, [x]) == {"ARE_f": 0.0}
-    assert guarantees(method)["exact_induced_recovery"] == "unavailable"
+    assert exact_induced_recovery(method) is Guarantee.UNAVAILABLE
 
 
 def test_extension_cannot_shadow_or_overwrite_a_component(images):
@@ -257,17 +272,40 @@ def test_custom_attribution_can_be_evaluated_against_both_predictions():
 
 
 def test_exact_ray_does_not_create_phantom_pedals():
-    from dataclasses import replace
-
     from cxai_demos.vehicle_instances import vehicle_ice, vehicles
 
     from cxai.components import NMF
-    from cxai.methods import ICE
 
-    base = vehicle_ice(0)
-    ice = ICE(base.h, base.g, dictionary=replace(base.dictionary, exact_rays=True))
+    ice = vehicle_ice(0, exact_rays=True)
     rows = [explain(ice, x) for x in vehicles.dataset().values()]
     assert [row["concept_maps"][..., 1].sum() for row in rows] == [58, 58, 58, 0]
     dictionary = NMF(torch.eye(2, dtype=torch.float64), exact_rays=True)
     z = torch.tensor([1.0, 1e-14], dtype=torch.float64)
     assert dictionary.encode(z)[1] > 0
+
+
+def test_realization_has_one_encoder():
+    model = Decomposition(tuple, sum)
+
+    def reversed_probe(z, i):
+        return z[1 - i]
+
+    x = (0.2, 0.8)
+    joint = Realization(model=model, k=2, E=tuple)
+    probes = Realization(model=model, k=2, pi=reversed_probe)
+    for realization in (joint, probes):
+        assert tuple(
+            realization.C_i(x, i) for i in range(2)
+        ) == realization.representations(x)
+    with pytest.raises(ValueError, match="either E or pi"):
+        Realization(model=model, k=2, E=tuple, pi=reversed_probe)
+    with pytest.raises(ValueError, match="either E or pi"):
+        joint.extend(pi=reversed_probe)
+    with pytest.raises(ValueError, match="either E or pi"):
+        probes.extend(E=tuple)
+    with pytest.raises(ValueError, match="already determines"):
+        Realization(
+            model=model, autoencoder=fit_pca([torch.eye(2)], 2), pi=reversed_probe
+        )
+    with pytest.raises(ValueError, match="block"):
+        Realization(model=model, k=1, E=tuple).C_i(x, 0)

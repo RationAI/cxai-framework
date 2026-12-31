@@ -5,10 +5,10 @@ from pathlib import Path
 
 import numpy as np
 from cxai_demos.datasets import vehicles
+from cxai_demos.report import explain
 from cxai_demos.vehicle_instances import extend_vehicle_ice, vehicle_ice
 from PIL import Image, ImageDraw
 
-from cxai import explain
 from cxai.components.spatial import spatial_mean
 
 

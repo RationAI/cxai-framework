@@ -34,7 +34,6 @@ def extend_axbench(
     maximum = partial(spatial_max, dim=0)
     method._install(
         dict(
-            E=decoder.encode,
             D=decoder.decode,
             sigma=ActivationFromLocalization(torch.sigmoid, maximum),
             ell=bounded_token_localizator(method.native_maps),

@@ -1,23 +1,33 @@
 """Cross-check the derived claims against independent, frozen review results."""
 
 import csv
-from dataclasses import replace
 from pathlib import Path
 
 import pytest
 import torch
+from cxai_demos.components import inventory, overview, specifications
 from cxai_demos.index import VARIANTS
 
-from cxai import compare, evaluate, guarantees, specification
+from cxai import (
+    Guarantee,
+    evaluate,
+    exact_induced_recovery,
+    exact_original_recovery,
+    exact_reconstruction,
+)
 from cxai.components.rules import minimum_indicator, rescale_native
 from cxai.extensions.recipes import (
     AffineAttribution,
     RelevanceFromAttribution,
     RescaleNativeActivation,
 )
+from cxai.framework import SLOTS
 from cxai.methods import ICE
-from cxai.review import assess, specifications
-from paper.notation import coding, marks
+from paper.analysis import read_dataset
+from paper.assessment import assess, compare
+from paper.dataset import export
+from paper.notation import coding
+from paper.tables import marks
 
 
 def test_reproduce_both_experiments():
@@ -27,10 +37,13 @@ def test_reproduce_both_experiments():
             {k: v.replace("+", "") for k, v in row.items()}
             for row in csv.DictReader(stream)
         ]
+    rows, _ = read_dataset(export())
     actual = []
     for number, spec in enumerate(specifications(), start=1):
-        record = coding(spec, number) | marks(assess(spec))
+        record = coding(spec, number) | marks(rows[spec.key])
         record["pi"] = record.pop("Ei")
+        record["A"] = record.pop("D")
+        assert record.pop("ellRel") == record.pop("alphaRel") == "-"
         actual.append(record)
     assert actual == expected
     results = compare()
@@ -44,34 +57,37 @@ def test_reproduce_both_experiments():
 @pytest.mark.parametrize("case", VARIANTS, ids=lambda c: c.id)
 def test_scope_and_claims_on_example(case):
     m, x = case.make(), case.sample()
-    s = specification(type(m))
+    s = overview(type(m))
     assert s.key == case.id
-    assert s is type(m).specification
+    assert s.method is type(m)
     assert (
         s.implementation == type(m).__module__.split(".")[-1] + "." + type(m).__name__
     )
-    assert assess(s) == assess(specification(case.id))
-    s.check_inventory(m)
+    assert assess(s) == assess(overview(case.id))
+    for slot in SLOTS:
+        assert s.operation(slot) == overview(m).operation(slot), slot
     for i, block in enumerate(m._blocks(x)):
         torch.testing.assert_close(m.C_i(x, i), block)
     a = assess(s)
-    proof = guarantees(m)
-    assert (proof["exact_reconstruction"] == "guaranteed") == a.exact_state
-    assert (proof["exact_induced_recovery"] == "guaranteed") == a.induced
+    for check in (
+        exact_reconstruction,
+        exact_induced_recovery,
+        exact_original_recovery,
+    ):
+        assert check(type(m)) is check(m)
+    assert (exact_reconstruction(m) is Guarantee.GUARANTEED) == a.exact_state
+    assert (exact_induced_recovery(m) is Guarantee.GUARANTEED) == a.induced
     if a.condition:
-        assert guarantees(s)["exact_induced_recovery"] != "guaranteed"
-        assert (
-            guarantees(s, assuming=a.condition)["exact_induced_recovery"]
-            == "guaranteed"
-        )
+        assert exact_induced_recovery(s.method) is not Guarantee.GUARANTEED
+        assert a.conditional_rule is not None
     if a.rule == "transfer":
         extension = m.extend(AffineAttribution())
         assert m.phi is None and extension.phi is not None
-        assert guarantees(extension)["exact_original_recovery"] == "guaranteed"
+        assert exact_original_recovery(extension) is Guarantee.GUARANTEED
         assert evaluate(extension, [x])["ARE_f"] < 1e-5
     if a.native:
         extension = m.extend(RescaleNativeActivation())
-        assert extension.inventory()["sigma"].implementation is rescale_native
+        assert inventory(extension)["sigma"].implementation is rescale_native
         scores = m.native_scores(x)
         torch.testing.assert_close(extension.native_scores(x), scores)
         torch.testing.assert_close(
@@ -85,20 +101,16 @@ def test_scope_and_claims_on_example(case):
         )
 
 
-def test_no_certification_by_name_alone():
-    ice = specification(ICE)
-    assert assess(ice).induced
-    assert not assess(
-        replace(
-            ice,
-            components=tuple(
-                (name, op) for name, op in ice.components if name != "rho"
-            ),
-        )
-    ).induced
-    assert assess(replace(ice, key="unseen")) == assess(ice)
-    with pytest.raises(ValueError):
-        guarantees(ICE, assuming="affine-head")
+def test_no_certification_by_name_alone(monkeypatch):
+    class Unseen(ICE):
+        pass
+
+    assert assess(ICE).induced
+    assert assess(Unseen) == assess(ICE)
+    monkeypatch.setattr(Unseen, "rho", None)
+    assert not assess(Unseen).induced
+    with pytest.raises(TypeError):
+        exact_induced_recovery(ICE, assuming="affine-head")
     assert assess("ice").block_map == "direct"
     assert assess("ice").score_from_map == "counterexample"
     assert assess("mcd").block_map == "unknown"
@@ -133,8 +145,8 @@ def test_affine_contracts_do_not_depend_on_paper_codes():
     extended = base.extend(AffineAttribution())
     x = torch.tensor([3.0])
     assert extended.induced_predict(x) == extended.recover_from_attributions(x) == 14
-    assert guarantees(extended)["exact_induced_recovery"] == "guaranteed"
-    assert guarantees(extended)["exact_original_recovery"] == "unknown"
+    assert exact_induced_recovery(extended) is Guarantee.GUARANTEED
+    assert exact_original_recovery(extended) is Guarantee.UNKNOWN
     assert is_affine_decoder(NewDecoder)
     assert is_affine_head(NewScore)
     assert not is_affine_decoder(type("NMF", (), {}))
@@ -214,28 +226,32 @@ def test_arbitrary_factorization_requires_both_shared_operations():
     assert not assess(base.extend(phi=terms, rho=torch.sum)).induced
 
 
-def test_a_condition_label_cannot_supply_a_missing_proof():
-    result = assess("craft")
-    assert result.conditional_rule is not None
-    without_proof = replace(result, conditional_rule=None)
-    claim = without_proof.guarantees(assuming=result.condition)
-    assert claim["exact_induced_recovery"] != "guaranteed"
+def test_missing_decoder_does_not_make_original_recovery_undefined():
+    from cxai import Decomposition, Realization
+    from cxai.components.channels import identity
+
+    method = Realization(
+        model=Decomposition(identity, torch.sum),
+        k=2,
+        E=identity,
+        phi=identity,
+        rho=torch.sum,
+    )
+    assert exact_reconstruction(method) is Guarantee.UNAVAILABLE
+    assert exact_induced_recovery(method) is Guarantee.UNAVAILABLE
+    assert exact_original_recovery(method) is Guarantee.UNKNOWN
+    x = torch.tensor([2.0, 3.0])
+    assert method.recover_from_attributions(x) == method.predict(x)
 
 
-def test_map_readout_uses_the_same_sequence_and_reduction():
+def test_map_readout_uses_the_same_sequence_and_reduction(monkeypatch):
     from cxai.components.positions import CoordinateHistory
 
-    spec = specification("cbllm-gen")
+    spec = overview("cbllm-gen")
     assert assess(spec).score_from_map == "direct"
     other = CoordinateHistory(lambda x: x.square())
-    altered = replace(
-        spec,
-        components=tuple(
-            (slot, replace(op, binding=other) if slot == "ell" else op)
-            for slot, op in spec.components
-        ),
-    )
-    assert assess(altered).score_from_map == "unknown"
+    monkeypatch.setattr(spec.method, "ell_native", other)
+    assert assess(spec).score_from_map == "unknown"
 
 
 @torch.inference_mode()

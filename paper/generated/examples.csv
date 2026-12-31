@@ -1,0 +1,47 @@
+example,quantity,value
+vehicle,basket,"[0.0, 0.0, 1.0, 0.0]"
+vehicle,pooled_logits,"[[3.0, 1.0], [3.0, 4.0], [3.0, 4.0], [3.0, 4.0]]"
+vehicle,logits,"[[3.0, 1.0], [3.0, 4.0], [5.0, 4.0], [3.0, 4.0]]"
+vehicle,decisions,"[1.0, 0.0, 1.0, 0.0]"
+vehicle,C,"[[1.0, 2.0, 0.0], [1.0, 2.0, 0.5], [1.0, 2.0, 0.5], [1.0, 0.0, 0.5]]"
+vehicle,c,"[[1.0, 1.0, 0.0], [1.0, 1.0, 0.0], [1.0, 1.0, 0.0], [1.0, 0.0, 0.0]]"
+vehicle,score_groups,"{""C"": [{""indices"": [4], ""mean"": [3.0, 4.0], ""squared_error"": 0.0}, {""indices"": [1], ""mean"": [3.0, 1.0], ""squared_error"": 0.0}, {""indices"": [2, 3], ""mean"": [4.0, 4.0], ""squared_error"": 2.0}], ""c"": [{""indices"": [4], ""mean"": [3.0, 4.0], ""squared_error"": 0.0}, {""indices"": [1, 2, 3], ""mean"": [3.6666666666666665, 3.0], ""squared_error"": 8.666666666666668}]}"
+vehicle,binary,"{""RCE"": 0.35355339059327373, ""PCE"": 0.408248290463863, ""leakage_bits"": 0.18872187554086728}"
+vehicle,occurrence_metrics,"{""RCE"": 0.35355339059327373, ""PCE"": 0.35355339059327373, ""leakage_bits"": 0.0}"
+vehicle,rescaled,"{""RCE"": 0.35355339059327373, ""PCE"": 0.35355339059327373, ""leakage_bits"": 0.0}"
+vehicle,coverage,"{""RCE"": 0.35355339059327373, ""PCE"": 0.35355339059327373, ""leakage_bits"": 0.0}"
+vehicle,mask_sizes,"[[702, 58, 0], [702, 58, 67], [702, 58, 67], [702, 0, 67]]"
+vehicle,pixels,5184
+vehicle,occurrence,1.0
+vehicle,mask_mean,0.012924382716049383
+vehicle,ICE,"[{""f"": 3.0, ""induced"": 2.999999999999999, ""recovered"": 2.999999999999999, ""terms"": [2.999999999999999, 0.0, 0.0]}, {""f"": 3.0, ""induced"": 2.999999999999999, ""recovered"": 2.999999999999999, ""terms"": [2.999999999999999, 0.0, 0.0]}, {""f"": 5.0, ""induced"": 2.999999999999999, ""recovered"": 2.999999999999999, ""terms"": [2.999999999999999, 0.0, 0.0]}, {""f"": 3.0, ""induced"": 2.999999999999999, ""recovered"": 2.999999999999999, ""terms"": [2.999999999999999, 0.0, 0.0]}]"
+vehicle,MCD,"[{""f"": 3.0, ""induced"": 3.0, ""recovered"": 3.0, ""terms"": [3.0, 0.0, 0.0, 0.0]}, {""f"": 3.0, ""induced"": 3.0, ""recovered"": 3.0, ""terms"": [3.0, 0.0, 0.0, 0.0]}, {""f"": 5.0, ""induced"": 5.0, ""recovered"": 5.0, ""terms"": [3.0, 0.0, 0.0, 2.0]}, {""f"": 3.0, ""induced"": 3.0, ""recovered"": 3.0, ""terms"": [3.0, 0.0, 0.0, 0.0]}]"
+pipnet,C,"[[[0.9, 0.2], [0.1, 0.8]], [[0.2, 0.9], [0.8, 0.1]]]"
+pipnet,c,"[[0.9, 0.8], [0.9, 0.8]]"
+pipnet,f,"[2.6, 2.6]"
+pipnet,RCE,0.0
+pipnet,PCE,0.0
+pipnet,leakage_bits,0.0
+mcd,C,"[[1.0, 0.0], [-1.0, 0.0]]"
+mcd,c,"[0.6666666666666666, 0.6666666666666666]"
+mcd,f,"[0.0, 1.0]"
+mcd,RCE,0.0
+mcd,PCE,0.5
+mcd,leakage_bits,1.0
+nonbinary,RCE,0.7071067811865475
+nonbinary,PCE,0.7071067811865475
+nonbinary,leakage_bits,1.0
+four_states,MCD,"{""RCE"": 0.0, ""PCE"": 0.5, ""leakage_bits"": 1.0}"
+four_states,states,"[[1.0, 0.0], [-1.0, 0.0], [0.0, 1.0], [0.0, -1.0]]"
+four_states,c,"[0.6666666666666666, 0.6666666666666666, 0.6666666666666666, 0.6666666666666666]"
+four_states,f,"[0.0, 1.0, 1.0, 0.0]"
+four_states,margin,"[2.0, 2.0, 3.0, 1.0]"
+four_states,decisions,"[1.0, 1.0, 1.0, 1.0]"
+four_states,confidence,"[0.8807970779778823, 0.8807970779778823, 0.9525741268224334, 0.7310585786300049]"
+four_states,TCAV,"{""RCE"": 0.35355339059327373, ""PCE"": 0.5, ""leakage_bits"": 0.5}"
+four_states,sigmoid,"{""RCE"": 0.35355339059327373, ""PCE"": 0.35355339059327373, ""leakage_bits"": 0.0}"
+dcr,gates,"[0.5, 0.5, 0.5]"
+dcr,agreement,"[0.8, 0.6, 0.9]"
+dcr,terms,"[0.8, 0.6, 0.9]"
+dcr,relevance,"[0.0, 1.0, 0.0]"
+dcr,score,0.6
